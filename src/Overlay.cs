@@ -417,9 +417,24 @@ namespace GlucoPC
         }
 
         // ------------------------------------------------------------------ input
+        DateTime lastDown = DateTime.MinValue;
+        Point lastDownPos;
+
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e);
+            if (e.Button == MouseButtons.Left)
+            {
+                // double-click opens the Dashboard; detected by hand because the first click starts a window drag,
+                // which can swallow Windows' own double-click message
+                var pos = Cursor.Position;
+                var dc = SystemInformation.DoubleClickSize;
+                bool dbl = e.Clicks >= 2 || ((DateTime.Now - lastDown).TotalMilliseconds <= SystemInformation.DoubleClickTime
+                    && Math.Abs(pos.X - lastDownPos.X) <= dc.Width && Math.Abs(pos.Y - lastDownPos.Y) <= dc.Height);
+                lastDown = dbl ? DateTime.MinValue : DateTime.Now;
+                lastDownPos = pos;
+                if (dbl) { main.Navigate(0); main.ShowMain(); return; }
+            }
             if (e.Button == MouseButtons.Left && (!S.OvLocked || AdjustMode))
             {
                 Native.ReleaseCapture();

@@ -47,7 +47,7 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 ## ✨ Features
 
 - **Floating overlay** on top of everything (borderless-window games, videos, work):
-  - drag to move it, lock it or let clicks pass through;
+  - drag to move it, **double-click to open the Dashboard**, lock it or let clicks pass through;
   - overall and background transparency, size, corners, colours, outline;
   - **separate fonts** for the numbers, the texts and the clock;
   - trend arrow, delta, time, IOB/COB, other unit, mini chart and **12/24 h clock**;

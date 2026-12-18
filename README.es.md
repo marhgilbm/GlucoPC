@@ -47,7 +47,7 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 ## ✨ Funciones
 
 - **Overlay flotante** encima de todo (juegos en modo ventana sin bordes, vídeos, trabajo):
-  - se mueve arrastrando, se bloquea o deja pasar los clics;
+  - se mueve arrastrando, **doble clic para abrir el Panel**, se bloquea o deja pasar los clics;
   - transparencia general y del fondo, tamaño, esquinas, colores, contorno;
   - **tipos de letra distintos** para los números, los textos y el reloj;
   - flecha de tendencia, delta, tiempo, IOB/COB, otra unidad, mini gráfico y **reloj 12/24 h**;
