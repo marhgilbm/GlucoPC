@@ -77,8 +77,14 @@ namespace GlucoPC
                 }
             }
             // only now, with the single-instance lock closed, can another copy start normally
-            if (RestartPath != null) Process.Start(RestartPath);
-            else if (Restart) Process.Start(Application.ExecutablePath, RestartArgs);
+            Process p = null;
+            if (RestartPath != null) p = Process.Start(RestartPath);
+            else if (Restart) p = Process.Start(Application.ExecutablePath, RestartArgs);
+            if (p != null)
+            {
+                // this copy was in front when the user asked for the restart: let the new one take the front, or Windows only flashes it on the taskbar
+                try { Native.AllowSetForegroundWindow(p.Id); } catch { }
+            }
         }
 
         /// <summary>First run of a copy that is not installed: offer to install it (asked only once).

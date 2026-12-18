@@ -32,6 +32,8 @@ namespace GlucoPC
         [DllImport("user32.dll")] public static extern bool UnregisterHotKey(IntPtr hWnd, int id);
         [DllImport("user32.dll")] public static extern bool DestroyIcon(IntPtr handle);
         [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+        /// <summary>Lets another process bring its window to the front (Windows blocks that unless the foreground app allows it).</summary>
+        [DllImport("user32.dll")] public static extern bool AllowSetForegroundWindow(int processId);
     }
 
     /// <summary>Where Draw.Chart put things, so a mouse position can be matched to a reading: plot area, time and glucose
