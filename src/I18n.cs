@@ -20,7 +20,7 @@ namespace GlucoPC
             new[] { "es", "Español" }, new[] { "en", "English" }, new[] { "pt", "Português" }, new[] { "fr", "Français" },
             new[] { "de", "Deutsch" }, new[] { "it", "Italiano" }, new[] { "nl", "Nederlands" }, new[] { "pl", "Polski" },
             new[] { "tr", "Türkçe" }, new[] { "ru", "Русский" }, new[] { "zh", "中文 (简体)" },
-            new[] { "ja", "日本語" } };
+            new[] { "ja", "日本語" }, new[] { "fil", "Filipino" } };
 
         public static bool Supported(string code) { return Languages.Any(l => l[0] == code); }
 
@@ -30,6 +30,7 @@ namespace GlucoPC
             string c = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.ToLowerInvariant();
             if (c == "ca" || c == "gl" || c == "eu") c = "es";
             if (c == "uk" || c == "be") c = "ru";
+            if (c == "tl") c = "fil";
             return Supported(c) ? c : "en";
         }
 

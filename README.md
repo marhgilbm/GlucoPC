@@ -66,7 +66,7 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 - **11 themes** (dark and light), customisable colours, font and **backgrounds**, animations across the app.
 - **Neon Mecha theme**: a futuristic control-panel look (purple and neon green, cut corners, hexagons, warning stripes, animated boot screen, scanner page transitions and an animated warning when glucose is high or low). It also restyles the overlay.
 - **9 alarm animations** for the overlay: flashing, siren, hazard stripes, scanner, red heartbeat, earthquake, rainbow, neon border and interference.
-- **12 languages** (Windows language detected automatically): English, español, português, français, Deutsch, italiano, Nederlands, polski, Türkçe, русский, 中文, 日本語.
+- **13 languages** (Windows language detected automatically): English, español, português, français, Deutsch, italiano, Nederlands, polski, Türkçe, русский, 中文, 日本語, Filipino.
 - Starts with Windows, passwords encrypted with your Windows user (DPAPI), nothing else to install.
 
 ## 📸 Screenshots

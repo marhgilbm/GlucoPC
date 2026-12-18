@@ -66,7 +66,7 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 - **11 temas** (oscuros y claros), colores, tipo de letra y **fondos personalizables**, animaciones en toda la app.
 - **Tema Neón Mecha**: estilo de panel de control futurista (morado y verde neón, esquinas cortadas, hexágonos, franjas de peligro, pantalla de arranque animada, transiciones de escáner y aviso animado cuando la glucosa está alta o baja). También cambia el overlay.
 - **9 animaciones de alarma** para el overlay: parpadeo, sirena, franjas de peligro, escáner, latido rojo, terremoto, arcoíris, borde de neón e interferencia.
-- **12 idiomas** (detecta el idioma de Windows automáticamente): español, English, português, français, Deutsch, italiano, Nederlands, polski, Türkçe, русский, 中文, 日本語.
+- **13 idiomas** (detecta el idioma de Windows automáticamente): español, English, português, français, Deutsch, italiano, Nederlands, polski, Türkçe, русский, 中文, 日本語, Filipino.
 - Arranca con Windows, contraseñas cifradas con tu usuario de Windows (DPAPI), sin instalar nada más.
 
 ## 📸 Capturas

@@ -1,0 +1,479 @@
+1|a.m.
+2|p.m.
+5|Pumili ng pinagkukunan ng data sa Mga Setting.
+6|Walang bagong data.
+8|Dashboard
+9|Pinagkukunan ng data
+10|Pagpapakita
+11|Overlay
+12|Itsura
+13|Mga alarma
+14|Pangkalahatan
+15|Mabilisang pag-aayos
+16|3 araw
+17|7 araw
+20|{0} ang nakalipas
+21|Oras ng pagbasa
+22|Pinagkukunan
+23|Sensor
+24|{0} araw {1} h
+26|Katayuan
+27|Nakakonekta · huling tsek {0}
+28|Kumokonekta...
+29|Naka-snooze hanggang {0}
+30|Kasaysayan
+31|Walang data sa panahong ito
+32|Mga estadistika
+33|Kulang ang data
+34|Napakababa
+35|Mababa
+36|Nasa saklaw
+37|Mataas
+38|Napakataas
+39|Karaniwan
+40|Tinatayang HbA1c
+41|Pagbabago-bago (CV)
+42|Std. deviation
+43|Mga pagbasa
+44|huling 24 h
+45|huling 7 araw
+46|Offline
+47|Naghihintay ng data
+48|Walang bagong data mula {0} ({1})
+49|Itigil
+50|I-snooze nang 30 min
+51|Mabilisang pag-aayos (mabilis na setting)...
+52|Lahat ng setting...
+53|Ipakita ang overlay (Ctrl+Alt+G)
+54|Kabuuang opacity
+55|Opacity ng background
+56|Laki
+57|Ipakita ang orasan (Ctrl+Alt+R)
+58|Ipakita ang maliit na tsart
+59|Patayong ayos
+60|I-lock ang posisyon (Ctrl+Alt+L)
+61|Lusutan ng click (Ctrl+Alt+T)
+62|Yunit mmol/L
+63|I-snooze ang mga alarma
+64|Ituloy ang mga alarma
+65|I-refresh ngayon
+66|Simulan pagbukas ng PC
+67|Lumabas
+69|May mga pagbabagong hindi pa nase-save: pindutin ang \"I-save at ikonekta\".
+70|Nakakonekta · {0} {1} ang nakalipas ({2})
+71|Wala pang data
+72|Koneksyon
+73|Wala
+78|Demo (pansubok na mga halaga)
+79|Ang cloud service o server na pinagbabasahan ng data.
+80|Pagitan ng pagkuha
+81|Gaano kadalas hihingi ng bagong data.
+82|Paghihintay pagkatapos ng bagong halaga
+83|Maghintay bago humingi ng susunod na halaga (gaya ng sa GlucoDataHandler).
+84|LibreLinkUp account
+85|Email
+86|Password
+87|I-click ang mata para makita ang tina-type mo.
+88|Server
+90|Russia (libreview.ru)
+91|Awtomatikong tanggapin ang mga tuntunin
+92|Tinatanggap ang bagong tuntunin ng paggamit ng LibreLinkUp nang hindi binubuksan ang app.
+93|Pasyente
+94|Kung marami kang sinusundan, piliin kung sino ang ipapakita.
+95|Gumamit ng LibreLinkUp (follower) account. Kung sa iyo ang sensor, mag-imbita ng LibreLinkUp account mula sa Libre app (Share / Connected apps).
+96|Dexcom Share account
+97|Username
+98|Kung numero ng telepono ito, isama ang country code.
+99|Labas ng US
+100|US
+101|Japan
+102|Ang Dexcom account ng pasyente na naka-on ang Share at may kahit isang follower. Hindi ito gumagana sa follower account.
+103|Medtrum EasyFollow account
+104|Europe (medtrum.eu)
+106|Nightscout server
+107|Hal.: https://mysite.herokuapp.com o http://192.168.1.50:17580 (Juggluco / xDrip+).
+108|API secret
+109|Access token
+110|Opsyonal.
+111|Basahin ang IOB at COB
+112|Tanggapin ang mga di-wastong sertipiko
+113|Kailangan para sa ilang lokal na server.
+114|Gumagawa ng pansubok na mga halaga para maayos ang overlay at masubukan ang mga alarma nang hindi nagkokonekta ng account.
+115|I-save at ikonekta
+116|Ang mga pinagkukunang pang-Android lang (Juggluco, xDrip+, AAPS o pagbasa ng notification) ay wala sa PC: gamitin ang cloud ng gumawa, ang Nightscout,
+117|o ang web server ng Juggluco / xDrip+ sa parehong Wi-Fi network.
+118|Awtomatiko (ang una)
+119|Naka-save na pasyente
+120|Hanapin
+121|Mga yunit, target na saklaw at mga kulay (window, overlay at icon sa tray).
+122|Mga halaga
+123|Yunit
+124|Format ng oras
+125|Para sa buong app, sa overlay at sa orasan.
+126|24 na oras (14:30)
+127|12 oras (2:30 p.m.)
+128|Ipakita rin ang ibang yunit
+129|Sa dashboard.
+130|Delta sa loob ng 5 minuto
+131|Kapag naka-off, ang delta bawat minuto ang ipinapakita.
+132|Relatibong oras
+133|\"3 min\" sa halip na oras ng pagbasa.
+134|Lumang halaga pagkalipas ng
+135|Pagkalipas ng oras na ito, kulay-abo at may guhit ang halaga.
+136|Target na saklaw
+137|Pinakamababa
+138|Pinakamataas
+139|Ginagamit ang kulay ng alarma kapag ang glucose ay kapantay o mas mababa sa threshold ng alarmang \"Mababa\", o kapantay o mas mataas sa threshold ng \"Mataas\".
+140|Mga kulay
+141|Labas sa saklaw
+142|Alarma
+143|Lumang halaga
+154|Ang lumulutang na indicator na nasa ibabaw ng lahat, parang FPS counter.
+155|Pagkakita at itsura
+156|Ipakita ang overlay
+157|Shortcut: Ctrl+Alt+G.
+158|Mabilis na panel na may live na preview; maaaring i-drag ang overlay.
+159|Buksan ang mabilisang pag-aayos
+160|Ayos
+161|Pahalang (isang linya, istilong FPS)
+162|Patayo (ilang linya)
+163|Transparency ng buong overlay.
+164|0 % = mga numero lang, walang kahon.
+165|Bilugang sulok
+167|Kulay ng background
+168|Kulay ng teksto
+169|Kulayan ang halaga ayon sa saklaw
+170|Berde, dilaw o pula depende sa iyong mga limitasyon.
+171|Madilim na balangkas
+172|Mas madaling basahin sa ibabaw ng mga laro at video.
+173|Mga font
+174|Mga numero (halaga ng glucose)
+175|Makapal na numero
+176|Mga titik at data (delta, oras, IOB...)
+177|Makapal na titik
+178|Orasan
+179|Makapal na orasan
+180|Ano ang ipapakita
+181|Arrow ng trend
+182|Delta
+183|Oras mula sa huling halaga
+184|Ibang yunit
+185|Kung ibinibigay ng pinagkukunan.
+186|Maliit na tsart
+187|Mga oras sa maliit na tsart
+188|Ipakita ang orasan
+189|Shortcut: Ctrl+Alt+R.
+190|Format na 24 na oras
+191|Ipakita ang segundo
+192|Orasan bago ang halaga
+193|Pag-uugali
+194|Kumislap kapag may alarma
+195|I-lock ang posisyon
+196|Shortcut: Ctrl+Alt+L.
+197|Lusutan ng click
+198|Lumulusot ang mouse sa overlay. Shortcut: Ctrl+Alt+T.
+199|Posisyon
+200|Ibalik sa kaliwang itaas na sulok
+201|I-drag ang overlay gamit ang mouse. Sa ibabaw ng overlay: wheel = opacity, Shift+wheel = background, Ctrl+wheel = laki, right click = menu.
+202|Lumalabas ito sa ibabaw ng mga laro sa \"borderless window\" mode; sa exclusive full screen, hindi pinapayagan ng Windows na gumuhit sa ibabaw.
+203|Takpan
+204|Ikasya
+205|Banatin
+206|Igitna
+207|Ulit-ulitin
+208|Mga larawan (*.jpg;*.jpeg;*.png;*.bmp;*.gif)|*.jpg;*.jpeg;*.png;*.bmp;*.gif|Lahat|*.*
+209|Mga tema, kulay, font, background at animasyon ng app.
+210|Tema
+211|Pumili ng tema, pagkatapos ay baguhin ang gusto mo.
+212|Kulay ng accent
+213|Mga button, switch at pagpili.
+214|Background
+215|Sidebar
+216|Mga card
+217|Mga gilid
+218|Mga field at button
+219|Teksto
+220|Pangalawang teksto
+221|Opacity ng card
+222|Ibaba ito para makita ang background image sa likod ng mga card (glass effect).
+223|Font ng app
+224|Font
+225|Para sa buong app (ang mga numero ng overlay ay pinipili sa Overlay).
+226|Laki ng teksto
+227|Bitawan ang kontrol para ilapat.
+228|Background ng app
+229|Walang larawan
+230|Alisin
+231|Pagkasya ng larawan
+232|Padilimin ang larawan
+233|Para manatiling nababasa ang teksto sa ibabaw.
+234|Background ng overlay
+235|Larawan sa loob ng overlay
+236|Ang transparency nito ay sumusunod sa \"Opacity ng background\" ng overlay.
+237|Mga animasyon
+238|Mga transisyon sa pagitan ng mga seksyon, switch, button at tsart.
+239|Bilis
+240|Mabagal
+241|Normal
+242|Mabilis
+243|I-animate ang halaga ng glucose
+244|Umaakyat o bumababa ang numero patungo sa bagong halaga.
+245|Subukan
+246|Tingnan ang animasyon
+247|I-reset
+248|Mga babala na may tunog, pop-up window at pagkislap ng overlay.
+249|Naka-on ang mga alarma
+250|Tahimik na oras
+251|Walang alarma sa mga oras na ito.
+252|Mula
+253|Hanggang
+254|Laging tumutunog ang alarmang \"Napakababa\"
+255|Hindi pinapansin ang tahimik na oras at snooze.
+256|Naka-on
+257|Kapag ang glucose ay kapantay o mas mababa sa
+258|Kapag ang glucose ay kapantay o mas mataas sa
+259|Walang bagong data nang
+260|Bumaba nang hindi bababa sa (sa 5 min)
+261|Kung ang glucose ay mas mababa o kapantay lang ng
+262|Tumaas nang hindi bababa sa (sa 5 min)
+263|Kung ang glucose ay mas mataas o kapantay lang ng
+264|Ulitin tuwing
+265|Habang tumatagal ang kondisyon.
+266|Tunog
+267|Tagal ng tunog
+268|Pop-up window
+269|Subukan ang alarma
+270|Default na tono
+271|Audio (*.wav;*.mp3;*.wma)|*.wav;*.mp3;*.wma|Lahat|*.*
+272|Default
+273|Pagsisimula, system tray, shortcut at data.
+274|Wika
+275|Awtomatiko: wika ng Windows ({0})
+276|Wika ng app
+277|Magre-restart ang GlucoPC para ilapat ang pagbabago.
+278|Pagsisimula
+279|Overlay lang ang buksan sa pagsisimula
+280|Kapag ikaw mismo ang nagbukas, nang walang pangunahing window (sa pagbukas ng PC, laging naka-minimize ito).
+281|Lugar ng notification
+282|Ipinapakita ng icon ang halaga ng glucose
+283|I-click ang icon: mabilisang pag-aayos. Right click: mabilis na menu.
+284|Mga global na keyboard shortcut
+285|I-on ang mga shortcut
+286|Ctrl+Alt+G ipakita o itago ang overlay  ·  Ctrl+Alt+T lusutan ng click  ·  Ctrl+Alt+L i-lock ang posisyon  ·  Ctrl+Alt+R orasan
+287|Data
+288|Backup ng mga setting
+289|Naka-encrypt ang mga password gamit ang iyong Windows user at hindi gagana sa ibang PC.
+290|Kasaysayan ng glucose
+291|Ang huling 8 araw ay itinatago sa PC na ito.
+292|Burahin ang kasaysayan
+293|Tungkol dito
+294|walang laman na file
+295|I-drag ang overlay (dilaw na gilid) kahit saan mo gusto.
+296|Mga sulok
+297|Segundo
+298|Arrow
+299|Oras
+300|Patayo
+301|Balangkas
+302|I-lock ang posisyon kapag tapos na
+303|Lusutan ng click kapag tapos na (lumulusot ang mouse)
+304|Tapos na
+305|Unang posisyon
+306|Iba pang opsyon...
+307|Walang data
+308|Napakababa
+309|Mababa
+310|Mataas
+311|Napakataas
+312|Mabilis na tumataas
+313|Mabilis na bumababa
+314|Offline:
+315|Masyadong maraming request (HTTP 429). Maghintay ng ilang minuto o lakihan ang pagitan.
+316|Tinanggihan ang access (HTTP 401).
+317|HTTP error
+318|LibreLinkUp: nag-expire ang session, kumokonekta ulit...
+319| (di-wastong sagot)
+320|Mali ang email o password ng LibreLinkUp.
+321|Error sa LibreLinkUp
+322|LibreLinkUp: sagot na walang data.
+323|LibreLinkUp: kailangan mong tanggapin ang bagong tuntunin ng paggamit (sa LibreLinkUp app o sa pag-on ng 'Awtomatikong tanggapin ang mga tuntunin').
+324|LibreLinkUp: may kailangang gawin sa LibreLinkUp app (
+325|LibreLinkUp: may karagdagang kailangang gawin sa LibreLinkUp app.
+326|Hindi nagbalik ng token ang LibreLinkUp.
+327|LibreLinkUp: masyadong maraming redirect ng rehiyon.
+328|Wala pang sinusundan ang iyong LibreLinkUp account: tanggapin ang imbitasyon sa LibreLinkUp app.
+329|Ilagay ang iyong LibreLinkUp email at password sa Mga Setting.
+330|Walang kasalukuyang halaga ang LibreLinkUp (aktibo ba ang sensor at nakakonekta ang Libre app?).
+331|Hindi makakonekta sa LibreLinkUp.
+332|Mali ang username o password ng Dexcom.
+333|Mali ang username o password ng Dexcom (gamitin ang account ng pasyente na naka-on ang Share, hindi ang sa follower).
+334|Ilagay ang iyong Dexcom username at password sa Mga Setting.
+335|Walang ibinalik na bagong halaga ang Dexcom.
+336|Dexcom: mga di-wastong halaga.
+337|Hindi makakonekta sa Dexcom.
+338|Medtrum: walang pasyente sa account na ito.
+339|Ilagay ang iyong Medtrum EasyFollow username at password sa Mga Setting.
+340|Hindi makakonekta sa Medtrum.
+341|Medtrum: walang pasyente.
+342|Medtrum: walang data ng sensor.
+343|Medtrum: nag-iinit pa ang bagong sensor.
+344|Medtrum: kailangang i-calibrate ang sensor.
+345|Medtrum: walang wastong halaga.
+346|Medtrum: hindi nakita ang pasyente.
+347|Ilagay ang URL ng Nightscout sa Mga Setting.
+348|Nightscout: walang halaga ng glucose.
+349|Nightscout: di-wastong sagot.
+350|Nightscout: tinanggihan ang access (suriin ang API secret o token).
+351|Demo
+352|Ipakita o itago ang password
+353|Madilim
+354|Hatinggabi
+355|Graphite
+356|Karagatan
+357|Kagubatan
+358|Lila
+359|Rosas
+360|Maliwanag
+361|Buhangin
+362|Mataas na contrast
+363|Pasadya
+364|Tumatakbo pa ang GlucoPC
+365|Nasa tabi ito ng orasan ng Windows. I-right click ang icon para lumabas.
+366|Naka-snooze ang mga alarma nang {0} min.
+367|GlucoPC: walang data
+368|Alarma: {0}
+369|Kung saan kinukuha ng GlucoPC ang iyong mga halaga ng glucose.
+370|Hindi mabuksan ang larawan:
+371|Background image
+372|JPG, PNG, BMP o GIF. Kinokopya ito sa folder ng GlucoPC.
+373|Orihinal na itsura
+374|Madilim na tema, font na Segoe UI, walang background image.
+375|Nagsisimula ang GlucoPC kasabay ng Windows at ipinapakita ang overlay.
+376|Folder ng data at log
+377|Buksan ang folder
+378|Burahin ang lahat ng kasaysayan ng glucose na nakatago sa PC na ito?
+379|GlucoPC {0} — bersyon para sa Windows na hango sa GlucoDataHandler (pachi81).
+380|Hindi ito medical device: huwag magpasya ng gamutan batay lang sa data na ito.
+381|Mga setting ng GlucoPC
+382|Na-import ang mga setting. Magre-restart ang GlucoPC.
+383|Di-wastong file:
+384|Hindi masimulan ang GlucoPC:
+385|Pintig
+386|Dobleng tibok (puso)
+387|Yanig
+388|Talbog
+389|Ugoy
+390|Kislap
+391|Liwanag
+392|Pumipintig na kulay
+393|Mga animasyon ayon sa antas ng glucose
+394|Gumagalaw ang overlay kapag lumampas ang glucose sa mga antas na pinili mo. Maaari mong pagsamahin ang dalawang animasyon.
+395|I-animate kapag mababa ang glucose
+396|Mababang antas: kapantay o mas mababa sa
+397|Animasyon 1
+398|Animasyon 2 (pinagsama)
+399|Kulay ng animasyon
+400|Para sa Liwanag at Pumipintig na kulay.
+401|Subukan ang animasyon ng mababang glucose
+402|I-animate kapag mataas ang glucose
+403|Mataas na antas: kapantay o mas mataas sa
+404|Subukan ang animasyon ng mataas na glucose
+405|Tindi
+406|Notification mode (walang tunog)
+407|Biswal lang ang mga alarma: kumikislap ang overlay at gumagalaw ang numero. Walang tunog o popup.
+408|Ano ang gumagalaw
+409|Ang numero lang ng glucose
+410|Ang buong overlay
+411|Pangkalahatang setting: ginagawang animasyon lang ang LAHAT ng alarma (kumikislap ang overlay at gumagalaw ang numero). Walang tunog o popup.
+412|Naka-on ang pangkalahatang notification mode: biswal lang ang lahat ng alarma, walang tunog. Hindi pinapansin ang uri ng babala ng bawat alarma hanggang i-off mo ito.
+413|Tunog at animasyon
+414|Tunog lang
+415|Animasyon lang (walang tunog)
+416|Uri ng babala
+417|Ngayon: animasyon lang (pangkalahatang notification mode).
+418|Neon Mecha
+419|Sirena (pula at asul)
+420|Guhit ng panganib
+421|Scanner
+422|Pulang tibok ng puso
+423|Lindol
+424|Bahaghari
+425|Neon na gilid
+426|Interference
+427|Kumikislap
+428|Animasyon ng alarma
+429|Kung paano gumagalaw ang overlay habang tumutunog o ipinapakita ang alarma.
+430|Subukan ang animasyon ng alarma
+431|Istilo ng frame
+432|Bilugan
+433|Mecha (putol na sulok at neon)
+434|BABALA: MABABANG GLUCOSE
+435|BABALA: MATAAS NA GLUCOSE
+436|Mga tao
+437|Tao
+438|Pangalan
+439|Naka-off
+440|Sundan ang glucose ng ilang tao nang sabay-sabay (pamilya, anak, kapareha...).
+441|Ilang tao
+442|Sundan ang ilang tao
+443|Naka-off: ang tao lang sa "Pinagkukunan ng data" ang ipinapakita ng GlucoPC.
+444|I-on ito para magdagdag ng kahit ilang tao. Bawat isa ay may sariling account o server, kasaysayan at mga alarma.
+445|Pangalan ng pangunahing tao
+446|Ang nasa "Pinagkukunan ng data". Opsyonal.
+447|Ipakita ang lahat sa overlay
+448|Isang linya bawat tao sa ilalim ng pangunahing halaga.
+449|Tao {0}
+450|Mga alarma para sa taong ito
+451|Ginagamit ang parehong antas at babala ng pahina ng Mga alarma.
+452|Gamitin ang account ng pangunahing tao
+453|Alisin ang tao
+454|Alisin si {0}? Mabubura ang kanyang mga setting at kasaysayan sa PC na ito.
+455|Nakakatulong ang "Gamitin ang account ng pangunahing tao" kung marami kang sinusundan gamit ang iisang account: pagkatapos ay pindutin ang "Hanapin" at piliin ang pasyente.
+456|Magdagdag ng tao
+457|Maaari kang magdagdag ng kahit ilang tao. Naka-encrypt ang mga password gamit ang iyong Windows user.
+458|Ipadala sa telepono (PhoneBox)
+459|Ipadala ang glucose at mga alarma sa PhoneBox
+460|Ipinapakita ang iyong glucose sa Android phone na nakakonekta sa PC. Kailangang tumatakbo ang PhoneBox sa PC na ito; kung hindi, walang mangyayari.
+461|Glucose
+462|Para lang sa mga pinagkakatiwalaang lokal na server: pinapatay ang security check ng koneksyon.
+463|Babala: sa http:// na address o kapag naka-on ang 'Tanggapin ang mga di-wastong sertipiko', makikita ng iba sa iyong network ang iyong API secret at token. Gamitin ang https:// hangga't maaari.
+464|I-install ang GlucoPC sa PC na ito?\n\nKokopyahin ito sa iyong folder ng mga programa, na may mga shortcut sa Start menu at sa desktop, at magsisimula kasabay ng Windows. Hindi kailangan ng administrator rights.\n\nMagagawa mo rin ito mamaya mula sa mga setting ng GlucoPC.
+465|I-install sa PC na ito
+466|Kinokopya ang GlucoPC sa iyong folder ng mga programa, gumagawa ng mga shortcut at idinadagdag ito sa mga naka-install na app ng Windows.
+467|I-install
+468|Naka-install ang GlucoPC sa PC na ito. Para i-uninstall: Windows Settings > Apps > Installed apps > GlucoPC.
+469|Hindi ma-install: 
+470|I-uninstall ang GlucoPC?\n\nItinatago ang iyong mga setting at kasaysayan sa {0}.
+471|Na-uninstall na ang GlucoPC.
+472|Buksan ang GlucoPC
+473|Mag-import...
+474|Mag-export...
+475|Pumili...
+476|matatag
+477|mataas
+478|2.5 o mas luma
+479|May bagong bersyon ng GlucoPC.\n\nNaka-install: {0}\nBago: {1}\n\nI-update ngayon? Magsasara at muling magbubukas ang GlucoPC. Itinatago ang iyong mga setting at kasaysayan.
+480|Bukas pa ang GlucoPC at hindi ito maisara.\n\nIsara ito (i-right click ang icon nito sa tabi ng orasan > Lumabas), pagkatapos ay buksan ulit ang file na ito para mag-update.
+481|I-export sa CSV...
+482|Ini-export ang mga pagbasa sa napiling saklaw.
+483|Pangunahing tao
+484|Walang pagbasang mae-export.
+485|Na-export ang {0} pagbasa sa:\n{1}
+486|Hindi ma-export: 
+487|Petsa at oras
+488|Itago ang kasaysayan nang
+489|Binubura sa PC na ito ang mas lumang pagbasa. Hindi bababa sa 8 araw.
+490|Araw
+491|Buwan
+492|Taon
+493|Walang limitasyon
+494|Mabubura ang {0} pagbasa mula bago ang {1}.\n\nMagpatuloy?
+495|Iba pa
+496|14 araw
+497|30 araw
+498|90 araw
+499|6 buwan
+500|1 taon
+501|Lahat
+502|Karaniwan bawat oras ng araw
+503|{0} pagbasa
