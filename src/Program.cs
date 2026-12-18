@@ -10,6 +10,8 @@ namespace GlucoPC
     static class Program
     {
         public static bool Restart;
+        /// <summary>Arguments for the restarted copy, e.g. "/pagina:6" to reopen the window on that page.</summary>
+        public static string RestartArgs = "";
         /// <summary>Program to start after exiting (the installed copy after "Install"); overrides Restart.</summary>
         public static string RestartPath;
         public static EventWaitHandle ShowSignal;
@@ -76,7 +78,7 @@ namespace GlucoPC
             }
             // only now, with the single-instance lock closed, can another copy start normally
             if (RestartPath != null) Process.Start(RestartPath);
-            else if (Restart) Process.Start(Application.ExecutablePath);
+            else if (Restart) Process.Start(Application.ExecutablePath, RestartArgs);
         }
 
         /// <summary>First run of a copy that is not installed: offer to install it (asked only once).

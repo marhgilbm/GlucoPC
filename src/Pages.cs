@@ -715,6 +715,7 @@ namespace GlucoPC
                 S.UiLanguage = v;
                 S.Save();
                 Program.Restart = true;
+                Program.RestartArgs = "/pagina:6"; // reopen the window on General, even if it normally starts as overlay only
                 m.BeginInvoke(new Action(m.ExitApp));
             }));
             var s = p.Section(I18n.T("Inicio"));
@@ -815,6 +816,7 @@ namespace GlucoPC
                         File.Copy(dlg.FileName, AppSettings.FilePath, true);
                         MessageBox.Show(m, I18n.T("Configuración importada. GlucoPC se reiniciará."), "GlucoPC");
                         Program.Restart = true;
+                        Program.RestartArgs = "/pagina:6"; // reopen the window on General, even if it normally starts as overlay only
                         m.ExitApp();
                     }
                     catch (Exception ex) { MessageBox.Show(m, I18n.T("Archivo no válido: ") + ex.Message, "GlucoPC"); }
