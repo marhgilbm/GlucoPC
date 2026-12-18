@@ -155,7 +155,7 @@ Free code signing provided by [SignPath.io](https://about.signpath.io), certific
 
 **What is signed:** only `GlucoPC.exe` files that GitHub Actions builds from this repository's source code. Signed files show *SignPath Foundation* as the publisher. A file signed this way is published on this repository's [Releases page](../../releases).
 
-**Team roles**
+### Team roles
 
 - Committers and reviewers: [marhgilbm](https://github.com/marhgilbm)
 - Approvers (each release is approved by hand before it is signed): [marhgilbm](https://github.com/marhgilbm)
@@ -164,7 +164,7 @@ Changes from other people, including the [original GlucoPC project](https://gith
 
 All team members use multi-factor authentication for GitHub and SignPath.
 
-**Privacy policy**
+### Privacy policy
 
 This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. GlucoPC only contacts:
 
