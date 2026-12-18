@@ -604,7 +604,20 @@ namespace GlucoPC
             var seg = new Segmented(new[] { "3 h", "6 h", "12 h", "24 h", I18n.T("3 días"), I18n.T("7 días") }, ri < 0 ? 1 : ri);
             seg.Changed += i => { S.ChartHours = RangeHours[i]; S.Save(); RevealChart(); };
             chartCard.Controls.Add(seg);
-            chartCard.Resize += delegate { seg.Location = new Point(chartCard.Width - seg.Width - Theme.S(18), Theme.S(14)); };
+            // CSV export at the right of the range switch: full label when it fits beside the title, "CSV" when the window is narrow
+            var tip = I18n.T("Exportar a CSV...") + "\n" + I18n.T("Todo el historial guardado (últimos 8 días).");
+            var tips = new ToolTip();
+            var exp = new[] { I18n.T("Exportar a CSV..."), "CSV" }.Select(t => new FlatBtn(t, false, delegate { ExportCsv(); })).ToArray();
+            foreach (var b in exp) { tips.SetToolTip(b, tip); b.Visible = false; chartCard.Controls.Add(b); }
+            int titleRight = Theme.S(22) + TextRenderer.MeasureText(I18n.T("Historial"), Theme.Section).Width + Theme.S(12);
+            chartCard.Resize += delegate
+            {
+                int right = chartCard.Width - Theme.S(18);
+                var pick = exp.FirstOrDefault(b => right - b.Width - Theme.S(8) - seg.Width >= titleRight) ?? exp[exp.Length - 1];
+                foreach (var b in exp) b.Visible = b == pick;
+                pick.Location = new Point(right - pick.Width, Theme.S(14) + (seg.Height - pick.Height) / 2);
+                seg.Location = new Point(pick.Left - Theme.S(8) - seg.Width, Theme.S(14));
+            };
             chartCard.Paint += PaintChartCard;
             p.Controls.Add(chartCard);
 
@@ -615,12 +628,6 @@ namespace GlucoPC
             statsCard.Resize += delegate { seg2.Location = new Point(statsCard.Width - seg2.Width - Theme.S(18), Theme.S(14)); };
             statsCard.Paint += PaintStats;
             p.Controls.Add(statsCard);
-
-            var export = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Color.Transparent, Margin = new Padding(0, Theme.S(6), 0, Theme.S(10)) };
-            export.Controls.Add(new FlatBtn(I18n.T("Exportar a CSV..."), false, "\uEDE1", delegate { ExportCsv(); }));
-            export.Controls.Add(new Label { Text = I18n.T("Todo el historial guardado (últimos 8 días)."), AutoSize = true, Font = Theme.Base, ForeColor = Theme.Dim,
-                BackColor = Color.Transparent, Margin = new Padding(Theme.S(12), Theme.S(9), 0, 0) });
-            p.Controls.Add(export);
             p.Fit();
             return p;
         }
