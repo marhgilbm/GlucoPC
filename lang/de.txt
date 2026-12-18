@@ -452,3 +452,24 @@
 478|2.5 oder älter
 479|Eine neue Version von GlucoPC ist verfügbar.\n\nInstalliert: {0}\nNeu: {1}\n\nJetzt aktualisieren? GlucoPC wird geschlossen und wieder geöffnet. Deine Einstellungen und dein Verlauf bleiben erhalten.
 480|GlucoPC ist noch geöffnet und konnte nicht geschlossen werden.\n\nSchließe es (Rechtsklick auf das Symbol neben der Uhr > Beenden) und öffne diese Datei dann erneut, um zu aktualisieren.
+481|Als CSV exportieren...
+482|Exportiert die Messwerte des ausgewählten Zeitraums.
+483|Hauptperson
+484|Keine Messwerte zum Exportieren.
+485|{0} Messwerte exportiert nach:\n{1}
+486|Export fehlgeschlagen: 
+487|Datum und Uhrzeit
+488|Verlauf behalten
+489|Ältere Messwerte werden von diesem PC gelöscht. Mindestens 8 Tage.
+490|Tage
+491|Monate
+492|Jahre
+493|Unbegrenzt
+494|{0} Messwerte vor dem {1} werden gelöscht.\n\nFortfahren?
+495|Mehr
+496|14 Tage
+497|30 Tage
+498|90 Tage
+499|6 Monate
+500|1 Jahr
+501|Alles

@@ -318,17 +318,25 @@ namespace GlucoPC
         public string Source = "";
     }
 
-    /// <summary>Local glucose history (last 8 days), persisted as CSV.</summary>
+    /// <summary>Local glucose history, persisted as CSV (time;mg/dL per line). How long it is kept follows the settings (Cutoff).</summary>
     class DataStore
     {
+        /// <summary>Oldest reading time to keep (unix ms) at a given "now"; 0 or less keeps everything. Set from the settings at start-up.</summary>
+        public static Func<long, long> Cutoff = now => now - 8L * 24 * 3600000;
+
         readonly object lck = new object();
         List<GlucoseValue> vals = new List<GlucoseValue>();
-        bool dirty;
+        // File sync: new readings at the end are appended to the file. An insert in the middle, a clear,
+        // or many readings pruned since the last full write make the next Save rewrite the whole file.
+        int appended;
+        bool rewrite;
+        int pruned;
         public volatile Reading Current;
         /// <summary>History file (one per person).</summary>
         public string FileName = "history.csv";
 
         public long LastTime { get { lock (lck) return vals.Count > 0 ? vals[vals.Count - 1].Time : 0; } }
+        public long FirstTime { get { lock (lck) return vals.Count > 0 ? vals[0].Time : 0; } }
 
         public void Add(IEnumerable<GlucoseValue> list)
         {
@@ -337,7 +345,6 @@ namespace GlucoPC
                 foreach (var v in list)
                     if (Gl.Valid(v.Mgdl) && v.Time > 0) Insert(v);
                 Prune();
-                dirty = true;
             }
         }
 
@@ -348,26 +355,53 @@ namespace GlucoPC
             if (idx > 0 && v.Time - vals[idx - 1].Time < 30000) return;
             if (idx < vals.Count && vals[idx].Time - v.Time < 30000) return;
             vals.Insert(idx, v);
+            if (idx == vals.Count - 1) appended++; else rewrite = true;
+        }
+
+        /// <summary>Index of the first reading at or after t (vals is sorted by time).</summary>
+        int LowerBound(long t)
+        {
+            int lo = 0, hi = vals.Count;
+            while (lo < hi) { int mid = (lo + hi) >> 1; if (vals[mid].Time < t) lo = mid + 1; else hi = mid; }
+            return lo;
         }
 
         void Prune()
         {
-            long lim = Gl.Now() - 8L * 24 * 3600000;
-            int n = 0;
-            while (n < vals.Count && vals[n].Time < lim) n++;
-            if (n > 0) vals.RemoveRange(0, n);
+            long lim = Cutoff(Gl.Now());
+            if (lim <= 0) return;
+            int n = LowerBound(lim);
+            if (n == 0) return;
+            vals.RemoveRange(0, n);
+            pruned += n;
+            // old lines left in the file are skipped on load; clean the file up once they add up
+            if (pruned > Math.Max(500, vals.Count / 10)) rewrite = true;
         }
+
+        /// <summary>Applies the current Cutoff now and rewrites the file (after the user shortens the history).</summary>
+        public void PruneNow()
+        {
+            lock (lck) { Prune(); rewrite = true; }
+            Save();
+        }
+
+        /// <summary>Number of stored readings older than t.</summary>
+        public int CountBefore(long t) { lock (lck) return LowerBound(t); }
 
         public void Clear()
         {
-            lock (lck) { vals.Clear(); dirty = true; }
+            lock (lck) { vals.Clear(); appended = 0; rewrite = true; }
             Current = null;
             Save();
         }
 
         public List<GlucoseValue> Range(long from, long to)
         {
-            lock (lck) return vals.Where(v => v.Time >= from && v.Time <= to).ToList();
+            lock (lck)
+            {
+                int i = LowerBound(from), j = to == long.MaxValue ? vals.Count : LowerBound(to + 1);
+                return vals.GetRange(i, Math.Max(0, j - i));
+            }
         }
 
         /// <summary>Delta like GDH: 5 minute delta, or delta per minute.</summary>
@@ -380,9 +414,9 @@ namespace GlucoPC
                 {
                     long target = time - 300000;
                     long bestDiff = long.MaxValue;
-                    foreach (var v in vals)
+                    for (int i = LowerBound(target - 150000); i < vals.Count && vals[i].Time < time - 60000; i++)
                     {
-                        if (v.Time >= time - 60000) continue;
+                        var v = vals[i];
                         long diff = Math.Abs(v.Time - target);
                         if (diff < bestDiff && diff <= 150000) { bestDiff = diff; best = v; }
                     }
@@ -420,7 +454,11 @@ namespace GlucoPC
                 Add(list.OrderBy(v => v.Time));
                 lock (lck)
                 {
-                    dirty = false;
+                    // what was read is on disk already; lines dropped (expired or duplicates) count towards a clean-up rewrite
+                    appended = 0;
+                    rewrite = false;
+                    pruned = Math.Max(0, list.Count - vals.Count);
+                    if (pruned > Math.Max(500, vals.Count / 10)) rewrite = true;
                     if (vals.Count > 0)
                     {
                         var last = vals[vals.Count - 1];
@@ -438,23 +476,44 @@ namespace GlucoPC
             catch (Exception ex) { Log.E("Load history: " + ex.Message); }
         }
 
+        /// <summary>Writes new readings to the file: appends them when they are all newer than what is on disk, otherwise rewrites the file.</summary>
         public void Save()
         {
             try
             {
+                string f = Paths.Get(FileName);
                 string text;
+                bool full;
                 lock (lck)
                 {
-                    if (!dirty) return;
+                    full = rewrite || appended > vals.Count || !File.Exists(f);
+                    if (!full && appended == 0) return;
                     var sb = new StringBuilder();
-                    foreach (var v in vals) sb.Append(v.Time).Append(';').Append(v.Mgdl).Append('\n');
+                    for (int i = full ? 0 : vals.Count - appended; i < vals.Count; i++) sb.Append(vals[i].Time).Append(';').Append(vals[i].Mgdl).Append('\n');
                     text = sb.ToString();
-                    dirty = false;
+                    appended = 0;
+                    rewrite = false;
+                    if (full) pruned = 0;
                 }
-                string f = Paths.Get(FileName);
-                File.WriteAllText(f + ".tmp", text);
-                if (File.Exists(f)) File.Delete(f);
-                File.Move(f + ".tmp", f);
+                try
+                {
+                    if (full)
+                    {
+                        File.WriteAllText(f + ".tmp", text);
+                        if (File.Exists(f)) File.Delete(f);
+                        File.Move(f + ".tmp", f);
+                    }
+                    else
+                        using (var fs = new FileStream(f, FileMode.Open, FileAccess.ReadWrite))
+                        {
+                            // after a crash the last line may be cut short: start on a new line then
+                            if (fs.Length > 0) { fs.Seek(-1, SeekOrigin.End); if (fs.ReadByte() != '\n') text = "\n" + text; }
+                            fs.Seek(0, SeekOrigin.End);
+                            var b = Encoding.ASCII.GetBytes(text);
+                            fs.Write(b, 0, b.Length);
+                        }
+                }
+                catch { lock (lck) rewrite = true; throw; } // the file may be incomplete: write it whole next time
             }
             catch (Exception ex) { Log.E("Save history: " + ex.Message); }
         }

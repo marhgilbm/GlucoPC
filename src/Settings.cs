@@ -188,7 +188,11 @@ namespace GlucoPC
         public int ColorOut { get; set; }
         public int ColorAlarm { get; set; }
         public int ColorObsolete { get; set; }
+        /// <summary>History chart range in hours; -1 = everything stored.</summary>
         public int ChartHours { get; set; }
+        /// <summary>How long the glucose history is kept: HistoryKeep days, months or years (HistoryUnit "d", "m", "y"), or "all" = unlimited.</summary>
+        public int HistoryKeep { get; set; }
+        public string HistoryUnit { get; set; }
 
         // ---- PhoneBox (phone desk panel) ----
         public bool PhoneBoxEnabled { get; set; }
@@ -310,7 +314,7 @@ namespace GlucoPC
             TargetMin = 70; TargetMax = 180; ObsoleteMin = 10;
             ColorOk = unchecked((int)0xFF2ECC71); ColorOut = unchecked((int)0xFFF1C40F);
             ColorAlarm = unchecked((int)0xFFFF4D4D); ColorObsolete = unchecked((int)0xFF9E9E9E);
-            ChartHours = 4;
+            ChartHours = 6; HistoryKeep = 8; HistoryUnit = "d";
             PhoneBoxEnabled = false;
 
             OvEnabled = true; OvX = 20; OvY = 20; OvVertical = false; OvScale = 100; OvOpacity = 100; OvBgOpacity = 35;
@@ -352,7 +356,9 @@ namespace GlucoPC
             if (string.IsNullOrEmpty(OvFontClock)) OvFontClock = OvFont;
             if (string.IsNullOrEmpty(LibreVersion)) LibreVersion = "4.17.0";
             if (OvChartHours < 1) OvChartHours = 2;
-            if (ChartHours < 1) ChartHours = 4;
+            if (ChartHours < 1 && ChartHours != -1) ChartHours = 6;
+            if (HistoryUnit != "d" && HistoryUnit != "m" && HistoryUnit != "y" && HistoryUnit != "all") { HistoryUnit = "d"; HistoryKeep = 8; }
+            HistoryKeep = Math.Max(HistoryUnit == "d" ? 8 : 1, Math.Min(999, HistoryKeep));
             if (UiBg == 0 && UiText == 0) Theme.LoadPreset(this, 0);
             if (UiFontScale < 80) UiFontScale = 100;
             if (UiAnimSpeed < 25) UiAnimSpeed = 100;
@@ -428,6 +434,21 @@ namespace GlucoPC
         /// <summary>Settings copy of another person: Save() stores into the main settings instead of the file.</summary>
         [System.Web.Script.Serialization.ScriptIgnore]
         public Action SaveHook { get; set; }
+
+        /// <summary>Oldest reading time to keep (unix ms) at "now", by calendar days, months or years; 0 = keep everything.</summary>
+        public long HistoryCutoff(long now)
+        {
+            if (HistoryUnit == "all") return 0;
+            var t = Gl.Local(now);
+            return Gl.FromDate(HistoryUnit == "y" ? t.AddYears(-HistoryKeep) : HistoryUnit == "m" ? t.AddMonths(-HistoryKeep) : t.AddDays(-HistoryKeep));
+        }
+
+        /// <summary>About how many hours of history are kept (to choose the chart ranges); MaxValue = unlimited.</summary>
+        public double HistoryHoursMax()
+        {
+            if (HistoryUnit == "all") return double.MaxValue;
+            return HistoryKeep * (HistoryUnit == "y" ? 8766.0 : HistoryUnit == "m" ? 730.5 : 24.0);
+        }
 
         readonly object saveLock = new object();
         public void Save()

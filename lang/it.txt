@@ -452,3 +452,24 @@
 478|2.5 o precedente
 479|È disponibile una nuova versione di GlucoPC.\n\nInstallata: {0}\nNuova: {1}\n\nAggiornare ora? GlucoPC si chiuderà e si riaprirà. Le impostazioni e la cronologia vengono mantenute.
 480|GlucoPC è ancora aperto e non è stato possibile chiuderlo.\n\nChiudilo (clic destro sulla sua icona vicino all'orologio > Esci), poi riapri questo file per aggiornare.
+481|Esporta in CSV...
+482|Esporta le letture del periodo selezionato.
+483|Persona principale
+484|Nessuna lettura da esportare.
+485|Esportate {0} letture in:\n{1}
+486|Impossibile esportare: 
+487|Data e ora
+488|Conserva la cronologia
+489|Le letture più vecchie vengono eliminate da questo PC. Minimo 8 giorni.
+490|Giorni
+491|Mesi
+492|Anni
+493|Illimitato
+494|Verranno eliminate {0} letture precedenti al {1}.\n\nContinuare?
+495|Altro
+496|14 giorni
+497|30 giorni
+498|90 giorni
+499|6 mesi
+500|1 anno
+501|Tutto

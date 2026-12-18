@@ -816,13 +816,15 @@ namespace GlucoPC
         public event Action<int> Changed;
         public Segmented(string[] items, int sel)
         {
-            this.items = items; this.sel = sel; pos = sel;
+            this.items = items; this.sel = sel; pos = sel; // sel -1 = none highlighted
             Font = Theme.Small;
             int w = 0;
             foreach (var s in items) w += TextRenderer.MeasureText(s, Font).Width + Theme.S(22);
             Size = new Size(w + Theme.S(8), Math.Max(Theme.S(32), Font.Height + Theme.S(16)));
             Cursor = Cursors.Hand;
         }
+        /// <summary>Selects item i without raising Changed; -1 = none highlighted.</summary>
+        public void SetSelected(int i) { sel = i; pos = i; Invalidate(); }
         int[] Edges()
         {
             var x = new int[items.Length + 1];
@@ -843,8 +845,9 @@ namespace GlucoPC
             float hx = x[i0] + (x[i1] - x[i0]) * f;
             float w0 = x[i0 + 1] - x[i0], w1 = x[i1 + 1] - x[i1];
             float hw = w0 + (w1 - w0) * f;
-            using (var p = Theme.Round(new RectangleF(hx, Theme.S(4), hw, Height - Theme.S(8)), Theme.S(6)))
-            using (var b = new SolidBrush(Theme.Accent)) g.FillPath(b, p);
+            if (pos >= 0)
+                using (var p = Theme.Round(new RectangleF(hx, Theme.S(4), hw, Height - Theme.S(8)), Theme.S(6)))
+                using (var b = new SolidBrush(Theme.Accent)) g.FillPath(b, p);
             for (int i = 0; i < items.Length; i++)
             {
                 var r = new Rectangle(x[i], Theme.S(4), x[i + 1] - x[i], Height - Theme.S(8));
@@ -859,8 +862,8 @@ namespace GlucoPC
             for (int i = 0; i < items.Length; i++)
                 if (e.X >= x[i] && e.X < x[i + 1] && i != sel)
                 {
+                    float start = sel < 0 ? i : pos, target = i;
                     sel = i;
-                    float start = pos, target = i;
                     Anim.Run(this, 220, p => { pos = start + (target - start) * (float)p; if (!IsDisposed) Invalidate(); }, null);
                     var h = Changed; if (h != null) h(i);
                 }

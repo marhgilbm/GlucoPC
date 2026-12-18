@@ -48,11 +48,53 @@ namespace GlucoPC
         // dashboard
         DBPanel hero, chartCard, statsCard;
         static readonly int[] RangeHours = { 3, 6, 12, 24, 72, 168 };
+        /// <summary>Longer History ranges (hours) for the "More" list; -1 = everything stored.</summary>
+        static readonly int[] LongRangeHours = { 336, 720, 2160, 4380, 8760, -1 };
+
+        static string RangeName(int h)
+        {
+            switch (h)
+            {
+                case 72: return I18n.T("3 días");
+                case 168: return I18n.T("7 días");
+                case 336: return I18n.T("14 días");
+                case 720: return I18n.T("30 días");
+                case 2160: return I18n.T("90 días");
+                case 4380: return I18n.T("6 meses");
+                case 8760: return I18n.T("1 año");
+                case -1: return I18n.T("Todo");
+                default: return h + " h";
+            }
+        }
+
+        /// <summary>Short range tag for file names, e.g. 6h, 14d, 6m, 1y, all.</summary>
+        static string RangeTag(int h)
+        {
+            return h == -1 ? "all" : h <= 24 ? h + "h" : h == 4380 ? "6m" : h == 8760 ? "1y" : (h / 24) + "d";
+        }
+
+        /// <summary>The longer ranges that fit in the history kept (plus "All" when there is any); none with the 8-day default.</summary>
+        int[] LongRanges()
+        {
+            double max = S.HistoryHoursMax() + 24;
+            var l = LongRangeHours.Where(h => h > 0 && h <= max).ToList();
+            if (l.Count > 0) l.Add(-1);
+            return l.ToArray();
+        }
+
+        /// <summary>Start of the History chart: the selected range back from now, or the oldest reading for "All".</summary>
+        long ChartFrom(long now)
+        {
+            if (S.ChartHours > 0) return now - S.ChartHours * 3600000L;
+            long first = Engine.Store.FirstTime;
+            return first > 0 ? Math.Min(first, now - 3 * 3600000L) : now - 168 * 3600000L;
+        }
         int statsHours = 24;
 
         public MainForm(AppSettings s, bool startHidden)
         {
             S = s;
+            DataStore.Cutoff = S.HistoryCutoff; // history kept as long as the settings say (all people)
             allowShow = !(startHidden || s.StartMinimized);
             Engine = new Engine(S);
             Alarms = new AlarmManager(S);
@@ -434,6 +476,32 @@ namespace GlucoPC
         public void TestOverlayAlarm(string style) { if (!S.OvEnabled) { S.OvEnabled = true; SettingsChanged(false); } overlay.TestAlarmStyle(string.IsNullOrEmpty(style) ? "flash" : style); }
 
         /// <summary>Called whenever a setting changed (live preview); always saved immediately.</summary>
+        /// <summary>Changes how long the glucose history is kept (all people). When stored readings would be deleted,
+        /// asks first; returns false if the user says no (nothing changes then).</summary>
+        public bool SetHistoryKeep(int amount, string unit)
+        {
+            if (amount == S.HistoryKeep && unit == S.HistoryUnit) return true;
+            int oldKeep = S.HistoryKeep;
+            string oldUnit = S.HistoryUnit;
+            S.HistoryKeep = amount;
+            S.HistoryUnit = unit;
+            long cut = S.HistoryCutoff(Gl.Now());
+            int lose = cut <= 0 ? 0 : Engine.Store.CountBefore(cut) + people.Sum(pr => pr.Engine.Store.CountBefore(cut));
+            if (lose > 0 && MessageBox.Show(this, I18n.T("Se borrarán {0} lecturas anteriores al {1}.\n\n¿Continuar?", lose, Gl.Local(cut).ToString("d")),
+                    "GlucoPC", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+            {
+                S.HistoryKeep = oldKeep;
+                S.HistoryUnit = oldUnit;
+                return false;
+            }
+            S.Save();
+            // the Dashboard's range list depends on this setting: build it again the next time it is shown
+            if (current != 0 && pages[0] != null) { pages[0].Dispose(); pages[0] = null; }
+            if (lose > 0) { Engine.Store.PruneNow(); foreach (var pr in people.ToArray()) pr.Engine.Store.PruneNow(); }
+            Log.I("Historial: se guarda " + (unit == "all" ? "sin límite" : amount + " " + unit) + (lose > 0 ? ", " + lose + " lecturas borradas" : ""));
+            return true;
+        }
+
         public void SettingsChanged(bool sourceChanged)
         {
             S.Save();
@@ -600,11 +668,68 @@ namespace GlucoPC
             }
 
             chartCard = new DBPanel { Height = Theme.S(400), BackColor = Color.Transparent, Margin = new Padding(0, 0, 0, Theme.S(20)) };
-            int ri = Array.IndexOf(RangeHours, S.ChartHours);
-            var seg = new Segmented(new[] { "3 h", "6 h", "12 h", "24 h", I18n.T("3 días"), I18n.T("7 días") }, ri < 0 ? 1 : ri);
-            seg.Changed += i => { S.ChartHours = RangeHours[i]; S.Save(); RevealChart(); };
+            // Range: buttons for 3 h ... 7 days, plus a "More" list with the longer ranges the kept history allows
+            var longs = LongRanges();
+            var allHours = RangeHours.Concat(longs).ToArray();
+            if (Array.IndexOf(allHours, S.ChartHours) < 0) S.ChartHours = 6; // e.g. the old 4 h default, or a range longer than the history now kept
+            var seg = new Segmented(RangeHours.Select(RangeName).ToArray(), Array.IndexOf(RangeHours, S.ChartHours));
             chartCard.Controls.Add(seg);
-            chartCard.Resize += delegate { seg.Location = new Point(chartCard.Width - seg.Width - Theme.S(18), Theme.S(14)); };
+            Func<string[], DarkCombo> combo = names =>
+            {
+                var c = new DarkCombo { Anchor = AnchorStyles.Top | AnchorStyles.Left, Visible = false };
+                c.Items.AddRange(names.Select(n => (object)new UiItem(n, n)).ToArray());
+                c.Width = names.Max(n => TextRenderer.MeasureText(n, c.Font).Width) + Theme.S(48);
+                chartCard.Controls.Add(c);
+                return c;
+            };
+            var more = longs.Length > 0 ? combo(new[] { I18n.T("Más") }.Concat(longs.Select(RangeName)).ToArray()) : null;
+            var all = combo(allHours.Select(RangeName).ToArray()); // replaces buttons and "More" when the window is narrow
+            bool syncing = false;
+            Action sync = () =>
+            {
+                syncing = true;
+                seg.SetSelected(Array.IndexOf(RangeHours, S.ChartHours));
+                if (more != null) more.SelectedIndex = Array.IndexOf(longs, S.ChartHours) + 1; // 0 = "More" when a button range is chosen
+                all.SelectedIndex = Array.IndexOf(allHours, S.ChartHours);
+                syncing = false;
+            };
+            Action<int> choose = h =>
+            {
+                if (syncing) return;
+                if (h != S.ChartHours) { S.ChartHours = h; S.Save(); RevealChart(); }
+                sync();
+            };
+            sync();
+            seg.Changed += i => choose(RangeHours[i]);
+            if (more != null) more.SelectedIndexChanged += delegate { if (more.SelectedIndex > 0) choose(longs[more.SelectedIndex - 1]); else choose(S.ChartHours); };
+            all.SelectedIndexChanged += delegate { if (all.SelectedIndex >= 0) choose(allHours[all.SelectedIndex]); };
+
+            // CSV export at the far right: full label when it fits beside the title, "CSV" when the window is narrow
+            var tip = I18n.T("Exportar a CSV...") + "\n" + I18n.T("Exporta las lecturas del periodo seleccionado.");
+            var tips = new ToolTip();
+            var exp = new[] { I18n.T("Exportar a CSV..."), "CSV" }.Select(t => new FlatBtn(t, false, delegate { ExportCsv(); })).ToArray();
+            foreach (var b in exp) { tips.SetToolTip(b, tip); b.Visible = false; chartCard.Controls.Add(b); }
+            int titleRight = Theme.S(22) + TextRenderer.MeasureText(I18n.T("Historial"), Theme.Section).Width + Theme.S(12);
+            chartCard.Resize += delegate
+            {
+                int right = chartCard.Width - Theme.S(18), gap = Theme.S(8), mid = Theme.S(14) + seg.Height / 2;
+                // widest layout that fits beside the title: [buttons][More][Export to CSV...], then with "CSV", then [range list][CSV]
+                int pickers = seg.Width + gap + (more != null ? more.Width + gap : 0);
+                bool narrow = right - pickers - exp[1].Width < titleRight;
+                var btn = !narrow && right - pickers - exp[0].Width >= titleRight ? exp[0] : exp[1];
+                foreach (var b in exp) b.Visible = b == btn;
+                seg.Visible = !narrow;
+                if (more != null) more.Visible = !narrow;
+                all.Visible = narrow;
+                btn.Location = new Point(right - btn.Width, mid - btn.Height / 2);
+                int x = btn.Left - gap;
+                if (narrow) all.Location = new Point(x - all.Width, mid - all.Height / 2);
+                else
+                {
+                    if (more != null) { more.Location = new Point(x - more.Width, mid - more.Height / 2); x = more.Left - gap; }
+                    seg.Location = new Point(x - seg.Width, Theme.S(14));
+                }
+            };
             chartCard.Paint += PaintChartCard;
             p.Controls.Add(chartCard);
 
@@ -617,6 +742,59 @@ namespace GlucoPC
             p.Controls.Add(statsCard);
             p.Fit();
             return p;
+        }
+
+        /// <summary>Saves the readings of the range selected on the History chart (all people) as a CSV file chosen by the user.
+        /// Uses the regional list separator and decimal mark so it opens directly in Excel.</summary>
+        void ExportCsv()
+        {
+            long now = Gl.Now(), from = S.ChartHours > 0 ? now - S.ChartHours * 3600000L : 0; // "All": everything stored
+            string range = RangeTag(S.ChartHours);
+            bool multi = S.MultiEnabled && people.Count > 0;
+            var sets = new List<KeyValuePair<string, List<GlucoseValue>>>();
+            sets.Add(new KeyValuePair<string, List<GlucoseValue>>(S.MainName != "" ? S.MainName : I18n.T("Persona principal"), Engine.Store.Range(from, now)));
+            if (multi) foreach (var pr in people.ToArray()) sets.Add(new KeyValuePair<string, List<GlucoseValue>>(pr.Name, pr.Engine.Store.Range(from, now)));
+            int n = sets.Sum(x => x.Value.Count);
+            if (n == 0) { MessageBox.Show(this, I18n.T("No hay lecturas para exportar."), "GlucoPC"); return; }
+
+            using (var dlg = new SaveFileDialog { Filter = I18n.T("Historial") + " (*.csv)|*.csv", FileName = "GlucoPC-" + DateTime.Now.ToString("yyyy-MM-dd") + "-" + range + ".csv" })
+            {
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                try
+                {
+                    System.IO.File.WriteAllText(dlg.FileName, BuildCsv(sets, multi, System.Globalization.CultureInfo.CurrentCulture), new System.Text.UTF8Encoding(true));
+                    Log.I("Historial exportado a CSV: " + n + " lecturas");
+                    MessageBox.Show(this, I18n.T("Se exportaron {0} lecturas a:\n{1}", n, dlg.FileName), "GlucoPC");
+                }
+                catch (Exception ex)
+                {
+                    Log.E("Export CSV: " + ex.Message);
+                    MessageBox.Show(this, I18n.T("No se pudo exportar: ") + ex.Message, "GlucoPC", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            }
+        }
+
+        /// <summary>CSV text: date and time (local), [person], mg/dL, mmol/L; one line per reading, oldest first per person.</summary>
+        internal static string BuildCsv(List<KeyValuePair<string, List<GlucoseValue>>> sets, bool withPerson, System.Globalization.CultureInfo ci)
+        {
+            string sep = ci.TextInfo.ListSeparator;
+            if (string.IsNullOrEmpty(sep) || sep == ci.NumberFormat.NumberDecimalSeparator) sep = sep == "," || string.IsNullOrEmpty(sep) ? ";" : ",";
+            Func<string, string> q = s => s.IndexOfAny((sep + "\"\r\n").ToCharArray()) >= 0 ? "\"" + s.Replace("\"", "\"\"") + "\"" : s;
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            var sb = new System.Text.StringBuilder();
+            sb.Append(q(I18n.T("Fecha y hora")));
+            if (withPerson) sb.Append(sep).Append(q(I18n.T("Persona")));
+            sb.Append(sep).Append("mg/dL").Append(sep).Append("mmol/L").Append("\r\n");
+            foreach (var set in sets)
+                foreach (var v in set.Value)
+                {
+                    sb.Append(DateTimeOffset.FromUnixTimeMilliseconds(v.Time).LocalDateTime.ToString("yyyy-MM-dd HH:mm:ss", inv));
+                    if (withPerson) sb.Append(sep).Append(q(set.Key));
+                    sb.Append(sep).Append(v.Mgdl.ToString(inv));
+                    sb.Append(sep).Append(q((v.Mgdl / Gl.Factor).ToString("0.0", ci)));
+                    sb.Append("\r\n");
+                }
+            return sb.ToString();
         }
 
         DBPanel peopleCard;
@@ -791,7 +969,7 @@ namespace GlucoPC
             CardBg(g, chartCard);
             Txt(g, I18n.T("Historial"), Theme.Section, Theme.Fg, Theme.S(22), Theme.S(18));
             long now = Gl.Now();
-            long from = now - S.ChartHours * 3600000L;
+            long from = ChartFrom(now);
             var vals = Engine.Store.Range(from, now);
             var rc = new RectangleF(Theme.S(16), Theme.S(62), chartCard.Width - Theme.S(36), chartCard.Height - Theme.S(76));
             if (chartReveal < 1) g.SetClip(new RectangleF(0, 0, rc.X + Theme.S(50) + (rc.Width - Theme.S(50)) * chartReveal, chartCard.Height));
