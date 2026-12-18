@@ -474,3 +474,4 @@
 500|1 ano
 501|Tudo
 502|Média por hora do dia
+503|{0} leituras

@@ -474,3 +474,4 @@
 500|1 jaar
 501|Alles
 502|Gemiddelde per uur van de dag
+503|{0} metingen

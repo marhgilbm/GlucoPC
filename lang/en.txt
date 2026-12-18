@@ -476,3 +476,4 @@
 500|1 year
 501|All
 502|Average by hour of day
+503|{0} readings

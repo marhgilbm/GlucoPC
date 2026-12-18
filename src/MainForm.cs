@@ -688,6 +688,8 @@ namespace GlucoPC
             statsCard = new DBPanel { Height = Theme.S(250), BackColor = Color.Transparent };
             AddRangePicker(statsCard, I18n.T("Estadísticas"), () => S.StatsHours, h => { S.StatsHours = h; S.Save(); RevealStats(); }, 24, new FlatBtn[0]);
             statsCard.Paint += PaintStats;
+            statsCard.MouseMove += (s, e) => { if (e.Location != statsHover) { statsHover = e.Location; statsCard.Invalidate(); } };
+            statsCard.MouseLeave += delegate { statsHover = new Point(-1, -1); statsCard.Invalidate(); };
             dashRow.Controls.Add(statsCard);
             p.Resize += delegate { LayoutDashboard(p); };
             p.Fit();
@@ -1094,30 +1096,44 @@ namespace GlucoPC
             string when = multiDay ? dt.ToString("ddd d MMM") + (avg && m.To - m.From > 8 * 24 * 3600000L ? "" : "  " + Gl.T(p.Time)) : Gl.T(p.Time);
             string range = avg ? Gl.Fmt(m.Lo[i].Mgdl, S.UseMmol) + " – " + Gl.Fmt(m.Hi[i].Mgdl, S.UseMmol) : null;
 
+            DrawTip(g, px, py, RectangleF.FromLTRB(m.Left, m.Top, m.Right, m.Bottom), vc, val, when, range);
+        }
+
+        /// <summary>Hover label next to the point (ax, ay), kept inside bounds: the first line in semibold and the given colour,
+        /// the others small and dim (null lines are skipped). Placed above-right; flips left or below near an edge.</summary>
+        static void DrawTip(Graphics g, float ax, float ay, RectangleF bounds, Color first, params string[] lines)
+        {
+            var ls = lines.Where(l => l != null).ToArray();
+            if (ls.Length == 0) return;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
             using (var fv = Theme.Semi(11f))
             {
                 float padX = Theme.S(10), padY = Theme.S(7), lineGap = Theme.S(2);
-                float w1 = TextW(val, fv), w2 = TextW(when, Theme.Small), w3 = range == null ? 0 : TextW(range, Theme.Small);
                 float h1 = fv.GetHeight(g), h2 = Theme.Small.GetHeight(g);
-                float bw = Math.Max(w1, Math.Max(w2, w3)) + 2 * padX, bh = h1 + h2 + (range == null ? 0 : h2 + lineGap) + lineGap + 2 * padY;
-                float bx = px + Theme.S(14), by = py - bh - Theme.S(10);
-                if (bx + bw > m.Right) bx = px - Theme.S(14) - bw;      // flip to the left near the right edge
-                if (by < m.Top) by = Math.Min(py + Theme.S(12), m.Bottom - bh); // below the point near the top
+                float bw = ls.Select((l, i) => TextW(l, i == 0 ? fv : Theme.Small)).Max() + 2 * padX;
+                float bh = h1 + (ls.Length - 1) * (h2 + lineGap) + 2 * padY;
+                float bx = ax + Theme.S(14), by = ay - bh - Theme.S(10);
+                if (bx + bw > bounds.Right) bx = ax - Theme.S(14) - bw;               // flip to the left near the right edge
+                if (bx < bounds.Left) bx = Math.Max(bounds.Left, Math.Min(ax - bw / 2, bounds.Right - bw));
+                if (by < bounds.Top) by = Math.Min(ay + Theme.S(12), bounds.Bottom - bh); // below the point near the top
                 using (var path = Theme.Round(new RectangleF(bx, by, bw, bh), Theme.S(8)))
                 {
                     using (var b = new SolidBrush(Color.FromArgb(235, Theme.Input))) g.FillPath(b, path);
                     using (var pen = new Pen(Theme.Border)) g.DrawPath(pen, path);
                 }
                 float ty = by + padY;
-                Txt(g, val, fv, vc, bx + padX, ty); ty += h1 + lineGap;
-                Txt(g, when, Theme.Small, Theme.Dim, bx + padX, ty); ty += h2 + lineGap;
-                if (range != null) Txt(g, range, Theme.Small, Theme.Dim, bx + padX, ty);
+                for (int i = 0; i < ls.Length; i++)
+                {
+                    Txt(g, ls[i], i == 0 ? fv : Theme.Small, i == 0 ? first : Theme.Dim, bx + padX, ty);
+                    ty += (i == 0 ? h1 : h2) + lineGap;
+                }
             }
         }
 
         Stats statsCache;
         string statsKey;
         double[] hourAvg = new double[24];
+        int[] hourCnt = new int[24];
 
         /// <summary>Statistics of the range chosen on the Statistics card (-1 = everything stored), plus the average of each hour
         /// of the day; recomputed at most once a minute or when a new reading, the range or the target changes, so long ranges
@@ -1134,6 +1150,7 @@ namespace GlucoPC
                 var cnt = new int[24];
                 foreach (var v in vals) { int hr = Gl.Local(v.Time).Hour; sum[hr] += v.Mgdl; cnt[hr]++; }
                 hourAvg = Enumerable.Range(0, 24).Select(i => cnt[i] > 0 ? sum[i] / cnt[i] : double.NaN).ToArray();
+                hourCnt = cnt;
                 statsKey = key;
             }
             return statsCache;
@@ -1219,6 +1236,7 @@ namespace GlucoPC
                 Txt(g, pc, Theme.Small, Theme.Fg, rl.Right - TextW(pc, Theme.Small), ry);
             }
 
+            statsDonut = rd; statsThick = thick; statsParts = parts; statsBars = RectangleF.Empty;
             if (!rb.IsEmpty) PaintHourBars(g, rb);
 
             // figures
@@ -1239,6 +1257,68 @@ namespace GlucoPC
                     Txt(g, rows[i][2], Theme.Small, Theme.Dim, rf.Right - uw, ry + Theme.S(7));
                     Txt(g, rows[i][1], fv, Theme.Fg, rf.Right - uw - Theme.S(6) - vw, ry + Theme.S(5));
                 }
+            if (statsReveal >= 1) PaintStatsHover(g, st);
+        }
+
+        RectangleF statsDonut, statsBars;
+        float statsThick;
+        Tuple<double, Color, string>[] statsParts;
+        Point statsHover = new Point(-1, -1);
+
+        /// <summary>Mouse over the Statistics charts. Ring: the slice under the mouse pops out, with its share, readings and
+        /// glucose range. Bars: the hour under the mouse is outlined, with its average and number of readings.</summary>
+        void PaintStatsHover(Graphics g, Stats st)
+        {
+            if (statsHover.X < 0) return;
+            var bounds = new RectangleF(Theme.S(6), Theme.S(6), statsCard.Width - Theme.S(12), statsCard.Height - Theme.S(12));
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            // ring: inside the band between the inner and outer edge, angle measured clockwise from the top
+            if (statsParts != null && statsDonut.Width > 0)
+            {
+                float cx = statsDonut.X + statsDonut.Width / 2, cy = statsDonut.Y + statsDonut.Height / 2, R = statsDonut.Width / 2;
+                float dx = statsHover.X - cx, dy = statsHover.Y - cy, dist = (float)Math.Sqrt(dx * dx + dy * dy);
+                if (dist >= R - statsThick - Theme.S(3) && dist <= R + Theme.S(3))
+                {
+                    double ang = (Math.Atan2(dy, dx) * 180 / Math.PI + 90 + 360) % 360, acc = 0;
+                    for (int i = 0; i < statsParts.Length; i++)
+                    {
+                        double sweep = statsParts[i].Item1 * 3.6;
+                        if (sweep > 0 && ang >= acc && ang < acc + sweep)
+                        {
+                            var ring = RectangleF.Inflate(statsDonut, -statsThick / 2, -statsThick / 2);
+                            using (var pen = new Pen(statsParts[i].Item2, statsThick + Theme.S(6))) g.DrawArc(pen, ring, (float)(acc - 90), (float)sweep);
+                            int n = (int)Math.Round(statsParts[i].Item1 * st.Count / 100);
+                            string lo = Gl.Fmt(54, S.UseMmol), tmin = Gl.Fmt(S.TargetMin, S.UseMmol), tmax = Gl.Fmt(S.TargetMax, S.UseMmol), hi = Gl.Fmt(250, S.UseMmol);
+                            string[] bands = { "< " + lo, lo + " – " + tmin, tmin + " – " + tmax, tmax + " – " + hi, "> " + hi };
+                            DrawTip(g, statsHover.X, statsHover.Y, bounds, statsParts[i].Item2,
+                                statsParts[i].Item3 + "  " + statsParts[i].Item1.ToString("0") + " %",
+                                I18n.T("{0} lecturas", n), bands[i] + " " + Gl.Unit(S.UseMmol));
+                            return;
+                        }
+                        acc += sweep;
+                    }
+                }
+            }
+
+            // bars: the hour column under the mouse
+            if (!statsBars.IsEmpty && statsHover.X >= statsBars.X && statsHover.X < statsBars.Right
+                && statsHover.Y >= statsBars.Y - Theme.S(10) && statsHover.Y <= statsBars.Bottom + Theme.S(18))
+            {
+                float bw = statsBars.Width / 24;
+                int h = Math.Max(0, Math.Min(23, (int)((statsHover.X - statsBars.X) / bw)));
+                if (double.IsNaN(hourAvg[h])) return;
+                int mg = (int)Math.Round(hourAvg[h]);
+                double min = 40, max = 250;
+                foreach (var v in hourAvg) if (!double.IsNaN(v)) max = Math.Max(max, v + 20);
+                float top = statsBars.Bottom - (float)((Math.Max(min, Math.Min(max, hourAvg[h])) - min) / (max - min)) * statsBars.Height;
+                using (var pen = new Pen(Theme.Fg, Theme.S(1.5f)))
+                    g.DrawRectangle(pen, statsBars.X + h * bw + bw * 0.1f, top - Theme.S(2), bw * 0.8f, statsBars.Bottom - top + Theme.S(2));
+                DrawTip(g, statsHover.X, top, bounds, Draw.ValueColor(S, mg),
+                    I18n.T("Media") + " " + Gl.Fmt(mg, S.UseMmol) + " " + Gl.Unit(S.UseMmol),
+                    h.ToString("00") + ":00 – " + ((h + 1) % 24).ToString("00") + ":00",
+                    I18n.T("{0} lecturas", hourCnt[h]));
+            }
         }
 
         /// <summary>Bar chart of the average glucose for each hour of the day over the statistics range, coloured like the
@@ -1249,6 +1329,7 @@ namespace GlucoPC
             string lo = Gl.Fmt(S.TargetMin, S.UseMmol), hi = Gl.Fmt(S.TargetMax, S.UseMmol);
             float lab = Math.Max(TextW(lo, Theme.Small), TextW(hi, Theme.Small)) + Theme.S(6);
             var plot = new RectangleF(r.X + lab, r.Y + Theme.S(26), r.Width - lab, r.Height - Theme.S(44));
+            statsBars = plot;
             double min = 40, max = 250;
             foreach (var v in hourAvg) if (!double.IsNaN(v)) max = Math.Max(max, v + 20);
             Func<double, float> Y = v => plot.Bottom - (float)((Math.Max(min, Math.Min(max, v)) - min) / (max - min)) * plot.Height;

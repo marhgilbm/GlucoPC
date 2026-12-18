@@ -474,3 +474,4 @@
 500|1 Jahr
 501|Alles
 502|Durchschnitt nach Tageszeit
+503|{0} Messwerte

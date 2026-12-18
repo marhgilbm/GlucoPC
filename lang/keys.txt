@@ -488,3 +488,4 @@
 500|1 año
 501|Todo
 502|Media por hora del día
+503|{0} lecturas

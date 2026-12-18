@@ -474,3 +474,4 @@
 500|1 yıl
 501|Tümü
 502|Günün saatine göre ortalama
+503|{0} ölçüm

@@ -474,3 +474,4 @@
 500|1 an
 501|Tout
 502|Moyenne par heure de la journée
+503|{0} mesures
