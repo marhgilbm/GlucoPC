@@ -452,3 +452,10 @@
 478|2.5 lub starsza
 479|Dostępna jest nowa wersja GlucoPC.\n\nZainstalowana: {0}\nNowa: {1}\n\nZaktualizować teraz? GlucoPC zostanie zamknięty i otwarty ponownie. Ustawienia i historia zostaną zachowane.
 480|GlucoPC jest nadal otwarty i nie udało się go zamknąć.\n\nZamknij go (kliknij prawym przyciskiem ikonę obok zegara > Zakończ), a następnie otwórz ten plik ponownie, aby zaktualizować.
+481|Eksportuj do CSV...
+482|Cała zapisana historia (ostatnie 8 dni).
+483|Osoba główna
+484|Brak odczytów do wyeksportowania.
+485|Wyeksportowano odczyty ({0}) do:\n{1}
+486|Nie udało się wyeksportować: 
+487|Data i godzina

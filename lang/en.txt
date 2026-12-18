@@ -454,3 +454,10 @@
 478|2.5 or earlier
 479|A new version of GlucoPC is available.\n\nInstalled: {0}\nNew: {1}\n\nUpdate now? GlucoPC will close and reopen. Your settings and history are kept.
 480|GlucoPC is still open and could not be closed.\n\nClose it (right-click its icon next to the clock > Exit), then open this file again to update.
+481|Export to CSV...
+482|The whole stored history (last 8 days).
+483|Main person
+484|There are no readings to export.
+485|Exported {0} readings to:\n{1}
+486|Could not export: 
+487|Date and time

@@ -615,8 +615,65 @@ namespace GlucoPC
             statsCard.Resize += delegate { seg2.Location = new Point(statsCard.Width - seg2.Width - Theme.S(18), Theme.S(14)); };
             statsCard.Paint += PaintStats;
             p.Controls.Add(statsCard);
+
+            var export = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Color.Transparent, Margin = new Padding(0, Theme.S(6), 0, Theme.S(10)) };
+            export.Controls.Add(new FlatBtn(I18n.T("Exportar a CSV..."), false, "\uEDE1", delegate { ExportCsv(); }));
+            export.Controls.Add(new Label { Text = I18n.T("Todo el historial guardado (últimos 8 días)."), AutoSize = true, Font = Theme.Base, ForeColor = Theme.Dim,
+                BackColor = Color.Transparent, Margin = new Padding(Theme.S(12), Theme.S(9), 0, 0) });
+            p.Controls.Add(export);
             p.Fit();
             return p;
+        }
+
+        /// <summary>Saves the whole stored history (all people) as a CSV file chosen by the user.
+        /// Uses the regional list separator and decimal mark so it opens directly in Excel.</summary>
+        void ExportCsv()
+        {
+            bool multi = S.MultiEnabled && people.Count > 0;
+            var sets = new List<KeyValuePair<string, List<GlucoseValue>>>();
+            sets.Add(new KeyValuePair<string, List<GlucoseValue>>(S.MainName != "" ? S.MainName : I18n.T("Persona principal"), Engine.Store.Range(0, long.MaxValue)));
+            if (multi) foreach (var pr in people.ToArray()) sets.Add(new KeyValuePair<string, List<GlucoseValue>>(pr.Name, pr.Engine.Store.Range(0, long.MaxValue)));
+            int n = sets.Sum(x => x.Value.Count);
+            if (n == 0) { MessageBox.Show(this, I18n.T("No hay lecturas para exportar."), "GlucoPC"); return; }
+
+            using (var dlg = new SaveFileDialog { Filter = I18n.T("Historial") + " (*.csv)|*.csv", FileName = "GlucoPC-" + DateTime.Now.ToString("yyyy-MM-dd") + ".csv" })
+            {
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                try
+                {
+                    System.IO.File.WriteAllText(dlg.FileName, BuildCsv(sets, multi, System.Globalization.CultureInfo.CurrentCulture), new System.Text.UTF8Encoding(true));
+                    Log.I("Historial exportado a CSV: " + n + " lecturas");
+                    MessageBox.Show(this, I18n.T("Se exportaron {0} lecturas a:\n{1}", n, dlg.FileName), "GlucoPC");
+                }
+                catch (Exception ex)
+                {
+                    Log.E("Export CSV: " + ex.Message);
+                    MessageBox.Show(this, I18n.T("No se pudo exportar: ") + ex.Message, "GlucoPC", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            }
+        }
+
+        /// <summary>CSV text: date and time (local), [person], mg/dL, mmol/L; one line per reading, oldest first per person.</summary>
+        internal static string BuildCsv(List<KeyValuePair<string, List<GlucoseValue>>> sets, bool withPerson, System.Globalization.CultureInfo ci)
+        {
+            string sep = ci.TextInfo.ListSeparator;
+            if (string.IsNullOrEmpty(sep) || sep == ci.NumberFormat.NumberDecimalSeparator) sep = sep == "," || string.IsNullOrEmpty(sep) ? ";" : ",";
+            Func<string, string> q = s => s.IndexOfAny((sep + "\"\r\n").ToCharArray()) >= 0 ? "\"" + s.Replace("\"", "\"\"") + "\"" : s;
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            var sb = new System.Text.StringBuilder();
+            sb.Append(q(I18n.T("Fecha y hora")));
+            if (withPerson) sb.Append(sep).Append(q(I18n.T("Persona")));
+            sb.Append(sep).Append("mg/dL").Append(sep).Append("mmol/L").Append("\r\n");
+            foreach (var set in sets)
+                foreach (var v in set.Value)
+                {
+                    sb.Append(DateTimeOffset.FromUnixTimeMilliseconds(v.Time).LocalDateTime.ToString("yyyy-MM-dd HH:mm:ss", inv));
+                    if (withPerson) sb.Append(sep).Append(q(set.Key));
+                    sb.Append(sep).Append(v.Mgdl.ToString(inv));
+                    sb.Append(sep).Append(q((v.Mgdl / Gl.Factor).ToString("0.0", ci)));
+                    sb.Append("\r\n");
+                }
+            return sb.ToString();
         }
 
         DBPanel peopleCard;
