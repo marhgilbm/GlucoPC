@@ -477,3 +477,4 @@
 501|All
 502|Average by hour of day
 503|{0} readings
+504|Forked version of {0}, maintained by {1}.

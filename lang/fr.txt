@@ -475,3 +475,4 @@
 501|Tout
 502|Moyenne par heure de la journée
 503|{0} mesures
+504|Version dérivée (fork) de {0}, maintenue par {1}.

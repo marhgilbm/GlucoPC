@@ -475,3 +475,4 @@
 501|Tudo
 502|Média por hora do dia
 503|{0} leituras
+504|Versão derivada (fork) de {0}, mantida por {1}.

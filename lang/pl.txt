@@ -475,3 +475,4 @@
 501|Wszystko
 502|Średnia według godziny dnia
 503|Odczyty: {0}
+504|Wersja pochodna (fork) projektu {0}, rozwijana przez {1}.

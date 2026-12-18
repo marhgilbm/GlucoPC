@@ -64,12 +64,12 @@
 71|Wala pang data
 72|Koneksyon
 73|Wala
-78|Demo (pansubok na mga halaga)
+78|Demo (pansubok na mga data)
 79|Ang cloud service o server na pinagbabasahan ng data.
 80|Pagitan ng pagkuha
 81|Gaano kadalas hihingi ng bagong data.
-82|Paghihintay pagkatapos ng bagong halaga
-83|Maghintay bago humingi ng susunod na halaga (gaya ng sa GlucoDataHandler).
+82|Paghihintay pagkatapos ng bagong data.
+83|Maghintay bago humingi ng susunod na data (gaya ng sa GlucoDataHandler).
 84|LibreLinkUp account
 85|Email
 86|Password
@@ -98,7 +98,7 @@
 111|Basahin ang IOB at COB
 112|Tanggapin ang mga di-wastong sertipiko
 113|Kailangan para sa ilang lokal na server.
-114|Gumagawa ng pansubok na mga halaga para maayos ang overlay at masubukan ang mga alarma nang hindi nagkokonekta ng account.
+114|Gumagawa ng pansubok na mga data para maayos ang overlay at masubukan ang mga alarma nang hindi nagkokonekta ng account.
 115|I-save at ikonekta
 116|Ang mga pinagkukunang pang-Android lang (Juggluco, xDrip+, AAPS o pagbasa ng notification) ay wala sa PC: gamitin ang cloud ng gumawa, ang Nightscout,
 117|o ang web server ng Juggluco / xDrip+ sa parehong Wi-Fi network.
@@ -127,7 +127,7 @@
 140|Mga kulay
 141|Labas sa saklaw
 142|Alarma
-143|Lumang halaga
+143|Lumang value
 154|Ang lumulutang na indicator na nasa ibabaw ng lahat, parang FPS counter.
 155|Pagkakita at itsura
 156|Ipakita ang overlay
@@ -466,7 +466,7 @@
 490|Araw
 491|Buwan
 492|Taon
-493|Walang limitasyon
+493|Walang limit
 494|Mabubura ang {0} pagbasa mula bago ang {1}.\n\nMagpatuloy?
 495|Iba pa
 496|14 araw
@@ -477,3 +477,4 @@
 501|Lahat
 502|Karaniwan bawat oras ng araw
 503|{0} pagbasa
+504|Forked na bersyon ng {0}, pinapanatili ni {1}.

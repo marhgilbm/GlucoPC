@@ -790,7 +790,9 @@ namespace GlucoPC
             }) { Anchor = AnchorStyles.Right });
 
             var a = p.Section(I18n.T("Acerca de"));
-            a.Note(I18n.T("GlucoPC {0} — versión para Windows inspirada en GlucoDataHandler (pachi81).", Program.Version) + "\n" + I18n.T("No es un dispositivo médico: no tomes decisiones de tratamiento solo con estos datos."));
+            a.Note(I18n.T("GlucoPC {0} — versión para Windows inspirada en GlucoDataHandler (pachi81).", Program.Version) + "\n"
+                + I18n.T("Versión derivada (fork) de {0}, mantenida por {1}.", "Jaam196/GlucoPC", "Marhgil Macuha (marhgil@macuha.com)") + "\n"
+                + I18n.T("No es un dispositivo médico: no tomes decisiones de tratamiento solo con estos datos."));
             return p;
         }
 
