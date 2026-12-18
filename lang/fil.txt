@@ -477,4 +477,4 @@
 501|Lahat
 502|Karaniwan bawat oras ng araw
 503|{0} pagbasa
-504|Forked na bersyon ng {0}, pinapanatili ni {1}.
+504|Forked na bersyon ng {0}, minemaintain ni {1}.
