@@ -350,7 +350,7 @@
 376|Pasta de dados e registros
 377|Abrir pasta
 378|Apagar todo o histórico de glicose guardado neste PC?
-379|GlucoPC 2.5 — versão para Windows inspirada no GlucoDataHandler (pachi81).
+379|GlucoPC {0} — versão para Windows inspirada no GlucoDataHandler (pachi81).
 380|Não é um dispositivo médico: não tome decisões de tratamento só com estes dados.
 381|Configurações do GlucoPC
 382|Configurações importadas. O GlucoPC será reiniciado.
@@ -449,3 +449,6 @@
 475|Escolher...
 476|estável
 477|alta
+478|2.5 ou anterior
+479|Há uma nova versão do GlucoPC.\n\nInstalada: {0}\nNova: {1}\n\nAtualizar agora? O GlucoPC vai fechar e abrir de novo. As suas definições e o histórico são mantidos.
+480|O GlucoPC ainda está aberto e não foi possível fechá-lo.\n\nFeche-o (clique direito no ícone junto ao relógio > Sair) e volte a abrir este ficheiro para atualizar.

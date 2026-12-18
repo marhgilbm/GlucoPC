@@ -350,7 +350,7 @@
 376|Daten- und Protokollordner
 377|Ordner öffnen
 378|Den gesamten auf diesem PC gespeicherten Glukoseverlauf löschen?
-379|GlucoPC 2.5 — Windows-Version, inspiriert von GlucoDataHandler (pachi81).
+379|GlucoPC {0} — Windows-Version, inspiriert von GlucoDataHandler (pachi81).
 380|Kein Medizinprodukt: triff keine Behandlungsentscheidungen nur auf Grundlage dieser Daten.
 381|GlucoPC-Einstellungen
 382|Einstellungen importiert. GlucoPC startet neu.
@@ -449,3 +449,6 @@
 475|Auswählen...
 476|stabil
 477|hoch
+478|2.5 oder älter
+479|Eine neue Version von GlucoPC ist verfügbar.\n\nInstalliert: {0}\nNeu: {1}\n\nJetzt aktualisieren? GlucoPC wird geschlossen und wieder geöffnet. Deine Einstellungen und dein Verlauf bleiben erhalten.
+480|GlucoPC ist noch geöffnet und konnte nicht geschlossen werden.\n\nSchließe es (Rechtsklick auf das Symbol neben der Uhr > Beenden) und öffne diese Datei dann erneut, um zu aktualisieren.

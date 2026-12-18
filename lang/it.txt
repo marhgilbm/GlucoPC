@@ -350,7 +350,7 @@
 376|Cartella dati e registri
 377|Apri cartella
 378|Cancellare tutta la cronologia della glicemia salvata su questo PC?
-379|GlucoPC 2.5 — versione per Windows ispirata a GlucoDataHandler (pachi81).
+379|GlucoPC {0} — versione per Windows ispirata a GlucoDataHandler (pachi81).
 380|Non è un dispositivo medico: non prendere decisioni terapeutiche basandoti solo su questi dati.
 381|Impostazioni di GlucoPC
 382|Impostazioni importate. GlucoPC si riavvierà.
@@ -449,3 +449,6 @@
 475|Scegli...
 476|stabile
 477|alta
+478|2.5 o precedente
+479|È disponibile una nuova versione di GlucoPC.\n\nInstallata: {0}\nNuova: {1}\n\nAggiornare ora? GlucoPC si chiuderà e si riaprirà. Le impostazioni e la cronologia vengono mantenute.
+480|GlucoPC è ancora aperto e non è stato possibile chiuderlo.\n\nChiudilo (clic destro sulla sua icona vicino all'orologio > Esci), poi riapri questo file per aggiornare.

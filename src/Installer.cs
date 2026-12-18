@@ -21,7 +21,6 @@ namespace GlucoPC
         public static string Exe { get { return Path.Combine(Dir, "GlucoPC.exe"); } }
         static string MenuLink { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "GlucoPC.lnk"); } }
         static string DesktopLink { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "GlucoPC.lnk"); } }
-        static string Version { get { return Assembly.GetExecutingAssembly().GetName().Version.ToString(3); } }
 
         /// <summary>This copy is the installed one.</summary>
         public static bool RunningInstalled
@@ -33,25 +32,83 @@ namespace GlucoPC
             }
         }
 
-        /// <summary>Copies this program to the install folder and registers it. Returns the installed exe.</summary>
-        public static string Install(AppSettings s)
+        /// <summary>Copies this program to the install folder and registers it. Returns the installed exe.
+        /// update = replacing an installed version: keeps the user's start-up choice and only refreshes existing shortcuts.</summary>
+        public static string Install(AppSettings s, bool update = false)
         {
             Directory.CreateDirectory(Dir);
             if (!RunningInstalled) File.Copy(Application.ExecutablePath, Exe, true);
-            Register();
-            s.StartWithWindows = true;
+            Register(!update);
+            if (!update) s.StartWithWindows = true;
             s.InstallOffered = true;
             s.Save();
-            Autostart.Set(true, Exe);
-            Log.I("Instalado en " + Dir);
+            if (s.StartWithWindows) Autostart.Set(true, Exe);
+            Log.I((update ? "Actualizado a " + Program.Version + " en " : "Instalado en ") + Dir);
             return Exe;
         }
 
-        /// <summary>Shortcuts and the installed apps entry; removes files of the old script installer.</summary>
-        static void Register()
+        /// <summary>Version of the installed copy (0.0.0.0 for versions before 2.5.1, which had no version information).</summary>
+        static Version InstalledVersion()
+        {
+            try
+            {
+                var fv = FileVersionInfo.GetVersionInfo(Exe);
+                return new Version(fv.FileMajorPart, fv.FileMinorPart, fv.FileBuildPart, fv.FilePrivatePart);
+            }
+            catch { return new Version(0, 0, 0, 0); }
+        }
+
+        /// <summary>Runs before anything else when this copy is not the installed one and a copy is installed.
+        /// Newer than the installed copy: asks, closes the running copy, updates the installed copy and starts it.
+        /// Same or older: opens the installed copy instead (it shows its window if already running).
+        /// Returns true when this process should exit.</summary>
+        public static bool HandOver()
+        {
+            if (RunningInstalled || !File.Exists(Exe)) return false;
+            var mine = typeof(Program).Assembly.GetName().Version;
+            var inst = InstalledVersion();
+            if (mine <= inst)
+            {
+                Log.I("Versión instalada " + inst.ToString(3) + " >= " + Program.Version + ": se abre la instalada");
+                Process.Start(Exe);
+                return true;
+            }
+
+            var s = AppSettings.Load();
+            I18n.Init(s.UiLanguage);
+            string from = inst.Major == 0 ? I18n.T("2.5 o anterior") : inst.ToString(3);
+            if (MessageBox.Show(I18n.T("Hay una versión nueva de GlucoPC.\n\nInstalada: {0}\nNueva: {1}\n\n¿Actualizar ahora? GlucoPC se cerrará y volverá a abrirse. Tu configuración y tu historial se conservan.", from, Program.Version),
+                "GlucoPC", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            {
+                Log.I("Actualización a " + Program.Version + " rechazada");
+                return false;
+            }
+            if (!CloseRunning())
+            {
+                MessageBox.Show(I18n.T("GlucoPC sigue abierto y no se pudo cerrar.\n\nCiérralo (clic derecho en su icono junto al reloj > Salir) y vuelve a abrir este archivo para actualizar."),
+                    "GlucoPC", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return true;
+            }
+            try
+            {
+                Install(AppSettings.Load(), true); // reloaded: the running copy saved its settings when it closed
+                Process.Start(Exe);
+            }
+            catch (Exception ex)
+            {
+                Log.E("Update: " + ex);
+                MessageBox.Show(I18n.T("No se pudo instalar: ") + ex.Message, "GlucoPC", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            return true;
+        }
+
+        /// <summary>Shortcuts and the installed apps entry; removes files of the old script installer.
+        /// createShortcuts = false: only refresh shortcuts that exist (a deleted one stays deleted).</summary>
+        static void Register(bool createShortcuts)
         {
             foreach (var l in new[] { MenuLink, DesktopLink })
             {
+                if (!createShortcuts && !File.Exists(l)) continue;
                 try { Shortcut.Create(l, Exe, "", "GlucoPC"); }
                 catch (Exception ex) { Log.E("Shortcut " + l + ": " + ex.Message); }
             }
@@ -60,7 +117,7 @@ namespace GlucoPC
                 using (var k = Registry.CurrentUser.CreateSubKey(UninstallKey))
                 {
                     k.SetValue("DisplayName", "GlucoPC");
-                    k.SetValue("DisplayVersion", Version);
+                    k.SetValue("DisplayVersion", Program.Version);
                     k.SetValue("Publisher", "GlucoPC contributors");
                     k.SetValue("DisplayIcon", Exe + ",0");
                     k.SetValue("InstallLocation", Dir);
@@ -83,8 +140,8 @@ namespace GlucoPC
             try
             {
                 using (var k = Registry.CurrentUser.OpenSubKey(UninstallKey, false))
-                    if (k != null && (k.GetValue("DisplayVersion") as string) == Version) return;
-                Register();
+                    if (k != null && (k.GetValue("DisplayVersion") as string) == Program.Version) return;
+                Register(false);
             }
             catch (Exception ex) { Log.E("Install repair: " + ex.Message); }
         }
@@ -126,18 +183,21 @@ namespace GlucoPC
             catch (Exception ex) { Log.E("Reset install settings: " + ex.Message); }
         }
 
-        /// <summary>Asks the running copy to exit normally (it saves first) and waits for it.</summary>
-        static void CloseRunning()
+        /// <summary>Asks the running copy to exit normally (it saves first) and waits for it.
+        /// Returns false if a copy is still running (e.g. a version before 2.5.1, which does not listen for this).</summary>
+        static bool CloseRunning()
         {
+            bool allClosed = true;
             try
             {
                 EventWaitHandle ev;
                 if (EventWaitHandle.TryOpenExisting(Program.ExitSignalName, out ev)) using (ev) ev.Set();
                 int me = Process.GetCurrentProcess().Id;
                 foreach (var p in Process.GetProcessesByName("GlucoPC"))
-                    using (p) if (p.Id != me) p.WaitForExit(15000);
+                    using (p) if (p.Id != me && !p.WaitForExit(15000)) allClosed = false;
             }
             catch (Exception ex) { Log.E("Close running copy: " + ex.Message); }
+            return allClosed;
         }
 
         static void Uninstall()

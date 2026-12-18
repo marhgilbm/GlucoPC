@@ -116,13 +116,21 @@ GlucoPC is free and open source, but the `.exe` is **not digitally signed** yet.
 
 ### Update to a new version
 
-1. Close GlucoPC: right-click its icon next to the Windows clock → **Exit**.
-2. Download the new `GlucoPC.exe` and open it.
-3. Go to **General → Startup → Install on this PC → Install**. It replaces the installed version. Your settings, accounts and history are kept.
+1. Download the new `GlucoPC.exe` and open it. You don't need to close GlucoPC first.
+2. GlucoPC asks **"A new version of GlucoPC is available… Update now?"** and shows the installed and new version numbers. Click **Yes**.
+
+GlucoPC closes the running copy, replaces the installed version and opens the new one. Your settings, accounts, history and start-up choice are kept. Check the version in **General → About**.
+
+> Opening a `GlucoPC.exe` that is the same version as the installed one (or older) doesn't ask anything: it just opens the installed GlucoPC. GlucoPC never replaces a newer version with an older one.
 
 ### Updating from version 2.5 or earlier (installed with `Instalar.bat`)
 
-Older versions used a script installer. Close GlucoPC (tray icon → **Exit**), then open the new `GlucoPC.exe`. When it asks to install, click **Yes**. It replaces the old installation, removes the old script files and adds GlucoPC to Windows' installed apps. Your settings are kept.
+Older versions used a script installer and can't be closed automatically:
+
+1. Close GlucoPC: right-click its icon next to the Windows clock → **Exit**.
+2. Open the new `GlucoPC.exe`. When it asks to update, click **Yes**.
+
+It replaces the old installation, removes the old script files and adds GlucoPC to Windows' installed apps. Your settings are kept.
 
 ### Uninstall
 

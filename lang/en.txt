@@ -352,7 +352,7 @@
 376|Data and log folder
 377|Open folder
 378|Delete all glucose history stored on this PC?
-379|GlucoPC 2.5 — Windows version inspired by GlucoDataHandler (pachi81).
+379|GlucoPC {0} — Windows version inspired by GlucoDataHandler (pachi81).
 380|Not a medical device: do not make treatment decisions based only on this data.
 381|GlucoPC settings
 382|Settings imported. GlucoPC will restart.
@@ -451,3 +451,6 @@
 475|Choose...
 476|stable
 477|high
+478|2.5 or earlier
+479|A new version of GlucoPC is available.\n\nInstalled: {0}\nNew: {1}\n\nUpdate now? GlucoPC will close and reopen. Your settings and history are kept.
+480|GlucoPC is still open and could not be closed.\n\nClose it (right-click its icon next to the clock > Exit), then open this file again to update.

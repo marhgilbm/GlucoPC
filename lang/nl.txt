@@ -350,7 +350,7 @@
 376|Map voor gegevens en logboeken
 377|Map openen
 378|Alle op deze pc opgeslagen glucosegeschiedenis wissen?
-379|GlucoPC 2.5 — Windows-versie geïnspireerd op GlucoDataHandler (pachi81).
+379|GlucoPC {0} — Windows-versie geïnspireerd op GlucoDataHandler (pachi81).
 380|Geen medisch hulpmiddel: neem geen behandelbeslissingen alleen op basis van deze gegevens.
 381|GlucoPC-instellingen
 382|Instellingen geïmporteerd. GlucoPC wordt opnieuw gestart.
@@ -449,3 +449,6 @@
 475|Kiezen...
 476|stabiel
 477|hoog
+478|2.5 of ouder
+479|Er is een nieuwe versie van GlucoPC.\n\nGeïnstalleerd: {0}\nNieuw: {1}\n\nNu bijwerken? GlucoPC wordt gesloten en weer geopend. Je instellingen en geschiedenis blijven bewaard.
+480|GlucoPC is nog geopend en kon niet worden gesloten.\n\nSluit het (rechtsklik op het pictogram naast de klok > Afsluiten) en open dit bestand daarna opnieuw om bij te werken.

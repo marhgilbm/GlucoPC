@@ -108,13 +108,21 @@ GlucoPC es gratuito y de código abierto, pero el `.exe` **todavía no está fir
 
 ### Actualizar a una versión nueva
 
-1. Cierra GlucoPC: clic derecho en su icono junto al reloj de Windows → **Salir**.
-2. Descarga el nuevo `GlucoPC.exe` y ábrelo.
-3. Ve a **General → Inicio → Instalar en este PC → Instalar**. Sustituye la versión instalada. Tu configuración, tus cuentas y tu historial se conservan.
+1. Descarga el nuevo `GlucoPC.exe` y ábrelo. No hace falta cerrar GlucoPC antes.
+2. GlucoPC pregunta **«Hay una versión nueva de GlucoPC… ¿Actualizar ahora?»** y muestra la versión instalada y la nueva. Pulsa **Sí**.
+
+GlucoPC cierra la copia abierta, sustituye la versión instalada y abre la nueva. Tu configuración, tus cuentas, tu historial y tu elección de arranque con Windows se conservan. Puedes comprobar la versión en **General → Acerca de**.
+
+> Si abres un `GlucoPC.exe` de la misma versión que la instalada (o más antigua), no pregunta nada: simplemente abre el GlucoPC instalado. GlucoPC nunca sustituye una versión más nueva por una más antigua.
 
 ### Si tenías la versión 2.5 o anterior (instalada con `Instalar.bat`)
 
-Las versiones antiguas usaban un instalador por script. Cierra GlucoPC (icono de la bandeja → **Salir**) y abre el nuevo `GlucoPC.exe`. Cuando pregunte si quieres instalarlo, pulsa **Sí**. Sustituye la instalación antigua, borra los archivos del script y añade GlucoPC a las aplicaciones instaladas de Windows. Tu configuración se conserva.
+Las versiones antiguas usaban un instalador por script y no se pueden cerrar automáticamente:
+
+1. Cierra GlucoPC: clic derecho en su icono junto al reloj de Windows → **Salir**.
+2. Abre el nuevo `GlucoPC.exe`. Cuando pregunte si quieres actualizar, pulsa **Sí**.
+
+Sustituye la instalación antigua, borra los archivos del script y añade GlucoPC a las aplicaciones instaladas de Windows. Tu configuración se conserva.
 
 ### Desinstalar
 
