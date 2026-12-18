@@ -459,3 +459,17 @@
 485|Foram exportadas {0} leituras para:\n{1}
 486|Não foi possível exportar: 
 487|Data e hora
+488|Guardar o histórico
+489|As leituras mais antigas são apagadas deste PC. Mínimo 8 dias.
+490|Dias
+491|Meses
+492|Anos
+493|Ilimitado
+494|Serão apagadas {0} leituras anteriores a {1}.\n\nContinuar?
+495|Mais
+496|14 dias
+497|30 dias
+498|90 dias
+499|6 meses
+500|1 ano
+501|Tudo

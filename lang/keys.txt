@@ -473,3 +473,17 @@
 485|Se exportaron {0} lecturas a:\n{1}
 486|No se pudo exportar: 
 487|Fecha y hora
+488|Guardar el historial
+489|Las lecturas más antiguas se borran de este PC. Mínimo 8 días.
+490|Días
+491|Meses
+492|Años
+493|Ilimitado
+494|Se borrarán {0} lecturas anteriores al {1}.\n\n¿Continuar?
+495|Más
+496|14 días
+497|30 días
+498|90 días
+499|6 meses
+500|1 año
+501|Todo

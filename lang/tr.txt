@@ -459,3 +459,17 @@
 485|{0} ölçüm şuraya aktarıldı:\n{1}
 486|Dışa aktarılamadı: 
 487|Tarih ve saat
+488|Geçmişi sakla
+489|Daha eski ölçümler bu bilgisayardan silinir. En az 8 gün.
+490|Gün
+491|Ay
+492|Yıl
+493|Sınırsız
+494|{1} tarihinden önceki {0} ölçüm silinecek.\n\nDevam edilsin mi?
+495|Daha fazla
+496|14 gün
+497|30 gün
+498|90 gün
+499|6 ay
+500|1 yıl
+501|Tümü

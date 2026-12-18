@@ -751,7 +751,38 @@ namespace GlucoPC
             d.Row(I18n.T("Copia de la configuración"), I18n.T("Las contraseñas se guardan cifradas con tu usuario de Windows y no sirven en otro PC."),
                 Flow(new FlatBtn(I18n.T("Exportar..."), false, delegate { Export(); }), new FlatBtn(I18n.T("Importar..."), false, delegate { Import(); })));
             d.Row(I18n.T("Carpeta de datos y registros"), null, new FlatBtn(I18n.T("Abrir carpeta"), false, "", delegate { Process.Start("explorer.exe", "\"" + Paths.Dir + "\""); }) { Anchor = AnchorStyles.Right });
-            d.Row(I18n.T("Historial de glucosa"), I18n.T("Se guardan los últimos 8 días en este PC."), new FlatBtn(I18n.T("Borrar historial"), false, delegate
+            // How long to keep the history: number + days/months/years, or unlimited (minimum 8 days for the 7-day chart and statistics)
+            var units = new[] { new UiItem("d", I18n.T("Días")), new UiItem("m", I18n.T("Meses")), new UiItem("y", I18n.T("Años")), new UiItem("all", I18n.T("Ilimitado")) };
+            NumericUpDown keepN = null;
+            DarkCombo keepU = null;
+            bool keepBusy = false;
+            Action keepApply = () =>
+            {
+                if (keepBusy) return;
+                keepBusy = true;
+                try
+                {
+                    string unit = ((UiItem)keepU.SelectedItem).Key;
+                    keepN.Minimum = unit == "d" ? 8 : 1;
+                    keepN.Visible = unit != "all";
+                    if (!m.SetHistoryKeep((int)keepN.Value, unit))
+                    {
+                        // the user kept the current history: put the controls back
+                        keepU.SelectedItem = units.First(u => u.Key == S.HistoryUnit);
+                        keepN.Minimum = S.HistoryUnit == "d" ? 8 : 1;
+                        keepN.Value = Math.Max(keepN.Minimum, S.HistoryKeep);
+                        keepN.Visible = S.HistoryUnit != "all";
+                    }
+                }
+                finally { keepBusy = false; }
+            };
+            keepN = Num(S.HistoryUnit == "d" ? 8 : 1, 999, Math.Max(S.HistoryUnit == "d" ? 8 : 1, S.HistoryKeep), 0, v => keepApply());
+            keepN.Visible = S.HistoryUnit != "all";
+            keepU = Cmb(units, S.HistoryUnit, k => keepApply());
+            keepU.Width = Theme.S(140);
+            d.Row(I18n.T("Guardar el historial"), I18n.T("Las lecturas más antiguas se borran de este PC. Mínimo 8 días."), Flow(keepN, keepU));
+
+            d.Row(I18n.T("Historial de glucosa"), null, new FlatBtn(I18n.T("Borrar historial"), false, delegate
             {
                 if (MessageBox.Show(m, I18n.T("¿Borrar todo el historial de glucosa guardado en este PC?"), "GlucoPC", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                     m.SourceReset(true);

@@ -459,3 +459,17 @@
 485|Esportate {0} letture in:\n{1}
 486|Impossibile esportare: 
 487|Data e ora
+488|Conserva la cronologia
+489|Le letture più vecchie vengono eliminate da questo PC. Minimo 8 giorni.
+490|Giorni
+491|Mesi
+492|Anni
+493|Illimitato
+494|Verranno eliminate {0} letture precedenti al {1}.\n\nContinuare?
+495|Altro
+496|14 giorni
+497|30 giorni
+498|90 giorni
+499|6 mesi
+500|1 anno
+501|Tutto

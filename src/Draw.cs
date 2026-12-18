@@ -100,12 +100,42 @@ namespace GlucoPC
             if (axes) { left += font.Height * 2.2f; bottom -= font.Height * 1.3f; }
             float w = right - left, hgt = bottom - top;
             if (w < 10 || hgt < 10) return;
+            // Long ranges: average the readings into about one point every 3 px, so months of data stay fast and readable.
+            // Each point also keeps its lowest and highest reading, drawn as a faint line, so lows and highs stay visible.
+            long gapMs = 20 * 60000;
+            int maxPts = Math.Max(60, (int)(w / 3));
+            List<GlucoseValue> spanLo = null, spanHi = null;
+            if (vals.Count > maxPts * 2 && to > from)
+            {
+                double bucket = (to - from) / (double)maxPts;
+                var pts = new List<GlucoseValue>(maxPts);
+                spanLo = new List<GlucoseValue>(maxPts);
+                spanHi = new List<GlucoseValue>(maxPts);
+                int i = 0;
+                while (i < vals.Count && vals[i].Time < from) i++;
+                for (int k = 0; k < maxPts && i < vals.Count; k++)
+                {
+                    long end = from + (long)((k + 1) * bucket);
+                    long sumT = 0, sumM = 0; int n = 0, lo = int.MaxValue, hi = int.MinValue;
+                    for (; i < vals.Count && vals[i].Time < end; i++)
+                    {
+                        sumT += vals[i].Time; sumM += vals[i].Mgdl; n++;
+                        lo = Math.Min(lo, vals[i].Mgdl); hi = Math.Max(hi, vals[i].Mgdl);
+                    }
+                    if (n == 0) continue;
+                    pts.Add(new GlucoseValue(sumT / n, (int)Math.Round(sumM / (double)n)));
+                    spanLo.Add(new GlucoseValue(sumT / n, lo));
+                    spanHi.Add(new GlucoseValue(sumT / n, hi));
+                }
+                vals = pts;
+                gapMs = Math.Max(gapMs, (long)(bucket * 2.5));
+            }
             int low = s.Alarm(AlarmTypes.Low).Threshold, high = s.Alarm(AlarmTypes.High).Threshold;
             int yMin = 40, yMax = Math.Max(high + 20, 250);
             if (vals.Count > 0)
             {
-                yMin = Math.Min(yMin, vals.Min(v => v.Mgdl) - 5);
-                yMax = Math.Max(yMax, vals.Max(v => v.Mgdl) + 10);
+                yMin = Math.Min(yMin, (spanLo ?? vals).Min(v => v.Mgdl) - 5);
+                yMax = Math.Max(yMax, (spanHi ?? vals).Max(v => v.Mgdl) + 10);
             }
             Func<long, float> X = t => left + (float)((t - from) / (double)(to - from)) * w;
             Func<int, float> Y = v => bottom - (v - yMin) / (float)(yMax - yMin) * hgt;
@@ -130,15 +160,36 @@ namespace GlucoPC
                         g.DrawString(lbl, font, tb, left - sz.Width - 2, Y(m) - sz.Height / 2);
                     }
                     double hours = (to - from) / 3600000.0;
-                    int step = hours <= 6 ? 1 : hours <= 12 ? 2 : hours <= 24 ? 4 : 24;
                     var t0 = Gl.Local(from);
-                    var tick = new DateTime(t0.Year, t0.Month, t0.Day, t0.Hour, 0, 0, DateTimeKind.Local).AddHours(1);
-                    while (tick.Hour % step != 0) tick = tick.AddHours(1);
-                    for (; Gl.FromDate(tick) < to; tick = tick.AddHours(step))
+                    // grid lines: hours up to a day, days up to 8 days, every 2/7/14 days up to ~3 months, then months (1/3) or years
+                    var ticks = new List<DateTime>();
+                    int step = 24;
+                    string fmt = "dd/MM";
+                    if (hours <= 8 * 24)
+                    {
+                        step = hours <= 6 ? 1 : hours <= 12 ? 2 : hours <= 24 ? 4 : 24;
+                        var tick = new DateTime(t0.Year, t0.Month, t0.Day, t0.Hour, 0, 0, DateTimeKind.Local).AddHours(1);
+                        while (tick.Hour % step != 0) tick = tick.AddHours(1);
+                        for (; Gl.FromDate(tick) < to; tick = tick.AddHours(step)) ticks.Add(tick);
+                    }
+                    else if (hours <= 100 * 24)
+                    {
+                        int days = hours <= 16 * 24 ? 2 : hours <= 35 * 24 ? 7 : 14;
+                        for (var tick = t0.Date.AddDays(1); Gl.FromDate(tick) < to; tick = tick.AddDays(days)) ticks.Add(tick);
+                    }
+                    else
+                    {
+                        int months = hours <= 400 * 24 ? 1 : hours <= 1200 * 24 ? 3 : 12;
+                        var tick = new DateTime(t0.Year, t0.Month, 1).AddMonths(1);
+                        while ((tick.Month - 1) % months != 0) tick = tick.AddMonths(1);
+                        for (; Gl.FromDate(tick) < to; tick = tick.AddMonths(months)) ticks.Add(tick);
+                        fmt = months == 12 ? "yyyy" : months == 1 ? "MMM" : "MMM yy";
+                    }
+                    foreach (var tick in ticks)
                     {
                         float x = X(Gl.FromDate(tick));
                         g.DrawLine(gp, x, top, x, bottom);
-                        string lbl = step >= 24 ? tick.ToString("dd/MM") : (Gl.Use24 ? tick.ToString("HH:mm") : (tick.ToString("%h") + " " + (tick.Hour < 12 ? I18n.T("a. m.") : I18n.T("p. m."))));
+                        string lbl = step >= 24 ? tick.ToString(fmt) : (Gl.Use24 ? tick.ToString("HH:mm") : (tick.ToString("%h") + " " + (tick.Hour < 12 ? I18n.T("a. m.") : I18n.T("p. m."))));
                         var sz = g.MeasureString(lbl, font);
                         g.DrawString(lbl, font, tb, x - sz.Width / 2, bottom + 1);
                     }
@@ -146,11 +197,24 @@ namespace GlucoPC
             }
             float r = Math.Max(1.4f, Math.Min(3.2f, w / Math.Max(60f, vals.Count) * 0.9f));
             if (hgt < 60) r = Math.Max(1.2f, hgt / 30f);
+            if (spanLo != null)
+                using (var sp = new Pen(Color.Empty, Math.Max(1f, r * 0.6f)))
+                    for (int k = 0; k < spanLo.Count; k++)
+                    {
+                        int lo = spanLo[k].Mgdl, hi = spanHi[k].Mgdl;
+                        if (hi <= lo) continue;
+                        float x = X(spanLo[k].Time);
+                        // below, inside and above the target range, each in its own colour
+                        Action<int, int, Color> seg = (a, b, c) => { if (b > a) { sp.Color = Color.FromArgb(80, c); g.DrawLine(sp, x, Y(a), x, Y(b)); } };
+                        seg(lo, Math.Min(hi, s.TargetMin), ValueColor(s, lo));
+                        seg(Math.Max(lo, s.TargetMin), Math.Min(hi, s.TargetMax), C(s.ColorOk));
+                        seg(Math.Max(lo, s.TargetMax), hi, ValueColor(s, hi));
+                    }
             using (var lp = new Pen(Color.FromArgb(110, C(s.ColorOk)), Math.Max(1.2f, r * 0.7f)))
                 for (int i = 1; i < vals.Count; i++)
                 {
                     var a = vals[i - 1]; var bb = vals[i];
-                    if (bb.Time - a.Time > 20 * 60000 || a.Time < from) continue;
+                    if (bb.Time - a.Time > gapMs || a.Time < from) continue;
                     lp.Color = Color.FromArgb(120, ValueColor(s, bb.Mgdl));
                     g.DrawLine(lp, X(a.Time), Y(a.Mgdl), X(bb.Time), Y(bb.Mgdl));
                 }
