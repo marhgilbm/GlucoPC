@@ -13,6 +13,8 @@ namespace GlucoPC
     static class I18n
     {
         public static string Lang = "es";
+        // Windows display language, read once before Init switches the thread culture to the chosen language
+        static readonly string windowsLang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.ToLowerInvariant();
         static Dictionary<string, string> map;
 
         /// <summary>code, native name</summary>
@@ -27,7 +29,7 @@ namespace GlucoPC
         /// <summary>Language of Windows (falls back to English if not translated).</summary>
         public static string Detect()
         {
-            string c = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.ToLowerInvariant();
+            string c = windowsLang;
             if (c == "ca" || c == "gl" || c == "eu") c = "es";
             if (c == "uk" || c == "be") c = "ru";
             if (c == "tl") c = "fil";

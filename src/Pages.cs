@@ -708,7 +708,7 @@ namespace GlucoPC
             var lg = p.Section(I18n.T("Idioma"));
             var det = I18n.Languages.First(l => l[0] == I18n.Detect());
             var langs = new List<UiItem> { new UiItem("", I18n.T("Automático: idioma de Windows ({0})", det[1])) };
-            foreach (var l in I18n.Languages) langs.Add(new UiItem(l[0], l[1]));
+            foreach (var l in I18n.Languages.OrderBy(x => x[1], StringComparer.InvariantCultureIgnoreCase)) langs.Add(new UiItem(l[0], l[1]));
             lg.Row(I18n.T("Idioma de la aplicación"), I18n.T("GlucoPC se reiniciará para aplicar el cambio."), Cmb(langs.ToArray(), S.UiLanguage ?? "", v =>
             {
                 if (v == (S.UiLanguage ?? "")) return;
