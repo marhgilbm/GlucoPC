@@ -52,7 +52,7 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 - **Several people at once** (optional, off by default): add as many people as you want (family, children, partner…), each with their own account or server, history and alarms. Shown in the dashboard, the overlay (one line per person) and the tray icon.
 - **Data sources**: LibreLinkUp, Dexcom Share, Medtrum EasyFollow, Nightscout (also the Juggluco / xDrip+ web server) and a demo mode.
 - **Alarms**: very low, low, high, very high, no data, rising and falling fast; your own sound (wav/mp3), repeat, quiet hours and snooze.
-- **Dashboard** with a big value, chart (3 h – 7 days) and statistics (time in range, average, GMI, CV), and **export to CSV** of the stored history (last 8 days) for Excel or your doctor.
+- **Dashboard** with a big value, chart (3 h – 7 days) and statistics (time in range, average, GMI, CV), and **export to CSV** of the range selected on the chart, for Excel or your doctor.
 - **Tray icon** showing the value; click = quick *adjust mode*, right-click = menu.
 - **11 themes** (dark and light), customisable colours, font and **backgrounds**, animations across the app.
 - **Neon Mecha theme**: a futuristic control-panel look (purple and neon green, cut corners, hexagons, warning stripes, animated boot screen, scanner page transitions and an animated warning when glucose is high or low). It also restyles the overlay.

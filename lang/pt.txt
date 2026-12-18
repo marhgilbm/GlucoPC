@@ -453,7 +453,7 @@
 479|Há uma nova versão do GlucoPC.\n\nInstalada: {0}\nNova: {1}\n\nAtualizar agora? O GlucoPC vai fechar e abrir de novo. As suas definições e o histórico são mantidos.
 480|O GlucoPC ainda está aberto e não foi possível fechá-lo.\n\nFeche-o (clique direito no ícone junto ao relógio > Sair) e volte a abrir este ficheiro para atualizar.
 481|Exportar para CSV...
-482|Todo o histórico guardado (últimos 8 dias).
+482|Exporta as leituras do período selecionado.
 483|Pessoa principal
 484|Não há leituras para exportar.
 485|Foram exportadas {0} leituras para:\n{1}

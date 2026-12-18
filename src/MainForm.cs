@@ -601,11 +601,12 @@ namespace GlucoPC
 
             chartCard = new DBPanel { Height = Theme.S(400), BackColor = Color.Transparent, Margin = new Padding(0, 0, 0, Theme.S(20)) };
             int ri = Array.IndexOf(RangeHours, S.ChartHours);
-            var seg = new Segmented(new[] { "3 h", "6 h", "12 h", "24 h", I18n.T("3 días"), I18n.T("7 días") }, ri < 0 ? 1 : ri);
+            if (ri < 0) { ri = 1; S.ChartHours = RangeHours[ri]; } // old default (4 h) is not a button: use the highlighted 6 h
+            var seg = new Segmented(new[] { "3 h", "6 h", "12 h", "24 h", I18n.T("3 días"), I18n.T("7 días") }, ri);
             seg.Changed += i => { S.ChartHours = RangeHours[i]; S.Save(); RevealChart(); };
             chartCard.Controls.Add(seg);
             // CSV export at the right of the range switch: full label when it fits beside the title, "CSV" when the window is narrow
-            var tip = I18n.T("Exportar a CSV...") + "\n" + I18n.T("Todo el historial guardado (últimos 8 días).");
+            var tip = I18n.T("Exportar a CSV...") + "\n" + I18n.T("Exporta las lecturas del periodo seleccionado.");
             var tips = new ToolTip();
             var exp = new[] { I18n.T("Exportar a CSV..."), "CSV" }.Select(t => new FlatBtn(t, false, delegate { ExportCsv(); })).ToArray();
             foreach (var b in exp) { tips.SetToolTip(b, tip); b.Visible = false; chartCard.Controls.Add(b); }
@@ -632,18 +633,20 @@ namespace GlucoPC
             return p;
         }
 
-        /// <summary>Saves the whole stored history (all people) as a CSV file chosen by the user.
+        /// <summary>Saves the readings of the range selected on the History chart (all people) as a CSV file chosen by the user.
         /// Uses the regional list separator and decimal mark so it opens directly in Excel.</summary>
         void ExportCsv()
         {
+            long now = Gl.Now(), from = now - S.ChartHours * 3600000L;
+            string range = S.ChartHours <= 24 ? S.ChartHours + "h" : (S.ChartHours / 24) + "d";
             bool multi = S.MultiEnabled && people.Count > 0;
             var sets = new List<KeyValuePair<string, List<GlucoseValue>>>();
-            sets.Add(new KeyValuePair<string, List<GlucoseValue>>(S.MainName != "" ? S.MainName : I18n.T("Persona principal"), Engine.Store.Range(0, long.MaxValue)));
-            if (multi) foreach (var pr in people.ToArray()) sets.Add(new KeyValuePair<string, List<GlucoseValue>>(pr.Name, pr.Engine.Store.Range(0, long.MaxValue)));
+            sets.Add(new KeyValuePair<string, List<GlucoseValue>>(S.MainName != "" ? S.MainName : I18n.T("Persona principal"), Engine.Store.Range(from, now)));
+            if (multi) foreach (var pr in people.ToArray()) sets.Add(new KeyValuePair<string, List<GlucoseValue>>(pr.Name, pr.Engine.Store.Range(from, now)));
             int n = sets.Sum(x => x.Value.Count);
             if (n == 0) { MessageBox.Show(this, I18n.T("No hay lecturas para exportar."), "GlucoPC"); return; }
 
-            using (var dlg = new SaveFileDialog { Filter = I18n.T("Historial") + " (*.csv)|*.csv", FileName = "GlucoPC-" + DateTime.Now.ToString("yyyy-MM-dd") + ".csv" })
+            using (var dlg = new SaveFileDialog { Filter = I18n.T("Historial") + " (*.csv)|*.csv", FileName = "GlucoPC-" + DateTime.Now.ToString("yyyy-MM-dd") + "-" + range + ".csv" })
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 try

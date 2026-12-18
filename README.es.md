@@ -53,7 +53,7 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 - **Varias personas a la vez** (opcional, desactivado por defecto): añade tantas personas como quieras (familia, hijos, pareja...), cada una con su propia cuenta o servidor, su historial y sus alarmas. Se ven en el panel, en el overlay (una línea por persona) y en el icono de la bandeja.
 - **Fuentes de datos**: LibreLinkUp, Dexcom Share, Medtrum EasyFollow, Nightscout (también el servidor web de Juggluco / xDrip+) y modo demostración.
 - **Alarmas**: muy baja, baja, alta, muy alta, sin datos, subida y bajada rápida; sonido propio (wav/mp3), repetición, periodo inactivo y posponer.
-- **Panel** con valor grande, gráfico (3 h – 7 días) y estadísticas (tiempo en rango, media, GMI, CV), y **exportación a CSV** del historial guardado (últimos 8 días) para Excel o tu médico.
+- **Panel** con valor grande, gráfico (3 h – 7 días) y estadísticas (tiempo en rango, media, GMI, CV), y **exportación a CSV** del periodo elegido en el gráfico, para Excel o tu médico.
 - **Icono en la barra de notificaciones** con el valor; clic = *modo ajuste* rápido, clic derecho = menú.
 - **11 temas** (oscuros y claros), colores, tipo de letra y **fondos personalizables**, animaciones en toda la app.
 - **Tema Neón Mecha**: estilo de panel de control futurista (morado y verde neón, esquinas cortadas, hexágonos, franjas de peligro, pantalla de arranque animada, transiciones de escáner y aviso animado cuando la glucosa está alta o baja). También cambia el overlay.

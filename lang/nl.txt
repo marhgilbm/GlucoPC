@@ -453,7 +453,7 @@
 479|Er is een nieuwe versie van GlucoPC.\n\nGeïnstalleerd: {0}\nNieuw: {1}\n\nNu bijwerken? GlucoPC wordt gesloten en weer geopend. Je instellingen en geschiedenis blijven bewaard.
 480|GlucoPC is nog geopend en kon niet worden gesloten.\n\nSluit het (rechtsklik op het pictogram naast de klok > Afsluiten) en open dit bestand daarna opnieuw om bij te werken.
 481|Exporteren naar CSV...
-482|De hele opgeslagen geschiedenis (laatste 8 dagen).
+482|Exporteert de metingen van de gekozen periode.
 483|Hoofdpersoon
 484|Er zijn geen metingen om te exporteren.
 485|{0} metingen geëxporteerd naar:\n{1}
