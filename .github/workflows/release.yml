@@ -45,4 +45,5 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" GlucoPC.exe GlucoPC.exe.sha256 --draft --title "GlucoPC ${{ github.ref_name }}" --notes "Code signing: this project uses free code signing provided by SignPath.io, certificate by SignPath Foundation (https://signpath.org). Code signing policy: https://github.com/marhgilbm/GlucoPC#-code-signing-policy. Built by GitHub Actions from commit ${{ github.sha }}. Add the release notes, check the file, then publish."
+        run: |
+          gh release create "${{ github.ref_name }}" GlucoPC.exe GlucoPC.exe.sha256 --draft --title "GlucoPC ${{ github.ref_name }}" --notes "Code signing: this project uses free code signing provided by SignPath.io, certificate by SignPath Foundation (https://signpath.org). Code signing policy: https://github.com/marhgilbm/GlucoPC#-code-signing-policy. Built by GitHub Actions from commit ${{ github.sha }}. Add the release notes, check the file, then publish."
