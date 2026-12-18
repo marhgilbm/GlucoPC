@@ -7,6 +7,7 @@
 
 <p align="center">
 <a href="../../releases/latest"><b>⬇ Download GlucoPC.exe (Windows)</b></a>
+<br><sub>Code signing by <a href="https://signpath.org">SignPath Foundation</a> (application pending) · <a href="#-code-signing-policy">policy</a></sub>
 </p>
 
 <p align="center"><img src="docs/demo.gif" width="640" alt="GlucoPC overlay: the glucose number animates when glucose is high"></p>
@@ -83,6 +84,12 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 ## ⬇ Installation
 
 **Requirements:** Windows 10 or 11. Nothing else to install: GlucoPC uses .NET Framework 4.8, which is already part of Windows. No administrator rights needed.
+
+### Download
+
+Download **`GlucoPC.exe`** from the [Releases page](https://github.com/marhgilbm/GlucoPC/releases) ([latest version](https://github.com/marhgilbm/GlucoPC/releases/latest)).
+
+**Code signing:** this project uses free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). The application to SignPath Foundation is pending: until it is approved, releases are not signed yet. See the [code signing policy](#-code-signing-policy).
 
 ### Install
 
