@@ -681,6 +681,8 @@ namespace GlucoPC
             foreach (var b in exp) tips.SetToolTip(b, tip);
             AddRangePicker(chartCard, I18n.T("Historial"), () => S.ChartHours, h => { S.ChartHours = h; S.Save(); RevealChart(); }, 6, exp);
             chartCard.Paint += PaintChartCard;
+            chartCard.MouseMove += (s, e) => { if (e.X != chartHoverX) { chartHoverX = e.X; chartCard.Invalidate(); } };
+            chartCard.MouseLeave += delegate { chartHoverX = -1; chartCard.Invalidate(); };
             dashRow.Controls.Add(chartCard);
 
             statsCard = new DBPanel { Height = Theme.S(250), BackColor = Color.Transparent };
@@ -1048,11 +1050,69 @@ namespace GlucoPC
             var vals = Engine.Store.Range(from, now);
             var rc = new RectangleF(Theme.S(16), Theme.S(62), chartCard.Width - Theme.S(36), chartCard.Height - Theme.S(76));
             if (chartReveal < 1) g.SetClip(new RectangleF(0, 0, rc.X + Theme.S(50) + (rc.Width - Theme.S(50)) * chartReveal, chartCard.Height));
+            chartMap = new ChartMap();
             using (var f = Theme.F(8.5f, FontStyle.Regular))
-                Draw.Chart(g, rc, vals, from, now + 5 * 60000, S, true, f, Theme.Border, Theme.Dim);
+                Draw.Chart(g, rc, vals, from, now + 5 * 60000, S, true, f, Theme.Border, Theme.Dim, chartMap);
             g.ResetClip();
             if (vals.Count == 0)
                 Txt(g, I18n.T("Sin datos en este periodo"), Theme.Base, Theme.Dim, rc.X + rc.Width / 2 - Theme.S(80), rc.Y + rc.Height / 2);
+            else if (chartReveal >= 1) PaintChartHover(g);
+        }
+
+        ChartMap chartMap;
+        int chartHoverX = -1;
+
+        /// <summary>Mouse over the History chart: marks the nearest reading (line + dot) and shows its value and time.
+        /// On long ranges each point is an average, so the label also gives that period's lowest and highest reading.</summary>
+        void PaintChartHover(Graphics g)
+        {
+            var m = chartMap;
+            if (chartHoverX < 0 || m == null || m.Points == null || m.Points.Count == 0 || m.To <= m.From) return;
+            if (chartHoverX < m.Left || chartHoverX > m.Right) return;
+            long t = m.From + (long)((chartHoverX - m.Left) / (m.Right - m.Left) * (m.To - m.From));
+            int lo = 0, hi = m.Points.Count - 1;
+            while (lo < hi) { int mid = (lo + hi) / 2; if (m.Points[mid].Time < t) lo = mid + 1; else hi = mid; }
+            int i = lo;
+            if (i > 0 && Math.Abs(m.Points[i - 1].Time - t) < Math.Abs(m.Points[i].Time - t)) i--;
+            var p = m.Points[i];
+            float px = m.X(p.Time), py = m.Y(p.Mgdl);
+            if (Math.Abs(px - chartHoverX) > Theme.S(24)) return; // no reading near the mouse (a gap in the data)
+
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            using (var pen = new Pen(Color.FromArgb(140, Theme.Dim), 1) { DashStyle = DashStyle.Dash })
+                g.DrawLine(pen, px, m.Top, px, m.Bottom);
+            Color vc = Draw.ValueColor(S, p.Mgdl);
+            float r = Theme.S(5);
+            using (var b = new SolidBrush(vc)) g.FillEllipse(b, px - r, py - r, 2 * r, 2 * r);
+            using (var pen = new Pen(Theme.CardFill, Theme.S(2))) g.DrawEllipse(pen, px - r, py - r, 2 * r, 2 * r);
+
+            bool avg = m.Lo != null && m.Hi != null && i < m.Lo.Count;
+            bool multiDay = m.To - m.From > 26 * 3600000L;
+            var dt = Gl.Local(p.Time);
+            string val = Gl.Fmt(p.Mgdl, S.UseMmol) + " " + Gl.Unit(S.UseMmol);
+            if (avg) val = I18n.T("Media") + " " + val;
+            string when = multiDay ? dt.ToString("ddd d MMM") + (avg && m.To - m.From > 8 * 24 * 3600000L ? "" : "  " + Gl.T(p.Time)) : Gl.T(p.Time);
+            string range = avg ? Gl.Fmt(m.Lo[i].Mgdl, S.UseMmol) + " – " + Gl.Fmt(m.Hi[i].Mgdl, S.UseMmol) : null;
+
+            using (var fv = Theme.Semi(11f))
+            {
+                float padX = Theme.S(10), padY = Theme.S(7), lineGap = Theme.S(2);
+                float w1 = TextW(val, fv), w2 = TextW(when, Theme.Small), w3 = range == null ? 0 : TextW(range, Theme.Small);
+                float h1 = fv.GetHeight(g), h2 = Theme.Small.GetHeight(g);
+                float bw = Math.Max(w1, Math.Max(w2, w3)) + 2 * padX, bh = h1 + h2 + (range == null ? 0 : h2 + lineGap) + lineGap + 2 * padY;
+                float bx = px + Theme.S(14), by = py - bh - Theme.S(10);
+                if (bx + bw > m.Right) bx = px - Theme.S(14) - bw;      // flip to the left near the right edge
+                if (by < m.Top) by = Math.Min(py + Theme.S(12), m.Bottom - bh); // below the point near the top
+                using (var path = Theme.Round(new RectangleF(bx, by, bw, bh), Theme.S(8)))
+                {
+                    using (var b = new SolidBrush(Color.FromArgb(235, Theme.Input))) g.FillPath(b, path);
+                    using (var pen = new Pen(Theme.Border)) g.DrawPath(pen, path);
+                }
+                float ty = by + padY;
+                Txt(g, val, fv, vc, bx + padX, ty); ty += h1 + lineGap;
+                Txt(g, when, Theme.Small, Theme.Dim, bx + padX, ty); ty += h2 + lineGap;
+                if (range != null) Txt(g, range, Theme.Small, Theme.Dim, bx + padX, ty);
+            }
         }
 
         Stats statsCache;

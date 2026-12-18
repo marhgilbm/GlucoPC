@@ -34,6 +34,18 @@ namespace GlucoPC
         [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
     }
 
+    /// <summary>Where Draw.Chart put things, so a mouse position can be matched to a reading: plot area, time and glucose
+    /// scales, and the points drawn (averages on long ranges, with each one's lowest and highest reading in Lo / Hi).</summary>
+    class ChartMap
+    {
+        public float Left, Right, Top, Bottom;
+        public long From, To;
+        public int YMin, YMax;
+        public List<GlucoseValue> Points, Lo, Hi;
+        public float X(long t) { return Left + (float)((t - From) / (double)(To - From)) * (Right - Left); }
+        public float Y(int v) { return Bottom - (v - YMin) / (float)(YMax - YMin) * (Bottom - Top); }
+    }
+
     static class Draw
     {
         public static Color C(int argb) { return Color.FromArgb(argb); }
@@ -93,7 +105,7 @@ namespace GlucoPC
 
         /// <summary>Glucose chart (target range band, alarm lines, coloured dots).</summary>
         public static void Chart(Graphics g, RectangleF rc, List<GlucoseValue> vals, long from, long to, AppSettings s,
-            bool axes, Font font, Color grid, Color text)
+            bool axes, Font font, Color grid, Color text, ChartMap map = null)
         {
             g.SmoothingMode = SmoothingMode.AntiAlias;
             float left = rc.Left, right = rc.Right, top = rc.Top, bottom = rc.Bottom;
@@ -139,6 +151,11 @@ namespace GlucoPC
             }
             Func<long, float> X = t => left + (float)((t - from) / (double)(to - from)) * w;
             Func<int, float> Y = v => bottom - (v - yMin) / (float)(yMax - yMin) * hgt;
+            if (map != null)
+            {
+                map.Left = left; map.Right = right; map.Top = top; map.Bottom = bottom; map.From = from; map.To = to;
+                map.YMin = yMin; map.YMax = yMax; map.Points = vals; map.Lo = spanLo; map.Hi = spanHi;
+            }
 
             using (var band = new SolidBrush(Color.FromArgb(45, C(s.ColorOk))))
                 g.FillRectangle(band, left, Y(s.TargetMax), w, Math.Max(1, Y(s.TargetMin) - Y(s.TargetMax)));
