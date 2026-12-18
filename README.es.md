@@ -58,7 +58,7 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 - **Modo notificación (sin sonido)**: ajuste general que cambia **todas** las alarmas a solo animación. Se activa en *Alarmas* o desde el icono de la bandeja, y cada alarma avisa de que está activo.
 - **Ver la glucosa en un móvil Android** (opcional, desactivado por defecto): envía la glucosa y las alarmas a un móvil viejo convertido en pantalla con [PhoneBox](https://github.com/ersinkoc/phonebox). [Cómo se hace →](docs/PHONEBOX.es.md)
 - **Varias personas a la vez** (opcional, desactivado por defecto): añade tantas personas como quieras (familia, hijos, pareja...), cada una con su propia cuenta o servidor, su historial y sus alarmas. Se ven en el panel, en el overlay (una línea por persona) y en el icono de la bandeja.
-- **Fuentes de datos**: LibreLinkUp, Dexcom Share, Medtrum EasyFollow, Nightscout (también el servidor web de Juggluco / xDrip+) y modo demostración.
+- **Fuentes de datos**: LibreLinkUp, Dexcom Share, Medtrum EasyFollow, Nightscout (también el servidor web de Juggluco / xDrip+) y modo demostración. **[Guía de configuración paso a paso](docs/SOURCES.md)** (en inglés; incluye Ottai).
 - **Alarmas**: muy baja, baja, alta, muy alta, sin datos, subida y bajada rápida; sonido propio (wav/mp3), repetición, periodo inactivo y posponer.
 - **Panel** con valor grande, gráfico (3 h – 7 días, y hasta 1 año o todo con un historial más largo) y estadísticas (tiempo en rango, media, GMI, CV), y **exportación a CSV** del periodo elegido en el gráfico, para Excel o tu médico.
 - **Historial durante el tiempo que quieras**: 8 días por defecto, o los días, meses o años que elijas, o ilimitado (*General → Datos*).

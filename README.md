@@ -58,7 +58,7 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 - **Notification mode (no sound)**: one switch that turns **all** alarms into animation only. From the *Alarms* page or the tray icon.
 - **See your glucose on an Android phone** (optional, off by default): sends glucose and alarms to an old phone turned into a display with [PhoneBox](https://github.com/ersinkoc/phonebox). [How to set it up →](docs/PHONEBOX.md)
 - **Several people at once** (optional, off by default): add as many people as you want (family, children, partner…), each with their own account or server, history and alarms. Shown in the dashboard, the overlay (one line per person) and the tray icon.
-- **Data sources**: LibreLinkUp, Dexcom Share, Medtrum EasyFollow, Nightscout (also the Juggluco / xDrip+ web server) and a demo mode.
+- **Data sources**: LibreLinkUp, Dexcom Share, Medtrum EasyFollow, Nightscout (also the Juggluco / xDrip+ web server) and a demo mode. **[Step-by-step setup guide](docs/SOURCES.md)** (also covers Ottai).
 - **Alarms**: very low, low, high, very high, no data, rising and falling fast; your own sound (wav/mp3), repeat, quiet hours and snooze.
 - **Dashboard** with a big value, chart (3 h – 7 days, and up to 1 year or all with a longer history) and statistics (time in range, average, GMI, CV), and **export to CSV** of the range selected on the chart, for Excel or your doctor.
 - **History kept as long as you want**: 8 days by default, or any number of days, months or years, or unlimited (*General → Data*).
