@@ -190,6 +190,8 @@ namespace GlucoPC
         public int ColorObsolete { get; set; }
         /// <summary>History chart range in hours; -1 = everything stored.</summary>
         public int ChartHours { get; set; }
+        /// <summary>Statistics range in hours; -1 = everything stored.</summary>
+        public int StatsHours { get; set; }
         /// <summary>How long the glucose history is kept: HistoryKeep days, months or years (HistoryUnit "d", "m", "y"), or "all" = unlimited.</summary>
         public int HistoryKeep { get; set; }
         public string HistoryUnit { get; set; }
@@ -314,7 +316,7 @@ namespace GlucoPC
             TargetMin = 70; TargetMax = 180; ObsoleteMin = 10;
             ColorOk = unchecked((int)0xFF2ECC71); ColorOut = unchecked((int)0xFFF1C40F);
             ColorAlarm = unchecked((int)0xFFFF4D4D); ColorObsolete = unchecked((int)0xFF9E9E9E);
-            ChartHours = 6; HistoryKeep = 8; HistoryUnit = "d";
+            ChartHours = 6; StatsHours = 24; HistoryKeep = 8; HistoryUnit = "d";
             PhoneBoxEnabled = false;
 
             OvEnabled = true; OvX = 20; OvY = 20; OvVertical = false; OvScale = 100; OvOpacity = 100; OvBgOpacity = 35;
@@ -357,6 +359,7 @@ namespace GlucoPC
             if (string.IsNullOrEmpty(LibreVersion)) LibreVersion = "4.17.0";
             if (OvChartHours < 1) OvChartHours = 2;
             if (ChartHours < 1 && ChartHours != -1) ChartHours = 6;
+            if (StatsHours < 1 && StatsHours != -1) StatsHours = 24;
             if (HistoryUnit != "d" && HistoryUnit != "m" && HistoryUnit != "y" && HistoryUnit != "all") { HistoryUnit = "d"; HistoryKeep = 8; }
             HistoryKeep = Math.Max(HistoryUnit == "d" ? 8 : 1, Math.Min(999, HistoryKeep));
             if (UiBg == 0 && UiText == 0) Theme.LoadPreset(this, 0);

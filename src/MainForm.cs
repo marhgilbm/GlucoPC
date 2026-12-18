@@ -89,7 +89,6 @@ namespace GlucoPC
             long first = Engine.Store.FirstTime;
             return first > 0 ? Math.Min(first, now - 3 * 3600000L) : now - 168 * 3600000L;
         }
-        int statsHours = 24;
 
         public MainForm(AppSettings s, bool startHidden)
         {
@@ -668,18 +667,40 @@ namespace GlucoPC
             }
 
             chartCard = new DBPanel { Height = Theme.S(400), BackColor = Color.Transparent, Margin = new Padding(0, 0, 0, Theme.S(20)) };
-            // Range: buttons for 3 h ... 7 days, plus a "More" list with the longer ranges the kept history allows
+            // CSV export at the far right of the History card: full label when it fits beside the title, "CSV" when the window is narrow
+            var tip = I18n.T("Exportar a CSV...") + "\n" + I18n.T("Exporta las lecturas del periodo seleccionado.");
+            var tips = new ToolTip();
+            var exp = new[] { I18n.T("Exportar a CSV..."), "CSV" }.Select(t => new FlatBtn(t, false, delegate { ExportCsv(); })).ToArray();
+            foreach (var b in exp) tips.SetToolTip(b, tip);
+            AddRangePicker(chartCard, I18n.T("Historial"), () => S.ChartHours, h => { S.ChartHours = h; S.Save(); RevealChart(); }, 6, exp);
+            chartCard.Paint += PaintChartCard;
+            p.Controls.Add(chartCard);
+
+            statsCard = new DBPanel { Height = Theme.S(250), BackColor = Color.Transparent, Margin = new Padding(0, 0, 0, Theme.S(10)) };
+            AddRangePicker(statsCard, I18n.T("Estadísticas"), () => S.StatsHours, h => { S.StatsHours = h; S.Save(); RevealStats(); }, 24, new FlatBtn[0]);
+            statsCard.Paint += PaintStats;
+            p.Controls.Add(statsCard);
+            p.Fit();
+            return p;
+        }
+
+        /// <summary>Range picker at the top right of a Dashboard card: buttons for 3 h ... 7 days, a "More" list with the longer
+        /// ranges the kept history allows, and in a narrow window one list with every range instead. get/set read and store the
+        /// chosen hours (-1 = all); a stored value that is not offered becomes fallback. right: optional buttons at the far right,
+        /// alternatives from widest to narrowest (the widest that fits beside the title is shown).</summary>
+        void AddRangePicker(DBPanel card, string title, Func<int> get, Action<int> set, int fallback, FlatBtn[] right)
+        {
             var longs = LongRanges();
             var allHours = RangeHours.Concat(longs).ToArray();
-            if (Array.IndexOf(allHours, S.ChartHours) < 0) S.ChartHours = 6; // e.g. the old 4 h default, or a range longer than the history now kept
-            var seg = new Segmented(RangeHours.Select(RangeName).ToArray(), Array.IndexOf(RangeHours, S.ChartHours));
-            chartCard.Controls.Add(seg);
+            if (Array.IndexOf(allHours, get()) < 0) set(fallback); // e.g. the old 4 h chart default, or a range longer than the history now kept
+            var seg = new Segmented(RangeHours.Select(RangeName).ToArray(), Array.IndexOf(RangeHours, get()));
+            card.Controls.Add(seg);
             Func<string[], DarkCombo> combo = names =>
             {
                 var c = new DarkCombo { Anchor = AnchorStyles.Top | AnchorStyles.Left, Visible = false };
                 c.Items.AddRange(names.Select(n => (object)new UiItem(n, n)).ToArray());
                 c.Width = names.Max(n => TextRenderer.MeasureText(n, c.Font).Width) + Theme.S(48);
-                chartCard.Controls.Add(c);
+                card.Controls.Add(c);
                 return c;
             };
             var more = longs.Length > 0 ? combo(new[] { I18n.T("Más") }.Concat(longs.Select(RangeName)).ToArray()) : null;
@@ -688,41 +709,38 @@ namespace GlucoPC
             Action sync = () =>
             {
                 syncing = true;
-                seg.SetSelected(Array.IndexOf(RangeHours, S.ChartHours));
-                if (more != null) more.SelectedIndex = Array.IndexOf(longs, S.ChartHours) + 1; // 0 = "More" when a button range is chosen
-                all.SelectedIndex = Array.IndexOf(allHours, S.ChartHours);
+                seg.SetSelected(Array.IndexOf(RangeHours, get()));
+                if (more != null) more.SelectedIndex = Array.IndexOf(longs, get()) + 1; // 0 = "More" when a button range is chosen
+                all.SelectedIndex = Array.IndexOf(allHours, get());
                 syncing = false;
             };
             Action<int> choose = h =>
             {
                 if (syncing) return;
-                if (h != S.ChartHours) { S.ChartHours = h; S.Save(); RevealChart(); }
+                if (h != get()) set(h);
                 sync();
             };
             sync();
             seg.Changed += i => choose(RangeHours[i]);
-            if (more != null) more.SelectedIndexChanged += delegate { if (more.SelectedIndex > 0) choose(longs[more.SelectedIndex - 1]); else choose(S.ChartHours); };
+            if (more != null) more.SelectedIndexChanged += delegate { if (more.SelectedIndex > 0) choose(longs[more.SelectedIndex - 1]); else choose(get()); };
             all.SelectedIndexChanged += delegate { if (all.SelectedIndex >= 0) choose(allHours[all.SelectedIndex]); };
 
-            // CSV export at the far right: full label when it fits beside the title, "CSV" when the window is narrow
-            var tip = I18n.T("Exportar a CSV...") + "\n" + I18n.T("Exporta las lecturas del periodo seleccionado.");
-            var tips = new ToolTip();
-            var exp = new[] { I18n.T("Exportar a CSV..."), "CSV" }.Select(t => new FlatBtn(t, false, delegate { ExportCsv(); })).ToArray();
-            foreach (var b in exp) { tips.SetToolTip(b, tip); b.Visible = false; chartCard.Controls.Add(b); }
-            int titleRight = Theme.S(22) + TextRenderer.MeasureText(I18n.T("Historial"), Theme.Section).Width + Theme.S(12);
-            chartCard.Resize += delegate
+            foreach (var b in right) { b.Visible = false; card.Controls.Add(b); }
+            int titleRight = Theme.S(22) + TextRenderer.MeasureText(title, Theme.Section).Width + Theme.S(12);
+            card.Resize += delegate
             {
-                int right = chartCard.Width - Theme.S(18), gap = Theme.S(8), mid = Theme.S(14) + seg.Height / 2;
-                // widest layout that fits beside the title: [buttons][More][Export to CSV...], then with "CSV", then [range list][CSV]
+                int edge = card.Width - Theme.S(18), gap = Theme.S(8), mid = Theme.S(14) + seg.Height / 2;
+                // widest layout that fits beside the title: [buttons][More][widest right button], narrower right buttons, then [range list][narrowest]
                 int pickers = seg.Width + gap + (more != null ? more.Width + gap : 0);
-                bool narrow = right - pickers - exp[1].Width < titleRight;
-                var btn = !narrow && right - pickers - exp[0].Width >= titleRight ? exp[0] : exp[1];
-                foreach (var b in exp) b.Visible = b == btn;
+                int narrowest = right.Length > 0 ? right[right.Length - 1].Width : -gap;
+                bool narrow = edge - pickers - narrowest < titleRight;
+                var btn = right.Length == 0 ? null : narrow ? right[right.Length - 1] : right.FirstOrDefault(b => edge - pickers - b.Width >= titleRight) ?? right[right.Length - 1];
+                foreach (var b in right) b.Visible = b == btn;
                 seg.Visible = !narrow;
                 if (more != null) more.Visible = !narrow;
                 all.Visible = narrow;
-                btn.Location = new Point(right - btn.Width, mid - btn.Height / 2);
-                int x = btn.Left - gap;
+                int x = edge;
+                if (btn != null) { btn.Location = new Point(edge - btn.Width, mid - btn.Height / 2); x = btn.Left - gap; }
                 if (narrow) all.Location = new Point(x - all.Width, mid - all.Height / 2);
                 else
                 {
@@ -730,18 +748,6 @@ namespace GlucoPC
                     seg.Location = new Point(x - seg.Width, Theme.S(14));
                 }
             };
-            chartCard.Paint += PaintChartCard;
-            p.Controls.Add(chartCard);
-
-            statsCard = new DBPanel { Height = Theme.S(250), BackColor = Color.Transparent, Margin = new Padding(0, 0, 0, Theme.S(10)) };
-            var seg2 = new Segmented(new[] { "24 h", I18n.T("7 días") }, 0);
-            seg2.Changed += i => { statsHours = i == 0 ? 24 : 168; RevealStats(); };
-            statsCard.Controls.Add(seg2);
-            statsCard.Resize += delegate { seg2.Location = new Point(statsCard.Width - seg2.Width - Theme.S(18), Theme.S(14)); };
-            statsCard.Paint += PaintStats;
-            p.Controls.Add(statsCard);
-            p.Fit();
-            return p;
         }
 
         /// <summary>Saves the readings of the range selected on the History chart (all people) as a CSV file chosen by the user.
@@ -980,13 +986,30 @@ namespace GlucoPC
                 Txt(g, I18n.T("Sin datos en este periodo"), Theme.Base, Theme.Dim, rc.X + rc.Width / 2 - Theme.S(80), rc.Y + rc.Height / 2);
         }
 
+        Stats statsCache;
+        string statsKey;
+
+        /// <summary>Statistics of the range chosen on the Statistics card (-1 = everything stored); recomputed at most once a minute
+        /// or when a new reading, the range or the target changes, so long ranges don't slow down repainting.</summary>
+        Stats StatsFor(long now)
+        {
+            string key = S.StatsHours + "|" + Engine.Store.LastTime + "|" + (now / 60000) + "|" + S.TargetMin + "|" + S.TargetMax;
+            if (key != statsKey || statsCache == null)
+            {
+                long from = S.StatsHours > 0 ? now - S.StatsHours * 3600000L : 0;
+                statsCache = Stats.Compute(Engine.Store.Range(from, now), S.TargetMin, S.TargetMax);
+                statsKey = key;
+            }
+            return statsCache;
+        }
+
         void PaintStats(object sender, PaintEventArgs e)
         {
             var g = e.Graphics;
             CardBg(g, statsCard);
             Txt(g, I18n.T("Estadísticas"), Theme.Section, Theme.Fg, Theme.S(22), Theme.S(18));
             long now = Gl.Now();
-            var st = Stats.Compute(Engine.Store.Range(now - statsHours * 3600000L, now), S.TargetMin, S.TargetMax);
+            var st = StatsFor(now);
             if (st.Count == 0) { Txt(g, I18n.T("Sin datos suficientes"), Theme.Base, Theme.Dim, Theme.S(22), Theme.S(70)); return; }
 
             // time in range bar
@@ -1026,7 +1049,7 @@ namespace GlucoPC
                 new[] { "GMI", st.Gmi.ToString("0.0") + " %", Stats.GmiMmolMol(st.Gmi).ToString("0") + " mmol/mol" },
                 new[] { I18n.T("Variabilidad (CV)"), st.Cv.ToString("0") + " %", st.Cv <= 36 ? I18n.T("estable") : I18n.T("alta") },
                 new[] { I18n.T("Desv. estándar"), S.UseMmol ? (st.Sd / Gl.Factor).ToString("0.0") : st.Sd.ToString("0"), Gl.Unit(S.UseMmol) },
-                new[] { I18n.T("Lecturas"), st.Count.ToString(), statsHours == 24 ? I18n.T("últimas 24 h") : I18n.T("últimos 7 días") } };
+                new[] { I18n.T("Lecturas"), st.Count.ToString(), RangeName(S.StatsHours) } };
             int n = tiles.Length;
             float ty = by + bh + Theme.S(42), gap = Theme.S(12);
             float tw = (bw - gap * (n - 1)) / n, th = statsCard.Height - ty - Theme.S(20);
