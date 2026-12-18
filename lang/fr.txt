@@ -473,3 +473,4 @@
 499|6 mois
 500|1 an
 501|Tout
+502|Moyenne par heure de la journée

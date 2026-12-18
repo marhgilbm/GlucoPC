@@ -475,3 +475,4 @@
 499|6 months
 500|1 year
 501|All
+502|Average by hour of day

@@ -473,3 +473,4 @@
 499|6 Monate
 500|1 Jahr
 501|Alles
+502|Durchschnitt nach Tageszeit

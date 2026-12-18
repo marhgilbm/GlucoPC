@@ -653,20 +653,27 @@ namespace GlucoPC
         Control Dashboard()
         {
             var p = new Page(I18n.T("Panel"), null);
-            hero = new DBPanel { Height = Theme.S(Theme.Mecha ? 236 : 196), BackColor = Color.Transparent, Margin = new Padding(0, Theme.S(8), 0, Theme.S(20)) };
+            p.MaxContent = 1400;
+            // all cards sit in one panel laid out to fit the window: value, people and History on the left, Statistics on the right
+            dashRow = new DBPanel { BackColor = Color.Transparent, Margin = new Padding(0, Theme.S(8), 0, 0) };
+            p.Controls.Add(dashRow);
+            hero = new DBPanel { Height = Theme.S(Theme.Mecha ? 236 : 196), BackColor = Color.Transparent };
             hero.Paint += PaintHero;
-            p.Controls.Add(hero);
+            dashRow.Controls.Add(hero);
+            heroBase = hero.Height;
+            heroNeed = 0;
+            dashPage = p;
 
             peopleCard = null;
             int np = S.MultiEnabled ? S.People.Count(x => x.Enabled && !string.IsNullOrEmpty(x.Source)) : 0;
             if (np > 0)
             {
-                peopleCard = new DBPanel { Height = Theme.S(62) + np * Theme.S(52), BackColor = Color.Transparent, Margin = new Padding(0, 0, 0, Theme.S(20)) };
+                peopleCard = new DBPanel { Height = Theme.S(62) + np * Theme.S(52), BackColor = Color.Transparent };
                 peopleCard.Paint += PaintPeople;
-                p.Controls.Add(peopleCard);
+                dashRow.Controls.Add(peopleCard);
             }
 
-            chartCard = new DBPanel { Height = Theme.S(400), BackColor = Color.Transparent, Margin = new Padding(0, 0, 0, Theme.S(20)) };
+            chartCard = new DBPanel { Height = Theme.S(400), BackColor = Color.Transparent };
             // CSV export at the far right of the History card: full label when it fits beside the title, "CSV" when the window is narrow
             var tip = I18n.T("Exportar a CSV...") + "\n" + I18n.T("Exporta las lecturas del periodo seleccionado.");
             var tips = new ToolTip();
@@ -674,14 +681,54 @@ namespace GlucoPC
             foreach (var b in exp) tips.SetToolTip(b, tip);
             AddRangePicker(chartCard, I18n.T("Historial"), () => S.ChartHours, h => { S.ChartHours = h; S.Save(); RevealChart(); }, 6, exp);
             chartCard.Paint += PaintChartCard;
-            p.Controls.Add(chartCard);
+            dashRow.Controls.Add(chartCard);
 
-            statsCard = new DBPanel { Height = Theme.S(250), BackColor = Color.Transparent, Margin = new Padding(0, 0, 0, Theme.S(10)) };
+            statsCard = new DBPanel { Height = Theme.S(250), BackColor = Color.Transparent };
             AddRangePicker(statsCard, I18n.T("Estadísticas"), () => S.StatsHours, h => { S.StatsHours = h; S.Save(); RevealStats(); }, 24, new FlatBtn[0]);
             statsCard.Paint += PaintStats;
-            p.Controls.Add(statsCard);
+            dashRow.Controls.Add(statsCard);
+            p.Resize += delegate { LayoutDashboard(p); };
             p.Fit();
+            LayoutDashboard(p);
             return p;
+        }
+
+        DBPanel dashRow;
+        Page dashPage;
+        int heroBase, heroNeed;
+
+        /// <summary>Sizes the Dashboard cards to the window so nothing needs scrolling: Statistics is a full-height column on the
+        /// right; on the left the value card (and people) keep their height and the History chart takes the rest. Only a window
+        /// too small for the minimum sizes scrolls; a very narrow one stacks Statistics under History.</summary>
+        void LayoutDashboard(Page p)
+        {
+            if (dashRow == null || dashRow.IsDisposed) return;
+            int W = p.ContentWidth, gap = Theme.S(20);
+            int top = p.Padding.Top + dashRow.Margin.Top;
+            foreach (Control c in p.Controls) { if (c == dashRow) break; top += c.Height + c.Margin.Vertical; }
+            int avail = p.ClientSize.Height - top - p.Padding.Bottom - Theme.S(4);
+            bool side = W >= Theme.S(640);
+            int sw = side ? Math.Max(Theme.S(270), Math.Min(Theme.S(380), W * 30 / 100)) : W;
+            int lw = side ? W - sw - gap : W;
+            int hh = Math.Max(heroBase, heroNeed);
+            hero.SetBounds(0, 0, lw, hh);
+            int y = hh + gap, H;
+            if (peopleCard != null && !peopleCard.IsDisposed) { peopleCard.SetBounds(0, y, lw, peopleCard.Height); y += peopleCard.Height + gap; }
+            if (side)
+            {
+                H = Math.Max(avail, Math.Max(y + Theme.S(240), Theme.S(450))); // below these minimums the page scrolls
+                chartCard.SetBounds(0, y, lw, H - y);
+                statsCard.SetBounds(lw + gap, 0, sw, H);
+            }
+            else
+            {
+                RectangleF a, b, c, d;
+                int ch = Theme.S(360), need = (int)StatsLayout(W, 0, out a, out b, out c, out d);
+                chartCard.SetBounds(0, y, lw, ch);
+                statsCard.SetBounds(0, y + ch + gap, W, need);
+                H = y + ch + gap + need;
+            }
+            dashRow.Size = new Size(W, H);
         }
 
         /// <summary>Range picker at the top right of a Dashboard card: buttons for 3 h ... 7 days, a "More" list with the longer
@@ -916,7 +963,7 @@ namespace GlucoPC
             Color vc = r == null || old ? Draw.C(S.ColorObsolete) : Draw.ValueColor(S, r.Mgdl);
             string val = r == null ? "---" : Gl.Fmt(float.IsNaN(shownMg) ? r.Mgdl : Math.Max(Gl.Min, (int)Math.Round(shownMg)), S.UseMmol);
 
-            float x = Theme.S(30), y = Theme.S(26);
+            float x = Theme.S(30), y = Theme.S(26), blockRight = x;
             if (people.Count > 0 && S.MainName != "") Txt(g, S.MainName, Theme.Bold, Theme.Accent, x + Theme.S(4), Theme.S(12));
             using (var f = new Font(Theme.Semi(10f).FontFamily, Theme.S(76), Theme.UiFont == "Segoe UI" ? FontStyle.Regular : FontStyle.Bold, GraphicsUnit.Pixel))
             using (var b = new SolidBrush(vc))
@@ -926,6 +973,7 @@ namespace GlucoPC
                 if (old && r != null)
                     using (var pen = new Pen(vc, Theme.S(4))) g.DrawLine(pen, x, y + sz.Height * 0.58f, x + sz.Width, y + sz.Height * 0.58f);
                 float ax = x + sz.Width + Theme.S(14);
+                blockRight = ax + Theme.S(64);
                 if (r != null && !old && now - r.Time < 5 * 60000)
                     Draw.Arrow(g, new RectangleF(ax, y + Theme.S(10), Theme.S(64), Theme.S(64)), r.Rate, vc, false);
                 Txt(g, Gl.Unit(S.UseMmol), Theme.Base, Theme.Dim, x + Theme.S(4), y + sz.Height + Theme.S(10));
@@ -933,16 +981,33 @@ namespace GlucoPC
                 {
                     string sub = Gl.FmtDelta(r.Delta, S.UseMmol) + " " + Gl.Unit(S.UseMmol) + (S.FiveMinDelta ? I18n.T(" / 5 min") : I18n.T(" / min")) + "   ·   " + I18n.T("hace {0}", Gl.Ago(r.Time, now));
                     Txt(g, sub, Theme.Bold, Theme.Fg, x + Theme.S(4), y + sz.Height + Theme.S(34));
+                    blockRight = Math.Max(blockRight, x + Theme.S(4) + TextW(sub, Theme.Bold));
                 }
             }
 
-            // details column
-            float dx = Math.Max(Theme.S(420), hero.Width * 0.48f), dy = Theme.S(28), lh = Theme.S(28);
+            // details column; when the card is narrow (Dashboard with the Statistics column) each label goes above its value
+            float labelW = Math.Max(Theme.S(130), new[] { "Hora del valor", "Fuente", "Sensor", "IOB / COB", "Estado", "Alarmas" }.Max(k => TextW(I18n.T(k), Theme.Base)) + Theme.S(18));
+            float dx = Math.Max(blockRight + Theme.S(48), Math.Min(Math.Max(Theme.S(420), hero.Width * 0.48f), hero.Width - Theme.S(20) - labelW - Theme.S(260)));
+            bool stack = hero.Width - dx - labelW - Theme.S(20) < Theme.S(220);
+            float dy = stack ? Theme.S(20) : Theme.S(28), lh = stack ? Theme.S(42) : Theme.S(28);
             using (var div = new Pen(Theme.Border)) g.DrawLine(div, dx - Theme.S(28), Theme.S(24), dx - Theme.S(28), hero.Height - Theme.S(24));
             Action<string, string, Color> L = (k, v, c) =>
             {
-                Txt(g, k, Theme.Base, Theme.Dim, dx, dy);
-                TextRenderer.DrawText(g, v, Theme.Base, new Rectangle((int)(dx + Theme.S(130)), (int)dy, (int)(hero.Width - dx - Theme.S(150)), (int)lh), c, TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+                if (stack)
+                {
+                    // a long value (e.g. the status) wraps onto a second line rather than being cut
+                    Txt(g, k, Theme.Small, Theme.Dim, dx, dy);
+                    int vw = (int)(hero.Width - dx - Theme.S(16)), line = TextRenderer.MeasureText("Ag", Theme.Base, Size.Empty, TextFormatFlags.NoPadding).Height;
+                    var fl = TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding;
+                    int vh = Math.Min(2 * line, TextRenderer.MeasureText(v, Theme.Base, new Size(vw, 0), fl).Height);
+                    TextRenderer.DrawText(g, v, Theme.Base, new Rectangle((int)dx, (int)(dy + Theme.S(17)), vw, vh), c, fl);
+                    dy += vh - line;
+                }
+                else
+                {
+                    Txt(g, k, Theme.Base, Theme.Dim, dx, dy);
+                    TextRenderer.DrawText(g, v, Theme.Base, new Rectangle((int)(dx + labelW), (int)dy, (int)(hero.Width - dx - labelW - Theme.S(20)), (int)lh), c, TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+                }
                 dy += lh;
             };
             if (r != null)
@@ -960,6 +1025,10 @@ namespace GlucoPC
             if (Engine.LastError != "") L(I18n.T("Estado"), Engine.LastError, Theme.Danger);
             else L(I18n.T("Estado"), Engine.LastPoll > 0 ? I18n.T("Conectado · última consulta {0}", Gl.T(Gl.Local(Engine.LastPoll), true)) : I18n.T("Conectando..."), Theme.Ok);
             if (Alarms.SnoozeUntil > now) L(I18n.T("Alarmas"), I18n.T("Pospuestas hasta las {0}", Gl.T(Alarms.SnoozeUntil)), Theme.Warn);
+
+            // stacked details may need a taller card: ask the Dashboard to lay out again
+            int need = stack ? (int)(dy + Theme.S(12)) : 0;
+            if (need != heroNeed) { heroNeed = need; if (dashPage != null) BeginInvoke((Action)(() => LayoutDashboard(dashPage))); }
 
             heroAlert = false;
             if (Theme.Mecha && r != null && !old)
@@ -988,20 +1057,60 @@ namespace GlucoPC
 
         Stats statsCache;
         string statsKey;
+        double[] hourAvg = new double[24];
 
-        /// <summary>Statistics of the range chosen on the Statistics card (-1 = everything stored); recomputed at most once a minute
-        /// or when a new reading, the range or the target changes, so long ranges don't slow down repainting.</summary>
+        /// <summary>Statistics of the range chosen on the Statistics card (-1 = everything stored), plus the average of each hour
+        /// of the day; recomputed at most once a minute or when a new reading, the range or the target changes, so long ranges
+        /// don't slow down repainting.</summary>
         Stats StatsFor(long now)
         {
             string key = S.StatsHours + "|" + Engine.Store.LastTime + "|" + (now / 60000) + "|" + S.TargetMin + "|" + S.TargetMax;
             if (key != statsKey || statsCache == null)
             {
                 long from = S.StatsHours > 0 ? now - S.StatsHours * 3600000L : 0;
-                statsCache = Stats.Compute(Engine.Store.Range(from, now), S.TargetMin, S.TargetMax);
+                var vals = Engine.Store.Range(from, now);
+                statsCache = Stats.Compute(vals, S.TargetMin, S.TargetMax);
+                var sum = new double[24];
+                var cnt = new int[24];
+                foreach (var v in vals) { int hr = Gl.Local(v.Time).Hour; sum[hr] += v.Mgdl; cnt[hr]++; }
+                hourAvg = Enumerable.Range(0, 24).Select(i => cnt[i] > 0 ? sum[i] / cnt[i] : double.NaN).ToArray();
                 statsKey = key;
             }
             return statsCache;
         }
+
+        /// <summary>Places the parts of the Statistics column: time-in-range donut, its legend, the average-by-hour bar chart and
+        /// the figures list. h = card height to fit (the donut and bar chart shrink, and the bar chart is dropped when there is no
+        /// room), or 0 for natural sizes. Returns the height used.</summary>
+        float StatsLayout(float w, float h, out RectangleF donut, out RectangleF legend, out RectangleF bars, out RectangleF list)
+        {
+            float pad = Theme.S(22), inner = w - 2 * pad, sp = Theme.S(16), head = Theme.S(62), foot = Theme.S(18);
+            float legH = 5 * Theme.S(22), listH = 5 * Theme.S(28), barsExtra = Theme.S(42); // bar chart title + hour labels
+            float D, plot;
+            if (h <= 0) { D = Math.Min(inner, Theme.S(170)); plot = Theme.S(110); }
+            else
+            {
+                float rem = h - head - legH - listH - foot - 3 * sp; // what is left for the donut and the bar chart
+                if (rem - barsExtra < Theme.S(150)) { plot = 0; D = Math.Max(Theme.S(60), Math.Min(Math.Min(inner * 0.8f, Theme.S(200)), rem + sp)); }
+                else
+                {
+                    D = Math.Min(Math.Min(inner * 0.8f, Theme.S(210)), (rem - barsExtra) * 0.55f);
+                    plot = Math.Min(Theme.S(220), rem - barsExtra - D);
+                }
+            }
+            float y = head;
+            donut = new RectangleF(pad + (inner - D) / 2, y, D, D);
+            y += D + sp;
+            legend = new RectangleF(pad, y, inner, legH);
+            y += legH + sp;
+            bars = plot > 0 ? new RectangleF(pad, y, inner, plot + barsExtra) : RectangleF.Empty;
+            if (plot > 0) y += plot + barsExtra + sp;
+            float listY = h > 0 ? Math.Max(y, h - foot - listH) : y; // figures sit at the bottom of the card
+            list = new RectangleF(pad, listY, inner, listH);
+            return listY + listH + foot;
+        }
+
+        static float TextW(string s, Font f) { return TextRenderer.MeasureText(s, f, Size.Empty, TextFormatFlags.NoPadding).Width; }
 
         void PaintStats(object sender, PaintEventArgs e)
         {
@@ -1011,9 +1120,8 @@ namespace GlucoPC
             long now = Gl.Now();
             var st = StatsFor(now);
             if (st.Count == 0) { Txt(g, I18n.T("Sin datos suficientes"), Theme.Base, Theme.Dim, Theme.S(22), Theme.S(70)); return; }
-
-            // time in range bar
-            float bx = Theme.S(22), by = Theme.S(66), bw = statsCard.Width - Theme.S(44), bh = Theme.S(14);
+            RectangleF rd, rl, rb, rf;
+            StatsLayout(statsCard.Width, statsCard.Height, out rd, out rl, out rb, out rf);
             var parts = new[] {
                 new Tuple<double, Color, string>(st.VeryLow, Color.FromArgb(183, 28, 28), I18n.T("Muy bajo")),
                 new Tuple<double, Color, string>(st.Low, Draw.C(S.ColorAlarm), I18n.T("Bajo")),
@@ -1021,48 +1129,85 @@ namespace GlucoPC
                 new Tuple<double, Color, string>(st.High, Draw.C(S.ColorOut), I18n.T("Alto")),
                 new Tuple<double, Color, string>(st.VeryHigh, Color.FromArgb(230, 126, 34), I18n.T("Muy alto")) };
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            using (var clip = Theme.Round(new RectangleF(bx, by, bw, bh), bh / 2))
-            {
-                g.SetClip(clip);
-                float cx = bx;
-                foreach (var pt in parts)
-                {
-                    float w = (float)(bw * pt.Item1 / 100) * statsReveal;
-                    using (var b = new SolidBrush(pt.Item2)) g.FillRectangle(b, cx, by, w + 1, bh);
-                    cx += w;
-                }
-                g.ResetClip();
-            }
-            float lx = bx;
+
+            // time in range: donut, in-range percentage in the middle
+            float thick = Math.Max(Theme.S(8), rd.Width * 0.15f);
+            var ring = RectangleF.Inflate(rd, -thick / 2, -thick / 2);
+            using (var pen = new Pen(Theme.Input, thick)) g.DrawEllipse(pen, ring);
+            float a = -90;
             foreach (var pt in parts)
             {
-                using (var b = new SolidBrush(pt.Item2)) g.FillEllipse(b, lx, by + bh + Theme.S(12), Theme.S(9), Theme.S(9));
-                string s = pt.Item3 + " " + pt.Item1.ToString("0") + "%";
-                Txt(g, s, Theme.Small, Theme.Dim, lx + Theme.S(13), by + bh + Theme.S(8));
-                lx += TextRenderer.MeasureText(s, Theme.Small).Width + Theme.S(30);
+                float sweep = (float)(pt.Item1 * 3.6) * statsReveal;
+                if (sweep > 0.05f) using (var pen = new Pen(pt.Item2, thick)) g.DrawArc(pen, ring, a, sweep);
+                a += sweep;
+            }
+            string big = st.InRange.ToString("0") + " %", sub = I18n.T("En rango");
+            using (var f = Theme.Semi(rd.Width >= Theme.S(130) ? 20f : 13f))
+            {
+                float bh = f.GetHeight(g), sh = Theme.Small.GetHeight(g), cy = rd.Y + rd.Height / 2 - (bh + sh) / 2;
+                Txt(g, big, f, Theme.Fg, rd.X + rd.Width / 2 - TextW(big, f) / 2, cy);
+                Txt(g, sub, Theme.Small, Theme.Dim, rd.X + rd.Width / 2 - TextW(sub, Theme.Small) / 2, cy + bh);
             }
 
-            // tiles
-            var tiles = new[] {
+            // legend: one row per range, percentage on the right
+            for (int i = 0; i < parts.Length; i++)
+            {
+                float ry = rl.Y + i * Theme.S(22);
+                using (var b = new SolidBrush(parts[i].Item2)) g.FillEllipse(b, rl.X, ry + Theme.S(5), Theme.S(9), Theme.S(9));
+                Txt(g, parts[i].Item3, Theme.Small, Theme.Dim, rl.X + Theme.S(16), ry);
+                string pc = parts[i].Item1.ToString("0") + " %";
+                Txt(g, pc, Theme.Small, Theme.Fg, rl.Right - TextW(pc, Theme.Small), ry);
+            }
+
+            if (!rb.IsEmpty) PaintHourBars(g, rb);
+
+            // figures
+            var rows = new[] {
                 new[] { I18n.T("Media"), Gl.Fmt((int)Math.Round(st.Avg), S.UseMmol), Gl.Unit(S.UseMmol) },
-                new[] { I18n.T("En rango"), st.InRange.ToString("0") + " %", Gl.Fmt(S.TargetMin, S.UseMmol) + "–" + Gl.Fmt(S.TargetMax, S.UseMmol) },
                 new[] { "GMI", st.Gmi.ToString("0.0") + " %", Stats.GmiMmolMol(st.Gmi).ToString("0") + " mmol/mol" },
                 new[] { I18n.T("Variabilidad (CV)"), st.Cv.ToString("0") + " %", st.Cv <= 36 ? I18n.T("estable") : I18n.T("alta") },
                 new[] { I18n.T("Desv. estándar"), S.UseMmol ? (st.Sd / Gl.Factor).ToString("0.0") : st.Sd.ToString("0"), Gl.Unit(S.UseMmol) },
                 new[] { I18n.T("Lecturas"), st.Count.ToString(), RangeName(S.StatsHours) } };
-            int n = tiles.Length;
-            float ty = by + bh + Theme.S(42), gap = Theme.S(12);
-            float tw = (bw - gap * (n - 1)) / n, th = statsCard.Height - ty - Theme.S(20);
-            using (var fBig = Theme.Semi(17f))
-                for (int i = 0; i < n; i++)
+            using (var fv = Theme.Semi(11f))
+            using (var line = new Pen(Theme.Border))
+                for (int i = 0; i < rows.Length; i++)
                 {
-                    float tx = bx + i * (tw + gap);
-                    using (var p = Theme.Round(new RectangleF(tx, ty, tw, th), Theme.S(8)))
-                    using (var b = new SolidBrush(Theme.Input)) g.FillPath(b, p);
-                    Txt(g, tiles[i][0], Theme.Small, Theme.Dim, tx + Theme.S(12), ty + Theme.S(10));
-                    Txt(g, tiles[i][1], fBig, Theme.Fg, tx + Theme.S(10), ty + Theme.S(30));
-                    Txt(g, tiles[i][2], Theme.Small, Theme.Dim, tx + Theme.S(12), ty + th - Theme.S(24));
+                    float ry = rf.Y + i * Theme.S(28);
+                    if (i > 0) g.DrawLine(line, rf.X, ry, rf.Right, ry);
+                    float uw = TextW(rows[i][2], Theme.Small), vw = TextW(rows[i][1], fv);
+                    Txt(g, rows[i][0], Theme.Small, Theme.Dim, rf.X, ry + Theme.S(7));
+                    Txt(g, rows[i][2], Theme.Small, Theme.Dim, rf.Right - uw, ry + Theme.S(7));
+                    Txt(g, rows[i][1], fv, Theme.Fg, rf.Right - uw - Theme.S(6) - vw, ry + Theme.S(5));
                 }
+        }
+
+        /// <summary>Bar chart of the average glucose for each hour of the day over the statistics range, coloured like the
+        /// values, over the target band.</summary>
+        void PaintHourBars(Graphics g, RectangleF r)
+        {
+            Txt(g, I18n.T("Media por hora del día"), Theme.Small, Theme.Dim, r.X, r.Y);
+            string lo = Gl.Fmt(S.TargetMin, S.UseMmol), hi = Gl.Fmt(S.TargetMax, S.UseMmol);
+            float lab = Math.Max(TextW(lo, Theme.Small), TextW(hi, Theme.Small)) + Theme.S(6);
+            var plot = new RectangleF(r.X + lab, r.Y + Theme.S(26), r.Width - lab, r.Height - Theme.S(44));
+            double min = 40, max = 250;
+            foreach (var v in hourAvg) if (!double.IsNaN(v)) max = Math.Max(max, v + 20);
+            Func<double, float> Y = v => plot.Bottom - (float)((Math.Max(min, Math.Min(max, v)) - min) / (max - min)) * plot.Height;
+            using (var b = new SolidBrush(Color.FromArgb(30, Draw.C(S.ColorOk))))
+                g.FillRectangle(b, plot.X, Y(S.TargetMax), plot.Width, Y(S.TargetMin) - Y(S.TargetMax));
+            float fh = Theme.Small.GetHeight(g);
+            Txt(g, hi, Theme.Small, Theme.Dim, r.X, Y(S.TargetMax) - fh / 2);
+            Txt(g, lo, Theme.Small, Theme.Dim, r.X, Y(S.TargetMin) - fh / 2);
+            float bw = plot.Width / 24;
+            for (int h = 0; h < 24; h++)
+            {
+                if (double.IsNaN(hourAvg[h])) continue;
+                float bh = (plot.Bottom - Y(hourAvg[h])) * statsReveal;
+                using (var b = new SolidBrush(Draw.ValueColor(S, (int)Math.Round(hourAvg[h]))))
+                    g.FillRectangle(b, plot.X + h * bw + bw * 0.15f, plot.Bottom - bh, bw * 0.7f, bh);
+            }
+            using (var pen = new Pen(Theme.Border)) g.DrawLine(pen, plot.X, plot.Bottom, plot.Right, plot.Bottom);
+            foreach (int h in new[] { 0, 6, 12, 18 })
+                Txt(g, h.ToString("00"), Theme.Small, Theme.Dim, plot.X + h * bw, plot.Bottom + Theme.S(3));
         }
 
         void PaintSideStatus(object sender, PaintEventArgs e)

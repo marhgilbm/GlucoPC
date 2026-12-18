@@ -473,3 +473,4 @@
 499|6 miesięcy
 500|1 rok
 501|Wszystko
+502|Średnia według godziny dnia

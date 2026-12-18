@@ -908,7 +908,10 @@ namespace GlucoPC
             return c;
         }
 
-        public int ContentWidth { get { return Math.Min(Theme.S(980), Math.Max(Theme.S(300), ClientSize.Width - Padding.Horizontal - SystemInformation.VerticalScrollBarWidth)); } }
+        /// <summary>Widest the page content gets, before scaling (the Dashboard allows more for its side column).</summary>
+        public int MaxContent = 980;
+
+        public int ContentWidth { get { return Math.Min(Theme.S(MaxContent), Math.Max(Theme.S(300), ClientSize.Width - Padding.Horizontal - SystemInformation.VerticalScrollBarWidth)); } }
 
         public void Fit()
         {

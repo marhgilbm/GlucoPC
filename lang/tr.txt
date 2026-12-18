@@ -473,3 +473,4 @@
 499|6 ay
 500|1 yıl
 501|Tümü
+502|Günün saatine göre ortalama
