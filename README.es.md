@@ -6,6 +6,13 @@
 <p align="center"><b>Tu glucosa siempre a la vista en el PC con Windows, como un contador de FPS.</b>
 </p>
 
+> [!NOTE]
+> **Esto es un fork de [Jaam196/GlucoPC](https://github.com/Jaam196/GlucoPC)**, el GlucoPC original creado por Jaam196. Todo el mérito de la aplicación es del proyecto original.
+>
+> Este fork lo mantiene por separado [marhgilbm](https://github.com/marhgilbm). Añade correcciones de seguridad, un instalador integrado con actualizaciones automáticas (menos avisos del antivirus), versiones compiladas con GitHub Actions y correcciones de traducción. Estos cambios también se han ofrecido al proyecto original en la [pull request #3](https://github.com/Jaam196/GlucoPC/pull/3).
+>
+> Las descargas de esta página son las versiones propias de este fork. Para la versión original, consulta [las versiones del proyecto original](https://github.com/Jaam196/GlucoPC/releases).
+
 <p align="center">
 <a href="../../releases/latest"><b>⬇ Descargar GlucoPC.exe (Windows)</b></a>
 </p>
