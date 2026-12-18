@@ -1,0 +1,48 @@
+# Builds GlucoPC.exe from this repository's source on GitHub's Windows machines.
+# Pushing a tag such as v2.5.4 builds it and attaches it to a draft release, to check and publish by hand.
+# "Run workflow" (Actions tab) builds without a release, for testing.
+# When code signing is set up, the signing step goes between "Build" and "Checksum".
+name: Build release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build GlucoPC.exe
+        shell: cmd
+        run: build.bat
+
+      - name: Show version
+        shell: pwsh
+        run: (Get-Item GlucoPC.exe).VersionInfo | Format-List ProductName, ProductVersion, FileVersion, LegalCopyright
+
+      - name: Checksum
+        shell: pwsh
+        run: |
+          $h = (Get-FileHash GlucoPC.exe -Algorithm SHA256).Hash.ToLower()
+          "$h  GlucoPC.exe" | Out-File -Encoding ascii -NoNewline GlucoPC.exe.sha256
+          "SHA-256: $h"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GlucoPC
+          path: |
+            GlucoPC.exe
+            GlucoPC.exe.sha256
+
+      - name: Draft release with the build
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" GlucoPC.exe GlucoPC.exe.sha256 --draft --title "GlucoPC ${{ github.ref_name }}" --notes "Built by GitHub Actions from commit ${{ github.sha }}. Add the release notes, check the file, then publish."

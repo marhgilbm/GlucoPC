@@ -138,6 +138,34 @@ build.bat
 - `src/` code (C# / WinForms) · `lang/` translations (`keys.txt` + one file per language) · `tools/make_icon.ps1` generates the logo.
 - To add a language: copy `lang/en.txt` to `lang/xx.txt`, translate the lines (`number|text`) and add it to the list in `src/I18n.cs`.
 
+Releases are built by GitHub Actions from this repository's source code ([`.github/workflows/release.yml`](.github/workflows/release.yml)), not on a personal computer.
+
+## 🔏 Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+> **Status:** applied for, not approved yet. Until it is, releases are **not signed**. Check a download against the `GlucoPC.exe.sha256` file published with each release.
+
+**What is signed:** only `GlucoPC.exe` files that GitHub Actions builds from this repository's source code. Signed files show *SignPath Foundation* as the publisher. A file signed this way is published on this repository's [Releases page](../../releases).
+
+**Team roles**
+
+- Committers and reviewers: [marhgilbm](https://github.com/marhgilbm)
+- Approvers (each release is approved by hand before it is signed): [marhgilbm](https://github.com/marhgilbm)
+
+Changes from other people, including the [original GlucoPC project](https://github.com/Jaam196/GlucoPC), are reviewed by a committer before they are merged.
+
+All team members use multi-factor authentication for GitHub and SignPath.
+
+**Privacy policy**
+
+This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. GlucoPC only contacts:
+
+- the glucose data service the user chooses and signs in to (LibreLinkUp, Dexcom Share, Medtrum EasyFollow or Nightscout), to read the user's own glucose data;
+- PhoneBox on the same PC (`127.0.0.1`), only if the user turns on *Send to phone*.
+
+It sends no analytics or usage data and does not check for updates. Settings, encrypted credentials and glucose history stay on the user's PC in `%APPDATA%\GlucoPC`.
+
 ## ⚠ Disclaimer
 
 **GlucoPC is not a medical device.** Do not make treatment decisions based only on this data. Always use your meter or your sensor's official app. The LibreLinkUp, Dexcom and Medtrum APIs are unofficial and may change.
