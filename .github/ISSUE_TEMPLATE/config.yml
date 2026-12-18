@@ -1,8 +1,5 @@
 blank_issues_enabled: true
 contact_links:
-  - name: "💬 Preguntas y opiniones / Questions and feedback"
-    url: https://github.com/Jaam196/GlucoPC/discussions
-    about: "Para dudas, ideas o contarnos qué tal te va. / For questions, ideas or to tell us how it's going."
   - name: "📱 ¿Usas Android? GlucoDataHandler / On Android? GlucoDataHandler"
     url: https://github.com/pachi81/GlucoDataHandler
     about: "La app original de pachi81, en la que se inspira GlucoPC. / The original app by pachi81 that inspired GlucoPC."

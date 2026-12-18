@@ -27,7 +27,7 @@ GlucoPC is a **new, free tool** made for everyone who spends many hours at the c
 
 We'd love you to try it. All feedback is welcome, and you don't need to know how to code to help:
 
-- 💬 **Ideas, questions or just telling us how it's going**: [Discussions](../../discussions).
+- 💬 **Ideas, questions or just telling us how it's going**: open an [Issue](../../issues/new/choose). Choose **Idea or improvement** for ideas, or a blank issue for questions.
 - 🐞 **If something goes wrong**: open an [Issue](../../issues/new/choose) with your Windows version, your data source (LibreLinkUp, Dexcom, Nightscout…) and what happened. **Never include your password or personal data.**
 - 🌍 **Translations**: if a text looks odd in your language, tell us or improve it yourself.
 

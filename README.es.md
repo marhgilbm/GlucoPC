@@ -27,7 +27,7 @@ GlucoPC es una **herramienta nueva** y gratuita, hecha con cariño para quienes 
 
 Nos encantaría que la probaras. Todas las opiniones son bienvenidas, y no hace falta saber programar para ayudar:
 
-- 💬 **Ideas, dudas o simplemente contarnos qué tal**: en [Discussions](../../discussions).
+- 💬 **Ideas, dudas o simplemente contarnos qué tal**: abre un [Issue](../../issues/new/choose). Elige **Idea o mejora** para ideas, o un *issue* en blanco para dudas.
 - 🐞 **Si algo falla**: abre un [Issue](../../issues/new/choose) diciendo tu versión de Windows, tu fuente de datos (LibreLinkUp, Dexcom, Nightscout…) y qué ha pasado. **Nunca pongas tu contraseña ni datos personales.**
 - 🌍 **Traducciones**: si ves un texto raro en tu idioma, dínoslo o mejóralo tú.
 
