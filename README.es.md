@@ -71,6 +71,8 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 
 ## 📸 Capturas
 
+*(Las capturas usan datos de demostración y la interfaz en inglés.)*
+
 | Panel | Overlay animado |
 |---|---|
 | ![Panel](docs/panel.png) | ![Overlay](docs/overlay-animado.png) |

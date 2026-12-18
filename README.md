@@ -71,7 +71,7 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 
 ## 📸 Screenshots
 
-*(Screenshots use demo data and the Spanish interface.)*
+*(Screenshots use demo data and the English interface.)*
 
 | Dashboard | Animated overlay |
 |---|---|
