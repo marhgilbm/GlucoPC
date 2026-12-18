@@ -134,7 +134,7 @@
 136|Rango objetivo
 137|Mínimo
 138|Máximo
-139|El color de alarma se usa por debajo del umbral de la alarma \"Baja\" y por encima del de \"Alta\".
+139|El color de alarma se usa cuando la glucosa es igual o menor que el umbral de la alarma \"Baja\", o igual o mayor que el de \"Alta\".
 140|Colores
 141|Fuera de rango
 142|Alarma
@@ -461,3 +461,5 @@
 473|Importar...
 474|Exportar...
 475|Elegir...
+476|estable
+477|alta

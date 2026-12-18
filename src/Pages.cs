@@ -383,7 +383,7 @@ namespace GlucoPC
             var r = p.Section(I18n.T("Rango objetivo"));
             r.Row(I18n.T("Mínimo"), null, GlucoseNum(S.TargetMin, 40, 200, v => { S.TargetMin = v; Changed(); }));
             r.Row(I18n.T("Máximo"), null, GlucoseNum(S.TargetMax, 100, 400, v => { S.TargetMax = v; Changed(); }));
-            r.Note(I18n.T("El color de alarma se usa por debajo del umbral de la alarma \"Baja\" y por encima del de \"Alta\"."));
+            r.Note(I18n.T("El color de alarma se usa cuando la glucosa es igual o menor que el umbral de la alarma \"Baja\", o igual o mayor que el de \"Alta\"."));
 
             var k = p.Section(I18n.T("Colores"));
             k.Row(I18n.T("En rango"), null, Sw(S.ColorOk, v => { S.ColorOk = v; Changed(); }));

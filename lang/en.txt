@@ -123,7 +123,7 @@
 136|Target range
 137|Minimum
 138|Maximum
-139|The alarm colour is used below the \"Low\" alarm threshold and above the \"High\" one.
+139|The alarm colour is used when glucose is at or below the \"Low\" alarm threshold, or at or above the \"High\" one.
 140|Colours
 141|Out of range
 142|Alarm
@@ -449,3 +449,5 @@
 473|Import...
 474|Export...
 475|Choose...
+476|stable
+477|high

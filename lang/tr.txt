@@ -121,7 +121,7 @@
 136|Hedef aralık
 137|En düşük
 138|En yüksek
-139|Alarm rengi \"Düşük\" alarm eşiğinin altında ve \"Yüksek\" eşiğinin üstünde kullanılır.
+139|Alarm rengi, glikoz \"Düşük\" alarm eşiğine eşit veya altında ya da \"Yüksek\" eşiğine eşit veya üstünde olduğunda kullanılır.
 140|Renkler
 141|Aralık dışı
 142|Alarm
@@ -447,3 +447,5 @@
 473|İçe aktar...
 474|Dışa aktar...
 475|Seç...
+476|kararlı
+477|yüksek

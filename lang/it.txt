@@ -121,7 +121,7 @@
 136|Intervallo obiettivo
 137|Minimo
 138|Massimo
-139|Il colore di allarme si usa sotto la soglia dell'allarme \"Bassa\" e sopra quella di \"Alta\".
+139|Il colore di allarme si usa quando la glicemia è uguale o inferiore alla soglia dell'allarme \"Bassa\", o uguale o superiore a quella di \"Alta\".
 140|Colori
 141|Fuori intervallo
 142|Allarme
@@ -447,3 +447,5 @@
 473|Importa...
 474|Esporta...
 475|Scegli...
+476|stabile
+477|alta

@@ -121,7 +121,7 @@
 136|Faixa alvo
 137|Mínimo
 138|Máximo
-139|A cor de alarme é usada abaixo do limite do alarme \"Baixa\" e acima do de \"Alta\".
+139|A cor de alarme é usada quando a glicose é igual ou inferior ao limite do alarme \"Baixa\", ou igual ou superior ao de \"Alta\".
 140|Cores
 141|Fora da faixa
 142|Alarme
@@ -447,3 +447,5 @@
 473|Importar...
 474|Exportar...
 475|Escolher...
+476|estável
+477|alta

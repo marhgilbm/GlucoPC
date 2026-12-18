@@ -121,7 +121,7 @@
 136|Zielbereich
 137|Minimum
 138|Maximum
-139|Die Alarmfarbe wird unter der Schwelle des Alarms \"Niedrig\" und über der von \"Hoch\" verwendet.
+139|Die Alarmfarbe wird verwendet, wenn die Glukose gleich oder unter der Schwelle des Alarms \"Niedrig\" oder gleich oder über der von \"Hoch\" liegt.
 140|Farben
 141|Außerhalb des Bereichs
 142|Alarm
@@ -447,3 +447,5 @@
 473|Importieren...
 474|Exportieren...
 475|Auswählen...
+476|stabil
+477|hoch

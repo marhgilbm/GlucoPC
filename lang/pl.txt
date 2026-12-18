@@ -121,7 +121,7 @@
 136|Zakres docelowy
 137|Minimum
 138|Maksimum
-139|Kolor alarmu jest używany poniżej progu alarmu \"Niska\" i powyżej progu \"Wysoka\".
+139|Kolor alarmu jest używany, gdy glukoza jest równa progowi alarmu \"Niska\" lub niższa, albo równa progowi \"Wysoka\" lub wyższa.
 140|Kolory
 141|Poza zakresem
 142|Alarm
@@ -447,3 +447,5 @@
 473|Importuj...
 474|Eksportuj...
 475|Wybierz...
+476|stabilna
+477|wysoka

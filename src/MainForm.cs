@@ -845,8 +845,8 @@ namespace GlucoPC
             var tiles = new[] {
                 new[] { I18n.T("Media"), Gl.Fmt((int)Math.Round(st.Avg), S.UseMmol), Gl.Unit(S.UseMmol) },
                 new[] { I18n.T("En rango"), st.InRange.ToString("0") + " %", Gl.Fmt(S.TargetMin, S.UseMmol) + "–" + Gl.Fmt(S.TargetMax, S.UseMmol) },
-                new[] { "GMI", st.Gmi.ToString("0.0") + " %", I18n.T("HbA1c estimada") },
-                new[] { I18n.T("Variabilidad (CV)"), st.Cv.ToString("0") + " %", st.Cv <= 36 ? "estable" : "alta" },
+                new[] { "GMI", st.Gmi.ToString("0.0") + " %", Stats.GmiMmolMol(st.Gmi).ToString("0") + " mmol/mol" },
+                new[] { I18n.T("Variabilidad (CV)"), st.Cv.ToString("0") + " %", st.Cv <= 36 ? I18n.T("estable") : I18n.T("alta") },
                 new[] { I18n.T("Desv. estándar"), S.UseMmol ? (st.Sd / Gl.Factor).ToString("0.0") : st.Sd.ToString("0"), Gl.Unit(S.UseMmol) },
                 new[] { I18n.T("Lecturas"), st.Count.ToString(), statsHours == 24 ? I18n.T("últimas 24 h") : I18n.T("últimos 7 días") } };
             int n = tiles.Length;

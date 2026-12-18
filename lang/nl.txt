@@ -121,7 +121,7 @@
 136|Doelbereik
 137|Minimum
 138|Maximum
-139|De alarmkleur wordt gebruikt onder de drempel van alarm \"Laag\" en boven die van \"Hoog\".
+139|De alarmkleur wordt gebruikt als de glucose gelijk aan of lager is dan de drempel van alarm \"Laag\", of gelijk aan of hoger dan die van \"Hoog\".
 140|Kleuren
 141|Buiten bereik
 142|Alarm
@@ -447,3 +447,5 @@
 473|Importeren...
 474|Exporteren...
 475|Kiezen...
+476|stabiel
+477|hoog

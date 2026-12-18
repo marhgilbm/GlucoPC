@@ -462,6 +462,9 @@ namespace GlucoPC
 
     class Stats
     {
+        /// <summary>GMI in IFCC units (mmol/mol) from GMI in % (NGSP): mmol/mol = 10.929 * (% - 2.15).</summary>
+        public static double GmiMmolMol(double gmiPercent) { return 10.929 * (gmiPercent - 2.15); }
+
         public int Count;
         public double Avg, Sd, Cv, Gmi, VeryLow, Low, InRange, High, VeryHigh;
 

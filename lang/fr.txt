@@ -121,7 +121,7 @@
 136|Plage cible
 137|Minimum
 138|Maximum
-139|La couleur d'alarme est utilisée sous le seuil de l'alarme \"Basse\" et au-dessus de celui de \"Haute\".
+139|La couleur d'alarme est utilisée quand la glycémie est égale ou inférieure au seuil de l'alarme \"Basse\", ou égale ou supérieure à celui de \"Haute\".
 140|Couleurs
 141|Hors plage
 142|Alarme
@@ -447,3 +447,5 @@
 473|Importer...
 474|Exporter...
 475|Choisir...
+476|stable
+477|élevée
