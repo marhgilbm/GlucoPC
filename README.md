@@ -14,7 +14,7 @@
 
 <p align="center">
 <a href="../../releases/latest"><b>⬇ Download GlucoPC.exe (Windows)</b></a>
-<br><sub>⚠ Not code-signed: Windows or your antivirus may warn you. <a href="#if-windows-or-your-antivirus-warns-you">What to do</a></sub>
+<br><sub>⚠ Not code-signed: Windows or your antivirus may warn you. <a href="#if-windows-or-your-antivirus-warns-you">What to do</a> · 🛡 <a href="https://www.virustotal.com/gui/url/7d3121d82a4f65ef2581b6c42fbade9c37aa9e20cafea5839c198cff572e1296/detection">VirusTotal scan</a></sub>
 </p>
 
 <p align="center"><img src="docs/demo.gif" width="640" alt="GlucoPC overlay: the glucose number animates when glucose is high"></p>
@@ -232,6 +232,8 @@ GlucoPC is free and open source, but the `.exe` is **not digitally signed**: a c
    The long code it shows must match the release's checksum (upper or lower case doesn't matter). If it doesn't match, delete the file and don't run it.
 
 Automatic updates do this check for you: GlucoPC only installs an update whose checksum matches the one published with the release.
+
+🛡 **Independent check:** see the [VirusTotal scan](https://www.virustotal.com/gui/url/7d3121d82a4f65ef2581b6c42fbade9c37aa9e20cafea5839c198cff572e1296/detection), where dozens of antivirus engines check the download.
 
 **Then:**
 

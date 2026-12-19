@@ -15,7 +15,7 @@
 
 <p align="center">
 <a href="../../releases/latest"><b>⬇ Descargar GlucoPC.exe (Windows)</b></a>
-<br><sub>⚠ Sin firma digital: Windows o tu antivirus pueden avisarte. <a href="#si-windows-o-tu-antivirus-avisan">Qué hacer</a></sub>
+<br><sub>⚠ Sin firma digital: Windows o tu antivirus pueden avisarte. <a href="#si-windows-o-tu-antivirus-avisan">Qué hacer</a> · 🛡 <a href="https://www.virustotal.com/gui/url/7d3121d82a4f65ef2581b6c42fbade9c37aa9e20cafea5839c198cff572e1296/detection">Análisis de VirusTotal</a></sub>
 </p>
 
 <p align="center"><img src="docs/demo.gif" width="640" alt="El overlay de GlucoPC: el número de glucosa se anima cuando la glucosa está alta"></p>
@@ -227,6 +227,8 @@ GlucoPC es gratuito y de código abierto, pero el `.exe` **no está firmado digi
    El código largo que muestra debe coincidir con el de la versión (da igual mayúsculas o minúsculas). Si no coincide, borra el archivo y no lo abras.
 
 Las actualizaciones automáticas hacen esta comprobación por ti: GlucoPC solo instala una actualización cuya suma coincide con la publicada en la versión.
+
+🛡 **Comprobación independiente:** consulta el [análisis de VirusTotal](https://www.virustotal.com/gui/url/7d3121d82a4f65ef2581b6c42fbade9c37aa9e20cafea5839c198cff572e1296/detection), donde decenas de antivirus revisan la descarga.
 
 **Después:**
 
