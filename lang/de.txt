@@ -512,3 +512,7 @@
 538|Im Zielbereich pro Tag
 539|Für jeden Tag des Zeitraums ein gestapelter Balken: unter dem Zielbereich unten, in deinem Zielbereich ({0}) in der Mitte und darüber oben. Fahre über einen Balken, um die Prozentwerte und die Anzahl der Messwerte zu sehen.
 540|Anteil der Messwerte im Zielbereich ({0})
+541|Vergrößern
+542|Zurück zum Dashboard
+543|Wird in einem vergrößerten Fenster angezeigt
+544|Hier klicken, um es wieder im Dashboard anzuzeigen

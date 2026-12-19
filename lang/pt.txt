@@ -512,3 +512,7 @@
 538|No alvo por dia
 539|Para cada dia do intervalo, uma barra empilhada: abaixo do alvo em baixo, dentro do seu intervalo alvo ({0}) ao meio e acima do alvo em cima. Passe o rato sobre uma barra para ver as percentagens e o número de leituras.
 540|Percentagem de leituras no alvo ({0})
+541|Ampliar
+542|Voltar ao painel
+543|Mostrado numa janela ampliada
+544|Clique aqui para o mostrar de novo no painel

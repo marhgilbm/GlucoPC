@@ -512,3 +512,7 @@
 538|Dans la cible par jour
 539|Pour chaque jour de la période, une barre empilée : sous la cible en bas, dans votre plage cible ({0}) au milieu et au-dessus en haut. Survolez une barre pour voir les pourcentages et le nombre de mesures.
 540|Pourcentage de mesures dans la cible ({0})
+541|Agrandir
+542|Retour au tableau de bord
+543|Affiché dans une fenêtre agrandie
+544|Cliquez ici pour l'afficher à nouveau dans le tableau de bord

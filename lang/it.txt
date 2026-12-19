@@ -512,3 +512,7 @@
 538|Nell'intervallo per giorno
 539|Per ogni giorno del periodo, una barra in pila: sotto l'intervallo in basso, entro il tuo intervallo obiettivo ({0}) al centro e sopra in alto. Passa il mouse su una barra per vedere le percentuali e il numero di letture.
 540|Percentuale di letture nell'intervallo ({0})
+541|Ingrandisci
+542|Torna al pannello
+543|Mostrato in una finestra ingrandita
+544|Fai clic qui per mostrarlo di nuovo nel pannello

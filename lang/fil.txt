@@ -514,3 +514,7 @@
 538|Nasa saklaw ayon sa araw
 539|Para sa bawat araw ng saklaw, isang nakapatong na bar: mababa sa saklaw sa ibaba, nasa loob ng iyong target na saklaw ({0}) sa gitna, at mataas sa saklaw sa itaas. I-hover ang isang bar para makita ang mga porsiyento at ang bilang ng mga reading.
 540|Porsiyento ng mga reading na nasa saklaw ({0})
+541|Palakihin
+542|Bumalik sa Dashboard
+543|Ipinapakita sa pinalaking window
+544|I-click dito para ipakita ulit sa Dashboard

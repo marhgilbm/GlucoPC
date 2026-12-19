@@ -514,3 +514,7 @@
 538|In range by day
 539|For each day of the range, a stacked bar: below range at the bottom, within your target range ({0}) in the middle and above range on top. Hover a bar to see the percentages and the number of readings.
 540|Percentage of readings in range ({0})
+541|Enlarge
+542|Back to the Dashboard
+543|Shown in an enlarged window
+544|Click here to show it on the Dashboard again

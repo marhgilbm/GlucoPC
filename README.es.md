@@ -104,6 +104,7 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 - **Lecturas por día o por intervalo de fechas**: todas las lecturas entre las fechas que elijas, con un calendario en los colores del tema.
 - **GMI por día**: un gráfico de líneas con el GMI de cada día de un intervalo de fechas, calculado con los 14 días de lecturas hasta ese día ("Datos insuficientes" si no hay lecturas suficientes).
 - **En rango por día**: una barra apilada por cada día de un intervalo de fechas con la parte de lecturas por debajo, dentro y por encima de tu rango objetivo; pasa el ratón por una barra para ver los porcentajes.
+- **Ampliar**: el botón ⤢ arriba a la derecha de la tarjeta de informes la abre en una ventana grande en el centro de la pantalla, con las mismas vistas, fechas y valores al pasar el ratón. Ciérrala, pulsa Esc o haz clic en su hueco del panel para devolverla.
 - **Exportar a CSV** el periodo del gráfico.
 - **Cabe en la ventana**: sin desplazarse en tamaños normales.
 

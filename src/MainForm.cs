@@ -673,6 +673,7 @@ namespace GlucoPC
         // ------------------------------------------------------------------ dashboard
         Control Dashboard()
         {
+            if (dayPop != null) dayPop.Close(); // the readings card goes back before the Dashboard is built again
             var p = new Page(I18n.T("Panel"), null);
             p.MaxContent = 1400;
             // all cards sit in one panel laid out to fit the window: value, people and History on the left, Statistics on the right
@@ -772,7 +773,7 @@ namespace GlucoPC
                 int dh = Math.Max(dayMin, Math.Min(Theme.S(360), H * 30 / 100));
                 if (H - dh - gap < statsMin) dh = Math.Max(dayMin, H - gap - statsMin);
                 statsCard.SetBounds(lw + gap, 0, sw, H - dh - gap);
-                dayCard.SetBounds(lw + gap, H - dh, sw, dh);
+                dayCardSlot.SetBounds(lw + gap, H - dh, sw, dh);
             }
             else
             {
@@ -780,7 +781,7 @@ namespace GlucoPC
                 int ch = Theme.S(360), need = (int)StatsLayout(W, 0, out a, out b, out c, out d), dh = Theme.S(300);
                 chartCard.SetBounds(0, y, lw, ch);
                 statsCard.SetBounds(0, y + ch + gap, W, need);
-                dayCard.SetBounds(0, y + ch + gap + need + gap, W, dh);
+                dayCardSlot.SetBounds(0, y + ch + gap + need + gap, W, dh);
                 H = y + ch + gap + need + gap + dh;
             }
             dashRow.Size = new Size(W, H);
@@ -1509,7 +1510,10 @@ namespace GlucoPC
         float dayReveal = 1;
         DarkCombo dayMode;
         FlatBtn dayBtn, dayFromBtn, dayToBtn;
-        IconBtn dayPrev, dayNext;
+        IconBtn dayPrev, dayNext, dayMax;
+        Form dayPop;      // the enlarged window, while the readings card is shown in it
+        DBPanel dayPlace; // what the Dashboard shows in the card's place meanwhile
+        Control dayCardSlot { get { return dayPop != null && dayPlace != null ? (Control)dayPlace : dayCard; } }
         ToolTip dayTips;
         PointF dayDash;
         Bitmap dayPic;
@@ -1562,6 +1566,7 @@ namespace GlucoPC
                 S.DayGmiMode = view == 2;
                 S.DayTirMode = view == 3;
                 S.Save();
+                if (dayPop != null) dayPop.Text = "GlucoPC · " + dayMode.Items[view];
                 // by day shows the last day of the range; a new range starts as the week (GMI: two weeks) up to the day
                 // shown; between the two range views the dates stay
                 if (view == 0) SetDays(dayEnd, dayEnd);
@@ -1577,7 +1582,9 @@ namespace GlucoPC
             dayTips.SetToolTip(dayBtn, I18n.T("Elegir fecha"));
             dayTips.SetToolTip(dayFromBtn, I18n.T("Fecha de inicio"));
             dayTips.SetToolTip(dayToBtn, I18n.T("Fecha de fin"));
-            foreach (Control c in new Control[] { dayMode, dayPrev, dayBtn, dayFromBtn, dayToBtn, dayNext }) dayCard.Controls.Add(c);
+            dayMax = new IconBtn("\uE740", delegate { ToggleDayPop(); });
+            dayTips.SetToolTip(dayMax, I18n.T("Ampliar"));
+            foreach (Control c in new Control[] { dayMode, dayPrev, dayBtn, dayFromBtn, dayToBtn, dayNext, dayMax }) dayCard.Controls.Add(c);
             dayCard.Resize += delegate { PlaceDayControls(); };
             dayCard.Paint += PaintDayCard;
             dayCard.MouseMove += (s, e) =>
@@ -1647,6 +1654,74 @@ namespace GlucoPC
             SetDays(s, e);
         }
 
+        /// <summary>Shows the readings card in a big window in the middle of this one, with the same drop-down, dates and
+        /// graph; the Dashboard shows a placeholder in its place meanwhile. Called again (or closing the window, or Esc)
+        /// puts the card back.</summary>
+        void ToggleDayPop()
+        {
+            if (dayPop != null) { dayPop.Close(); return; }
+            var area = Screen.FromControl(this).WorkingArea;
+            int w = Math.Min(area.Width - Theme.S(40), Math.Max(Theme.S(900), Width * 85 / 100));
+            int h = Math.Min(area.Height - Theme.S(40), Math.Max(Theme.S(600), Height * 85 / 100));
+            int x = Math.Max(area.Left, Math.Min(area.Right - w, Left + (Width - w) / 2));
+            int y = Math.Max(area.Top, Math.Min(area.Bottom - h, Top + (Height - h) / 2));
+            var pop = new Form
+            {
+                Text = "GlucoPC · " + dayMode.Items[DayView], Icon = Icon, ShowInTaskbar = false, MinimizeBox = false,
+                StartPosition = FormStartPosition.Manual, Bounds = new Rectangle(x, y, w, h),
+                MinimumSize = new Size(Theme.S(520), Theme.S(380)), BackColor = Theme.Bg, KeyPreview = true,
+                Padding = new Padding(Theme.S(14)), Font = Font,
+            };
+            pop.HandleCreated += delegate { Theme.DarkTitle(pop); };
+            pop.KeyDown += (s, e) => { if (e.KeyCode == Keys.Escape) pop.Close(); };
+
+            // placeholder on the Dashboard: click it to bring the card back
+            dayPlace = new DBPanel { BackColor = Color.Transparent, Bounds = dayCard.Bounds, Cursor = Cursors.Hand };
+            dayPlace.Paint += (s, e) =>
+            {
+                var g = e.Graphics;
+                CardBg(g, dayPlace);
+                string a = I18n.T("Se muestra en una ventana ampliada"), b = I18n.T("Haz clic aquí para volver a mostrarlo en el panel");
+                var r = new Rectangle(Theme.S(16), 0, dayPlace.Width - Theme.S(32), dayPlace.Height / 2);
+                TextRenderer.DrawText(g, a, Theme.Base, r, Theme.Dim, TextFormatFlags.HorizontalCenter | TextFormatFlags.Bottom | TextFormatFlags.WordBreak);
+                r = new Rectangle(Theme.S(16), dayPlace.Height / 2 + Theme.S(6), dayPlace.Width - Theme.S(32), dayPlace.Height / 2 - Theme.S(6));
+                TextRenderer.DrawText(g, b, Theme.Small, r, Theme.Accent, TextFormatFlags.HorizontalCenter | TextFormatFlags.Top | TextFormatFlags.WordBreak);
+            };
+            dayPlace.Click += delegate { if (dayPop != null) dayPop.Close(); };
+            var row = dashRow;
+            row.Controls.Add(dayPlace);
+
+            ShowDayTip(false);
+            dayHoverX = -1; dayHoverPt = new Point(-1, -1);
+            dayCard.Parent = pop;
+            dayCard.Dock = DockStyle.Fill;
+            pop.Controls.Add(dayTip); // the view's explanation goes along, on top of the card
+            dayMax.Icon = "\uE73F"; dayMax.Invalidate();
+            dayTips.SetToolTip(dayMax, I18n.T("Volver al panel"));
+            EventHandler hidden = null;
+            hidden = delegate { if (!Visible && dayPop != null) dayPop.Close(); }; // GlucoPC hidden in the tray
+            VisibleChanged += hidden;
+            pop.FormClosed += delegate
+            {
+                VisibleChanged -= hidden;
+                dayPop = null;
+                ShowDayTip(false);
+                dayHoverX = -1; dayHoverPt = new Point(-1, -1);
+                if (row.IsDisposed || IsDisposed) return; // the Dashboard was rebuilt: the card goes with this window
+                dayCard.Dock = DockStyle.None;
+                row.Controls.Add(dayCard);
+                Controls.Add(dayTip);
+                if (dayPlace != null) { dayCard.Bounds = dayPlace.Bounds; dayPlace.Dispose(); dayPlace = null; }
+                dayMax.Icon = "\uE740"; dayMax.Invalidate();
+                dayTips.SetToolTip(dayMax, I18n.T("Ampliar"));
+                if (dashPage != null && !dashPage.IsDisposed) LayoutDashboard(dashPage);
+                PlaceDayControls();
+            };
+            dayPop = pop;
+            pop.Show(this);
+            PlaceDayControls();
+        }
+
         /// <summary>Mode drop-down where the title goes; the date picker beside it when it fits, otherwise on its own row
         /// under it (without the arrows when even that row is too narrow).</summary>
         void PlaceDayControls()
@@ -1663,7 +1738,9 @@ namespace GlucoPC
             dayMode.Location = new Point(Theme.S(18), Theme.S(14));
             int ic = Theme.S(18);
             dayInfo = new RectangleF(dayMode.Right + Theme.S(6), dayMode.Top + (dayMode.Height - ic) / 2f, ic, ic);
-            int titleRight = (int)dayInfo.Right + Theme.S(12), edge = dayCard.Width - Theme.S(14), x, mid;
+            // the enlarge button at the top right; the date picker goes left of it
+            dayMax.Location = new Point(dayCard.Width - Theme.S(10) - dayMax.Width, dayMode.Top + (dayMode.Height - dayMax.Height) / 2);
+            int titleRight = (int)dayInfo.Right + Theme.S(12), edge = dayMax.Left - Theme.S(6), x, mid;
             bool arrows = !range;
             if (edge - full >= titleRight) { x = edge - full; mid = dayMode.Top + dayMode.Height / 2; dayTop = Theme.S(62); }
             else
@@ -1729,8 +1806,9 @@ namespace GlucoPC
             if (dayTip == null || dayTip.IsDisposed) return;
             if (!show) { dayTip.Visible = false; return; }
             // as wide as the card; above the icon if the window has room there, otherwise below it
-            var origin = PointToClient(dayCard.PointToScreen(Point.Empty));
-            dayTipBounds = RectangleF.FromLTRB(Theme.S(6), -origin.Y + Theme.S(6), dayCard.Width - Theme.S(6), ClientSize.Height - origin.Y - Theme.S(6));
+            var host = dayCard.FindForm() ?? this; // this window, or the enlarged one
+            var origin = host.PointToClient(dayCard.PointToScreen(Point.Empty));
+            dayTipBounds = RectangleF.FromLTRB(Theme.S(6), -origin.Y + Theme.S(6), dayCard.Width - Theme.S(6), host.ClientSize.Height - origin.Y - Theme.S(6));
             RectangleF box;
             using (var g = dayCard.CreateGraphics())
                 box = InfoTipBox(g, dayInfo, dayTipBounds, DayInfoText());
@@ -1998,7 +2076,7 @@ namespace GlucoPC
                 float ptop = rc.Y + fh / 2 + Theme.S(2), bottom = rc.Bottom - fh - Theme.S(8);
                 Func<double, float> Y = p => bottom - (float)(p / 100) * (bottom - ptop);
                 Func<int, float> X = k => left + slot * (k + 0.5f);
-                float bw = Math.Max(1f, Math.Min(Theme.S(28), slot * 0.7f));
+                float bw = Math.Max(1f, Math.Min(Theme.S(dayPop != null ? 72 : 28), slot * (dayPop != null ? 0.6f : 0.7f))); // wider in the enlarged window
 
                 // 0–100 % scale, in steps of 25 (50 or just 0 and 100 when the graph is short)
                 float h = bottom - ptop;

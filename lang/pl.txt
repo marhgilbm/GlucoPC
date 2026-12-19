@@ -512,3 +512,7 @@
 538|W zakresie według dni
 539|Dla każdego dnia okresu słupek skumulowany: poniżej zakresu na dole, w Twoim zakresie docelowym ({0}) pośrodku i powyżej zakresu na górze. Najedź na słupek, aby zobaczyć odsetki i liczbę odczytów.
 540|Odsetek odczytów w zakresie ({0})
+541|Powiększ
+542|Wróć do panelu
+543|Wyświetlane w powiększonym oknie
+544|Kliknij tutaj, aby znów pokazać w panelu

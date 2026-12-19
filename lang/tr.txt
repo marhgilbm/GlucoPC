@@ -512,3 +512,7 @@
 538|Güne göre hedef aralıkta
 539|Aralıktaki her gün için yığılmış bir çubuk: aralığın altı altta, hedef aralığınız ({0}) ortada ve aralığın üstü üstte. Yüzdeleri ve ölçüm sayısını görmek için bir çubuğun üzerine gelin.
 540|Hedef aralıktaki ölçümlerin yüzdesi ({0})
+541|Büyüt
+542|Panele dön
+543|Büyütülmüş bir pencerede gösteriliyor
+544|Panelde yeniden göstermek için buraya tıklayın

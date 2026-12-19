@@ -512,3 +512,7 @@
 538|Binnen bereik per dag
 539|Voor elke dag van de periode een gestapelde balk: onder het bereik onderaan, binnen je doelbereik ({0}) in het midden en boven het bereik bovenaan. Wijs een balk aan om de percentages en het aantal metingen te zien.
 540|Percentage metingen binnen bereik ({0})
+541|Vergroten
+542|Terug naar het dashboard
+543|Wordt in een vergroot venster getoond
+544|Klik hier om het weer op het dashboard te tonen

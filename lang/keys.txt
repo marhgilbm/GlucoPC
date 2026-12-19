@@ -526,3 +526,7 @@
 538|En rango por día
 539|Para cada día del intervalo, una barra apilada: por debajo del rango abajo, dentro de tu rango objetivo ({0}) en el centro y por encima arriba. Pasa el ratón por una barra para ver los porcentajes y el número de lecturas.
 540|Porcentaje de lecturas en rango ({0})
+541|Ampliar
+542|Volver al panel
+543|Se muestra en una ventana ampliada
+544|Haz clic aquí para volver a mostrarlo en el panel

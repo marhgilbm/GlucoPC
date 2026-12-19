@@ -103,6 +103,7 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 - **Readings by day or by date range**: every reading between the dates you pick, with a theme-coloured calendar.
 - **GMI by day**: a line graph of the GMI for each day of a date range, each from the 14 days of readings up to that day ("Insufficient Data" when there aren't enough readings).
 - **In range by day**: a stacked bar for each day of a date range showing the share of readings below, within and above your target range; hover a bar for the percentages.
+- **Enlarge**: the ⤢ button at the top right of the reports card opens it in a big window in the middle of the screen, with the same views, dates and hover numbers. Close it, press Esc or click the card's place on the Dashboard to bring it back.
 - **Export to CSV** of the chart's range.
 - **Fits the window**: no scrolling at normal sizes.
 
