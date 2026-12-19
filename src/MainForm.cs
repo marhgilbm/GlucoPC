@@ -1530,7 +1530,7 @@ namespace GlucoPC
         bool TirMode { get { return DayView == 3; } }
         bool HourMode { get { return DayView == 4; } }
         /// <summary>Days a range view starts with: two weeks for GMI by day and the glucose profile, otherwise a week.</summary>
-        static int DefaultDays(int view) { return view == 2 || view == 5 ? 14 : 7; }
+        static int DefaultDays(int view) { return view == 2 || view == 5 || view == 10 ? 14 : 7; }
 
         /// <summary>The target range as text, e.g. "3.9 – 10.0 mmol/L".</summary>
         string TargetText() { return Gl.Fmt(S.TargetMin, S.UseMmol) + " – " + Gl.Fmt(S.TargetMax, S.UseMmol) + " " + Gl.Unit(S.UseMmol); }
@@ -1553,10 +1553,12 @@ namespace GlucoPC
             "Tu día típico con todas las lecturas del intervalo puestas sobre 24 horas. La línea es la mediana; la banda oscura contiene la mitad central de las lecturas (25–75 %) y la clara el 90 % (5–95 %). Una banda ancha indica que a esa hora la glucosa varía mucho de un día a otro.",
             "Para cada día, cuántas veces bajaste de tu rango objetivo ({0}) y cuántas lo superaste durante al menos 15 minutos seguidos. Pasa el ratón por un día para ver los episodios y su duración total.",
             "Para cada hora del día, una barra apilada con la parte de lecturas del intervalo por debajo, dentro y por encima de tu rango objetivo ({0}). Muestra a qué horas suelen ocurrir las bajadas y las subidas.",
-            "Para cada día de la semana, una barra apilada con la parte de lecturas del intervalo por debajo, dentro y por encima de tu rango objetivo ({0}). Pasa el ratón por una barra para ver también la media y el número de lecturas." };
+            "Para cada día de la semana, una barra apilada con la parte de lecturas del intervalo por debajo, dentro y por encima de tu rango objetivo ({0}). Pasa el ratón por una barra para ver también la media y el número de lecturas.",
+            "Para cada día del intervalo, una barra desde la lectura más baja hasta la más alta, con una raya en la media. Muestra cuánto osciló la glucosa cada día; las partes por debajo, dentro y por encima de tu rango objetivo ({0}) van en sus colores.",
+            "Qué parte de las lecturas del intervalo cayó en cada franja de valores, en los colores de los valores; la zona de tu rango objetivo ({0}) va sombreada. Cuantas más lecturas se concentren en esa zona, mejor." };
 
         static readonly string[] DayViewNames = { "Lecturas por día", "Lecturas por intervalo de fechas", "GMI por día", "En rango por día", "Media por hora del día",
-            "Perfil de glucosa (AGP)", "Bajas y altas por día", "En rango por hora del día", "Por día de la semana" };
+            "Perfil de glucosa (AGP)", "Bajas y altas por día", "En rango por hora del día", "Por día de la semana", "Rango diario", "Distribución" };
         static string DayViewName(int view) { return I18n.T(DayViewNames[view]); }
         /// <summary>Position of a view in the (alphabetical) drop-down.</summary>
         int DayItem(int view) { for (int i = 0; i < dayMode.Items.Count; i++) if (((UiItem)dayMode.Items[i]).Key == view.ToString()) return i; return 0; }
@@ -1858,7 +1860,7 @@ namespace GlucoPC
             if (GmiMode) { PaintGmiCard(g); return; }
             if (TirMode) { PaintTirCard(g); return; }
             if (HourMode) { PaintHourCard(g); return; }
-            switch (DayView) { case 5: PaintAgpCard(g); return; case 6: PaintEventsCard(g); return; case 7: PaintTirHourCard(g); return; case 8: PaintWeekdayCard(g); return; }
+            switch (DayView) { case 5: PaintAgpCard(g); return; case 6: PaintEventsCard(g); return; case 7: PaintTirHourCard(g); return; case 8: PaintWeekdayCard(g); return; case 9: PaintDailyRangeCard(g); return; case 10: PaintDistributionCard(g); return; }
             long from = Gl.FromDate(dayStart), to = Gl.FromDate(dayEnd.AddDays(1));
             var vals = Engine.Store.Range(from, to - 1);
             int top = dayTop;

@@ -529,3 +529,7 @@
 555|Médiane
 556|Épisodes bas : {0} ({1})
 557|Épisodes hauts : {0} ({1})
+558|Amplitude quotidienne
+559|Distribution
+560|Pour chaque jour de la période, une barre de la mesure la plus basse à la plus haute, avec un trait à la moyenne. Elle montre l'amplitude de la glycémie chaque jour ; les parties sous, dans et au-dessus de votre plage cible ({0}) sont dans leurs couleurs.
+561|La part des mesures de la période dans chaque tranche de valeurs, aux couleurs des valeurs ; votre plage cible ({0}) est ombrée. Plus les mesures s'y regroupent, mieux c'est.

@@ -543,3 +543,7 @@
 555|Mediana
 556|Episodios bajos: {0} ({1})
 557|Episodios altos: {0} ({1})
+558|Rango diario
+559|Distribución
+560|Para cada día del intervalo, una barra desde la lectura más baja hasta la más alta, con una raya en la media. Muestra cuánto osciló la glucosa cada día; las partes por debajo, dentro y por encima de tu rango objetivo ({0}) van en sus colores.
+561|Qué parte de las lecturas del intervalo cayó en cada franja de valores, en los colores de los valores; la zona de tu rango objetivo ({0}) va sombreada. Cuantas más lecturas se concentren en esa zona, mejor.

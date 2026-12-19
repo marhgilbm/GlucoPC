@@ -529,3 +529,7 @@
 555|Median
 556|Tief-Episoden: {0} ({1})
 557|Hoch-Episoden: {0} ({1})
+558|Tagesspanne
+559|Verteilung
+560|Für jeden Tag des Zeitraums ein Balken vom niedrigsten bis zum höchsten Messwert, mit einem Strich beim Durchschnitt. So siehst du, wie stark die Glukose jeden Tag schwankte; die Teile unter, in und über deinem Zielbereich ({0}) sind in ihren Farben.
+561|Der Anteil der Messwerte des Zeitraums in jedem Wertebereich, in den Farben der Werte; dein Zielbereich ({0}) ist schattiert. Je mehr Messwerte sich dort sammeln, desto besser.

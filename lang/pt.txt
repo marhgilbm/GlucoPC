@@ -529,3 +529,7 @@
 555|Mediana
 556|Episódios baixos: {0} ({1})
 557|Episódios altos: {0} ({1})
+558|Amplitude diária
+559|Distribuição
+560|Para cada dia do intervalo, uma barra da leitura mais baixa até a mais alta, com um traço na média. Mostra quanto a glicose oscilou em cada dia; as partes abaixo, dentro e acima do seu intervalo alvo ({0}) aparecem nas suas cores.
+561|A parte das leituras do intervalo em cada faixa de valores, nas cores dos valores; o seu intervalo alvo ({0}) está sombreado. Quanto mais leituras se concentrarem ali, melhor.

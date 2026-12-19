@@ -67,6 +67,7 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 | 🎯 **In range by day** | A stacked bar for each day of any date range: time below, in and above your target range. |
 | 🩺 **Glucose profile (AGP)** | Your typical day: median and spread of your readings at each time of day, the report diabetes clinics use. |
 | 📉 **Lows and highs, by hour and weekday** | Count lows and highs per day, and see which hours and which days of the week go best and worst. |
+| 📶 **Daily range and distribution** | How far glucose swung each day, and how your readings spread across values. |
 | 🖱️ **Numbers on hover** | Point at any chart to see the exact value, time, or number of readings. |
 | ⓘ **Explained statistics** | Hover the info icon next to Average, GMI, variability and the others for a short explanation. |
 | 🗂️ **History as long as you want** | Days, months, years or unlimited, instead of a fixed 8 days. Charts go up to 1 year or all. |
@@ -109,6 +110,8 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 - **Lows and highs by day**: for each day of a date range, how many times glucose stayed below or above your target range for at least 15 minutes; hover a day for the episodes and their total time.
 - **In range by hour of day**: a stacked bar for each hour of the day over a date range, showing when lows and highs tend to happen.
 - **By day of the week**: a stacked bar for each weekday over a date range, with the average and number of readings on hover.
+- **Daily range**: a bar for each day of a date range from its lowest to its highest reading, coloured below, within and above your target range, with a mark at the average.
+- **Distribution**: a histogram of the readings in a date range by value (10 mg/dL or 0.5 mmol/L bands), coloured like the values, with your target range shaded.
 - **Enlarge**: the ⤢ button at the top right of the **Reports** card opens it in a big window in the middle of the screen, with the same views, dates and hover numbers. Close it, press Esc or click the card's place on the Dashboard to bring it back.
 - **Export to CSV** of the chart's range.
 - **Fits the window**: no scrolling at normal sizes.

@@ -531,3 +531,7 @@
 555|Median
 556|Mga episode ng baba: {0} ({1})
 557|Mga episode ng taas: {0} ({1})
+558|Saklaw kada araw
+559|Distribusyon
+560|Para sa bawat araw ng saklaw, isang bar mula sa pinakamababang reading hanggang sa pinakamataas, na may guhit sa average. Ipinapakita kung gaano kalaki ang paggalaw ng glucose bawat araw; ang mga bahaging mababa, nasa loob at mataas sa iyong target na saklaw ({0}) ay nasa kani-kanilang kulay.
+561|Ang bahagi ng mga reading sa saklaw na pumasok sa bawat hanay ng halaga, sa kulay ng mga halaga; may lilim ang iyong target na saklaw ({0}). Mas maraming reading sa lugar na iyon, mas mabuti.

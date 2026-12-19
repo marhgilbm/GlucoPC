@@ -529,3 +529,7 @@
 555|Medyan
 556|Düşük ataklar: {0} ({1})
 557|Yüksek ataklar: {0} ({1})
+558|Günlük aralık
+559|Dağılım
+560|Aralığın her günü için en düşük ölçümden en yükseğe uzanan bir çubuk ve ortalamada bir çizgi. Glikozun her gün ne kadar dalgalandığını gösterir; hedef aralığınızın ({0}) altındaki, içindeki ve üstündeki kısımlar kendi renklerindedir.
+561|Aralıktaki ölçümlerin her değer bandına düşen payı, değerlerin renkleriyle; hedef aralığınız ({0}) gölgelidir. Ölçümler bu bölgede ne kadar toplanırsa o kadar iyi.

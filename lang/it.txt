@@ -529,3 +529,7 @@
 555|Mediana
 556|Episodi bassi: {0} ({1})
 557|Episodi alti: {0} ({1})
+558|Escursione giornaliera
+559|Distribuzione
+560|Per ogni giorno del periodo, una barra dalla lettura più bassa alla più alta, con un trattino sulla media. Mostra quanto ha oscillato la glicemia ogni giorno; le parti sotto, entro e sopra il tuo intervallo obiettivo ({0}) sono nei loro colori.
+561|La parte delle letture del periodo in ogni fascia di valori, nei colori dei valori; il tuo intervallo obiettivo ({0}) è ombreggiato. Più letture si concentrano lì, meglio è.

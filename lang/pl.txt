@@ -529,3 +529,7 @@
 555|Mediana
 556|Epizody niskie: {0} ({1})
 557|Epizody wysokie: {0} ({1})
+558|Zakres dzienny
+559|Rozkład
+560|Dla każdego dnia okresu słupek od najniższego do najwyższego odczytu, z kreską na średniej. Pokazuje, jak bardzo wahała się glukoza każdego dnia; części poniżej, w i powyżej Twojego zakresu docelowego ({0}) mają swoje kolory.
+561|Odsetek odczytów z okresu w każdym przedziale wartości, w kolorach wartości; Twój zakres docelowy ({0}) jest zacieniony. Im więcej odczytów w tym obszarze, tym lepiej.

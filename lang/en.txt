@@ -531,3 +531,7 @@
 555|Median
 556|Low episodes: {0} ({1})
 557|High episodes: {0} ({1})
+558|Daily range
+559|Distribution
+560|For each day of the range, a bar from the lowest reading to the highest, with a line at the average. It shows how much glucose swung each day; the parts below, within and above your target range ({0}) are in their colours.
+561|The share of the range's readings that fell in each band of values, coloured like the values; your target range ({0}) is shaded. The more readings gather in that zone, the better.
