@@ -78,7 +78,7 @@ namespace GlucoPC
             }
             // only now, with the single-instance lock closed, can another copy start normally
             Process p = null;
-            if (RestartPath != null) p = Process.Start(RestartPath);
+            if (RestartPath != null) p = Process.Start(RestartPath, "/pagina:0"); // just installed: open the window on the Dashboard
             else if (Restart) p = Process.Start(Application.ExecutablePath, RestartArgs);
             if (p != null)
             {

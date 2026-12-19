@@ -62,6 +62,14 @@ namespace GlucoPC
         /// Newer than the installed copy: asks, closes the running copy, updates the installed copy and starts it.
         /// Same or older: opens the installed copy instead (it shows its window if already running).
         /// Returns true when this process should exit.</summary>
+        /// <summary>Starts the installed copy with its window open on the Dashboard (even if it normally starts as overlay only)
+        /// and lets it come to the front.</summary>
+        static void StartInstalled()
+        {
+            var p = Process.Start(Exe, "/pagina:0");
+            try { if (p != null) Native.AllowSetForegroundWindow(p.Id); } catch { }
+        }
+
         public static bool HandOver(bool auto)
         {
             if (RunningInstalled || !File.Exists(Exe)) return false;
@@ -70,7 +78,7 @@ namespace GlucoPC
             if (mine <= inst)
             {
                 Log.I("Versión instalada " + inst.ToString(3) + " >= " + Program.Version + ": se abre la instalada");
-                Process.Start(Exe);
+                StartInstalled();
                 return true;
             }
 
@@ -92,7 +100,7 @@ namespace GlucoPC
             try
             {
                 Install(AppSettings.Load(), true); // reloaded: the running copy saved its settings when it closed
-                Process.Start(Exe);
+                StartInstalled();
             }
             catch (Exception ex)
             {
