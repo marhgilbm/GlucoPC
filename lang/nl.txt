@@ -517,3 +517,15 @@
 543|Wordt in een vergroot venster getoond
 544|Klik hier om het weer op het dashboard te tonen
 545|De gemiddelde glucose voor elk uur van de dag (00:00 tot 01:00, 01:00 tot 02:00…) over alle metingen in de periode. Zo zie je op welke momenten van de dag je vaak hoog of laag zit. Wijs een balk aan om het gemiddelde en het aantal metingen te zien.
+546|Rapporten
+547|Glucoseprofiel (AGP)
+548|Lage en hoge waarden per dag
+549|Binnen bereik per uur van de dag
+550|Per dag van de week
+551|Je gemiddelde dag: alle metingen van de periode over 24 uur gelegd. De lijn is de mediaan; de donkere band bevat de middelste helft van de metingen (25–75 %) en de lichte 90 % (5–95 %). Een brede band betekent dat de glucose op dat tijdstip per dag sterk verschilt.
+552|Per dag hoe vaak je onder je doelbereik ({0}) zat en hoe vaak erboven, telkens minstens 15 minuten achter elkaar. Wijs een dag aan om de episodes en hun totale duur te zien.
+553|Per uur van de dag een gestapelde balk met het aandeel metingen van de periode onder, binnen en boven je doelbereik ({0}). Zo zie je op welke tijden lage en hoge waarden vaak voorkomen.
+554|Per dag van de week een gestapelde balk met het aandeel metingen van de periode onder, binnen en boven je doelbereik ({0}). Wijs een balk aan om ook het gemiddelde en het aantal metingen te zien.
+555|Mediaan
+556|Lage episodes: {0} ({1})
+557|Hoge episodes: {0} ({1})

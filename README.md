@@ -65,6 +65,8 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 | 📅 **Readings by day or date range** | Pick one day or any two dates with a calendar and see every single reading, with no averaging. |
 | 📈 **GMI by day** | See how your 14-day GMI changes from day to day over any date range. |
 | 🎯 **In range by day** | A stacked bar for each day of any date range: time below, in and above your target range. |
+| 🩺 **Glucose profile (AGP)** | Your typical day: median and spread of your readings at each time of day, the report diabetes clinics use. |
+| 📉 **Lows and highs, by hour and weekday** | Count lows and highs per day, and see which hours and which days of the week go best and worst. |
 | 🖱️ **Numbers on hover** | Point at any chart to see the exact value, time, or number of readings. |
 | ⓘ **Explained statistics** | Hover the info icon next to Average, GMI, variability and the others for a short explanation. |
 | 🗂️ **History as long as you want** | Days, months, years or unlimited, instead of a fixed 8 days. Charts go up to 1 year or all. |
@@ -103,7 +105,11 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 - **GMI by day**: a line graph of the GMI for each day of a date range, each from the 14 days of readings up to that day ("Insufficient Data" when there aren't enough readings).
 - **In range by day**: a stacked bar for each day of a date range showing the share of readings below, within and above your target range; hover a bar for the percentages.
 - **Average by hour of day**: a bar for each hour of the day with the average glucose of that hour over a date range, coloured like the values over your target band; hover a bar for its average and number of readings.
-- **Enlarge**: the ⤢ button at the top right of the reports card opens it in a big window in the middle of the screen, with the same views, dates and hover numbers. Close it, press Esc or click the card's place on the Dashboard to bring it back.
+- **Glucose profile (AGP)**: all readings of a date range laid over one 24-hour day: the median line with shaded bands for the middle 50 % and 90 % of readings, the same view diabetes clinics use; hover for the half hour's figures.
+- **Lows and highs by day**: for each day of a date range, how many times glucose stayed below or above your target range for at least 15 minutes; hover a day for the episodes and their total time.
+- **In range by hour of day**: a stacked bar for each hour of the day over a date range, showing when lows and highs tend to happen.
+- **By day of the week**: a stacked bar for each weekday over a date range, with the average and number of readings on hover.
+- **Enlarge**: the ⤢ button at the top right of the **Reports** card opens it in a big window in the middle of the screen, with the same views, dates and hover numbers. Close it, press Esc or click the card's place on the Dashboard to bring it back.
 - **Export to CSV** of the chart's range.
 - **Fits the window**: no scrolling at normal sizes.
 

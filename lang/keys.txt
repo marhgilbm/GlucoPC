@@ -531,3 +531,15 @@
 543|Se muestra en una ventana ampliada
 544|Haz clic aquí para volver a mostrarlo en el panel
 545|La media de la glucosa en cada hora del día (de 00:00 a 01:00, de 01:00 a 02:00…) con todas las lecturas del intervalo de fechas. Muestra a qué horas sueles estar alto o bajo. Pasa el ratón por una barra para ver su media y el número de lecturas.
+546|Informes
+547|Perfil de glucosa (AGP)
+548|Bajas y altas por día
+549|En rango por hora del día
+550|Por día de la semana
+551|Tu día típico con todas las lecturas del intervalo puestas sobre 24 horas. La línea es la mediana; la banda oscura contiene la mitad central de las lecturas (25–75 %) y la clara el 90 % (5–95 %). Una banda ancha indica que a esa hora la glucosa varía mucho de un día a otro.
+552|Para cada día, cuántas veces bajaste de tu rango objetivo ({0}) y cuántas lo superaste durante al menos 15 minutos seguidos. Pasa el ratón por un día para ver los episodios y su duración total.
+553|Para cada hora del día, una barra apilada con la parte de lecturas del intervalo por debajo, dentro y por encima de tu rango objetivo ({0}). Muestra a qué horas suelen ocurrir las bajadas y las subidas.
+554|Para cada día de la semana, una barra apilada con la parte de lecturas del intervalo por debajo, dentro y por encima de tu rango objetivo ({0}). Pasa el ratón por una barra para ver también la media y el número de lecturas.
+555|Mediana
+556|Episodios bajos: {0} ({1})
+557|Episodios altos: {0} ({1})

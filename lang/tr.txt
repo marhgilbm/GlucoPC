@@ -517,3 +517,15 @@
 543|Büyütülmüş bir pencerede gösteriliyor
 544|Panelde yeniden göstermek için buraya tıklayın
 545|Tarih aralığındaki tüm ölçümlerden günün her saati (00:00–01:00, 01:00–02:00…) için ortalama glikoz. Günün hangi saatlerinde genellikle yüksek ya da düşük olduğunuzu gösterir. Ortalamasını ve ölçüm sayısını görmek için bir çubuğun üzerine gelin.
+546|Raporlar
+547|Glikoz profili (AGP)
+548|Güne göre düşükler ve yüksekler
+549|Günün saatine göre hedefte
+550|Haftanın gününe göre
+551|Tipik gününüz: aralıktaki tüm ölçümler 24 saat üzerine yerleştirilmiştir. Çizgi medyandır; koyu bant ölçümlerin ortadaki yarısını (%25–75), açık bant %90'ını (%5–95) içerir. Geniş bir bant, o saatte glikozun günden güne çok değiştiğini gösterir.
+552|Her gün için hedef aralığınızın ({0}) altına kaç kez indiğinizi ve üstüne kaç kez çıktığınızı, en az 15 dakika boyunca, gösterir. Atakları ve toplam sürelerini görmek için bir günün üzerine gelin.
+553|Günün her saati için aralıktaki ölçümlerin hedef aralığınızın ({0}) altında, içinde ve üstünde olan payını gösteren yığılmış bir çubuk. Düşüklerin ve yükseklerin hangi saatlerde olduğunu gösterir.
+554|Haftanın her günü için aralıktaki ölçümlerin hedef aralığınızın ({0}) altında, içinde ve üstünde olan payını gösteren yığılmış bir çubuk. Ortalamayı ve ölçüm sayısını da görmek için bir çubuğun üzerine gelin.
+555|Medyan
+556|Düşük ataklar: {0} ({1})
+557|Yüksek ataklar: {0} ({1})

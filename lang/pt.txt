@@ -517,3 +517,15 @@
 543|Mostrado numa janela ampliada
 544|Clique aqui para o mostrar de novo no painel
 545|A glicose média em cada hora do dia (das 00:00 às 01:00, das 01:00 às 02:00…) com todas as leituras do intervalo de datas. Mostra a que horas costuma estar alto ou baixo. Passe o rato sobre uma barra para ver a média e o número de leituras.
+546|Relatórios
+547|Perfil de glicose (AGP)
+548|Baixas e altas por dia
+549|No alvo por hora do dia
+550|Por dia da semana
+551|O seu dia típico: todas as leituras do intervalo sobrepostas em 24 horas. A linha é a mediana; a faixa escura contém a metade central das leituras (25–75 %) e a clara 90 % (5–95 %). Uma faixa larga indica que a essa hora a glicose varia muito de um dia para o outro.
+552|Para cada dia, quantas vezes ficou abaixo do seu intervalo alvo ({0}) e quantas acima dele, durante pelo menos 15 minutos seguidos. Passe o rato sobre um dia para ver os episódios e a sua duração total.
+553|Para cada hora do dia, uma barra empilhada com a parte das leituras do intervalo abaixo, dentro e acima do seu intervalo alvo ({0}). Mostra a que horas costumam ocorrer as baixas e as altas.
+554|Para cada dia da semana, uma barra empilhada com a parte das leituras do intervalo abaixo, dentro e acima do seu intervalo alvo ({0}). Passe o rato sobre uma barra para ver também a média e o número de leituras.
+555|Mediana
+556|Episódios baixos: {0} ({1})
+557|Episódios altos: {0} ({1})

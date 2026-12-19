@@ -519,3 +519,15 @@
 543|Shown in an enlarged window
 544|Click here to show it on the Dashboard again
 545|The average glucose for each hour of the day (00:00 to 01:00, 01:00 to 02:00…) over all readings in the date range. It shows at which times of day you tend to run high or low. Hover a bar to see its average and the number of readings.
+546|Reports
+547|Glucose profile (AGP)
+548|Lows and highs by day
+549|In range by hour of day
+550|By day of the week
+551|Your typical day, with all readings in the range laid over 24 hours. The line is the median; the dark band holds the middle half of the readings (25–75 %) and the light band 90 % of them (5–95 %). A wide band means glucose at that time varies a lot from day to day.
+552|For each day, how many times you went below your target range ({0}) and how many times above it, for at least 15 minutes in a row. Hover a day to see the episodes and their total time.
+553|For each hour of the day, a stacked bar with the share of the range's readings below, within and above your target range ({0}). It shows at which times lows and highs tend to happen.
+554|For each day of the week, a stacked bar with the share of the range's readings below, within and above your target range ({0}). Hover a bar to also see the average and the number of readings.
+555|Median
+556|Low episodes: {0} ({1})
+557|High episodes: {0} ({1})

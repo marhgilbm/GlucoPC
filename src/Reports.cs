@@ -1,0 +1,425 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Globalization;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace GlucoPC
+{
+    // Reports card views that work over a date range (dayStart to dayEnd, both included): stacked in-range bars (by day,
+    // by hour of day, by day of the week), the glucose profile (AGP) and lows and highs by day.
+    partial class MainForm
+    {
+        /// <summary>Where a report's graph goes: under the drop-down (and date) rows, inside the card's margins.</summary>
+        RectangleF DayPlotRect()
+        {
+            return new RectangleF(Theme.S(16), dayTop, dayCard.Width - Theme.S(36), dayCard.Height - dayTop - Theme.S(14));
+        }
+
+        void DayNoData(Graphics g, RectangleF rc, string es)
+        {
+            string s = I18n.T(es);
+            Txt(g, s, Theme.Base, Theme.Dim, rc.X + rc.Width / 2 - TextW(s, Theme.Base) / 2, rc.Y + rc.Height / 2 - Theme.S(10));
+        }
+
+        List<GlucoseValue> DayRangeValues()
+        {
+            return Engine.Store.Range(Gl.FromDate(dayStart), Gl.FromDate(dayEnd.AddDays(1)) - 1);
+        }
+
+        /// <summary>Key for a report's cache: the dates, the stored readings and the target range.</summary>
+        string DayDataKey()
+        {
+            return dayStart.Ticks + "|" + dayEnd.Ticks + "|" + Engine.Store.FirstTime + "|" + Engine.Store.LastTime + "|" + S.TargetMin + "|" + S.TargetMax;
+        }
+
+        /// <summary>Label spacing that does not overlap: every k-th of n slots, k a "round" step (1, 2, 3, 4, 6, 12...).</summary>
+        static int LabelEvery(float slot, float labelW, int[] steps)
+        {
+            foreach (int s in steps) if (slot * s >= labelW) return s;
+            return steps[steps.Length - 1];
+        }
+
+        /// <summary>Stacked bars of the share of readings below (bottom), within (middle) and above (top) the target range,
+        /// one per slot (a day, an hour, a weekday). label: the axis text of a slot; every: how many slots between labels
+        /// (fromEnd: counted back from the last slot, which always shows). Hovering a bar shows its split, when, an optional
+        /// extra line and the number of readings.</summary>
+        void PaintStacked(Graphics g, int[] cIn, int[] cLow, int[] cHigh, Func<int, string> label, Func<float, float, int> every,
+            bool fromEnd, Func<int, string> when, Func<int, string> extra)
+        {
+            var rc = DayPlotRect();
+            int n = cIn.Length;
+            if (!Enumerable.Range(0, n).Any(k => cIn[k] + cLow[k] + cHigh[k] > 0)) { DayNoData(g, rc, "Sin datos en este periodo"); return; }
+            Color ok = Draw.C(S.ColorOk), lowC = Draw.C(S.ColorAlarm), highC = Draw.C(S.ColorOut);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            using (var f = Theme.F(8.5f, FontStyle.Regular))
+            {
+                float fh = f.GetHeight(g);
+                float left = rc.X + TextW("100 %", f) + Theme.S(8), right = rc.Right - Theme.S(4);
+                float slot = (right - left) / n;
+                float ptop = rc.Y + fh / 2 + Theme.S(2), bottom = rc.Bottom - fh - Theme.S(8);
+                Func<double, float> Y = p => bottom - (float)(p / 100) * (bottom - ptop);
+                Func<int, float> X = k => left + slot * (k + 0.5f);
+                float bw = Math.Max(1f, Math.Min(Theme.S(dayPop != null ? 72 : 28), slot * (dayPop != null ? 0.6f : 0.7f)));
+
+                // 0–100 % scale, in steps of 25 (50 or just 0 and 100 when the graph is short)
+                float h = bottom - ptop;
+                int pstep = h / 4 >= fh * 1.3f ? 25 : h / 2 >= fh * 1.3f ? 50 : 100;
+                using (var pen = new Pen(Theme.Border))
+                    for (int p = 0; p <= 100; p += pstep)
+                    {
+                        float y = Y(p);
+                        g.DrawLine(pen, left, y, right, y);
+                        string s = p + " %";
+                        Txt(g, s, f, Theme.Dim, left - Theme.S(6) - TextW(s, f), y - fh / 2);
+                    }
+                int step = every(slot, 0);
+                for (int i = 0; i < n; i += step)
+                {
+                    int k = fromEnd ? n - 1 - i : i;
+                    string s = label(k);
+                    float w = TextW(s, f), x = Math.Max(rc.X, Math.Min(X(k) - w / 2, rc.Right - w));
+                    Txt(g, s, f, Theme.Dim, x, bottom + Theme.S(6));
+                }
+
+                int hover = dayReveal >= 1 && dayHoverX >= left && dayHoverX < right ? Math.Min(n - 1, (int)((dayHoverX - left) / slot)) : -1;
+                for (int k = 0; k < n; k++)
+                {
+                    int tot = cIn[k] + cLow[k] + cHigh[k];
+                    if (tot == 0) continue;
+                    float x = X(k) - bw / 2, y0 = bottom;
+                    foreach (var sg in new[] { Tuple.Create(cLow[k], lowC), Tuple.Create(cIn[k], ok), Tuple.Create(cHigh[k], highC) })
+                    {
+                        if (sg.Item1 == 0) continue;
+                        float y1 = y0 - (float)(sg.Item1 * (double)dayReveal / tot) * (bottom - ptop);
+                        using (var b = new SolidBrush(k == hover ? ControlPaint.Light(sg.Item2, 0.3f) : sg.Item2)) g.FillRectangle(b, x, y1, bw, y0 - y1);
+                        y0 = y1;
+                    }
+                }
+
+                if (hover >= 0)
+                {
+                    int tot = cIn[hover] + cLow[hover] + cHigh[hover];
+                    float px = X(hover);
+                    var bounds = RectangleF.FromLTRB(rc.X, rc.Y, rc.Right, rc.Bottom);
+                    if (tot > 0)
+                    {
+                        double pIn = cIn[hover] * 100.0 / tot, pLow = cLow[hover] * 100.0 / tot, pHigh = cHigh[hover] * 100.0 / tot;
+                        using (var pen = new Pen(Theme.Fg, Theme.S(1.5f))) g.DrawRectangle(pen, px - bw / 2, ptop, bw, bottom - ptop);
+                        var lines = new List<string> { I18n.T("En rango") + " " + pIn.ToString("0") + " %", when(hover),
+                            I18n.T("Alto") + " " + pHigh.ToString("0") + " %  ·  " + I18n.T("Bajo") + " " + pLow.ToString("0") + " %" };
+                        string more = extra != null ? extra(hover) : null;
+                        if (!string.IsNullOrEmpty(more)) lines.Add(more);
+                        lines.Add(I18n.T("{0} lecturas", tot));
+                        DrawTip(g, px, ptop + Theme.S(4), bounds, ok, lines.ToArray());
+                    }
+                    else DrawTip(g, px, (ptop + bottom) / 2, bounds, Theme.Dim, I18n.T("Sin datos en este periodo"), when(hover));
+                }
+            }
+        }
+
+        static readonly int[] DateSteps = Enumerable.Range(1, 400).ToArray();
+        static readonly int[] HourSteps = { 1, 2, 3, 4, 6, 12 };
+
+        // ------------------------------------------------------------------ In range by day
+
+        void PaintTirCard(Graphics g)
+        {
+            ComputeTir();
+            PaintStacked(g, tirIn, tirLow, tirHigh, k => dayStart.AddDays(k).ToString("d MMM"),
+                (slot, _) => LabelEvery(slot, TextW(new DateTime(2000, 9, 30).ToString("d MMM"), Theme.Small) + Theme.S(14), DateSteps),
+                true, k => dayStart.AddDays(k).ToString("ddd d MMM"), null);
+        }
+
+        // ------------------------------------------------------------------ In range by hour of day
+
+        int[] tirHourIn, tirHourLow, tirHourHigh;
+        string tirHourKey;
+
+        void PaintTirHourCard(Graphics g)
+        {
+            string key = DayDataKey();
+            if (key != tirHourKey || tirHourIn == null)
+            {
+                tirHourIn = new int[24]; tirHourLow = new int[24]; tirHourHigh = new int[24];
+                foreach (var v in DayRangeValues())
+                {
+                    int hr = Gl.Local(v.Time).Hour;
+                    if (v.Mgdl < S.TargetMin) tirHourLow[hr]++;
+                    else if (v.Mgdl > S.TargetMax) tirHourHigh[hr]++;
+                    else tirHourIn[hr]++;
+                }
+                tirHourKey = key;
+            }
+            PaintStacked(g, tirHourIn, tirHourLow, tirHourHigh, k => k.ToString("00"),
+                (slot, _) => LabelEvery(slot, TextW("00", Theme.Small) + Theme.S(14), HourSteps),
+                false, k => k.ToString("00") + ":00 – " + ((k + 1) % 24).ToString("00") + ":00", null);
+        }
+
+        // ------------------------------------------------------------------ By day of the week
+
+        int[] wdIn, wdLow, wdHigh;
+        double[] wdSum;
+        string wdKey;
+
+        /// <summary>Weekday of slot k, the week starting on the region's first day.</summary>
+        static DayOfWeek WeekdayAt(int k)
+        {
+            return (DayOfWeek)(((int)CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek + k) % 7);
+        }
+
+        void PaintWeekdayCard(Graphics g)
+        {
+            string key = DayDataKey();
+            if (key != wdKey || wdIn == null)
+            {
+                wdIn = new int[7]; wdLow = new int[7]; wdHigh = new int[7]; wdSum = new double[7];
+                int first = (int)CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek;
+                foreach (var v in DayRangeValues())
+                {
+                    int k = ((int)Gl.Local(v.Time).DayOfWeek - first + 7) % 7;
+                    wdSum[k] += v.Mgdl;
+                    if (v.Mgdl < S.TargetMin) wdLow[k]++;
+                    else if (v.Mgdl > S.TargetMax) wdHigh[k]++;
+                    else wdIn[k]++;
+                }
+                wdKey = key;
+            }
+            var dtf = CultureInfo.CurrentCulture.DateTimeFormat;
+            PaintStacked(g, wdIn, wdLow, wdHigh, k => dtf.GetAbbreviatedDayName(WeekdayAt(k)), (slot, _) => 1, false,
+                k => dtf.GetDayName(WeekdayAt(k)),
+                k =>
+                {
+                    int tot = wdIn[k] + wdLow[k] + wdHigh[k];
+                    return tot == 0 ? null : I18n.T("Media") + " " + Gl.Fmt((int)Math.Round(wdSum[k] / tot), S.UseMmol) + " " + Gl.Unit(S.UseMmol);
+                });
+        }
+
+        // ------------------------------------------------------------------ Glucose profile (AGP)
+
+        const int AgpBins = 48; // half hours
+        double[,] agp;          // [bin, percentile 5/25/50/75/95]; NaN where there are too few readings
+        bool agpAny;            // any reading in the range at all
+        string agpKey;
+        static readonly double[] AgpPct = { 5, 25, 50, 75, 95 };
+
+        static double Percentile(List<int> sorted, double p)
+        {
+            double pos = (sorted.Count - 1) * p / 100;
+            int i = (int)Math.Floor(pos);
+            if (i >= sorted.Count - 1) return sorted[sorted.Count - 1];
+            return sorted[i] + (sorted[i + 1] - sorted[i]) * (pos - i);
+        }
+
+        void ComputeAgp()
+        {
+            string key = DayDataKey();
+            if (key == agpKey && agp != null) return;
+            var bins = new List<int>[AgpBins];
+            for (int b = 0; b < AgpBins; b++) bins[b] = new List<int>();
+            var vals = DayRangeValues();
+            foreach (var v in vals)
+            {
+                var t = Gl.Local(v.Time);
+                bins[(t.Hour * 60 + t.Minute) / 30].Add(v.Mgdl);
+            }
+            agp = new double[AgpBins, AgpPct.Length];
+            for (int b = 0; b < AgpBins; b++)
+            {
+                // each half hour with its neighbours (wrapping round midnight), which smooths the curves
+                var all = new List<int>(bins[(b + AgpBins - 1) % AgpBins]);
+                all.AddRange(bins[b]);
+                all.AddRange(bins[(b + 1) % AgpBins]);
+                all.Sort();
+                for (int p = 0; p < AgpPct.Length; p++) agp[b, p] = all.Count >= 6 ? Percentile(all, AgpPct[p]) : double.NaN;
+            }
+            agpAny = vals.Count > 0;
+            agpKey = key;
+        }
+
+        void PaintAgpCard(Graphics g)
+        {
+            ComputeAgp();
+            var rc = DayPlotRect();
+            bool any = Enumerable.Range(0, AgpBins).Any(b => !double.IsNaN(agp[b, 2]));
+            if (!any) { DayNoData(g, rc, agpAny ? "Datos insuficientes" : "Sin datos en este periodo"); return; }
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            var f = Theme.Small;
+            string lo = Gl.Fmt(S.TargetMin, S.UseMmol), hi = Gl.Fmt(S.TargetMax, S.UseMmol);
+            float fh = f.GetHeight(g), lab = Math.Max(TextW(lo, f), TextW(hi, f)) + Theme.S(8);
+            var plot = new RectangleF(rc.X + lab, rc.Y + fh / 2 + Theme.S(4), rc.Width - lab, rc.Height - fh - fh / 2 - Theme.S(12));
+            double min = 40, max = 250;
+            for (int b = 0; b < AgpBins; b++) if (!double.IsNaN(agp[b, 4])) max = Math.Max(max, agp[b, 4] + 20);
+            Func<double, float> Y = v => plot.Bottom - (float)((Math.Max(min, Math.Min(max, v)) - min) / (max - min)) * plot.Height;
+            Func<int, float> X = b => plot.X + (b + 0.5f) * plot.Width / AgpBins;
+
+            using (var br = new SolidBrush(Color.FromArgb(30, Draw.C(S.ColorOk))))
+                g.FillRectangle(br, plot.X, Y(S.TargetMax), plot.Width, Y(S.TargetMin) - Y(S.TargetMax));
+            using (var pen = new Pen(Theme.Border)) g.DrawLine(pen, plot.X, plot.Bottom, plot.Right, plot.Bottom);
+            Txt(g, hi, f, Theme.Dim, rc.X, Y(S.TargetMax) - fh / 2);
+            Txt(g, lo, f, Theme.Dim, rc.X, Y(S.TargetMin) - fh / 2);
+            int every = LabelEvery(plot.Width / 24, TextW("00", f) + Theme.S(14), HourSteps);
+            for (int h = 0; h < 24; h += every)
+                Txt(g, h.ToString("00"), f, Theme.Dim, plot.X + h * plot.Width / 24 - TextW("00", f) / 2 + Theme.S(2), plot.Bottom + Theme.S(3));
+
+            if (dayReveal < 1) g.SetClip(new RectangleF(0, 0, plot.X + plot.Width * dayReveal, dayCard.Height));
+            // bands over each run of half hours with enough readings, one shape per run (no seams): 5–95 % light, 25–75 % darker
+            Color acc = Theme.Accent;
+            foreach (var band in new[] { Tuple.Create(0, 4, 45), Tuple.Create(1, 3, 110) })
+                using (var br = new SolidBrush(Color.FromArgb(band.Item3, acc)))
+                    for (int b = 0; b < AgpBins; )
+                    {
+                        if (double.IsNaN(agp[b, 0])) { b++; continue; }
+                        int e = b;
+                        while (e + 1 < AgpBins && !double.IsNaN(agp[e + 1, 0])) e++;
+                        if (e > b)
+                        {
+                            var pts = new List<PointF>();
+                            for (int k = b; k <= e; k++) pts.Add(new PointF(X(k), Y(agp[k, band.Item2])));
+                            for (int k = e; k >= b; k--) pts.Add(new PointF(X(k), Y(agp[k, band.Item1])));
+                            g.FillPolygon(br, pts.ToArray());
+                        }
+                        b = e + 1;
+                    }
+            using (var pen = new Pen(acc, Theme.S(2.2f)) { LineJoin = LineJoin.Round })
+                for (int b = 0; b + 1 < AgpBins; b++)
+                    if (!double.IsNaN(agp[b, 2]) && !double.IsNaN(agp[b + 1, 2]))
+                        g.DrawLine(pen, X(b), Y(agp[b, 2]), X(b + 1), Y(agp[b + 1, 2]));
+            g.ResetClip();
+
+            // hover: the half hour under the mouse
+            if (dayReveal >= 1 && dayHoverX >= plot.X && dayHoverX < plot.Right)
+            {
+                int b = Math.Min(AgpBins - 1, (int)((dayHoverX - plot.X) / plot.Width * AgpBins));
+                float px = X(b);
+                using (var pen = new Pen(Color.FromArgb(120, Theme.Fg)) { DashStyle = DashStyle.Dash }) g.DrawLine(pen, px, plot.Y, px, plot.Bottom);
+                string when = (b / 2).ToString("00") + ":" + (b % 2 * 30).ToString("00") + " – " + ((b + 1) / 2 % 24).ToString("00") + ":" + ((b + 1) % 2 * 30).ToString("00");
+                var bounds = RectangleF.FromLTRB(rc.X, rc.Y, rc.Right, rc.Bottom);
+                if (double.IsNaN(agp[b, 2])) DrawTip(g, px, (plot.Y + plot.Bottom) / 2, bounds, Theme.Dim, I18n.T("Datos insuficientes"), when);
+                else
+                {
+                    int med = (int)Math.Round(agp[b, 2]);
+                    Color c = Draw.ValueColor(S, med);
+                    using (var br = new SolidBrush(c)) g.FillEllipse(br, px - Theme.S(4), Y(med) - Theme.S(4), Theme.S(8), Theme.S(8));
+                    Func<int, string> F = p => Gl.Fmt((int)Math.Round(agp[b, p]), S.UseMmol);
+                    DrawTip(g, px, Y(med), bounds, c, I18n.T("Mediana") + " " + Gl.Fmt(med, S.UseMmol) + " " + Gl.Unit(S.UseMmol), when,
+                        "25–75 %:  " + F(1) + " – " + F(3), "5–95 %:  " + F(0) + " – " + F(4));
+                }
+            }
+        }
+
+        // ------------------------------------------------------------------ Lows and highs by day
+
+        int[] evLowN, evHighN;
+        long[] evLowMs, evHighMs;
+        string evKey;
+        const long EventMinMs = 15 * 60000L, EventGapMs = 30 * 60000L, EventStepMs = 5 * 60000L;
+
+        /// <summary>Episodes below or above the target range lasting at least 15 minutes, counted on the day they start. An
+        /// episode ends at the first reading back in range, or at a gap of more than 30 minutes without readings.</summary>
+        void ComputeEvents()
+        {
+            string key = DayDataKey();
+            if (key == evKey && evLowN != null) return;
+            int days = (int)(dayEnd - dayStart).TotalDays + 1;
+            evLowN = new int[days]; evHighN = new int[days]; evLowMs = new long[days]; evHighMs = new long[days];
+            int cur = 0; long start = 0, last = 0;
+            Action close = () =>
+            {
+                if (cur == 0) return;
+                long dur = last - start + EventStepMs; // the last reading stands for about one more interval
+                int d = (int)(Gl.Local(start).Date - dayStart).TotalDays;
+                if (dur >= EventMinMs && d >= 0 && d < days)
+                {
+                    if (cur < 0) { evLowN[d]++; evLowMs[d] += dur; } else { evHighN[d]++; evHighMs[d] += dur; }
+                }
+                cur = 0;
+            };
+            foreach (var v in DayRangeValues())
+            {
+                int c = v.Mgdl < S.TargetMin ? -1 : v.Mgdl > S.TargetMax ? 1 : 0;
+                if (cur != 0 && (c != cur || v.Time - last > EventGapMs)) close();
+                if (c != 0 && cur == 0) { cur = c; start = v.Time; }
+                last = v.Time;
+            }
+            close();
+            evKey = key;
+        }
+
+        /// <summary>"Low episodes: 2 (1 h 05 min)"; just "Low episodes: 0" when there were none.</summary>
+        static string Episodes(string es, int n, long ms)
+        {
+            string s = I18n.T(es, n, Duration(ms));
+            return n > 0 ? s : s.Substring(0, s.IndexOf(n.ToString(), StringComparison.Ordinal) + 1).TrimEnd();
+        }
+
+        static string Duration(long ms)
+        {
+            long min = ms / 60000;
+            return min >= 60 ? (min / 60) + " h " + (min % 60).ToString("00") + " min" : min + " min";
+        }
+
+        void PaintEventsCard(Graphics g)
+        {
+            ComputeEvents();
+            var rc = DayPlotRect();
+            if (DayRangeValues().Count == 0) { DayNoData(g, rc, "Sin datos en este periodo"); return; }
+            int days = evLowN.Length;
+            Color lowC = Draw.C(S.ColorAlarm), highC = Draw.C(S.ColorOut);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            using (var f = Theme.F(8.5f, FontStyle.Regular))
+            {
+                float fh = f.GetHeight(g);
+                int top = Math.Max(1, Math.Max(evLowN.Max(), evHighN.Max()));
+                float left = rc.X + TextW(top.ToString(), f) + Theme.S(10), right = rc.Right - Theme.S(4);
+                float slot = (right - left) / days;
+                float ptop = rc.Y + fh / 2 + Theme.S(2), bottom = rc.Bottom - fh - Theme.S(8);
+                // whole-number scale with a few lines
+                float h = bottom - ptop;
+                int lines = Math.Max(1, Math.Min(top, (int)(h / (fh * 1.4f))));
+                int step = Math.Max(1, (int)Math.Ceiling(top / (double)lines));
+                int ymax = (int)Math.Ceiling(top / (double)step) * step;
+                Func<double, float> Y = c => bottom - (float)(c / ymax) * h;
+                using (var pen = new Pen(Theme.Border))
+                    for (int c = 0; c <= ymax; c += step)
+                    {
+                        g.DrawLine(pen, left, Y(c), right, Y(c));
+                        Txt(g, c.ToString(), f, Theme.Dim, left - Theme.S(6) - TextW(c.ToString(), f), Y(c) - fh / 2);
+                    }
+                Func<int, float> X = k => left + slot * (k + 0.5f);
+                int every = LabelEvery(slot, TextW(new DateTime(2000, 9, 30).ToString("d MMM"), f) + Theme.S(14), DateSteps);
+                for (int k = days - 1; k >= 0; k -= every)
+                {
+                    string s = dayStart.AddDays(k).ToString("d MMM");
+                    float w = TextW(s, f), x = Math.Max(rc.X, Math.Min(X(k) - w / 2, rc.Right - w));
+                    Txt(g, s, f, Theme.Dim, x, bottom + Theme.S(6));
+                }
+
+                // two bars per day: lows on the left, highs on the right
+                float bw = Math.Max(1f, Math.Min(Theme.S(dayPop != null ? 36 : 14), slot * 0.35f));
+                int hover = dayReveal >= 1 && dayHoverX >= left && dayHoverX < right ? Math.Min(days - 1, (int)((dayHoverX - left) / slot)) : -1;
+                for (int k = 0; k < days; k++)
+                {
+                    foreach (var bar in new[] { Tuple.Create(evLowN[k], lowC, -1f), Tuple.Create(evHighN[k], highC, 0f) })
+                    {
+                        if (bar.Item1 == 0) continue;
+                        float y = Y(bar.Item1 * (double)dayReveal), x = X(k) + bar.Item3 * bw + (bar.Item3 < 0 ? -Theme.S(1) : Theme.S(1));
+                        using (var b = new SolidBrush(k == hover ? ControlPaint.Light(bar.Item2, 0.3f) : bar.Item2)) g.FillRectangle(b, x, y, bw, bottom - y);
+                    }
+                }
+                if (hover >= 0)
+                {
+                    float px = X(hover);
+                    using (var pen = new Pen(Theme.Fg, Theme.S(1.5f)))
+                        g.DrawRectangle(pen, px - bw - Theme.S(3), ptop, 2 * bw + Theme.S(6), bottom - ptop);
+                    DrawTip(g, px, ptop + Theme.S(4), RectangleF.FromLTRB(rc.X, rc.Y, rc.Right, rc.Bottom), Theme.Fg,
+                        dayStart.AddDays(hover).ToString("ddd d MMM"),
+                        Episodes("Episodios bajos: {0} ({1})", evLowN[hover], evLowMs[hover]),
+                        Episodes("Episodios altos: {0} ({1})", evHighN[hover], evHighMs[hover]));
+                }
+            }
+        }
+    }
+}

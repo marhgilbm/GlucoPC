@@ -517,3 +517,15 @@
 543|Affiché dans une fenêtre agrandie
 544|Cliquez ici pour l'afficher à nouveau dans le tableau de bord
 545|La glycémie moyenne pour chaque heure de la journée (00:00 à 01:00, 01:00 à 02:00…) sur toutes les mesures de la période. Elle montre à quels moments de la journée vous avez tendance à être haut ou bas. Survolez une barre pour voir sa moyenne et le nombre de mesures.
+546|Rapports
+547|Profil glycémique (AGP)
+548|Hypos et hypers par jour
+549|Dans la cible par heure
+550|Par jour de la semaine
+551|Votre journée type : toutes les mesures de la période superposées sur 24 heures. La ligne est la médiane ; la bande foncée contient la moitié centrale des mesures (25–75 %) et la claire 90 % (5–95 %). Une bande large signifie qu'à cette heure la glycémie varie beaucoup d'un jour à l'autre.
+552|Pour chaque jour, combien de fois vous êtes passé sous votre plage cible ({0}) et combien de fois au-dessus, pendant au moins 15 minutes d'affilée. Survolez un jour pour voir les épisodes et leur durée totale.
+553|Pour chaque heure de la journée, une barre empilée avec la part des mesures de la période sous, dans et au-dessus de votre plage cible ({0}). Elle montre à quelles heures surviennent les hypos et les hypers.
+554|Pour chaque jour de la semaine, une barre empilée avec la part des mesures de la période sous, dans et au-dessus de votre plage cible ({0}). Survolez une barre pour voir aussi la moyenne et le nombre de mesures.
+555|Médiane
+556|Épisodes bas : {0} ({1})
+557|Épisodes hauts : {0} ({1})

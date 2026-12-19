@@ -517,3 +517,15 @@
 543|Mostrato in una finestra ingrandita
 544|Fai clic qui per mostrarlo di nuovo nel pannello
 545|La glicemia media per ogni ora del giorno (dalle 00:00 alle 01:00, dalle 01:00 alle 02:00…) su tutte le letture del periodo. Mostra in quali momenti della giornata tendi a essere alto o basso. Passa il mouse su una barra per vedere la sua media e il numero di letture.
+546|Report
+547|Profilo glicemico (AGP)
+548|Basse e alte per giorno
+549|In range per ora del giorno
+550|Per giorno della settimana
+551|La tua giornata tipo: tutte le letture del periodo sovrapposte sulle 24 ore. La linea è la mediana; la fascia scura contiene la metà centrale delle letture (25–75 %) e quella chiara il 90 % (5–95 %). Una fascia ampia indica che a quell'ora la glicemia varia molto da un giorno all'altro.
+552|Per ogni giorno, quante volte sei sceso sotto il tuo intervallo obiettivo ({0}) e quante volte lo hai superato, per almeno 15 minuti di fila. Passa il mouse su un giorno per vedere gli episodi e la loro durata totale.
+553|Per ogni ora del giorno, una barra in pila con la parte di letture del periodo sotto, entro e sopra il tuo intervallo obiettivo ({0}). Mostra a che ora tendono a verificarsi le basse e le alte.
+554|Per ogni giorno della settimana, una barra in pila con la parte di letture del periodo sotto, entro e sopra il tuo intervallo obiettivo ({0}). Passa il mouse su una barra per vedere anche la media e il numero di letture.
+555|Mediana
+556|Episodi bassi: {0} ({1})
+557|Episodi alti: {0} ({1})

@@ -15,7 +15,7 @@ namespace GlucoPC
     }
 
     /// <summary>Single application window: sidebar navigation + dashboard + all settings pages.</summary>
-    class MainForm : Form
+    partial class MainForm : Form
     {
         public readonly AppSettings S;
         public readonly Engine Engine;
@@ -767,7 +767,7 @@ namespace GlucoPC
             {
                 // right column: Statistics on top and the reports card below it, about half the height each (Statistics more
                 // when it needs it); below these minimums the page scrolls
-                int statsMin = (int)Math.Ceiling(StatsMinHeight(sw)), dayMin = Theme.S(180);
+                int statsMin = (int)Math.Ceiling(StatsMinHeight(sw)), dayMin = Theme.S(220);
                 H = Math.Max(avail, Math.Max(y + Theme.S(240), statsMin + gap + dayMin));
                 chartCard.SetBounds(0, y, lw, H - y);
                 int sh = Math.Max(statsMin, (H - gap) / 2), dh = H - gap - sh;
@@ -1523,18 +1523,20 @@ namespace GlucoPC
 
         /// <summary>The card's view: 0 readings by day, 1 readings by date range, 2 GMI by day, 3 in range by day (the last
         /// three over a date range).</summary>
-        int DayView { get { return S.DayHourMode ? 4 : S.DayTirMode ? 3 : S.DayGmiMode ? 2 : S.DayRangeMode ? 1 : 0; } }
+        int DayView { get { return S.DayReport >= 0 && S.DayReport < DayViewNames.Length ? S.DayReport : S.DayHourMode ? 4 : S.DayTirMode ? 3 : S.DayGmiMode ? 2 : S.DayRangeMode ? 1 : 0; } }
         /// <summary>A start and an end date are picked (every view but readings by day).</summary>
         bool RangeMode { get { return DayView != 0; } }
         bool GmiMode { get { return DayView == 2; } }
         bool TirMode { get { return DayView == 3; } }
         bool HourMode { get { return DayView == 4; } }
+        /// <summary>Days a range view starts with: two weeks for GMI by day and the glucose profile, otherwise a week.</summary>
+        static int DefaultDays(int view) { return view == 2 || view == 5 ? 14 : 7; }
 
         /// <summary>The target range as text, e.g. "3.9 – 10.0 mmol/L".</summary>
         string TargetText() { return Gl.Fmt(S.TargetMin, S.UseMmol) + " – " + Gl.Fmt(S.TargetMax, S.UseMmol) + " " + Gl.Unit(S.UseMmol); }
 
         /// <summary>The explanation of the chosen view.</summary>
-        string DayInfoText() { return TirMode ? I18n.T(DayViewInfo[3], TargetText()) : I18n.T(DayViewInfo[DayView]); }
+        string DayInfoText() { return I18n.T(DayViewInfo[DayView], TargetText()); } // texts without {0} ignore the target
 
         // Info icon beside the drop-down and the mouse position over the card; the explanation of each view, by DayView.
         RectangleF dayInfo;
@@ -1547,9 +1549,14 @@ namespace GlucoPC
             "Todas las lecturas entre la fecha de inicio y la de fin, ambas incluidas, sin promedios. Elige la misma fecha dos veces para ver un solo día.",
             "Cada punto es el GMI (indicador de gestión de la glucosa) de ese día, calculado con la media de las lecturas de los 14 días hasta ese día, incluido. Un día necesita lecturas en al menos el 70 % de esos 14 días; si no, se omite y, si no hay ninguno, aparece \"Datos insuficientes\".",
             "Para cada día del intervalo, una barra apilada: por debajo del rango abajo, dentro de tu rango objetivo ({0}) en el centro y por encima arriba. Pasa el ratón por una barra para ver los porcentajes y el número de lecturas.",
-            "La media de la glucosa en cada hora del día (de 00:00 a 01:00, de 01:00 a 02:00…) con todas las lecturas del intervalo de fechas. Muestra a qué horas sueles estar alto o bajo. Pasa el ratón por una barra para ver su media y el número de lecturas." };
+            "La media de la glucosa en cada hora del día (de 00:00 a 01:00, de 01:00 a 02:00…) con todas las lecturas del intervalo de fechas. Muestra a qué horas sueles estar alto o bajo. Pasa el ratón por una barra para ver su media y el número de lecturas.",
+            "Tu día típico con todas las lecturas del intervalo puestas sobre 24 horas. La línea es la mediana; la banda oscura contiene la mitad central de las lecturas (25–75 %) y la clara el 90 % (5–95 %). Una banda ancha indica que a esa hora la glucosa varía mucho de un día a otro.",
+            "Para cada día, cuántas veces bajaste de tu rango objetivo ({0}) y cuántas lo superaste durante al menos 15 minutos seguidos. Pasa el ratón por un día para ver los episodios y su duración total.",
+            "Para cada hora del día, una barra apilada con la parte de lecturas del intervalo por debajo, dentro y por encima de tu rango objetivo ({0}). Muestra a qué horas suelen ocurrir las bajadas y las subidas.",
+            "Para cada día de la semana, una barra apilada con la parte de lecturas del intervalo por debajo, dentro y por encima de tu rango objetivo ({0}). Pasa el ratón por una barra para ver también la media y el número de lecturas." };
 
-        static readonly string[] DayViewNames = { "Lecturas por día", "Lecturas por intervalo de fechas", "GMI por día", "En rango por día", "Media por hora del día" };
+        static readonly string[] DayViewNames = { "Lecturas por día", "Lecturas por intervalo de fechas", "GMI por día", "En rango por día", "Media por hora del día",
+            "Perfil de glucosa (AGP)", "Bajas y altas por día", "En rango por hora del día", "Por día de la semana" };
         static string DayViewName(int view) { return I18n.T(DayViewNames[view]); }
         /// <summary>Position of a view in the (alphabetical) drop-down.</summary>
         int DayItem(int view) { for (int i = 0; i < dayMode.Items.Count; i++) if (((UiItem)dayMode.Items[i]).Key == view.ToString()) return i; return 0; }
@@ -1574,12 +1581,13 @@ namespace GlucoPC
                 S.DayGmiMode = view == 2;
                 S.DayTirMode = view == 3;
                 S.DayHourMode = view == 4;
+                S.DayReport = view;
                 S.Save();
                 if (dayPop != null) dayPop.Text = "GlucoPC · " + DayViewName(view);
                 // by day shows the last day of the range; a new range starts as the week (GMI: two weeks) up to the day
                 // shown; between the two range views the dates stay
                 if (view == 0) SetDays(dayEnd, dayEnd);
-                else if (was == 0) SetDays(dayEnd.AddDays(view == 2 ? -13 : -6), dayEnd);
+                else if (was == 0) SetDays(dayEnd.AddDays(1 - DefaultDays(view)), dayEnd);
                 else SetDays(dayStart, dayEnd);
             };
             dayPrev = new IconBtn("\uE76B", delegate { ShiftDays(-1); });
@@ -1615,7 +1623,7 @@ namespace GlucoPC
             Controls.Add(dayTip);
             dayCard.Disposed += delegate { if (dayTip != null) dayTip.Visible = false; };
             dashRow.Controls.Add(dayCard);
-            if (RangeMode) SetDays(DateTime.Today.AddDays(GmiMode ? -13 : -6), DateTime.Today, false);
+            if (RangeMode) SetDays(DateTime.Today.AddDays(1 - DefaultDays(DayView)), DateTime.Today, false);
             else SetDays(DateTime.Today, DateTime.Today, false);
         }
 
@@ -1745,16 +1753,16 @@ namespace GlucoPC
             int full = range ? dates : dayPrev.Width + gap + dates + gap + dayNext.Width; // no arrows for a date range
             // the drop-down is as wide as the chosen view's name; its list fits the longest
             dayMode.Width = TextRenderer.MeasureText(DayViewName(DayView), dayMode.Font).Width + Theme.S(30);
-            dayMode.Location = new Point(Theme.S(16), Theme.S(14));
+            // title row: "Reports" (painted) with the enlarge button at the right; the drop-down row under it
+            dayMax.Location = new Point(dayCard.Width - Theme.S(12) - dayMax.Width, Theme.S(14));
+            dayMode.Location = new Point(Theme.S(16), Theme.S(54));
             int ic = Theme.S(18);
             dayInfo = new RectangleF(dayMode.Right + Theme.S(4), dayMode.Top + (dayMode.Height - ic) / 2f, ic, ic);
-            // the enlarge button at the top right; the date picker goes left of it
-            dayMax.Location = new Point(dayCard.Width - Theme.S(8) - dayMax.Width, dayMode.Top + (dayMode.Height - dayMax.Height) / 2);
-            int titleRight = (int)dayInfo.Right + Theme.S(6), edge = dayMax.Left - Theme.S(4), x, mid;
+            int titleRight = (int)dayInfo.Right + Theme.S(6), edge = dayCard.Width - Theme.S(14), x, mid;
             bool arrows = !range;
             // a single day: the date stays beside the drop-down without its arrows rather than move to a row of its own
             if (!range && edge - full < titleRight && edge - dates >= titleRight) { arrows = false; full = dates; }
-            if (edge - full >= titleRight) { x = edge - full; mid = dayMode.Top + dayMode.Height / 2; dayTop = Theme.S(62); }
+            if (edge - full >= titleRight) { x = edge - full; mid = dayMode.Top + dayMode.Height / 2; dayTop = dayMode.Top + Theme.S(48); }
             else
             {
                 mid = dayMode.Bottom + Theme.S(28); dayTop = mid + Theme.S(26);
@@ -1803,8 +1811,9 @@ namespace GlucoPC
         void PaintDayCard(object sender, PaintEventArgs e)
         {
             PaintDayCardBody(e.Graphics);
-            // info icon beside the drop-down; hovering it explains the chosen view
             var g = e.Graphics;
+            Txt(g, I18n.T("Informes"), Theme.Section, Theme.Fg, Theme.S(22), Theme.S(18)); // the card's title, like Statistics
+            // info icon beside the drop-down; hovering it explains the chosen view
             bool hot = dayInfo.Contains(dayHoverPt);
             using (var fi = Theme.Icon(9f))
                 TextRenderer.DrawText(g, "\uE946", fi, Rectangle.Round(dayInfo), hot ? Theme.Accent : Theme.Mix(Theme.Dim, Theme.Card, 0.25f),
@@ -1849,6 +1858,7 @@ namespace GlucoPC
             if (GmiMode) { PaintGmiCard(g); return; }
             if (TirMode) { PaintTirCard(g); return; }
             if (HourMode) { PaintHourCard(g); return; }
+            switch (DayView) { case 5: PaintAgpCard(g); return; case 6: PaintEventsCard(g); return; case 7: PaintTirHourCard(g); return; case 8: PaintWeekdayCard(g); return; }
             long from = Gl.FromDate(dayStart), to = Gl.FromDate(dayEnd.AddDays(1));
             var vals = Engine.Store.Range(from, to - 1);
             int top = dayTop;
@@ -2042,92 +2052,6 @@ namespace GlucoPC
                 else tirIn[d]++;
             }
             tirKey = key;
-        }
-
-        /// <summary>The In range by day view: one bar per day of the range, as tall as the share of that day's readings
-        /// within the target range (0–100 %), with the percentage on top when there is room. Hovering a bar shows its
-        /// share in range, below and above, and the number of readings.</summary>
-        void PaintTirCard(Graphics g)
-        {
-            ComputeTir();
-            int top = dayTop;
-            var rc = new RectangleF(Theme.S(16), top, dayCard.Width - Theme.S(36), dayCard.Height - top - Theme.S(14));
-            int days = tirIn.Length;
-            if (!Enumerable.Range(0, days).Any(k => tirIn[k] + tirLow[k] + tirHigh[k] > 0))
-            {
-                string none = I18n.T("Sin datos en este periodo");
-                Txt(g, none, Theme.Base, Theme.Dim, rc.X + rc.Width / 2 - TextW(none, Theme.Base) / 2, rc.Y + rc.Height / 2 - Theme.S(10));
-                return;
-            }
-            // stacked like the Statistics ring: low at the bottom, in range in the middle, high on top
-            Color ok = Draw.C(S.ColorOk), lowC = Draw.C(S.ColorAlarm), highC = Draw.C(S.ColorOut);
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            using (var f = Theme.F(8.5f, FontStyle.Regular))
-            {
-                float fh = f.GetHeight(g);
-                float left = rc.X + TextW("100 %", f) + Theme.S(8), right = rc.Right - Theme.S(4);
-                float slot = (right - left) / days;
-                float ptop = rc.Y + fh / 2 + Theme.S(2), bottom = rc.Bottom - fh - Theme.S(8);
-                Func<double, float> Y = p => bottom - (float)(p / 100) * (bottom - ptop);
-                Func<int, float> X = k => left + slot * (k + 0.5f);
-                float bw = Math.Max(1f, Math.Min(Theme.S(dayPop != null ? 72 : 28), slot * (dayPop != null ? 0.6f : 0.7f))); // wider in the enlarged window
-
-                // 0–100 % scale, in steps of 25 (50 or just 0 and 100 when the graph is short)
-                float h = bottom - ptop;
-                int pstep = h / 4 >= fh * 1.3f ? 25 : h / 2 >= fh * 1.3f ? 50 : 100;
-                using (var pen = new Pen(Theme.Border))
-                    for (int p = 0; p <= 100; p += pstep)
-                    {
-                        float y = Y(p);
-                        g.DrawLine(pen, left, y, right, y);
-                        string s = p + " %";
-                        Txt(g, s, f, Theme.Dim, left - Theme.S(6) - TextW(s, f), y - fh / 2);
-                    }
-                // dates, spaced so they don't overlap; the last day always shows
-                string sample = new DateTime(2000, 9, 30).ToString("d MMM");
-                int every = Math.Max(1, (int)Math.Ceiling((TextW(sample, f) + Theme.S(14)) / slot));
-                for (int k = days - 1; k >= 0; k -= every)
-                {
-                    string s = dayStart.AddDays(k).ToString("d MMM");
-                    float w = TextW(s, f), x = Math.Max(rc.X, Math.Min(X(k) - w / 2, rc.Right - w));
-                    Txt(g, s, f, Theme.Dim, x, bottom + Theme.S(6));
-                }
-
-                // bars (growing in when the dates change)
-                int hover = dayReveal >= 1 && dayHoverX >= left && dayHoverX < right ? Math.Min(days - 1, (int)((dayHoverX - left) / slot)) : -1;
-                for (int k = 0; k < days; k++)
-                {
-                    int n = tirIn[k] + tirLow[k] + tirHigh[k];
-                    if (n == 0) continue;
-                    float x = X(k) - bw / 2, y0 = bottom;
-                    var segs = new[] { Tuple.Create(tirLow[k], lowC), Tuple.Create(tirIn[k], ok), Tuple.Create(tirHigh[k], highC) };
-                    foreach (var sg in segs)
-                    {
-                        if (sg.Item1 == 0) continue;
-                        float y1 = y0 - (float)(sg.Item1 * (double)dayReveal / n) * (bottom - ptop);
-                        using (var b = new SolidBrush(k == hover ? ControlPaint.Light(sg.Item2, 0.3f) : sg.Item2)) g.FillRectangle(b, x, y1, bw, y0 - y1);
-                        y0 = y1;
-                    }
-                }
-
-                // hover: the day's split and number of readings
-                if (hover >= 0)
-                {
-                    int n = tirIn[hover] + tirLow[hover] + tirHigh[hover];
-                    float px = X(hover);
-                    var bounds = RectangleF.FromLTRB(rc.X, rc.Y, rc.Right, rc.Bottom);
-                    string when = dayStart.AddDays(hover).ToString("ddd d MMM");
-                    if (n > 0)
-                    {
-                        double pIn = tirIn[hover] * 100.0 / n, pLow = tirLow[hover] * 100.0 / n, pHigh = tirHigh[hover] * 100.0 / n;
-                        using (var pen = new Pen(Theme.Fg, Theme.S(1.5f))) g.DrawRectangle(pen, px - bw / 2, ptop, bw, bottom - ptop);
-                        DrawTip(g, px, ptop + Theme.S(4), bounds, ok, I18n.T("En rango") + " " + pIn.ToString("0") + " %", when,
-                            I18n.T("Alto") + " " + pHigh.ToString("0") + " %  ·  " + I18n.T("Bajo") + " " + pLow.ToString("0") + " %",
-                            I18n.T("{0} lecturas", n));
-                    }
-                    else DrawTip(g, px, (ptop + bottom) / 2, bounds, Theme.Dim, I18n.T("Sin datos en este periodo"), when);
-                }
-            }
         }
 
         /// <summary>Folds the sidebar to icons only (collapsed) or opens it again, with a short slide.</summary>

@@ -517,3 +517,15 @@
 543|Wird in einem vergrößerten Fenster angezeigt
 544|Hier klicken, um es wieder im Dashboard anzuzeigen
 545|Der durchschnittliche Glukosewert für jede Stunde des Tages (00:00 bis 01:00, 01:00 bis 02:00…) über alle Messwerte im Zeitraum. So siehst du, zu welchen Tageszeiten du eher hoch oder niedrig liegst. Fahre über einen Balken, um seinen Durchschnitt und die Anzahl der Messwerte zu sehen.
+546|Berichte
+547|Glukoseprofil (AGP)
+548|Tiefs und Hochs pro Tag
+549|Im Zielbereich nach Tageszeit
+550|Nach Wochentag
+551|Dein typischer Tag: alle Messwerte des Zeitraums über 24 Stunden gelegt. Die Linie ist der Median; das dunkle Band enthält die mittlere Hälfte der Messwerte (25–75 %), das helle 90 % (5–95 %). Ein breites Band bedeutet, dass die Glukose zu dieser Uhrzeit von Tag zu Tag stark schwankt.
+552|Für jeden Tag, wie oft du mindestens 15 Minuten am Stück unter deinem Zielbereich ({0}) und wie oft darüber lagst. Fahre über einen Tag, um die Episoden und ihre Gesamtdauer zu sehen.
+553|Für jede Stunde des Tages ein gestapelter Balken mit dem Anteil der Messwerte des Zeitraums unter, in und über deinem Zielbereich ({0}). So siehst du, zu welchen Uhrzeiten Tiefs und Hochs auftreten.
+554|Für jeden Wochentag ein gestapelter Balken mit dem Anteil der Messwerte des Zeitraums unter, in und über deinem Zielbereich ({0}). Fahre über einen Balken, um auch den Durchschnitt und die Anzahl der Messwerte zu sehen.
+555|Median
+556|Tief-Episoden: {0} ({1})
+557|Hoch-Episoden: {0} ({1})

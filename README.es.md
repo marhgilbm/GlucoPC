@@ -66,6 +66,8 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 | 📅 **Lecturas por día o por intervalo de fechas** | Elige un día o dos fechas cualesquiera en un calendario y ve todas las lecturas, sin promedios. |
 | 📈 **GMI por día** | Mira cómo cambia tu GMI de 14 días de un día a otro en cualquier intervalo de fechas. |
 | 🎯 **En rango por día** | Una barra apilada por cada día de cualquier intervalo de fechas: tiempo por debajo, dentro y por encima de tu rango objetivo. |
+| 🩺 **Perfil de glucosa (AGP)** | Tu día típico: la mediana y la dispersión de tus lecturas a cada hora, el informe que usan las consultas de diabetes. |
+| 📉 **Bajas y altas, por hora y día de la semana** | Cuenta las bajadas y subidas de cada día, y mira qué horas y qué días de la semana van mejor y peor. |
 | 🖱️ **Cifras al pasar el ratón** | Señala cualquier gráfico para ver el valor exacto, la hora o el número de lecturas. |
 | ⓘ **Estadísticas explicadas** | Pasa el ratón por el icono de información junto a Media, GMI, variabilidad y las demás para ver una breve explicación. |
 | 🗂️ **Historial durante el tiempo que quieras** | Días, meses, años o ilimitado, en lugar de 8 días fijos. Los gráficos llegan hasta 1 año o todo. |
@@ -104,7 +106,11 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 - **GMI por día**: un gráfico de líneas con el GMI de cada día de un intervalo de fechas, calculado con los 14 días de lecturas hasta ese día ("Datos insuficientes" si no hay lecturas suficientes).
 - **En rango por día**: una barra apilada por cada día de un intervalo de fechas con la parte de lecturas por debajo, dentro y por encima de tu rango objetivo; pasa el ratón por una barra para ver los porcentajes.
 - **Media por hora del día**: una barra por cada hora del día con la media de la glucosa de esa hora en un intervalo de fechas, en los colores de los valores sobre tu rango objetivo; pasa el ratón por una barra para ver su media y el número de lecturas.
-- **Ampliar**: el botón ⤢ arriba a la derecha de la tarjeta de informes la abre en una ventana grande en el centro de la pantalla, con las mismas vistas, fechas y valores al pasar el ratón. Ciérrala, pulsa Esc o haz clic en su hueco del panel para devolverla.
+- **Perfil de glucosa (AGP)**: todas las lecturas de un intervalo de fechas puestas sobre un solo día de 24 horas: la línea de la mediana con bandas para el 50 % y el 90 % centrales de las lecturas, la misma vista que usan las consultas de diabetes; pasa el ratón para ver las cifras de cada media hora.
+- **Bajas y altas por día**: para cada día de un intervalo de fechas, cuántas veces la glucosa estuvo por debajo o por encima de tu rango objetivo durante al menos 15 minutos; pasa el ratón por un día para ver los episodios y su duración total.
+- **En rango por hora del día**: una barra apilada por cada hora del día en un intervalo de fechas, que muestra a qué horas suelen ocurrir las bajadas y las subidas.
+- **Por día de la semana**: una barra apilada por cada día de la semana en un intervalo de fechas, con la media y el número de lecturas al pasar el ratón.
+- **Ampliar**: el botón ⤢ arriba a la derecha de la tarjeta **Informes** la abre en una ventana grande en el centro de la pantalla, con las mismas vistas, fechas y valores al pasar el ratón. Ciérrala, pulsa Esc o haz clic en su hueco del panel para devolverla.
 - **Exportar a CSV** el periodo del gráfico.
 - **Cabe en la ventana**: sin desplazarse en tamaños normales.
 

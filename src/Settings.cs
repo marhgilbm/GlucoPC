@@ -311,6 +311,8 @@ namespace GlucoPC
         public bool DayTirMode { get; set; }
         /// <summary>Dashboard: the readings card shows the average of each hour of the day over a date range (overrides the others).</summary>
         public bool DayHourMode { get; set; }
+        /// <summary>Dashboard: which report the readings card shows (index into its list of views); -1 = from the older switches above.</summary>
+        public int DayReport { get; set; }
         /// <summary>Look for a new release on GitHub the first time GlucoPC starts each day.</summary>
         public bool AutoUpdateCheck { get; set; }
         /// <summary>Date (yyyy-MM-dd) of the last daily update check.</summary>
@@ -330,7 +332,7 @@ namespace GlucoPC
             TargetMin = 70; TargetMax = 180; ObsoleteMin = 10;
             ColorOk = unchecked((int)0xFF2ECC71); ColorOut = unchecked((int)0xFFF1C40F);
             ColorAlarm = unchecked((int)0xFFFF4D4D); ColorObsolete = unchecked((int)0xFF9E9E9E);
-            ChartHours = 6; StatsHours = 24; HistoryKeep = 8; HistoryUnit = "d";
+            ChartHours = 6; StatsHours = 24; DayReport = -1; HistoryKeep = 8; HistoryUnit = "d";
             PhoneBoxEnabled = false;
 
             OvEnabled = true; OvX = 20; OvY = 20; OvVertical = false; OvScale = 100; OvOpacity = 100; OvBgOpacity = 35;
