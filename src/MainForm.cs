@@ -1476,16 +1476,12 @@ namespace GlucoPC
         /// <summary>Calendar that drops down under the date button; days with readings are in bold.</summary>
         void ShowDayCalendar()
         {
-            var cal = new MonthCalendar { MaxSelectionCount = 1, ShowWeekNumbers = false };
-            cal.MinDate = FirstDay();
-            cal.MaxDate = DateTime.Today;
-            cal.SetDate(dayDate);
-            cal.BoldedDates = Engine.Store.Range(0, long.MaxValue).Select(v => Gl.Local(v.Time).Date).Distinct().ToArray();
-            cal.Size = cal.SingleMonthSize;
+            var cal = new DayCalendar(FirstDay(), DateTime.Today, dayDate,
+                Engine.Store.Range(0, long.MaxValue).Select(v => Gl.Local(v.Time).Date).Distinct());
             var host = new ToolStripControlHost(cal) { Margin = Padding.Empty, Padding = Padding.Empty, AutoSize = false, Size = cal.Size };
-            var drop = new ToolStripDropDown { Padding = Padding.Empty };
+            var drop = new ToolStripDropDown { Padding = Padding.Empty, BackColor = cal.BackColor, Renderer = new PlainDropRenderer() };
             drop.Items.Add(host);
-            cal.DateSelected += (s, e) => { drop.Close(); SetDay(e.Start); };
+            cal.Picked += d => { drop.Close(); SetDay(d); };
             drop.Closed += delegate { BeginInvoke((Action)drop.Dispose); };
             int x = Math.Min(0, dayBtn.Width - cal.Width);
             var scr = dayBtn.PointToScreen(new Point(x, dayBtn.Height + Theme.S(4)));

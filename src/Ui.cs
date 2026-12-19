@@ -832,6 +832,149 @@ namespace GlucoPC
         }
     }
 
+    /// <summary>Month calendar drawn in the theme colours (the Windows one ignores them): month and arrows on top, the week's
+    /// day names, then the days. Days outside Min..Max are faded and can't be chosen; days in Marked (with readings) are bright
+    /// with a small dot; the selected day is filled with the accent colour and today has an accent ring. Picked is raised with
+    /// the chosen day. The mouse wheel changes the month.</summary>
+    class DayCalendar : Control
+    {
+        public event Action<DateTime> Picked;
+        readonly DateTime min, max, selected;
+        readonly HashSet<DateTime> marked;
+        DateTime month;
+        int hoverCell = -1, hoverNav;
+        readonly int pad = Theme.S(12), head = Theme.S(44), dow = Theme.S(26), cellH = Theme.S(34);
+
+        public DayCalendar(DateTime min, DateTime max, DateTime selected, IEnumerable<DateTime> marked)
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            this.min = min.Date; this.max = max.Date; this.selected = selected.Date;
+            this.marked = new HashSet<DateTime>();
+            foreach (var d in marked) this.marked.Add(d.Date);
+            month = new DateTime(this.selected.Year, this.selected.Month, 1);
+            BackColor = Color.FromArgb(255, Theme.Card);
+            Font = Theme.Base;
+            Size = new Size(Theme.S(296), pad + head + dow + 6 * cellH + pad);
+        }
+
+        float CellW { get { return (Width - 2f * pad) / 7; } }
+        bool CanPrev { get { return month > new DateTime(min.Year, min.Month, 1); } }
+        bool CanNext { get { return month < new DateTime(max.Year, max.Month, 1); } }
+        Rectangle PrevRect { get { return new Rectangle(pad, pad + Theme.S(4), Theme.S(32), Theme.S(32)); } }
+        Rectangle NextRect { get { return new Rectangle(Width - pad - Theme.S(32), pad + Theme.S(4), Theme.S(32), Theme.S(32)); } }
+
+        /// <summary>First day shown in the grid: the start of the week that holds the 1st of the month.</summary>
+        DateTime GridStart()
+        {
+            int first = (int)System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek;
+            int back = ((int)month.DayOfWeek - first + 7) % 7;
+            return month.AddDays(-back);
+        }
+
+        RectangleF CellRect(int i) { return new RectangleF(pad + (i % 7) * CellW, pad + head + dow + (i / 7) * cellH, CellW, cellH); }
+
+        int CellAt(Point p)
+        {
+            float x = p.X - pad, y = p.Y - pad - head - dow;
+            if (x < 0 || y < 0 || x >= 7 * CellW || y >= 6 * cellH) return -1;
+            return (int)(y / cellH) * 7 + (int)(x / CellW);
+        }
+
+        bool Allowed(DateTime d) { return d >= min && d <= max; }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.Clear(BackColor);
+            using (var pen = new Pen(Theme.Border)) g.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
+            var cc = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine;
+
+            // month title and arrows
+            string title = month.ToString("MMMM yyyy");
+            if (title.Length > 0) title = char.ToUpper(title[0]) + title.Substring(1);
+            using (var f = Theme.Semi(11f))
+                TextRenderer.DrawText(g, title, f, new Rectangle(0, pad + Theme.S(4), Width, Theme.S(32)), Theme.Fg, cc);
+            Action<Rectangle, string, bool, bool> nav = (r, icon, on, hot) =>
+            {
+                if (on && hot)
+                    using (var p = Theme.Round(r, Theme.S(8)))
+                    using (var b = new SolidBrush(Theme.Input)) g.FillPath(b, p);
+                using (var f = Theme.Icon(10f))
+                    TextRenderer.DrawText(g, icon, f, r, on ? (hot ? Theme.Fg : Theme.Dim) : Theme.Mix(Theme.Dim, BackColor, 0.6f), cc);
+            };
+            nav(PrevRect, "\uE76B", CanPrev, hoverNav < 0);
+            nav(NextRect, "\uE76C", CanNext, hoverNav > 0);
+
+            // day names, starting with the culture's first day of the week
+            var names = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.ShortestDayNames;
+            int firstDow = (int)System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek;
+            for (int i = 0; i < 7; i++)
+                TextRenderer.DrawText(g, names[(firstDow + i) % 7], Theme.Small,
+                    new Rectangle((int)(pad + i * CellW), pad + head, (int)CellW, dow), Theme.Dim, cc);
+
+            // days
+            var start = GridStart();
+            using (var bold = Theme.Semi(9.5f))
+                for (int i = 0; i < 42; i++)
+                {
+                    var d = start.AddDays(i);
+                    var rc = CellRect(i);
+                    float dia = Math.Min(rc.Width, rc.Height) - Theme.S(4);
+                    var circle = new RectangleF(rc.X + (rc.Width - dia) / 2, rc.Y + (rc.Height - dia) / 2, dia, dia);
+                    bool inMonth = d.Month == month.Month, on = Allowed(d), sel = d == selected, has = marked.Contains(d);
+                    if (sel) using (var b = new SolidBrush(Theme.Accent)) g.FillEllipse(b, circle);
+                    else if (on && i == hoverCell) using (var b = new SolidBrush(Theme.Mix(Theme.Input, Theme.Fg, 0.15f))) g.FillEllipse(b, circle);
+                    if (d == DateTime.Today && !sel) using (var pen = new Pen(Theme.Accent, Theme.S(1.5f))) g.DrawEllipse(pen, circle);
+                    Color c = sel ? Theme.OnAccent : !on ? Theme.Mix(Theme.Dim, BackColor, 0.65f) : has ? Theme.Fg : Theme.Dim;
+                    if (!inMonth && !sel) c = Theme.Mix(c, BackColor, 0.45f);
+                    TextRenderer.DrawText(g, d.Day.ToString(), has || sel ? bold : Theme.Small, Rectangle.Round(rc), c, cc);
+                    if (has && !sel)
+                    {
+                        float r = Theme.S(1.6f);
+                        using (var b = new SolidBrush(on ? Theme.Accent : c)) g.FillEllipse(b, rc.X + rc.Width / 2 - r, circle.Bottom - Theme.S(5) - r, 2 * r, 2 * r);
+                    }
+                }
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            int cell = CellAt(e.Location);
+            int navHot = PrevRect.Contains(e.Location) ? -1 : NextRect.Contains(e.Location) ? 1 : 0;
+            bool clickable = (navHot < 0 && CanPrev) || (navHot > 0 && CanNext) || (cell >= 0 && Allowed(GridStart().AddDays(cell)));
+            Cursor = clickable ? Cursors.Hand : Cursors.Default;
+            if (cell != hoverCell || navHot != hoverNav) { hoverCell = cell; hoverNav = navHot; Invalidate(); }
+            base.OnMouseMove(e);
+        }
+
+        protected override void OnMouseLeave(EventArgs e) { hoverCell = -1; hoverNav = 0; Invalidate(); base.OnMouseLeave(e); }
+
+        protected override void OnMouseClick(MouseEventArgs e)
+        {
+            base.OnMouseClick(e);
+            if (PrevRect.Contains(e.Location)) { if (CanPrev) { month = month.AddMonths(-1); Invalidate(); } return; }
+            if (NextRect.Contains(e.Location)) { if (CanNext) { month = month.AddMonths(1); Invalidate(); } return; }
+            int cell = CellAt(e.Location);
+            if (cell < 0) return;
+            var d = GridStart().AddDays(cell);
+            if (Allowed(d) && Picked != null) Picked(d);
+        }
+
+        protected override void OnMouseWheel(MouseEventArgs e)
+        {
+            base.OnMouseWheel(e);
+            if (e.Delta > 0 && CanPrev) month = month.AddMonths(-1);
+            else if (e.Delta < 0 && CanNext) month = month.AddMonths(1);
+            Invalidate();
+        }
+    }
+
+    /// <summary>Drop-down renderer that draws no border (the hosted control draws its own in the theme colours).</summary>
+    class PlainDropRenderer : ToolStripProfessionalRenderer
+    {
+        protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e) { }
+    }
+
     /// <summary>Segmented selector (e.g. chart range) with sliding highlight.</summary>
     class Segmented : Owner
     {
