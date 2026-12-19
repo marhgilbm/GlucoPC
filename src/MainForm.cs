@@ -52,7 +52,7 @@ namespace GlucoPC
         readonly Pages pg;
 
         // dashboard
-        DBPanel hero, chartCard, statsCard;
+        DBPanel hero, chartCard, statsCard, dayCard;
         static readonly int[] RangeHours = { 3, 6, 12, 24, 72, 168 };
         /// <summary>Longer History ranges (hours) for the "More" list; -1 = everything stored.</summary>
         static readonly int[] LongRangeHours = { 336, 720, 2160, 4380, 8760, -1 };
@@ -629,6 +629,7 @@ namespace GlucoPC
             InvalidateDash();
             if (chartCard != null) chartCard.Invalidate();
             if (statsCard != null) statsCard.Invalidate();
+            if (dayCard != null) dayCard.Invalidate();
             pg.UpdateSourceStatus();
             UpdateTray();
         }
@@ -711,6 +712,7 @@ namespace GlucoPC
             statsCard.MouseMove += (s, e) => { if (e.Location != statsHover) { statsHover = e.Location; statsCard.Invalidate(); } };
             statsCard.MouseLeave += delegate { statsHover = new Point(-1, -1); statsCard.Invalidate(); };
             dashRow.Controls.Add(statsCard);
+            BuildDayCard();
             p.Resize += delegate { LayoutDashboard(p); };
             p.Fit();
             LayoutDashboard(p);
@@ -740,17 +742,21 @@ namespace GlucoPC
             if (peopleCard != null && !peopleCard.IsDisposed) { peopleCard.SetBounds(0, y, lw, peopleCard.Height); y += peopleCard.Height + gap; }
             if (side)
             {
-                H = Math.Max(avail, Math.Max(y + Theme.S(240), Theme.S(450))); // below these minimums the page scrolls
+                H = Math.Max(avail, Math.Max(y + Theme.S(240), Theme.S(620))); // below these minimums the page scrolls
                 chartCard.SetBounds(0, y, lw, H - y);
-                statsCard.SetBounds(lw + gap, 0, sw, H);
+                // right column: Statistics on top, Readings by day below it (about a third of the height)
+                int dh = Math.Max(Theme.S(200), Math.Min(Theme.S(360), H * 30 / 100));
+                statsCard.SetBounds(lw + gap, 0, sw, H - dh - gap);
+                dayCard.SetBounds(lw + gap, H - dh, sw, dh);
             }
             else
             {
                 RectangleF a, b, c, d;
-                int ch = Theme.S(360), need = (int)StatsLayout(W, 0, out a, out b, out c, out d);
+                int ch = Theme.S(360), need = (int)StatsLayout(W, 0, out a, out b, out c, out d), dh = Theme.S(300);
                 chartCard.SetBounds(0, y, lw, ch);
                 statsCard.SetBounds(0, y + ch + gap, W, need);
-                H = y + ch + gap + need;
+                dayCard.SetBounds(0, y + ch + gap + need + gap, W, dh);
+                H = y + ch + gap + need + gap + dh;
             }
             dashRow.Size = new Size(W, H);
         }
@@ -1078,7 +1084,7 @@ namespace GlucoPC
             g.ResetClip();
             if (vals.Count == 0)
                 Txt(g, I18n.T("Sin datos en este periodo"), Theme.Base, Theme.Dim, rc.X + rc.Width / 2 - Theme.S(80), rc.Y + rc.Height / 2);
-            else if (chartReveal >= 1) PaintChartHover(g);
+            else if (chartReveal >= 1) PaintChartHover(g, chartMap, chartHoverX);
         }
 
         ChartMap chartMap;
@@ -1086,19 +1092,18 @@ namespace GlucoPC
 
         /// <summary>Mouse over the History chart: marks the nearest reading (line + dot) and shows its value and time.
         /// On long ranges each point is an average, so the label also gives that period's lowest and highest reading.</summary>
-        void PaintChartHover(Graphics g)
+        void PaintChartHover(Graphics g, ChartMap m, int hoverX)
         {
-            var m = chartMap;
-            if (chartHoverX < 0 || m == null || m.Points == null || m.Points.Count == 0 || m.To <= m.From) return;
-            if (chartHoverX < m.Left || chartHoverX > m.Right) return;
-            long t = m.From + (long)((chartHoverX - m.Left) / (m.Right - m.Left) * (m.To - m.From));
+            if (hoverX < 0 || m == null || m.Points == null || m.Points.Count == 0 || m.To <= m.From) return;
+            if (hoverX < m.Left || hoverX > m.Right) return;
+            long t = m.From + (long)((hoverX - m.Left) / (m.Right - m.Left) * (m.To - m.From));
             int lo = 0, hi = m.Points.Count - 1;
             while (lo < hi) { int mid = (lo + hi) / 2; if (m.Points[mid].Time < t) lo = mid + 1; else hi = mid; }
             int i = lo;
             if (i > 0 && Math.Abs(m.Points[i - 1].Time - t) < Math.Abs(m.Points[i].Time - t)) i--;
             var p = m.Points[i];
             float px = m.X(p.Time), py = m.Y(p.Mgdl);
-            if (Math.Abs(px - chartHoverX) > Theme.S(24)) return; // no reading near the mouse (a gap in the data)
+            if (Math.Abs(px - hoverX) > Theme.S(24)) return; // no reading near the mouse (a gap in the data)
 
             g.SmoothingMode = SmoothingMode.AntiAlias;
             using (var pen = new Pen(Color.FromArgb(140, Theme.Dim), 1) { DashStyle = DashStyle.Dash })
@@ -1182,9 +1187,25 @@ namespace GlucoPC
         float StatsLayout(float w, float h, out RectangleF donut, out RectangleF legend, out RectangleF bars, out RectangleF list)
         {
             float pad = Theme.S(22), inner = w - 2 * pad, sp = Theme.S(16), head = Theme.S(62), foot = Theme.S(18);
-            float legH = 5 * Theme.S(22), listH = 5 * Theme.S(28), barsExtra = Theme.S(42); // bar chart title + hour labels
-            float D, plot;
-            if (h <= 0) { D = Math.Min(inner, Theme.S(170)); plot = Theme.S(110); }
+            float legH = 5 * Theme.S(20), listH = 5 * Theme.S(24), barsExtra = Theme.S(42); // bar chart title + hour labels
+            float legW = Theme.S(130);
+            // the legend sits beside the donut when the column is wide enough, which leaves more room for the charts
+            bool beside = inner >= Theme.S(80) + sp + legW;
+            float D, plot, topH;
+            if (beside)
+            {
+                D = Math.Min(inner - legW - sp, Theme.S(170));
+                if (h <= 0) plot = Theme.S(110);
+                else
+                {
+                    float rem = h - head - listH - foot - 2 * sp; // what is left for the donut row and the bar chart
+                    D = Math.Max(Theme.S(80), Math.Min(D, rem - barsExtra - Theme.S(60)));
+                    plot = Math.Min(Theme.S(220), rem - Math.Max(D, legH) - barsExtra);
+                    if (plot < Theme.S(50)) plot = 0;
+                }
+                topH = Math.Max(D, legH);
+            }
+            else if (h <= 0) { D = Math.Min(inner, Theme.S(170)); plot = Theme.S(110); topH = D + sp + legH; }
             else
             {
                 float rem = h - head - legH - listH - foot - 3 * sp; // what is left for the donut and the bar chart
@@ -1194,12 +1215,20 @@ namespace GlucoPC
                     D = Math.Min(Math.Min(inner * 0.8f, Theme.S(210)), (rem - barsExtra) * 0.55f);
                     plot = Math.Min(Theme.S(220), rem - barsExtra - D);
                 }
+                topH = D + sp + legH;
             }
             float y = head;
-            donut = new RectangleF(pad + (inner - D) / 2, y, D, D);
-            y += D + sp;
-            legend = new RectangleF(pad, y, inner, legH);
-            y += legH + sp;
+            if (beside)
+            {
+                donut = new RectangleF(pad, y + (topH - D) / 2, D, D);
+                legend = new RectangleF(pad + D + sp, y + (topH - legH) / 2, inner - D - sp, legH);
+            }
+            else
+            {
+                donut = new RectangleF(pad + (inner - D) / 2, y, D, D);
+                legend = new RectangleF(pad, y + D + sp, inner, legH);
+            }
+            y += topH + sp;
             bars = plot > 0 ? new RectangleF(pad, y, inner, plot + barsExtra) : RectangleF.Empty;
             if (plot > 0) y += plot + barsExtra + sp;
             float listY = h > 0 ? Math.Max(y, h - foot - listH) : y; // figures sit at the bottom of the card
@@ -1246,13 +1275,14 @@ namespace GlucoPC
                 Txt(g, sub, Theme.Small, Theme.Dim, rd.X + rd.Width / 2 - TextW(sub, Theme.Small) / 2, cy + bh);
             }
 
-            // legend: one row per range, percentage on the right
+            // legend: one row per range, highest first (Very high at the top, Very low at the bottom), percentage on the right
             for (int i = 0; i < parts.Length; i++)
             {
-                float ry = rl.Y + i * Theme.S(22);
-                using (var b = new SolidBrush(parts[i].Item2)) g.FillEllipse(b, rl.X, ry + Theme.S(5), Theme.S(9), Theme.S(9));
-                Txt(g, parts[i].Item3, Theme.Small, Theme.Dim, rl.X + Theme.S(16), ry);
-                string pc = parts[i].Item1.ToString("0") + " %";
+                var pt = parts[parts.Length - 1 - i];
+                float ry = rl.Y + i * Theme.S(20);
+                using (var b = new SolidBrush(pt.Item2)) g.FillEllipse(b, rl.X, ry + Theme.S(5), Theme.S(9), Theme.S(9));
+                Txt(g, pt.Item3, Theme.Small, Theme.Dim, rl.X + Theme.S(16), ry);
+                string pc = pt.Item1.ToString("0") + " %";
                 Txt(g, pc, Theme.Small, Theme.Fg, rl.Right - TextW(pc, Theme.Small), ry);
             }
 
@@ -1270,12 +1300,12 @@ namespace GlucoPC
             using (var line = new Pen(Theme.Border))
                 for (int i = 0; i < rows.Length; i++)
                 {
-                    float ry = rf.Y + i * Theme.S(28);
+                    float ry = rf.Y + i * Theme.S(24);
                     if (i > 0) g.DrawLine(line, rf.X, ry, rf.Right, ry);
                     float uw = TextW(rows[i][2], Theme.Small), vw = TextW(rows[i][1], fv);
-                    Txt(g, rows[i][0], Theme.Small, Theme.Dim, rf.X, ry + Theme.S(7));
-                    Txt(g, rows[i][2], Theme.Small, Theme.Dim, rf.Right - uw, ry + Theme.S(7));
-                    Txt(g, rows[i][1], fv, Theme.Fg, rf.Right - uw - Theme.S(6) - vw, ry + Theme.S(5));
+                    Txt(g, rows[i][0], Theme.Small, Theme.Dim, rf.X, ry + Theme.S(5));
+                    Txt(g, rows[i][2], Theme.Small, Theme.Dim, rf.Right - uw, ry + Theme.S(5));
+                    Txt(g, rows[i][1], fv, Theme.Fg, rf.Right - uw - Theme.S(6) - vw, ry + Theme.S(3));
                 }
             if (statsReveal >= 1) PaintStatsHover(g, st);
         }
@@ -1369,6 +1399,130 @@ namespace GlucoPC
             using (var pen = new Pen(Theme.Border)) g.DrawLine(pen, plot.X, plot.Bottom, plot.Right, plot.Bottom);
             foreach (int h in new[] { 0, 6, 12, 18 })
                 Txt(g, h.ToString("00"), Theme.Small, Theme.Dim, plot.X + h * bw, plot.Bottom + Theme.S(3));
+        }
+
+        // Readings by day: the day shown, whether it follows today (moves on at midnight), chart layout and mouse position
+        DateTime dayDate = DateTime.Today;
+        bool dayFollowsToday = true;
+        ChartMap dayMap;
+        int dayHoverX = -1, dayTop;
+        float dayReveal = 1;
+        FlatBtn dayBtn;
+        IconBtn dayPrev, dayNext;
+
+        /// <summary>The Readings by day card under Statistics: a day picker (previous day, calendar drop-down, next day) and a
+        /// line graph of every reading on that day.</summary>
+        void BuildDayCard()
+        {
+            dayCard = new DBPanel { Height = Theme.S(280), BackColor = Color.Transparent };
+            dayPrev = new IconBtn("\uE76B", delegate { SetDay(dayDate.AddDays(-1)); });
+            dayNext = new IconBtn("\uE76C", delegate { SetDay(dayDate.AddDays(1)); });
+            dayBtn = new FlatBtn("", false, "\uE787", delegate { ShowDayCalendar(); });
+            var tips = new ToolTip();
+            tips.SetToolTip(dayPrev, I18n.T("Día anterior"));
+            tips.SetToolTip(dayNext, I18n.T("Día siguiente"));
+            tips.SetToolTip(dayBtn, I18n.T("Elegir fecha"));
+            dayCard.Controls.Add(dayPrev);
+            dayCard.Controls.Add(dayBtn);
+            dayCard.Controls.Add(dayNext);
+            dayCard.Resize += delegate { PlaceDayControls(); };
+            dayCard.Paint += PaintDayCard;
+            dayCard.MouseMove += (s, e) => { if (e.X != dayHoverX) { dayHoverX = e.X; dayCard.Invalidate(); } };
+            dayCard.MouseLeave += delegate { dayHoverX = -1; dayCard.Invalidate(); };
+            dashRow.Controls.Add(dayCard);
+            SetDay(dayFollowsToday ? DateTime.Today : dayDate, false);
+        }
+
+        /// <summary>First day with a stored reading (today when there is none).</summary>
+        DateTime FirstDay()
+        {
+            long first = Engine.Store.FirstTime;
+            var d = first > 0 ? Gl.Local(first).Date : DateTime.Today;
+            return d > DateTime.Today ? DateTime.Today : d;
+        }
+
+        /// <summary>Shows the given day (kept between the first stored day and today) and updates the picker.</summary>
+        void SetDay(DateTime d, bool reveal = true)
+        {
+            d = d.Date;
+            if (d > DateTime.Today) d = DateTime.Today;
+            var first = FirstDay();
+            if (d < first) d = first;
+            dayDate = d;
+            dayFollowsToday = d == DateTime.Today;
+            dayBtn.Text = d.ToString(d.Year == DateTime.Today.Year ? "ddd d MMM" : "ddd d MMM yyyy");
+            dayBtn.Width = TextRenderer.MeasureText(dayBtn.Text, dayBtn.Font).Width + Theme.S(52);
+            dayPrev.Enabled = d > first;
+            dayNext.Enabled = d < DateTime.Today;
+            PlaceDayControls();
+            if (reveal) { dayReveal = 0; Anim.Run("day", 600, p => { dayReveal = (float)p; if (dayCard != null && !dayCard.IsDisposed) dayCard.Invalidate(); }, null); }
+            dayCard.Invalidate();
+        }
+
+        /// <summary>Puts the day picker beside the title when it fits, otherwise on its own row under the title.</summary>
+        void PlaceDayControls()
+        {
+            if (dayCard == null || dayBtn == null) return;
+            int gap = Theme.S(4), w = dayPrev.Width + gap + dayBtn.Width + gap + dayNext.Width;
+            int titleRight = Theme.S(22) + TextRenderer.MeasureText(I18n.T("Lecturas por día"), Theme.Section).Width + Theme.S(12);
+            int edge = dayCard.Width - Theme.S(14), x, mid;
+            if (edge - w >= titleRight) { x = edge - w; mid = Theme.S(31); dayTop = Theme.S(62); }
+            else { x = Theme.S(16); mid = Theme.S(66); dayTop = Theme.S(92); }
+            dayPrev.Location = new Point(x, mid - dayPrev.Height / 2);
+            dayBtn.Location = new Point(dayPrev.Right + gap, mid - dayBtn.Height / 2);
+            dayNext.Location = new Point(dayBtn.Right + gap, mid - dayNext.Height / 2);
+        }
+
+        /// <summary>Calendar that drops down under the date button; days with readings are in bold.</summary>
+        void ShowDayCalendar()
+        {
+            var cal = new MonthCalendar { MaxSelectionCount = 1, ShowWeekNumbers = false };
+            cal.MinDate = FirstDay();
+            cal.MaxDate = DateTime.Today;
+            cal.SetDate(dayDate);
+            cal.BoldedDates = Engine.Store.Range(0, long.MaxValue).Select(v => Gl.Local(v.Time).Date).Distinct().ToArray();
+            cal.Size = cal.SingleMonthSize;
+            var host = new ToolStripControlHost(cal) { Margin = Padding.Empty, Padding = Padding.Empty, AutoSize = false, Size = cal.Size };
+            var drop = new ToolStripDropDown { Padding = Padding.Empty };
+            drop.Items.Add(host);
+            cal.DateSelected += (s, e) => { drop.Close(); SetDay(e.Start); };
+            drop.Closed += delegate { BeginInvoke((Action)drop.Dispose); };
+            int x = Math.Min(0, dayBtn.Width - cal.Width);
+            var scr = dayBtn.PointToScreen(new Point(x, dayBtn.Height + Theme.S(4)));
+            if (scr.X < 0) x -= scr.X;
+            drop.Show(dayBtn, new Point(x, dayBtn.Height + Theme.S(4)));
+        }
+
+        void PaintDayCard(object sender, PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            CardBg(g, dayCard);
+            Txt(g, I18n.T("Lecturas por día"), Theme.Section, Theme.Fg, Theme.S(22), Theme.S(18));
+            if (dayFollowsToday && dayDate != DateTime.Today) { SetDay(DateTime.Today, false); return; } // past midnight
+            long from = Gl.FromDate(dayDate), to = Gl.FromDate(dayDate.AddDays(1));
+            var vals = Engine.Store.Range(from, to - 1);
+            int top = dayTop;
+            // one line of figures for the day when there is room for it above the graph
+            if (vals.Count > 0 && dayCard.Height - top >= Theme.S(170))
+            {
+                var st = Stats.Compute(vals, S.TargetMin, S.TargetMax);
+                string sum = I18n.T("{0} lecturas", vals.Count) + "  ·  " + I18n.T("Media") + " " + Gl.Fmt((int)Math.Round(st.Avg), S.UseMmol)
+                    + "  ·  " + I18n.T("En rango") + " " + st.InRange.ToString("0") + " %";
+                Txt(g, sum, Theme.Small, Theme.Dim, Theme.S(22), top - Theme.S(4));
+                top += Theme.S(20);
+            }
+            var rc = new RectangleF(Theme.S(16), top, dayCard.Width - Theme.S(36), dayCard.Height - top - Theme.S(14));
+            if (dayReveal < 1) g.SetClip(new RectangleF(0, 0, rc.X + Theme.S(50) + (rc.Width - Theme.S(50)) * dayReveal, dayCard.Height));
+            dayMap = new ChartMap();
+            using (var f = Theme.F(8.5f, FontStyle.Regular))
+                Draw.Chart(g, rc, vals, from, to, S, true, f, Theme.Border, Theme.Dim, dayMap, false);
+            g.ResetClip();
+            if (vals.Count == 0)
+            {
+                string none = I18n.T("Sin datos en este periodo");
+                Txt(g, none, Theme.Base, Theme.Dim, rc.X + rc.Width / 2 - TextW(none, Theme.Base) / 2, rc.Y + rc.Height / 2 - Theme.S(10));
+            }
+            else if (dayReveal >= 1) PaintChartHover(g, dayMap, dayHoverX);
         }
 
         /// <summary>Folds the sidebar to icons only (collapsed) or opens it again, with a short slide.</summary>

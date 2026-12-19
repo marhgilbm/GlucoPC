@@ -490,3 +490,7 @@
 514|Nasa pinakabagong bersyon ka na ({0}).
 515|Available na ang GlucoPC {0} (ang nasa iyo ay {1}).\n\nI-download at i-install na ngayon? Magsasara at muling magbubukas ang GlucoPC sa bagong bersyon. Itinatago ang iyong mga setting at kasaysayan.
 516|Hindi ma-download ang update: 
+517|Mga reading kada araw
+518|Pumili ng petsa
+519|Nakaraang araw
+520|Susunod na araw

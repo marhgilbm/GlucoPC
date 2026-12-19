@@ -488,3 +488,7 @@
 514|Masz już najnowszą wersję ({0}).
 515|Dostępny jest GlucoPC {0} (masz {1}).\n\nPobrać i zainstalować teraz? GlucoPC zamknie się i uruchomi ponownie w nowej wersji. Ustawienia i historia zostaną zachowane.
 516|Nie udało się pobrać aktualizacji: 
+517|Odczyty według dnia
+518|Wybierz datę
+519|Poprzedni dzień
+520|Następny dzień

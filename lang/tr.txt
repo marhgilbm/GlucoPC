@@ -488,3 +488,7 @@
 514|En son sürüme sahipsiniz ({0}).
 515|GlucoPC {0} kullanılabilir (sizdeki {1}).\n\nŞimdi indirilip yüklensin mi? GlucoPC kapanıp yeni sürümle yeniden açılacak. Ayarlarınız ve geçmişiniz korunur.
 516|Güncelleme indirilemedi: 
+517|Güne göre ölçümler
+518|Tarih seç
+519|Önceki gün
+520|Sonraki gün

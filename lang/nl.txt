@@ -488,3 +488,7 @@
 514|Je hebt al de nieuwste versie ({0}).
 515|GlucoPC {0} is beschikbaar (je hebt {1}).\n\nNu downloaden en installeren? GlucoPC sluit en opent opnieuw met de nieuwe versie. Je instellingen en geschiedenis blijven behouden.
 516|Kon de update niet downloaden: 
+517|Metingen per dag
+518|Kies een datum
+519|Vorige dag
+520|Volgende dag

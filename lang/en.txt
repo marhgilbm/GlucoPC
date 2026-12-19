@@ -490,3 +490,7 @@
 514|You have the latest version ({0}).
 515|GlucoPC {0} is available (you have {1}).\n\nDownload and install it now? GlucoPC will close and reopen with the new version. Your settings and history are kept.
 516|Could not download the update: 
+517|Readings by day
+518|Choose a date
+519|Previous day
+520|Next day

@@ -107,7 +107,7 @@ namespace GlucoPC
 
         /// <summary>Glucose chart (target range band, alarm lines, coloured dots).</summary>
         public static void Chart(Graphics g, RectangleF rc, List<GlucoseValue> vals, long from, long to, AppSettings s,
-            bool axes, Font font, Color grid, Color text, ChartMap map = null)
+            bool axes, Font font, Color grid, Color text, ChartMap map = null, bool average = true)
         {
             g.SmoothingMode = SmoothingMode.AntiAlias;
             float left = rc.Left, right = rc.Right, top = rc.Top, bottom = rc.Bottom;
@@ -119,7 +119,7 @@ namespace GlucoPC
             long gapMs = 20 * 60000;
             int maxPts = Math.Max(60, (int)(w / 3));
             List<GlucoseValue> spanLo = null, spanHi = null;
-            if (vals.Count > maxPts * 2 && to > from)
+            if (average && vals.Count > maxPts * 2 && to > from)
             {
                 double bucket = (to - from) / (double)maxPts;
                 var pts = new List<GlucoseValue>(maxPts);
