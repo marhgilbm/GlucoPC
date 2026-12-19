@@ -720,6 +720,22 @@ namespace GlucoPC
             dashRow.Controls.Add(statsCard);
             BuildDayCard();
             p.Resize += delegate { LayoutDashboard(p); };
+            // A size change can show a scrollbar for a moment (e.g. restoring from maximized while the cards still have their
+            // big size), which shrinks the usable area; lay out again once it settles so no scrollbar is left behind.
+            bool relayoutQueued = false;
+            p.ClientSizeChanged += delegate
+            {
+                if (relayoutQueued || !p.IsHandleCreated) return;
+                relayoutQueued = true;
+                p.BeginInvoke((Action)(() =>
+                {
+                    relayoutQueued = false;
+                    if (p.IsDisposed) return;
+                    LayoutDashboard(p);
+                    p.PerformLayout();
+                    if (p.HorizontalScroll.Visible || p.VerticalScroll.Visible) { LayoutDashboard(p); p.PerformLayout(); }
+                }));
+            };
             p.Fit();
             LayoutDashboard(p);
             return p;
@@ -740,7 +756,7 @@ namespace GlucoPC
             foreach (Control c in p.Controls) { if (c == dashRow) break; top += c.Height + c.Margin.Vertical; }
             int avail = p.ClientSize.Height - top - p.Padding.Bottom - Theme.S(4);
             bool side = W >= Theme.S(640);
-            int sw = side ? Math.Max(Theme.S(270), Math.Min(Theme.S(380), W * 30 / 100)) : W;
+            int sw = side ? Math.Max(Theme.S(270), Math.Min(Theme.S(440), W * 30 / 100)) : W;
             int lw = side ? W - sw - gap : W;
             int hh = Math.Max(heroBase, heroNeed);
             hero.SetBounds(0, 0, lw, hh);
@@ -1480,7 +1496,7 @@ namespace GlucoPC
             dayMode = new DarkCombo();
             dayMode.Items.Add(new UiItem("day", I18n.T("Lecturas por día")));
             dayMode.Items.Add(new UiItem("range", I18n.T("Lecturas por intervalo de fechas")));
-            dayMode.Width = dayMode.Items.Cast<UiItem>().Max(i => TextRenderer.MeasureText(i.Text, dayMode.Font).Width) + Theme.S(48);
+            dayMode.DropDownWidth = dayMode.Items.Cast<UiItem>().Max(i => TextRenderer.MeasureText(i.Text, dayMode.Font).Width) + Theme.S(30);
             dayMode.SelectedIndex = RangeMode ? 1 : 0;
             dayMode.SelectedIndexChanged += delegate
             {
@@ -1566,15 +1582,17 @@ namespace GlucoPC
             dayFromBtn.Visible = dayToBtn.Visible = range;
             int gap = Theme.S(4), dash = Theme.S(14);
             int dates = range ? dayFromBtn.Width + dash + dayToBtn.Width : dayBtn.Width;
-            int full = dayPrev.Width + gap + dates + gap + dayNext.Width;
+            int full = range ? dates : dayPrev.Width + gap + dates + gap + dayNext.Width; // no arrows for a date range
+            // the drop-down is as wide as the chosen view's name; its list fits the longest
+            dayMode.Width = TextRenderer.MeasureText(dayMode.Items[range ? 1 : 0].ToString(), dayMode.Font).Width + Theme.S(30);
             dayMode.Location = new Point(Theme.S(18), Theme.S(14));
             int titleRight = dayMode.Right + Theme.S(12), edge = dayCard.Width - Theme.S(14), x, mid;
-            bool arrows = true;
+            bool arrows = !range;
             if (edge - full >= titleRight) { x = edge - full; mid = dayMode.Top + dayMode.Height / 2; dayTop = Theme.S(62); }
             else
             {
                 mid = dayMode.Bottom + Theme.S(28); dayTop = mid + Theme.S(26);
-                arrows = Theme.S(16) + full <= edge;
+                arrows = !range && Theme.S(16) + full <= edge;
                 x = Theme.S(16);
             }
             dayPrev.Visible = dayNext.Visible = arrows;
