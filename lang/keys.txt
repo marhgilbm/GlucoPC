@@ -490,3 +490,5 @@
 502|Media por hora del día
 503|{0} lecturas
 504|Versión derivada (fork) de {0}, mantenida por {1}.
+505|Ocultar menú
+506|Mostrar menú

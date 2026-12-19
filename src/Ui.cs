@@ -535,7 +535,7 @@ namespace GlucoPC
             if (icon != null)
             {
                 using (var f = Theme.Icon(10f))
-                    TextRenderer.DrawText(g, icon, f, new Rectangle(Theme.S(12), 0, Theme.S(20), Height), fg, TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter);
+                    TextRenderer.DrawText(g, icon, f, (string.IsNullOrEmpty(Text) ? new Rectangle(0, 0, Width, Height) : new Rectangle(Theme.S(12), 0, Theme.S(20), Height)), fg, TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter);
                 x = Theme.S(36);
             }
             TextRenderer.DrawText(g, Text, Font, new Rectangle(x, 0, Width - x - Theme.S(8), Height), fg, TextFormatFlags.VerticalCenter | TextFormatFlags.Left);
@@ -798,12 +798,37 @@ namespace GlucoPC
                 using (var b = new SolidBrush(Theme.Accent)) g.FillPath(b, p);
             }
             Color fg = Theme.Mix(Theme.Dim, Theme.Fg, Math.Max(sel, hv));
+            bool compact = Width < Theme.S(150);
             using (var f = Theme.Icon(12f))
-                TextRenderer.DrawText(g, icon, f, new Rectangle(Theme.S(24), 0, Theme.S(24), Height), Theme.Mix(fg, Theme.Accent, sel), TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter);
-            TextRenderer.DrawText(g, Theme.Mecha ? Text.ToUpperInvariant() : Text, Font, new Rectangle(Theme.S(58) + (int)(Theme.S(3) * hv), 0, Width - Theme.S(60), Height), fg, TextFormatFlags.VerticalCenter | TextFormatFlags.Left);
-            if (Theme.Mecha && sel > 0.01f)
+                TextRenderer.DrawText(g, icon, f, new Rectangle(compact ? (Width - Theme.S(24)) / 2 : Theme.S(24), 0, Theme.S(24), Height), Theme.Mix(fg, Theme.Accent, sel), TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter);
+            if (!compact)
+            TextRenderer.DrawText(g, Theme.Mecha ? Text.ToUpperInvariant() : Text, Font, new Rectangle(Theme.S(58) + (int)(Theme.S(3) * hv), 0, Width - Theme.S(60), Height), fg, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
+            if (Theme.Mecha && sel > 0.01f && !compact)
                 using (var b = new SolidBrush(Color.FromArgb((int)(255 * sel), Theme.Orange)))
                     g.FillRectangle(b, Width - Theme.S(22), Height / 2f - Theme.S(3), Theme.S(6), Theme.S(6));
+        }
+    }
+
+    /// <summary>Square icon button with a rounded hover background (e.g. the sidebar menu toggle).</summary>
+    class IconBtn : Owner
+    {
+        public string Icon;
+        public IconBtn(string icon, EventHandler click)
+        {
+            Icon = icon;
+            Size = new Size(Theme.S(36), Theme.S(36));
+            Cursor = Cursors.Hand;
+            if (click != null) Click += click;
+        }
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            if (hv > 0.01f)
+                using (var p = Theme.Round(new RectangleF(0, 0, Width - 1, Height - 1), Theme.S(8)))
+                using (var b = new SolidBrush(Color.FromArgb((int)(255 * hv), Theme.Input))) g.FillPath(b, p);
+            using (var f = Theme.Icon(12f))
+                TextRenderer.DrawText(g, Icon, f, ClientRectangle, Theme.Mix(Theme.Dim, Theme.Fg, hv), TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter);
         }
     }
 

@@ -476,3 +476,5 @@
 502|Średnia według godziny dnia
 503|Odczyty: {0}
 504|Wersja pochodna (fork) projektu {0}, rozwijana przez {1}.
+505|Ukryj menu
+506|Pokaż menu

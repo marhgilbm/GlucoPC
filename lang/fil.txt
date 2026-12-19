@@ -478,3 +478,5 @@
 502|Karaniwan bawat oras ng araw
 503|{0} pagbasa
 504|Forked na bersyon ng {0}, minemaintain ni {1}.
+505|Itago ang menu
+506|Ipakita ang menu

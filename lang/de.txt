@@ -476,3 +476,5 @@
 502|Durchschnitt nach Tageszeit
 503|{0} Messwerte
 504|Abgeleitete Version (Fork) von {0}, gepflegt von {1}.
+505|Menü ausblenden
+506|Menü einblenden

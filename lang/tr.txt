@@ -476,3 +476,5 @@
 502|Günün saatine göre ortalama
 503|{0} ölçüm
 504|{0} projesinin türetilmiş sürümü (fork), geliştiren: {1}.
+505|Menüyü gizle
+506|Menüyü göster

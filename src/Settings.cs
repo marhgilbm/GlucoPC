@@ -301,6 +301,8 @@ namespace GlucoPC
         /// <summary>The "install on this PC?" question was already asked (asked only once).</summary>
         public bool InstallOffered { get; set; }
         public bool StartMinimized { get; set; }
+        /// <summary>Sidebar folded to icons only.</summary>
+        public bool SideCollapsed { get; set; }
         public bool TrayValueIcon { get; set; }
         public bool Hotkeys { get; set; }
 

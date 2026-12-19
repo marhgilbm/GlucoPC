@@ -478,3 +478,5 @@
 502|Average by hour of day
 503|{0} readings
 504|Forked version of {0}, maintained by {1}.
+505|Hide menu
+506|Show menu

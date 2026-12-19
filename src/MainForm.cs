@@ -40,6 +40,12 @@ namespace GlucoPC
 
         readonly Panel side, content;
         readonly DBPanel sideStatus;
+        readonly DBPanel logo;
+        readonly IconBtn sideToggle;
+        readonly FlatBtn adjBtn, adjMini;
+        readonly ToolTip sideTip = new ToolTip();
+        static int SideWide { get { return Theme.S(236); } }
+        static int SideNarrow { get { return Theme.S(68); } }
         readonly List<NavButton> navs = new List<NavButton>();
         readonly Control[] pages = new Control[8];
         int current = -1;
@@ -109,10 +115,14 @@ namespace GlucoPC
             MinimumSize = new Size(Theme.S(860), Theme.S(560));
 
             // ---- sidebar
-            side = new Panel { Dock = DockStyle.Left, Width = Theme.S(236), BackColor = Theme.Side };
-            var logo = new DBPanel { Dock = DockStyle.Top, Height = Theme.S(78), BackColor = Theme.Side };
+            side = new Panel { Dock = DockStyle.Left, Width = s.SideCollapsed ? SideNarrow : SideWide, BackColor = Theme.Side };
+            logo = new DBPanel { Dock = DockStyle.Top, Height = Theme.S(78), BackColor = Theme.Side };
+            sideToggle = new IconBtn("\uE700", delegate { SetSide(!S.SideCollapsed); });
+            logo.Controls.Add(sideToggle);
+            logo.Resize += delegate { PlaceSide(); };
             logo.Paint += (o, e) =>
             {
+                if (side.Width < Theme.S(150)) return; // folded: only the menu button
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                 e.Graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
                 e.Graphics.DrawImage(Draw.Logo, new Rectangle(Theme.S(18), Theme.S(19), Theme.S(40), Theme.S(40)));
@@ -148,15 +158,21 @@ namespace GlucoPC
             side.Controls.Add(logo);
             sideStatus = new DBPanel { Dock = DockStyle.Bottom, Height = Theme.S(150), BackColor = Theme.Side };
             sideStatus.Paint += PaintSideStatus;
-            var adjBtn = new FlatBtn(I18n.T("Modo ajuste"), true, "", delegate { ShowQuick(false); });
+            adjBtn = new FlatBtn(I18n.T("Modo ajuste"), true, "", delegate { ShowQuick(false); });
             adjBtn.Location = new Point(Theme.S(18), Theme.S(96));
             adjBtn.Width = Theme.S(200);
             sideStatus.Controls.Add(adjBtn);
+            adjMini = new FlatBtn("", true, "", delegate { ShowQuick(false); });
+            adjMini.Size = new Size(Theme.S(44), adjBtn.Height);
+            adjMini.Location = new Point((SideNarrow - adjMini.Width) / 2, Theme.S(96));
+            sideStatus.Controls.Add(adjMini);
+            sideTip.SetToolTip(adjMini, I18n.T("Modo ajuste"));
             side.Controls.Add(sideStatus);
 
             content = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Bg };
             Controls.Add(content);
             Controls.Add(side);
+            PlaceSide();
 
             // ---- tray + overlay
             tray = new NotifyIcon { Icon = Draw.AppIcon, Text = "GlucoPC", Visible = true };
@@ -1351,12 +1367,60 @@ namespace GlucoPC
                 Txt(g, h.ToString("00"), Theme.Small, Theme.Dim, plot.X + h * bw, plot.Bottom + Theme.S(3));
         }
 
+        /// <summary>Folds the sidebar to icons only (collapsed) or opens it again, with a short slide.</summary>
+        void SetSide(bool collapsed)
+        {
+            S.SideCollapsed = collapsed;
+            S.Save();
+            int from = side.Width, to = collapsed ? SideNarrow : SideWide;
+            Anim.Run("side", 200, p => { if (!IsDisposed) side.Width = from + (int)Math.Round((to - from) * p); }, PlaceSide);
+            PlaceSide();
+        }
+
+        /// <summary>Positions the sidebar's menu button and adjust buttons for its current width, and sets the tooltips.</summary>
+        void PlaceSide()
+        {
+            if (adjMini == null || IsDisposed) return; // still being built
+            bool narrow = side.Width < Theme.S(150);
+            sideToggle.Location = narrow
+                ? new Point((side.Width - sideToggle.Width) / 2, Theme.S(21))
+                : new Point(side.Width - sideToggle.Width - Theme.S(12), Theme.Mecha ? Theme.S(6) : Theme.S(21));
+            adjBtn.Visible = !narrow;
+            adjMini.Visible = narrow;
+            adjMini.Left = (side.Width - adjMini.Width) / 2;
+            sideTip.SetToolTip(sideToggle, S.SideCollapsed ? I18n.T("Mostrar menú") : I18n.T("Ocultar menú"));
+            foreach (var b in navs) sideTip.SetToolTip(b, narrow ? b.Text : null);
+            logo.Invalidate();
+            sideStatus.Invalidate();
+        }
+
         void PaintSideStatus(object sender, PaintEventArgs e)
         {
             var g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             var r = Engine.Store.Current;
             long now = Gl.Now();
+            if (sideStatus.Width < Theme.S(150))
+            {
+                // folded sidebar: value and trend arrow stacked in a small card
+                var rc = new RectangleF(Theme.S(8), Theme.S(4), sideStatus.Width - Theme.S(16), Theme.S(80));
+                using (var p = Theme.Round(rc, Theme.S(10)))
+                {
+                    using (var b = new SolidBrush(Theme.CardFill)) g.FillPath(b, p);
+                    using (var pen = new Pen(Theme.Border)) g.DrawPath(pen, p);
+                }
+                bool stale = r == null || now - r.Time >= S.ObsoleteMin * 60000L;
+                Color c = stale ? Draw.C(S.ColorObsolete) : Draw.ValueColor(S, r.Mgdl);
+                using (var f = Theme.Semi(12f))
+                {
+                    var top = new Rectangle((int)rc.X, (int)rc.Y + Theme.S(10), (int)rc.Width, Theme.S(30));
+                    var bottom = new Rectangle((int)rc.X, (int)rc.Y + Theme.S(42), (int)rc.Width, Theme.S(28));
+                    var fl = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine;
+                    TextRenderer.DrawText(g, r == null ? "---" : Gl.Fmt(r.Mgdl, S.UseMmol), f, top, c, fl);
+                    if (r != null) TextRenderer.DrawText(g, Gl.ArrowChar(r.Rate), f, bottom, c, fl);
+                }
+                return;
+            }
             float x = Theme.S(18);
             using (var p = Theme.Round(new RectangleF(x, Theme.S(4), sideStatus.Width - Theme.S(36), Theme.S(80)), Theme.S(10)))
             {
