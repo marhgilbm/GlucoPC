@@ -506,3 +506,8 @@
 518|Elegir fecha
 519|Día anterior
 520|Día siguiente
+521|La media de todas las lecturas del periodo elegido.
+522|Indicador de gestión de la glucosa: estima tu HbA1c de laboratorio a partir de la media del sensor, en % y en mmol/mol. Puede diferir de un análisis de laboratorio.
+523|Coeficiente de variación: cuánto oscila la glucosa alrededor de la media (desviación estándar ÷ media). Un 36 % o menos se considera estable.
+524|Desviación estándar: cuánto se alejan normalmente las lecturas de la media, en tus unidades. Cuanto más baja, más estable.
+525|Número de lecturas del sensor en el periodo elegido. Con una lectura cada 5 minutos, un día completo tiene 288.

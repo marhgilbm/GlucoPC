@@ -494,3 +494,8 @@
 518|Choose a date
 519|Previous day
 520|Next day
+521|The average of all readings in the selected period.
+522|Glucose Management Indicator: estimates your lab HbA1c from the sensor average, in % and mmol/mol. It can differ from a lab result.
+523|Coefficient of variation: how much glucose swings around the average (standard deviation ÷ average). 36 % or less is considered stable.
+524|Standard deviation: how far readings usually are from the average, in your units. Lower means steadier.
+525|Number of sensor readings in the selected period. With a reading every 5 minutes, a full day has 288.

@@ -494,3 +494,8 @@
 518|Pumili ng petsa
 519|Nakaraang araw
 520|Susunod na araw
+521|Ang average ng lahat ng reading sa napiling panahon.
+522|Glucose Management Indicator: tinatantya ang iyong lab HbA1c mula sa average ng sensor, sa % at mmol/mol. Maaaring iba ito sa resulta ng lab.
+523|Coefficient of variation: gaano kalaki ang pagtaas-baba ng glucose sa paligid ng average (standard deviation ÷ average). Itinuturing na stable ang 36 % pababa.
+524|Standard deviation: gaano kalayo karaniwan ang mga reading sa average, sa iyong unit. Mas mababa, mas stable.
+525|Bilang ng mga reading ng sensor sa napiling panahon. Kung may reading kada 5 minuto, 288 ang isang buong araw.

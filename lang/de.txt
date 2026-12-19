@@ -492,3 +492,8 @@
 518|Datum wählen
 519|Vorheriger Tag
 520|Nächster Tag
+521|Der Durchschnitt aller Messwerte im gewählten Zeitraum.
+522|Glukose-Management-Indikator: schätzt Ihren Labor-HbA1c aus dem Sensor-Durchschnitt, in % und mmol/mol. Er kann vom Laborwert abweichen.
+523|Variationskoeffizient: wie stark der Zucker um den Durchschnitt schwankt (Standardabweichung ÷ Durchschnitt). 36 % oder weniger gilt als stabil.
+524|Standardabweichung: wie weit die Messwerte üblicherweise vom Durchschnitt abweichen, in Ihrer Einheit. Je niedriger, desto stabiler.
+525|Anzahl der Sensor-Messwerte im gewählten Zeitraum. Mit einem Wert alle 5 Minuten hat ein ganzer Tag 288.

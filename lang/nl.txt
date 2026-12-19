@@ -492,3 +492,8 @@
 518|Kies een datum
 519|Vorige dag
 520|Volgende dag
+521|Het gemiddelde van alle metingen in de gekozen periode.
+522|Glucose Management Indicator: schat je HbA1c uit het lab op basis van het sensorgemiddelde, in % en mmol/mol. Hij kan afwijken van een labuitslag.
+523|Variatiecoëfficiënt: hoeveel de glucose schommelt rond het gemiddelde (standaarddeviatie ÷ gemiddelde). 36 % of minder geldt als stabiel.
+524|Standaarddeviatie: hoe ver de metingen gewoonlijk van het gemiddelde liggen, in jouw eenheid. Hoe lager, hoe stabieler.
+525|Aantal sensormetingen in de gekozen periode. Met een meting elke 5 minuten heeft een hele dag er 288.

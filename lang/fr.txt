@@ -492,3 +492,8 @@
 518|Choisir une date
 519|Jour précédent
 520|Jour suivant
+521|La moyenne de toutes les mesures de la période choisie.
+522|Indicateur de gestion du glucose : estime votre HbA1c de laboratoire à partir de la moyenne du capteur, en % et en mmol/mol. Il peut différer d'un résultat de laboratoire.
+523|Coefficient de variation : l'amplitude des variations du glucose autour de la moyenne (écart type ÷ moyenne). 36 % ou moins est considéré comme stable.
+524|Écart type : de combien les mesures s'écartent habituellement de la moyenne, dans vos unités. Plus il est bas, plus c'est stable.
+525|Nombre de mesures du capteur sur la période choisie. Avec une mesure toutes les 5 minutes, une journée complète en compte 288.

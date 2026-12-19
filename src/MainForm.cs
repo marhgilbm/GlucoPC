@@ -709,7 +709,13 @@ namespace GlucoPC
             statsCard = new DBPanel { Height = Theme.S(250), BackColor = Color.Transparent };
             AddRangePicker(statsCard, I18n.T("Estadísticas"), () => S.StatsHours, h => { S.StatsHours = h; S.Save(); RevealStats(); }, 24, new FlatBtn[0]);
             statsCard.Paint += PaintStats;
-            statsCard.MouseMove += (s, e) => { if (e.Location != statsHover) { statsHover = e.Location; statsCard.Invalidate(); } };
+            statsCard.MouseMove += (s, e) =>
+            {
+                if (e.Location == statsHover) return;
+                statsHover = e.Location;
+                statsCard.Cursor = statsInfo.Any(x => x.Item1.Contains(e.Location)) ? Cursors.Help : Cursors.Default;
+                statsCard.Invalidate();
+            };
             statsCard.MouseLeave += delegate { statsHover = new Point(-1, -1); statsCard.Invalidate(); };
             dashRow.Controls.Add(statsCard);
             BuildDayCard();
@@ -1296,7 +1302,9 @@ namespace GlucoPC
                 new[] { I18n.T("Variabilidad (CV)"), st.Cv.ToString("0") + " %", st.Cv <= 36 ? I18n.T("estable") : I18n.T("alta") },
                 new[] { I18n.T("Desv. estándar"), S.UseMmol ? (st.Sd / Gl.Factor).ToString("0.0") : st.Sd.ToString("0"), Gl.Unit(S.UseMmol) },
                 new[] { I18n.T("Lecturas"), st.Count.ToString(), RangeName(S.StatsHours) } };
+            statsInfo.Clear();
             using (var fv = Theme.Semi(11f))
+            using (var fi = Theme.Icon(8f))
             using (var line = new Pen(Theme.Border))
                 for (int i = 0; i < rows.Length; i++)
                 {
@@ -1304,6 +1312,12 @@ namespace GlucoPC
                     if (i > 0) g.DrawLine(line, rf.X, ry, rf.Right, ry);
                     float uw = TextW(rows[i][2], Theme.Small), vw = TextW(rows[i][1], fv);
                     Txt(g, rows[i][0], Theme.Small, Theme.Dim, rf.X, ry + Theme.S(5));
+                    // info icon after the name; hovering the name or the icon explains the figure
+                    var ic = new RectangleF(rf.X + TextW(rows[i][0], Theme.Small) + Theme.S(5), ry + Theme.S(5), Theme.S(14), Theme.S(14));
+                    bool hot = ic.Contains(statsHover) || (statsHover.X >= rf.X && statsHover.X < ic.Right && statsHover.Y >= ry && statsHover.Y < ry + Theme.S(24));
+                    TextRenderer.DrawText(g, "\uE946", fi, Rectangle.Round(ic), hot ? Theme.Accent : Theme.Mix(Theme.Dim, Theme.Card, 0.25f),
+                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                    statsInfo.Add(Tuple.Create(new RectangleF(rf.X, ry, ic.Right + Theme.S(4) - rf.X, Theme.S(24)), rows[i][0], StatsInfoText[i]));
                     Txt(g, rows[i][2], Theme.Small, Theme.Dim, rf.Right - uw, ry + Theme.S(5));
                     Txt(g, rows[i][1], fv, Theme.Fg, rf.Right - uw - Theme.S(6) - vw, ry + Theme.S(3));
                 }
@@ -1312,6 +1326,40 @@ namespace GlucoPC
 
         RectangleF statsDonut, statsBars;
         float statsThick;
+        /// <summary>Hover areas of the figures (name + info icon), with the figure's name and its explanation key.</summary>
+        readonly List<Tuple<RectangleF, string, string>> statsInfo = new List<Tuple<RectangleF, string, string>>();
+        static readonly string[] StatsInfoText = {
+            "La media de todas las lecturas del periodo elegido.",
+            "Indicador de gestión de la glucosa: estima tu HbA1c de laboratorio a partir de la media del sensor, en % y en mmol/mol. Puede diferir de un análisis de laboratorio.",
+            "Coeficiente de variación: cuánto oscila la glucosa alrededor de la media (desviación estándar ÷ media). Un 36 % o menos se considera estable.",
+            "Desviación estándar: cuánto se alejan normalmente las lecturas de la media, en tus unidades. Cuanto más baja, más estable.",
+            "Número de lecturas del sensor en el periodo elegido. Con una lectura cada 5 minutos, un día completo tiene 288." };
+
+        /// <summary>Explanation box for a figure: its name, then the wrapped text, above the row (below it when there is no
+        /// room above), as wide as the figures list allows.</summary>
+        void PaintInfoTip(Graphics g, RectangleF row, RectangleF bounds, string title, string text)
+        {
+            float padX = Theme.S(12), padY = Theme.S(9);
+            int w = (int)Math.Min(bounds.Width - Theme.S(8), Theme.S(300));
+            var flags = TextFormatFlags.WordBreak | TextFormatFlags.NoPadding;
+            int tw = w - (int)(2 * padX);
+            var sz = TextRenderer.MeasureText(g, text, Theme.Small, new Size(tw, 0), flags);
+            using (var fv = Theme.Semi(10f))
+            {
+                float th = fv.GetHeight(g), bh = padY * 2 + th + Theme.S(4) + sz.Height;
+                float bx = Math.Max(bounds.Left + Theme.S(4), Math.Min(row.X - Theme.S(6), bounds.Right - w - Theme.S(4)));
+                float by = row.Y - bh - Theme.S(6);
+                if (by < bounds.Top) by = row.Bottom + Theme.S(6);
+                using (var path = Theme.Round(new RectangleF(bx, by, w, bh), Theme.S(8)))
+                {
+                    using (var b = new SolidBrush(Color.FromArgb(245, Theme.Input))) g.FillPath(b, path);
+                    using (var pen = new Pen(Theme.Mix(Theme.Border, Theme.Accent, 0.35f))) g.DrawPath(pen, path);
+                }
+                Txt(g, title, fv, Theme.Fg, bx + padX, by + padY);
+                TextRenderer.DrawText(g, text, Theme.Small, new Rectangle((int)(bx + padX), (int)(by + padY + th + Theme.S(4)), tw, sz.Height + 2),
+                    Theme.Mix(Theme.Dim, Theme.Fg, 0.35f), flags);
+            }
+        }
         Tuple<double, Color, string>[] statsParts;
         Point statsHover = new Point(-1, -1);
 
@@ -1322,6 +1370,10 @@ namespace GlucoPC
             if (statsHover.X < 0) return;
             var bounds = new RectangleF(Theme.S(6), Theme.S(6), statsCard.Width - Theme.S(12), statsCard.Height - Theme.S(12));
             g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            // a figure's name or info icon: its explanation
+            foreach (var info in statsInfo)
+                if (info.Item1.Contains(statsHover)) { PaintInfoTip(g, info.Item1, bounds, info.Item2, I18n.T(info.Item3)); return; }
 
             // ring: inside the band between the inner and outer edge, angle measured clockwise from the top
             if (statsParts != null && statsDonut.Width > 0)

@@ -492,3 +492,8 @@
 518|Tarih seç
 519|Önceki gün
 520|Sonraki gün
+521|Seçilen dönemdeki tüm ölçümlerin ortalaması.
+522|Glukoz Yönetim Göstergesi: laboratuvar HbA1c değerinizi sensör ortalamasından % ve mmol/mol olarak tahmin eder. Laboratuvar sonucundan farklı olabilir.
+523|Varyasyon katsayısı: glukozun ortalama etrafında ne kadar dalgalandığı (standart sapma ÷ ortalama). %36 veya altı stabil kabul edilir.
+524|Standart sapma: ölçümlerin ortalamadan genellikle ne kadar uzak olduğu, sizin biriminizde. Ne kadar düşükse o kadar stabil.
+525|Seçilen dönemdeki sensör ölçümü sayısı. 5 dakikada bir ölçümle tam bir günde 288 ölçüm vardır.
