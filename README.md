@@ -64,14 +64,13 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 | 📊 **Redesigned Dashboard** | A Statistics column with a time-in-range ring and the key figures, a reports card of about the same size below it, and everything fits the window without scrolling. |
 | 📅 **Readings by day or date range** | Pick one day or any two dates with a calendar and see every single reading, with no averaging. |
 | 📈 **GMI by day** | See how your 14-day GMI changes from day to day over any date range. |
-| 🎯 **In range by day** | A stacked bar for each day of any date range: time below, in and above your target range. |
 | 🩺 **Glucose profile (AGP)** | Your typical day: median and spread of your readings at each time of day, the report diabetes clinics use. |
 | 📉 **Lows and highs, by hour and weekday** | Count lows and highs per day, and see which hours and which days of the week go best and worst. |
 | 📶 **Daily range and distribution** | How far glucose swung each day, and how your readings spread across values. |
 | 🖱️ **Numbers on hover** | Point at any chart to see the exact value, time, or number of readings. |
 | ⓘ **Explained statistics** | Hover the info icon next to Average, GMI, variability and the others for a short explanation. |
 | 🗂️ **History as long as you want** | Days, months, years or unlimited, instead of a fixed 8 days. Charts go up to 1 year or all. |
-| 📄 **Export to CSV** | Save the readings in the chart's range for Excel or your doctor. |
+| 📄 **Export to CSV** | Save the readings in the chart's range, or the figures behind any report, for Excel or your doctor. |
 | 🔄 **Automatic updates** | A daily check that asks first, then downloads, verifies and installs the new version by itself. |
 | 📦 **Built-in installer** | Installs into your user folder and appears in Windows' installed apps; no scripts that antivirus tools flag. |
 | 🔒 **Security fixes** | Usernames and tokens encrypted too, safer Nightscout defaults and no glucose values in log files. |
@@ -104,7 +103,6 @@ This app was created by talking with **Claude** (Anthropic), without writing the
   - **average, GMI** (in % and mmol/mol), **variability (CV)**, **standard deviation** and number of readings, each with an ⓘ explanation.
 - **Readings by day or by date range**: every reading between the dates you pick, with a theme-coloured calendar.
 - **GMI by day**: a line graph of the GMI for each day of a date range, each from the 14 days of readings up to that day ("Insufficient Data" when there aren't enough readings).
-- **In range by day**: a stacked bar for each day of a date range showing the share of readings below, within and above your target range; hover a bar for the percentages.
 - **Average by hour of day**: a bar for each hour of the day with the average glucose of that hour over a date range, coloured like the values over your target band; hover a bar for its average and number of readings.
 - **Glucose profile (AGP)**: all readings of a date range laid over one 24-hour day: the median line with shaded bands for the middle 50 % and 90 % of readings, the same view diabetes clinics use; hover for the half hour's figures.
 - **Lows and highs by day**: for each day of a date range, how many times glucose stayed below or above your target range for at least 15 minutes; hover a day for the episodes and their total time.
@@ -113,7 +111,7 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 - **Daily range**: a bar for each day of a date range from its lowest to its highest reading, coloured below, within and above your target range, with a mark at the average.
 - **Distribution**: a histogram of the readings in a date range by value (10 mg/dL or 0.5 mmol/L bands), coloured like the values, with your target range shaded.
 - **Enlarge**: the ⤢ button at the top right of the **Reports** card opens it in a big window in the middle of the screen, with the same views, dates and hover numbers. Close it, press Esc or click the card's place on the Dashboard to bring it back.
-- **Export to CSV** of the chart's range.
+- **Export to CSV**: the History chart's range, and each report's figures with the download button beside ⤢ on the **Reports** card (the readings, or the table behind the chart, for the dates chosen).
 - **Fits the window**: no scrolling at normal sizes.
 
 ### Data and people

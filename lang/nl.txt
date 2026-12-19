@@ -533,3 +533,11 @@
 559|Verdeling
 560|Per dag van de periode een balk van de laagste tot de hoogste meting, met een streep bij het gemiddelde. Zo zie je hoeveel de glucose elke dag schommelde; de delen onder, binnen en boven je doelbereik ({0}) hebben hun eigen kleur.
 561|Het aandeel metingen van de periode in elke waardeband, in de kleuren van de waarden; je doelbereik ({0}) is gearceerd. Hoe meer metingen daar samenkomen, hoe beter.
+562|Datum
+563|Tijd
+564|Dag van de week
+565|Lage episodes
+566|Minuten onder bereik
+567|Hoge episodes
+568|Minuten boven bereik
+569|Rapport geëxporteerd naar:\n{0}

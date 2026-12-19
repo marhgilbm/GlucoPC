@@ -533,3 +533,11 @@
 559|Distribution
 560|Pour chaque jour de la période, une barre de la mesure la plus basse à la plus haute, avec un trait à la moyenne. Elle montre l'amplitude de la glycémie chaque jour ; les parties sous, dans et au-dessus de votre plage cible ({0}) sont dans leurs couleurs.
 561|La part des mesures de la période dans chaque tranche de valeurs, aux couleurs des valeurs ; votre plage cible ({0}) est ombrée. Plus les mesures s'y regroupent, mieux c'est.
+562|Date
+563|Heure
+564|Jour de la semaine
+565|Épisodes bas
+566|Minutes sous la plage
+567|Épisodes hauts
+568|Minutes au-dessus de la plage
+569|Rapport exporté vers :\n{0}

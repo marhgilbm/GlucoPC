@@ -533,3 +533,11 @@
 559|Verteilung
 560|Für jeden Tag des Zeitraums ein Balken vom niedrigsten bis zum höchsten Messwert, mit einem Strich beim Durchschnitt. So siehst du, wie stark die Glukose jeden Tag schwankte; die Teile unter, in und über deinem Zielbereich ({0}) sind in ihren Farben.
 561|Der Anteil der Messwerte des Zeitraums in jedem Wertebereich, in den Farben der Werte; dein Zielbereich ({0}) ist schattiert. Je mehr Messwerte sich dort sammeln, desto besser.
+562|Datum
+563|Uhrzeit
+564|Wochentag
+565|Tief-Episoden
+566|Minuten unter dem Bereich
+567|Hoch-Episoden
+568|Minuten über dem Bereich
+569|Bericht exportiert nach:\n{0}

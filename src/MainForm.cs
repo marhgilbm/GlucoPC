@@ -1512,7 +1512,7 @@ namespace GlucoPC
         float dayReveal = 1;
         DarkCombo dayMode;
         FlatBtn dayBtn, dayFromBtn, dayToBtn;
-        IconBtn dayPrev, dayNext, dayMax;
+        IconBtn dayPrev, dayNext, dayMax, dayCsv;
         Form dayPop;      // the enlarged window, while the readings card is shown in it
         DBPanel dayPlace; // what the Dashboard shows in the card's place meanwhile
         Control dayCardSlot { get { return dayPop != null && dayPlace != null ? (Control)dayPlace : dayCard; } }
@@ -1523,11 +1523,18 @@ namespace GlucoPC
 
         /// <summary>The card's view: 0 readings by day, 1 readings by date range, 2 GMI by day, 3 in range by day (the last
         /// three over a date range).</summary>
-        int DayView { get { return S.DayReport >= 0 && S.DayReport < DayViewNames.Length ? S.DayReport : S.DayHourMode ? 4 : S.DayTirMode ? 3 : S.DayGmiMode ? 2 : S.DayRangeMode ? 1 : 0; } }
+        int DayView
+        {
+            get
+            {
+                int v = S.DayReport >= 0 && S.DayReport < DayViewNames.Length ? S.DayReport : S.DayHourMode ? 4 : S.DayTirMode ? 3 : S.DayGmiMode ? 2 : S.DayRangeMode ? 1 : 0;
+                return v == RemovedView ? 9 : v; // "In range by day" was replaced by "Daily range"
+            }
+        }
+        const int RemovedView = 3;
         /// <summary>A start and an end date are picked (every view but readings by day).</summary>
         bool RangeMode { get { return DayView != 0; } }
         bool GmiMode { get { return DayView == 2; } }
-        bool TirMode { get { return DayView == 3; } }
         bool HourMode { get { return DayView == 4; } }
         /// <summary>Days a range view starts with: two weeks for GMI by day and the glucose profile, otherwise a week.</summary>
         static int DefaultDays(int view) { return view == 2 || view == 5 || view == 10 ? 14 : 7; }
@@ -1571,7 +1578,7 @@ namespace GlucoPC
             dayCard = new DBPanel { Height = Theme.S(280), BackColor = Color.Transparent };
             dayMode = new DarkCombo();
             // the views in alphabetical order of their names in the chosen language; each item's key is its view number
-            foreach (var it in DayViewNames.Select((n, k) => new UiItem(k.ToString(), I18n.T(n))).OrderBy(i => i.Text, StringComparer.CurrentCulture))
+            foreach (var it in DayViewNames.Select((n, k) => new UiItem(k.ToString(), I18n.T(n))).Where(i => i.Key != RemovedView.ToString()).OrderBy(i => i.Text, StringComparer.CurrentCulture))
                 dayMode.Items.Add(it);
             dayMode.DropDownWidth = dayMode.Items.Cast<UiItem>().Max(i => TextRenderer.MeasureText(i.Text, dayMode.Font).Width) + Theme.S(30);
             dayMode.SelectedIndex = DayItem(DayView);
@@ -1603,8 +1610,11 @@ namespace GlucoPC
             dayTips.SetToolTip(dayToBtn, I18n.T("Fecha de fin"));
             dayMax = new IconBtn("\uE740", delegate { ToggleDayPop(); });
             dayMax.Size = new Size(Theme.S(30), Theme.S(30));
+            dayCsv = new IconBtn("\uE896", delegate { ExportReport(); });
+            dayCsv.Size = dayMax.Size;
+            dayTips.SetToolTip(dayCsv, I18n.T("Exportar a CSV..."));
             dayTips.SetToolTip(dayMax, I18n.T("Ampliar"));
-            foreach (Control c in new Control[] { dayMode, dayPrev, dayBtn, dayFromBtn, dayToBtn, dayNext, dayMax }) dayCard.Controls.Add(c);
+            foreach (Control c in new Control[] { dayMode, dayPrev, dayBtn, dayFromBtn, dayToBtn, dayNext, dayMax, dayCsv }) dayCard.Controls.Add(c);
             dayCard.Resize += delegate { PlaceDayControls(); };
             dayCard.Paint += PaintDayCard;
             dayCard.MouseMove += (s, e) =>
@@ -1757,6 +1767,7 @@ namespace GlucoPC
             dayMode.Width = TextRenderer.MeasureText(DayViewName(DayView), dayMode.Font).Width + Theme.S(30);
             // title row: "Reports" (painted) with the enlarge button at the right; the drop-down row under it
             dayMax.Location = new Point(dayCard.Width - Theme.S(12) - dayMax.Width, Theme.S(14));
+            dayCsv.Location = new Point(dayMax.Left - Theme.S(4) - dayCsv.Width, dayMax.Top);
             dayMode.Location = new Point(Theme.S(16), Theme.S(54));
             int ic = Theme.S(18);
             dayInfo = new RectangleF(dayMode.Right + Theme.S(4), dayMode.Top + (dayMode.Height - ic) / 2f, ic, ic);
@@ -1858,7 +1869,6 @@ namespace GlucoPC
                 return;
             }
             if (GmiMode) { PaintGmiCard(g); return; }
-            if (TirMode) { PaintTirCard(g); return; }
             if (HourMode) { PaintHourCard(g); return; }
             switch (DayView) { case 5: PaintAgpCard(g); return; case 6: PaintEventsCard(g); return; case 7: PaintTirHourCard(g); return; case 8: PaintWeekdayCard(g); return; case 9: PaintDailyRangeCard(g); return; case 10: PaintDistributionCard(g); return; }
             long from = Gl.FromDate(dayStart), to = Gl.FromDate(dayEnd.AddDays(1));
@@ -2033,27 +2043,6 @@ namespace GlucoPC
                     else DrawTip(g, px, (ptop + bottom) / 2, bounds, Theme.Dim, I18n.T("Datos insuficientes"), when);
                 }
             }
-        }
-
-        // In range by day: readings per day of the range in, below and above the target range; cached like the GMI.
-        int[] tirIn, tirLow, tirHigh;
-        string tirKey;
-
-        void ComputeTir()
-        {
-            string key = dayStart.Ticks + "|" + dayEnd.Ticks + "|" + Engine.Store.FirstTime + "|" + Engine.Store.LastTime + "|" + S.TargetMin + "|" + S.TargetMax;
-            if (key == tirKey && tirIn != null) return;
-            int days = (int)(dayEnd - dayStart).TotalDays + 1;
-            tirIn = new int[days]; tirLow = new int[days]; tirHigh = new int[days];
-            foreach (var v in Engine.Store.Range(Gl.FromDate(dayStart), Gl.FromDate(dayEnd.AddDays(1)) - 1))
-            {
-                int d = (int)(Gl.Local(v.Time).Date - dayStart).TotalDays;
-                if (d < 0 || d >= days) continue;
-                if (v.Mgdl < S.TargetMin) tirLow[d]++;
-                else if (v.Mgdl > S.TargetMax) tirHigh[d]++;
-                else tirIn[d]++;
-            }
-            tirKey = key;
         }
 
         /// <summary>Folds the sidebar to icons only (collapsed) or opens it again, with a short slide.</summary>

@@ -123,16 +123,6 @@ namespace GlucoPC
         static readonly int[] DateSteps = Enumerable.Range(1, 400).ToArray();
         static readonly int[] HourSteps = { 1, 2, 3, 4, 6, 12 };
 
-        // ------------------------------------------------------------------ In range by day
-
-        void PaintTirCard(Graphics g)
-        {
-            ComputeTir();
-            PaintStacked(g, tirIn, tirLow, tirHigh, k => dayStart.AddDays(k).ToString("d MMM"),
-                (slot, _) => LabelEvery(slot, TextW(new DateTime(2000, 9, 30).ToString("d MMM"), Theme.Small) + Theme.S(14), DateSteps),
-                true, k => dayStart.AddDays(k).ToString("ddd d MMM"), null);
-        }
-
         // ------------------------------------------------------------------ In range by hour of day
 
         int[] tirHourIn, tirHourLow, tirHourHigh;
@@ -140,19 +130,7 @@ namespace GlucoPC
 
         void PaintTirHourCard(Graphics g)
         {
-            string key = DayDataKey();
-            if (key != tirHourKey || tirHourIn == null)
-            {
-                tirHourIn = new int[24]; tirHourLow = new int[24]; tirHourHigh = new int[24];
-                foreach (var v in DayRangeValues())
-                {
-                    int hr = Gl.Local(v.Time).Hour;
-                    if (v.Mgdl < S.TargetMin) tirHourLow[hr]++;
-                    else if (v.Mgdl > S.TargetMax) tirHourHigh[hr]++;
-                    else tirHourIn[hr]++;
-                }
-                tirHourKey = key;
-            }
+            ComputeStackedTables();
             PaintStacked(g, tirHourIn, tirHourLow, tirHourHigh, k => k.ToString("00"),
                 (slot, _) => LabelEvery(slot, TextW("00", Theme.Small) + Theme.S(14), HourSteps),
                 false, k => k.ToString("00") + ":00 – " + ((k + 1) % 24).ToString("00") + ":00", null);
@@ -172,21 +150,7 @@ namespace GlucoPC
 
         void PaintWeekdayCard(Graphics g)
         {
-            string key = DayDataKey();
-            if (key != wdKey || wdIn == null)
-            {
-                wdIn = new int[7]; wdLow = new int[7]; wdHigh = new int[7]; wdSum = new double[7];
-                int first = (int)CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek;
-                foreach (var v in DayRangeValues())
-                {
-                    int k = ((int)Gl.Local(v.Time).DayOfWeek - first + 7) % 7;
-                    wdSum[k] += v.Mgdl;
-                    if (v.Mgdl < S.TargetMin) wdLow[k]++;
-                    else if (v.Mgdl > S.TargetMax) wdHigh[k]++;
-                    else wdIn[k]++;
-                }
-                wdKey = key;
-            }
+            ComputeStackedTables();
             var dtf = CultureInfo.CurrentCulture.DateTimeFormat;
             PaintStacked(g, wdIn, wdLow, wdHigh, k => dtf.GetAbbreviatedDayName(WeekdayAt(k)), (slot, _) => 1, false,
                 k => dtf.GetDayName(WeekdayAt(k)),
@@ -614,6 +578,170 @@ namespace GlucoPC
                     DrawTip(g, px, Y(pct), RectangleF.FromLTRB(rc.X, rc.Y, rc.Right, rc.Bottom),
                         Draw.ValueColor(S, (int)Math.Round((a + z) / 2)),
                         pct.ToString(pct < 1 && pct > 0 ? "0.0" : "0") + " %", band, I18n.T("{0} lecturas", distN[hover]));
+                }
+            }
+        }
+
+        // ------------------------------------------------------------------ Export to CSV
+
+        static readonly string[] DayViewTags = { "readings", "readings", "gmi-by-day", "in-range-by-day", "average-by-hour", "agp",
+            "lows-highs-by-day", "in-range-by-hour", "by-weekday", "daily-range", "distribution" };
+
+        /// <summary>The figures behind the report on show, for the dates chosen: header row and data rows. Values are in the
+        /// unit in use (readings also in both units, like the History export); null when there is nothing to export.</summary>
+        List<string[]> ReportTable(CultureInfo ci)
+        {
+            var inv = CultureInfo.InvariantCulture;
+            string u = " (" + Gl.Unit(S.UseMmol) + ")";
+            Func<double, string> V = mg => double.IsNaN(mg) ? "" : S.UseMmol ? (mg / Gl.Factor).ToString("0.0", ci) : Math.Round(mg).ToString(inv);
+            Func<double, string> P = p => p.ToString("0.0", ci);
+            Func<int, string> Day = k => dayStart.AddDays(k).ToString("yyyy-MM-dd", inv);
+            Func<int, string> Hour = h => h.ToString("00") + ":00";
+            var t = new List<string[]>();
+            switch (DayView)
+            {
+                case 0:
+                case 1:
+                    {
+                        t.Add(new[] { I18n.T("Fecha y hora"), "mg/dL", "mmol/L" });
+                        foreach (var v in DayRangeValues())
+                            t.Add(new[] { Gl.Local(v.Time).ToString("yyyy-MM-dd HH:mm:ss", inv), v.Mgdl.ToString(inv), (v.Mgdl / Gl.Factor).ToString("0.0", ci) });
+                        break;
+                    }
+                case 2:
+                    {
+                        ComputeGmi();
+                        t.Add(new[] { I18n.T("Fecha"), "GMI (%)", "GMI (mmol/mol)", I18n.T("Media de 14 días") + u });
+                        for (int k = 0; k < gmiVals.Length; k++)
+                            if (gmiVals[k].HasValue)
+                                t.Add(new[] { Day(k), P(gmiVals[k].Value), Math.Round((gmiVals[k].Value - 2.15) * 10.929).ToString(inv), V(gmiAvg[k]) });
+                        break;
+                    }
+                case 4:
+                    {
+                        ComputeHours();
+                        t.Add(new[] { I18n.T("Hora"), I18n.T("Media") + u, I18n.T("Lecturas") });
+                        for (int h = 0; h < 24; h++) if (hourCnt[h] > 0) t.Add(new[] { Hour(h), V(hourAvg[h]), hourCnt[h].ToString(inv) });
+                        break;
+                    }
+                case 5:
+                    {
+                        ComputeAgp();
+                        t.Add(new[] { I18n.T("Hora"), "5 %" + u, "25 %" + u, I18n.T("Mediana") + u, "75 %" + u, "95 %" + u });
+                        for (int b = 0; b < AgpBins; b++)
+                            if (!double.IsNaN(agp[b, 2]))
+                                t.Add(new[] { (b / 2).ToString("00") + ":" + (b % 2 * 30).ToString("00"), V(agp[b, 0]), V(agp[b, 1]), V(agp[b, 2]), V(agp[b, 3]), V(agp[b, 4]) });
+                        break;
+                    }
+                case 6:
+                    {
+                        ComputeEvents();
+                        t.Add(new[] { I18n.T("Fecha"), I18n.T("Episodios bajos"), I18n.T("Minutos bajo el rango"), I18n.T("Episodios altos"), I18n.T("Minutos sobre el rango") });
+                        for (int k = 0; k < evLowN.Length; k++)
+                            t.Add(new[] { Day(k), evLowN[k].ToString(inv), (evLowMs[k] / 60000).ToString(inv), evHighN[k].ToString(inv), (evHighMs[k] / 60000).ToString(inv) });
+                        if (DayRangeValues().Count == 0) return null;
+                        break;
+                    }
+                case 7:
+                case 8:
+                    {
+                        bool hours = DayView == 7;
+                        ComputeStackedTables();
+                        int[] cIn = hours ? tirHourIn : wdIn, cLow = hours ? tirHourLow : wdLow, cHigh = hours ? tirHourHigh : wdHigh;
+                        var head = new List<string> { hours ? I18n.T("Hora") : I18n.T("Día de la semana"), I18n.T("Bajo") + " (%)", I18n.T("En rango") + " (%)", I18n.T("Alto") + " (%)" };
+                        if (!hours) head.Add(I18n.T("Media") + u);
+                        head.Add(I18n.T("Lecturas"));
+                        t.Add(head.ToArray());
+                        var dtf = CultureInfo.CurrentCulture.DateTimeFormat;
+                        for (int k = 0; k < cIn.Length; k++)
+                        {
+                            int tot = cIn[k] + cLow[k] + cHigh[k];
+                            if (tot == 0) continue;
+                            var row = new List<string> { hours ? Hour(k) : dtf.GetDayName(WeekdayAt(k)), P(cLow[k] * 100.0 / tot), P(cIn[k] * 100.0 / tot), P(cHigh[k] * 100.0 / tot) };
+                            if (!hours) row.Add(V(wdSum[k] / tot));
+                            row.Add(tot.ToString(inv));
+                            t.Add(row.ToArray());
+                        }
+                        break;
+                    }
+                case 9:
+                    {
+                        ComputeDailyRange();
+                        t.Add(new[] { I18n.T("Fecha"), I18n.T("Mínimo") + u, I18n.T("Máximo") + u, I18n.T("Media") + u, I18n.T("Lecturas") });
+                        for (int k = 0; k < drN.Length; k++)
+                            if (drN[k] > 0) t.Add(new[] { Day(k), V(drMin[k]), V(drMax[k]), V(drSum[k] / drN[k]), drN[k].ToString(inv) });
+                        break;
+                    }
+                case 10:
+                    {
+                        ComputeDistribution();
+                        t.Add(new[] { I18n.T("Desde") + u, I18n.T("Hasta") + u, "%", I18n.T("Lecturas") });
+                        for (int b = 0; b < distN.Length; b++)
+                        {
+                            double a = distStart + b * distW;
+                            t.Add(new[] { V(a), V(a + distW), P(distTotal > 0 ? distN[b] * 100.0 / distTotal : 0), distN[b].ToString(inv) });
+                        }
+                        if (distTotal == 0) return null;
+                        break;
+                    }
+            }
+            return t.Count > 1 ? t : null;
+        }
+
+        /// <summary>Fills the in-range-by-hour and by-weekday tables without drawing.</summary>
+        void ComputeStackedTables()
+        {
+            string key = DayDataKey();
+            if (key != tirHourKey || tirHourIn == null)
+            {
+                tirHourIn = new int[24]; tirHourLow = new int[24]; tirHourHigh = new int[24];
+                foreach (var v in DayRangeValues())
+                {
+                    int hr = Gl.Local(v.Time).Hour;
+                    if (v.Mgdl < S.TargetMin) tirHourLow[hr]++; else if (v.Mgdl > S.TargetMax) tirHourHigh[hr]++; else tirHourIn[hr]++;
+                }
+                tirHourKey = key;
+            }
+            if (key != wdKey || wdIn == null)
+            {
+                wdIn = new int[7]; wdLow = new int[7]; wdHigh = new int[7]; wdSum = new double[7];
+                int first = (int)CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek;
+                foreach (var v in DayRangeValues())
+                {
+                    int k = ((int)Gl.Local(v.Time).DayOfWeek - first + 7) % 7;
+                    wdSum[k] += v.Mgdl;
+                    if (v.Mgdl < S.TargetMin) wdLow[k]++; else if (v.Mgdl > S.TargetMax) wdHigh[k]++; else wdIn[k]++;
+                }
+                wdKey = key;
+            }
+        }
+
+        /// <summary>Saves the report on show as a CSV file (the list separator of the region, UTF-8 so Excel reads accents).</summary>
+        void ExportReport()
+        {
+            var ci = CultureInfo.CurrentCulture;
+            var table = ReportTable(ci);
+            var owner = (IWin32Window)dayCard.FindForm() ?? this;
+            if (table == null) { MessageBox.Show(owner, I18n.T("No hay lecturas para exportar."), "GlucoPC"); return; }
+            string sep = ci.TextInfo.ListSeparator;
+            if (string.IsNullOrEmpty(sep) || sep == ci.NumberFormat.NumberDecimalSeparator) sep = sep == "," || string.IsNullOrEmpty(sep) ? ";" : ",";
+            Func<string, string> q = s => s.IndexOfAny((sep + "\"\r\n").ToCharArray()) >= 0 ? "\"" + s.Replace("\"", "\"\"") + "\"" : s;
+            var sb = new System.Text.StringBuilder();
+            foreach (var row in table) sb.Append(string.Join(sep, row.Select(q))).Append("\r\n");
+            string dates = dayStart == dayEnd ? dayStart.ToString("yyyy-MM-dd") : dayStart.ToString("yyyy-MM-dd") + "_" + dayEnd.ToString("yyyy-MM-dd");
+            using (var dlg = new SaveFileDialog { Filter = "CSV (*.csv)|*.csv", FileName = "GlucoPC-" + DayViewTags[DayView] + "-" + dates + ".csv" })
+            {
+                if (dlg.ShowDialog(owner) != DialogResult.OK) return;
+                try
+                {
+                    System.IO.File.WriteAllText(dlg.FileName, sb.ToString(), new System.Text.UTF8Encoding(true));
+                    Log.I("Informe exportado a CSV: " + DayViewTags[DayView] + ", " + (table.Count - 1) + " filas");
+                    MessageBox.Show(owner, I18n.T("Informe exportado a:\n{0}", dlg.FileName), "GlucoPC");
+                }
+                catch (Exception ex)
+                {
+                    Log.E("Export report CSV: " + ex.Message);
+                    MessageBox.Show(owner, I18n.T("No se pudo exportar: ") + ex.Message, "GlucoPC", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
         }

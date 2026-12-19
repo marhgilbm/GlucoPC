@@ -533,3 +533,11 @@
 559|Dağılım
 560|Aralığın her günü için en düşük ölçümden en yükseğe uzanan bir çubuk ve ortalamada bir çizgi. Glikozun her gün ne kadar dalgalandığını gösterir; hedef aralığınızın ({0}) altındaki, içindeki ve üstündeki kısımlar kendi renklerindedir.
 561|Aralıktaki ölçümlerin her değer bandına düşen payı, değerlerin renkleriyle; hedef aralığınız ({0}) gölgelidir. Ölçümler bu bölgede ne kadar toplanırsa o kadar iyi.
+562|Tarih
+563|Saat
+564|Haftanın günü
+565|Düşük ataklar
+566|Aralık altında dakika
+567|Yüksek ataklar
+568|Aralık üstünde dakika
+569|Rapor şuraya aktarıldı:\n{0}
