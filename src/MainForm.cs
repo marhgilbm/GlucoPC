@@ -1366,21 +1366,36 @@ namespace GlucoPC
             "Desviación estándar: cuánto se alejan normalmente las lecturas de la media, en tus unidades. Cuanto más baja, más estable.",
             "Número de lecturas del sensor en el periodo elegido. Con una lectura cada 5 minutos, un día completo tiene 288." };
 
-        /// <summary>Explanation box for a figure: its name, then the wrapped text, above the row (below it when there is no
-        /// room above), as wide as the figures list allows.</summary>
-        void PaintInfoTip(Graphics g, RectangleF row, RectangleF bounds, string title, string text)
+        /// <summary>Where PaintInfoTip puts its box.</summary>
+        static RectangleF InfoTipBox(Graphics g, RectangleF row, RectangleF bounds, string text)
         {
             float padX = Theme.S(12), padY = Theme.S(9);
             int w = (int)Math.Min(bounds.Width - Theme.S(8), Theme.S(300));
-            var flags = TextFormatFlags.WordBreak | TextFormatFlags.NoPadding;
             int tw = w - (int)(2 * padX);
-            var sz = TextRenderer.MeasureText(g, text, Theme.Small, new Size(tw, 0), flags);
+            var sz = TextRenderer.MeasureText(g, text, Theme.Small, new Size(tw, 0), TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
             using (var fv = Theme.Semi(10f))
             {
                 float th = fv.GetHeight(g), bh = padY * 2 + th + Theme.S(4) + sz.Height;
                 float bx = Math.Max(bounds.Left + Theme.S(4), Math.Min(row.X - Theme.S(6), bounds.Right - w - Theme.S(4)));
                 float by = row.Y - bh - Theme.S(6);
                 if (by < bounds.Top) by = row.Bottom + Theme.S(6);
+                return new RectangleF(bx, by, w, bh);
+            }
+        }
+
+        /// <summary>Explanation box for a figure: its name, then the wrapped text, above the row (below it when there is no
+        /// room above), as wide as the figures list allows.</summary>
+        void PaintInfoTip(Graphics g, RectangleF row, RectangleF bounds, string title, string text, float dx = 0, float dy = 0)
+        {
+            float padX = Theme.S(12), padY = Theme.S(9);
+            var box = InfoTipBox(g, row, bounds, text);
+            float bx = box.X - dx, by = box.Y - dy, w = box.Width, bh = box.Height; // dx, dy: drawn on a layer at that point
+            var flags = TextFormatFlags.WordBreak | TextFormatFlags.NoPadding;
+            int tw = (int)w - (int)(2 * padX);
+            var sz = TextRenderer.MeasureText(g, text, Theme.Small, new Size(tw, 0), flags);
+            using (var fv = Theme.Semi(10f))
+            {
+                float th = fv.GetHeight(g);
                 using (var path = Theme.Round(new RectangleF(bx, by, w, bh), Theme.S(8)))
                 {
                     using (var b = new SolidBrush(Color.FromArgb(245, Theme.Input))) g.FillPath(b, path);
@@ -1509,6 +1524,9 @@ namespace GlucoPC
         // Info icon beside the drop-down and the mouse position over the card; the explanation of each view, by DayView.
         RectangleF dayInfo;
         Point dayHoverPt = new Point(-1, -1);
+        DBPanel dayTip;          // the explanation, as a layer on the window above everything
+        RectangleF dayTipBounds; // where it may go and
+        Point dayTipAt;          // where its layer starts, both in card coordinates
         static readonly string[] DayViewInfo = {
             "Todas las lecturas de un día, de medianoche a medianoche, sin promedios. Elige el día con las flechas o con el calendario, donde los días con lecturas llevan un punto.",
             "Todas las lecturas entre la fecha de inicio y la de fin, ambas incluidas, sin promedios. Elige la misma fecha dos veces para ver un solo día.",
@@ -1558,9 +1576,16 @@ namespace GlucoPC
                 bool wasIn = dayInfo.Contains(dayHoverPt), isIn = dayInfo.Contains(e.Location);
                 dayHoverPt = e.Location;
                 dayCard.Cursor = isIn ? Cursors.Help : Cursors.Default;
+                if (wasIn != isIn) ShowDayTip(isIn);
                 if (hx != dayHoverX || wasIn != isIn) { dayHoverX = hx; dayCard.Invalidate(); }
             };
-            dayCard.MouseLeave += delegate { dayHoverX = -1; dayHoverPt = new Point(-1, -1); dayCard.Invalidate(); };
+            dayCard.MouseLeave += delegate { dayHoverX = -1; dayHoverPt = new Point(-1, -1); ShowDayTip(false); dayCard.Invalidate(); };
+            if (dayTip != null) dayTip.Dispose(); // from the Dashboard built before
+            dayTip = new DBPanel { Visible = false, BackColor = Theme.Input };
+            dayTip.Paint += (s, e) => PaintInfoTip(e.Graphics, dayInfo, dayTipBounds, dayMode.Items[DayView].ToString(),
+                I18n.T(DayViewInfo[DayView]), dayTipAt.X, dayTipAt.Y);
+            Controls.Add(dayTip);
+            dayCard.Disposed += delegate { if (dayTip != null) dayTip.Visible = false; };
             dashRow.Controls.Add(dayCard);
             if (RangeMode) SetDays(DateTime.Today.AddDays(GmiMode ? -13 : -6), DateTime.Today, false);
             else SetDays(DateTime.Today, DateTime.Today, false);
@@ -1684,11 +1709,29 @@ namespace GlucoPC
             using (var fi = Theme.Icon(9f))
                 TextRenderer.DrawText(g, "\uE946", fi, Rectangle.Round(dayInfo), hot ? Theme.Accent : Theme.Mix(Theme.Dim, Theme.Card, 0.25f),
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
-            if (hot)
-            {
-                var bounds = new RectangleF(Theme.S(6), Theme.S(6), dayCard.Width - Theme.S(12), dayCard.Height - Theme.S(12));
-                PaintInfoTip(g, dayInfo, bounds, dayMode.Items[DayView].ToString(), I18n.T(DayViewInfo[DayView]));
-            }
+        }
+
+        /// <summary>Shows or hides the view's explanation. It is its own layer on the window, shaped like its rounded box, so
+        /// the date buttons (under the drop-down in a narrow card) never cover it and it may reach past the small card.</summary>
+        void ShowDayTip(bool show)
+        {
+            if (dayTip == null || dayTip.IsDisposed) return;
+            if (!show) { dayTip.Visible = false; return; }
+            // as wide as the card; above the icon if the window has room there, otherwise below it
+            var origin = PointToClient(dayCard.PointToScreen(Point.Empty));
+            dayTipBounds = RectangleF.FromLTRB(Theme.S(6), -origin.Y + Theme.S(6), dayCard.Width - Theme.S(6), ClientSize.Height - origin.Y - Theme.S(6));
+            RectangleF box;
+            using (var g = dayCard.CreateGraphics())
+                box = InfoTipBox(g, dayInfo, dayTipBounds, I18n.T(DayViewInfo[DayView]));
+            var r = Rectangle.FromLTRB((int)Math.Floor(box.Left), (int)Math.Floor(box.Top), (int)Math.Ceiling(box.Right) + 1, (int)Math.Ceiling(box.Bottom) + 1);
+            dayTipAt = r.Location;
+            dayTip.Bounds = new Rectangle(r.X + origin.X, r.Y + origin.Y, r.Width, r.Height);
+            using (var path = Theme.Round(new RectangleF(box.X - r.X, box.Y - r.Y, box.Width + 1, box.Height + 1), Theme.S(8)))
+                dayTip.Region = new Region(path);
+            dayTip.BackColor = Theme.Input;
+            dayTip.Visible = true;
+            dayTip.BringToFront();
+            dayTip.Invalidate();
         }
 
         void PaintDayCardBody(Graphics g)
