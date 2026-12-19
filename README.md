@@ -8,7 +8,7 @@
 > [!NOTE]
 > **This is a fork of [Jaam196/GlucoPC](https://github.com/Jaam196/GlucoPC)**, the original GlucoPC created by Jaam196. All credit for the app goes to the original project.
 >
-> This fork is maintained separately by [marhgilbm](https://github.com/marhgilbm). It adds security fixes, a built-in installer with automatic updates (fewer antivirus warnings), releases built by GitHub Actions, and translation fixes. These changes are also offered back to the original project in [pull request #3](https://github.com/Jaam196/GlucoPC/pull/3).
+> This fork is maintained separately by [marhgilbm](https://github.com/marhgilbm). It adds security fixes, a built-in installer with automatic updates, a redesigned Dashboard with new charts and statistics, history kept as long as you want, CSV export, a Filipino translation and more: see **[New in this fork](#new-in-this-fork)**. The security and installer fixes are also offered back to the original project in [pull request #3](https://github.com/Jaam196/GlucoPC/pull/3).
 >
 > The downloads on this page are this fork's own builds. For the original version, see [the original project's releases](https://github.com/Jaam196/GlucoPC/releases).
 
@@ -18,6 +18,17 @@
 </p>
 
 <p align="center"><img src="docs/demo.gif" width="640" alt="GlucoPC overlay: the glucose number animates when glucose is high"></p>
+
+## ⭐ Highlights
+
+- 🩸 **Always on screen**: a small overlay shows your glucose, trend and time on top of games, videos and work, so you never need to pick up your phone.
+- 🔔 **Alarms you'll notice**: lows, highs, fast changes and no data, with sound, eye-catching overlay animations, or both.
+- 📊 **A full Dashboard**: history up to a year or more, time in range, average by hour, GMI and variability, every reading by day or date range, and the exact numbers when you hover.
+- 📡 **Works with your sensor**: FreeStyle Libre (LibreLinkUp), Dexcom Share, Medtrum and Nightscout (also Juggluco and xDrip+).
+- 👨‍👩‍👧 **Follow several people**: each with their own account, history and alarms.
+- 🔄 **Updates itself**: checks once a day and asks before installing a new version.
+- 🔒 **Private**: your data stays on your PC, and passwords are encrypted with your Windows account.
+- 🌍 **13 languages** and **11 themes**, free and open source.
 
 ---
 
@@ -46,28 +57,65 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 
 ## ✨ Features
 
-- **Floating overlay** on top of everything (borderless-window games, videos, work):
-  - drag to move it, **double-click to open the Dashboard**, lock it or let clicks pass through;
-  - overall and background transparency, size, corners, colours, outline;
-  - **separate fonts** for the numbers, the texts and the clock;
-  - trend arrow, delta, time, IOB/COB, other unit, mini chart and **12/24 h clock**;
-  - your own **background image** inside the overlay;
-  - **level animations**: when glucose goes below or above the levels you choose, the overlay pulses, shakes, bounces, glows, flashes… (**combine two animations**, with colour, intensity and speed);
-  - animate **only the glucose number** or the whole overlay.
-- **Alert type per alarm**: each alarm (very low, low, high, very high…) can be *Sound and animation*, *Sound only* or *Animation only (no sound)*. The animation lasts as long as the alarm.
-- **Notification mode (no sound)**: one switch that turns **all** alarms into animation only. From the *Alarms* page or the tray icon.
-- **See your glucose on an Android phone** (optional, off by default): sends glucose and alarms to an old phone turned into a display with [PhoneBox](https://github.com/ersinkoc/phonebox). [How to set it up →](docs/PHONEBOX.md)
-- **Several people at once** (optional, off by default): add as many people as you want (family, children, partner…), each with their own account or server, history and alarms. Shown in the dashboard, the overlay (one line per person) and the tray icon.
+### New in this fork
+
+| | |
+|---|---|
+| 📊 **Redesigned Dashboard** | A Statistics column with a time-in-range ring and an average-by-hour bar chart, and everything fits the window without scrolling. |
+| 📅 **Readings by day or date range** | Pick one day or any two dates with a calendar and see every single reading, with no averaging. |
+| 🖱️ **Numbers on hover** | Point at any chart to see the exact value, time, or number of readings. |
+| ⓘ **Explained statistics** | Hover the info icon next to Average, GMI, variability and the others for a short explanation. |
+| 🗂️ **History as long as you want** | Days, months, years or unlimited, instead of a fixed 8 days. Charts go up to 1 year or all. |
+| 📄 **Export to CSV** | Save the readings in the chart's range for Excel or your doctor. |
+| 🔄 **Automatic updates** | A daily check that asks first, then downloads, verifies and installs the new version by itself. |
+| 📦 **Built-in installer** | Installs into your user folder and appears in Windows' installed apps; no scripts that antivirus tools flag. |
+| 🔒 **Security fixes** | Usernames and tokens encrypted too, safer Nightscout defaults and no glucose values in log files. |
+| 🖱️ **Double-click the overlay** | Opens the Dashboard straight away. |
+| ☰ **Foldable sidebar** | Fold the menu down to icons for more room. |
+| 🇵🇭 **Filipino translation** | Plus an alphabetical language list and fixes to untranslated texts. |
+
+### Overlay
+
+- **Floating on top of everything**: borderless-window games, videos, work.
+- **Easy to handle**: drag to move it, **double-click to open the Dashboard**, lock it or let clicks pass through.
+- **Shows what you choose**: trend arrow, delta, time, IOB/COB, the other unit, a mini chart and a **12/24 h clock**.
+- **Your look**: overall and background transparency, size, corners, colours, outline, **separate fonts** for the numbers, texts and clock, and your own **background image**.
+- **Level animations**: when glucose goes below or above the levels you choose, the overlay pulses, shakes, bounces, glows or flashes. **Combine two animations**, with colour, intensity and speed, and animate **only the number** or the whole overlay.
+
+### Alarms
+
+- **Very low, low, high, very high, no data, rising fast and falling fast.**
+- **Your own sound** (wav/mp3), repeat, quiet hours and snooze.
+- **Alert type per alarm**: *Sound and animation*, *Sound only* or *Animation only (no sound)*. The animation lasts as long as the alarm.
+- **Notification mode (no sound)**: one switch turns **all** alarms into animation only, from the *Alarms* page or the tray icon.
+- **9 alarm animations**: flashing, siren, hazard stripes, scanner, red heartbeat, earthquake, rainbow, neon border and interference.
+
+### Dashboard and statistics
+
+- **Big current value** with trend, delta, source and connection status.
+- **History chart** from 3 hours to 1 year, or all of it; hover to see each reading's value and time.
+- **Statistics** over its own choice of range:
+  - a **time-in-range ring** (very high, high, in range, low, very low);
+  - an **average-by-hour-of-day bar chart**;
+  - **average, GMI** (in % and mmol/mol), **variability (CV)**, **standard deviation** and number of readings, each with an ⓘ explanation.
+- **Readings by day or by date range**: every reading between the dates you pick, with a theme-coloured calendar.
+- **Export to CSV** of the chart's range.
+- **Fits the window**: no scrolling at normal sizes.
+
+### Data and people
+
 - **Data sources**: LibreLinkUp, Dexcom Share, Medtrum EasyFollow, Nightscout (also the Juggluco / xDrip+ web server) and a demo mode. **[Step-by-step setup guide](docs/SOURCES.md)** (also covers Ottai).
-- **Alarms**: very low, low, high, very high, no data, rising and falling fast; your own sound (wav/mp3), repeat, quiet hours and snooze.
-- **Dashboard** with a big value, chart (3 h – 7 days, and up to 1 year or all with a longer history; hover it to see each reading's value and time) and a statistics column (time-in-range donut and average-by-hour bar chart, both showing their numbers on hover; average, GMI, CV) over the same choice of ranges, a **Readings by day or by date range** graph (every reading, no averaging) with calendars to pick the dates, all fitting the window without scrolling, and **export to CSV** of the range selected on the chart, for Excel or your doctor.
 - **History kept as long as you want**: 8 days by default, or any number of days, months or years, or unlimited (*General → Data*).
-- **Tray icon** showing the value; click = quick *adjust mode*, right-click = menu.
+- **Several people at once** (optional): family, children, partner… each with their own account or server, history and alarms, shown in the Dashboard, the overlay (one line per person) and the tray icon.
+- **See your glucose on an Android phone** (optional): sends glucose and alarms to an old phone turned into a display with [PhoneBox](https://github.com/ersinkoc/phonebox). [How to set it up →](docs/PHONEBOX.md)
+
+### Look, languages and everyday use
+
 - **11 themes** (dark and light), customisable colours, font and **backgrounds**, animations across the app.
-- **Neon Mecha theme**: a futuristic control-panel look (purple and neon green, cut corners, hexagons, warning stripes, animated boot screen, scanner page transitions and an animated warning when glucose is high or low). It also restyles the overlay.
-- **9 alarm animations** for the overlay: flashing, siren, hazard stripes, scanner, red heartbeat, earthquake, rainbow, neon border and interference.
-- **13 languages** (Windows language detected automatically): English, español, português, français, Deutsch, italiano, Nederlands, polski, Türkçe, русский, 中文, 日本語, Filipino.
-- Starts with Windows, passwords encrypted with your Windows user (DPAPI), nothing else to install.
+- **Neon Mecha theme**: a futuristic control-panel look (purple and neon green, cut corners, hexagons, warning stripes, animated boot screen and scanner page transitions). It also restyles the overlay.
+- **13 languages**, with your Windows language detected automatically: English, español, português, français, Deutsch, italiano, Nederlands, polski, Türkçe, русский, 中文, 日本語, Filipino.
+- **Tray icon** showing the value: click for quick *adjust mode*, right-click for the menu.
+- **Starts with Windows**, updates itself, and needs nothing else installed.
 
 ## 📸 Screenshots
 

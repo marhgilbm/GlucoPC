@@ -9,7 +9,7 @@
 > [!NOTE]
 > **Esto es un fork de [Jaam196/GlucoPC](https://github.com/Jaam196/GlucoPC)**, el GlucoPC original creado por Jaam196. Todo el mérito de la aplicación es del proyecto original.
 >
-> Este fork lo mantiene por separado [marhgilbm](https://github.com/marhgilbm). Añade correcciones de seguridad, un instalador integrado con actualizaciones automáticas (menos avisos del antivirus), versiones compiladas con GitHub Actions y correcciones de traducción. Estos cambios también se han ofrecido al proyecto original en la [pull request #3](https://github.com/Jaam196/GlucoPC/pull/3).
+> Este fork lo mantiene por separado [marhgilbm](https://github.com/marhgilbm). Añade correcciones de seguridad, un instalador integrado con actualizaciones automáticas, un Panel rediseñado con nuevos gráficos y estadísticas, historial durante el tiempo que quieras, exportación a CSV, traducción al filipino y más: consulta **[Novedades de este fork](#novedades-de-este-fork)**. Las correcciones de seguridad y del instalador también se han ofrecido al proyecto original en la [pull request #3](https://github.com/Jaam196/GlucoPC/pull/3).
 >
 > Las descargas de esta página son las versiones propias de este fork. Para la versión original, consulta [las versiones del proyecto original](https://github.com/Jaam196/GlucoPC/releases).
 
@@ -19,6 +19,17 @@
 </p>
 
 <p align="center"><img src="docs/demo.gif" width="640" alt="El overlay de GlucoPC: el número de glucosa se anima cuando la glucosa está alta"></p>
+
+## ⭐ Lo más destacado
+
+- 🩸 **Siempre a la vista**: un pequeño overlay muestra tu glucosa, la tendencia y la hora encima de juegos, vídeos y trabajo, sin tener que coger el móvil.
+- 🔔 **Alarmas que se notan**: bajadas, subidas, cambios rápidos y falta de datos, con sonido, animaciones llamativas en el overlay, o ambas cosas.
+- 📊 **Un Panel completo**: historial de hasta un año o más, tiempo en rango, media por hora, GMI y variabilidad, todas las lecturas por día o por intervalo de fechas, y las cifras exactas al pasar el ratón.
+- 📡 **Funciona con tu sensor**: FreeStyle Libre (LibreLinkUp), Dexcom Share, Medtrum y Nightscout (también Juggluco y xDrip+).
+- 👨‍👩‍👧 **Sigue a varias personas**: cada una con su cuenta, su historial y sus alarmas.
+- 🔄 **Se actualiza sola**: comprueba una vez al día y pregunta antes de instalar una versión nueva.
+- 🔒 **Privada**: tus datos se quedan en tu PC y las contraseñas se cifran con tu cuenta de Windows.
+- 🌍 **13 idiomas** y **11 temas**, gratis y de código abierto.
 
 ---
 
@@ -47,28 +58,65 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 
 ## ✨ Funciones
 
-- **Overlay flotante** encima de todo (juegos en modo ventana sin bordes, vídeos, trabajo):
-  - se mueve arrastrando, **doble clic para abrir el Panel**, se bloquea o deja pasar los clics;
-  - transparencia general y del fondo, tamaño, esquinas, colores, contorno;
-  - **tipos de letra distintos** para los números, los textos y el reloj;
-  - flecha de tendencia, delta, tiempo, IOB/COB, otra unidad, mini gráfico y **reloj 12/24 h**;
-  - **imagen de fondo** propia dentro del overlay;
-  - **animaciones por nivel**: cuando la glucosa baja o sube de los niveles que elijas, el overlay late, tiembla, rebota, brilla, parpadea… (se pueden **combinar dos animaciones**, con color, intensidad y velocidad);
-  - puedes animar **solo el número de glucosa** o todo el overlay.
-- **Tipo de aviso por alarma**: cada alarma (muy baja, baja, alta, muy alta…) puede ser *Sonido y animación*, *Solo sonido* o *Solo animación (sin sonido)*. La animación dura mientras siga la alarma.
-- **Modo notificación (sin sonido)**: ajuste general que cambia **todas** las alarmas a solo animación. Se activa en *Alarmas* o desde el icono de la bandeja, y cada alarma avisa de que está activo.
-- **Ver la glucosa en un móvil Android** (opcional, desactivado por defecto): envía la glucosa y las alarmas a un móvil viejo convertido en pantalla con [PhoneBox](https://github.com/ersinkoc/phonebox). [Cómo se hace →](docs/PHONEBOX.es.md)
-- **Varias personas a la vez** (opcional, desactivado por defecto): añade tantas personas como quieras (familia, hijos, pareja...), cada una con su propia cuenta o servidor, su historial y sus alarmas. Se ven en el panel, en el overlay (una línea por persona) y en el icono de la bandeja.
+### Novedades de este fork
+
+| | |
+|---|---|
+| 📊 **Panel rediseñado** | Una columna de estadísticas con un anillo de tiempo en rango y un gráfico de barras de la media por hora, y todo cabe en la ventana sin desplazarse. |
+| 📅 **Lecturas por día o por intervalo de fechas** | Elige un día o dos fechas cualesquiera en un calendario y ve todas las lecturas, sin promedios. |
+| 🖱️ **Cifras al pasar el ratón** | Señala cualquier gráfico para ver el valor exacto, la hora o el número de lecturas. |
+| ⓘ **Estadísticas explicadas** | Pasa el ratón por el icono de información junto a Media, GMI, variabilidad y las demás para ver una breve explicación. |
+| 🗂️ **Historial durante el tiempo que quieras** | Días, meses, años o ilimitado, en lugar de 8 días fijos. Los gráficos llegan hasta 1 año o todo. |
+| 📄 **Exportar a CSV** | Guarda las lecturas del periodo del gráfico para Excel o tu médico. |
+| 🔄 **Actualizaciones automáticas** | Una comprobación diaria que pregunta primero y luego descarga, verifica e instala la versión nueva sola. |
+| 📦 **Instalador integrado** | Se instala en tu carpeta de usuario y aparece en las aplicaciones instaladas de Windows; sin scripts que los antivirus marquen. |
+| 🔒 **Correcciones de seguridad** | Usuarios y tokens también cifrados, valores más seguros para Nightscout y sin valores de glucosa en los registros. |
+| 🖱️ **Doble clic en el overlay** | Abre el Panel directamente. |
+| ☰ **Menú lateral plegable** | Pliega el menú a solo iconos para tener más espacio. |
+| 🇵🇭 **Traducción al filipino** | Además de una lista de idiomas en orden alfabético y textos que faltaban por traducir. |
+
+### Overlay
+
+- **Flotando encima de todo**: juegos en modo ventana sin bordes, vídeos, trabajo.
+- **Fácil de manejar**: se mueve arrastrando, **doble clic para abrir el Panel**, se bloquea o deja pasar los clics.
+- **Muestra lo que elijas**: flecha de tendencia, delta, tiempo, IOB/COB, la otra unidad, un mini gráfico y un **reloj de 12/24 h**.
+- **A tu gusto**: transparencia general y del fondo, tamaño, esquinas, colores, contorno, **tipos de letra distintos** para los números, los textos y el reloj, y tu propia **imagen de fondo**.
+- **Animaciones por nivel**: cuando la glucosa baja o sube de los niveles que elijas, el overlay late, tiembla, rebota, brilla o parpadea. **Combina dos animaciones**, con color, intensidad y velocidad, y anima **solo el número** o todo el overlay.
+
+### Alarmas
+
+- **Muy baja, baja, alta, muy alta, sin datos, subida rápida y bajada rápida.**
+- **Sonido propio** (wav/mp3), repetición, periodo inactivo y posponer.
+- **Tipo de aviso por alarma**: *Sonido y animación*, *Solo sonido* o *Solo animación (sin sonido)*. La animación dura mientras siga la alarma.
+- **Modo notificación (sin sonido)**: un solo ajuste cambia **todas** las alarmas a solo animación, desde *Alarmas* o el icono de la bandeja.
+- **9 animaciones de alarma**: parpadeo, sirena, franjas de peligro, escáner, latido rojo, terremoto, arcoíris, borde de neón e interferencia.
+
+### Panel y estadísticas
+
+- **Valor actual grande** con tendencia, delta, fuente y estado de la conexión.
+- **Gráfico del historial** de 3 horas a 1 año, o todo; pasa el ratón para ver el valor y la hora de cada lectura.
+- **Estadísticas** con su propio periodo a elegir:
+  - un **anillo de tiempo en rango** (muy alta, alta, en rango, baja, muy baja);
+  - un **gráfico de barras de la media por hora del día**;
+  - **media, GMI** (en % y mmol/mol), **variabilidad (CV)**, **desviación estándar** y número de lecturas, cada una con su explicación ⓘ.
+- **Lecturas por día o por intervalo de fechas**: todas las lecturas entre las fechas que elijas, con un calendario en los colores del tema.
+- **Exportar a CSV** el periodo del gráfico.
+- **Cabe en la ventana**: sin desplazarse en tamaños normales.
+
+### Datos y personas
+
 - **Fuentes de datos**: LibreLinkUp, Dexcom Share, Medtrum EasyFollow, Nightscout (también el servidor web de Juggluco / xDrip+) y modo demostración. **[Guía de configuración paso a paso](docs/SOURCES.md)** (en inglés; incluye Ottai).
-- **Alarmas**: muy baja, baja, alta, muy alta, sin datos, subida y bajada rápida; sonido propio (wav/mp3), repetición, periodo inactivo y posponer.
-- **Panel** con valor grande, gráfico (3 h – 7 días, y hasta 1 año o todo con un historial más largo; pasa el ratón por encima para ver el valor y la hora de cada lectura) y una columna de estadísticas (anillo de tiempo en rango y gráfico de barras de la media por hora del día, ambos con sus cifras al pasar el ratón; media, GMI, CV) con los mismos periodos a elegir, un gráfico de **lecturas por día o por intervalo de fechas** (todas las lecturas, sin promedios) con calendarios para elegir las fechas, todo visible sin desplazarse, y **exportación a CSV** del periodo elegido en el gráfico, para Excel o tu médico.
 - **Historial durante el tiempo que quieras**: 8 días por defecto, o los días, meses o años que elijas, o ilimitado (*General → Datos*).
-- **Icono en la barra de notificaciones** con el valor; clic = *modo ajuste* rápido, clic derecho = menú.
+- **Varias personas a la vez** (opcional): familia, hijos, pareja… cada una con su propia cuenta o servidor, su historial y sus alarmas, en el Panel, en el overlay (una línea por persona) y en el icono de la bandeja.
+- **Ver la glucosa en un móvil Android** (opcional): envía la glucosa y las alarmas a un móvil viejo convertido en pantalla con [PhoneBox](https://github.com/ersinkoc/phonebox). [Cómo se hace →](docs/PHONEBOX.es.md)
+
+### Aspecto, idiomas y uso diario
+
 - **11 temas** (oscuros y claros), colores, tipo de letra y **fondos personalizables**, animaciones en toda la app.
-- **Tema Neón Mecha**: estilo de panel de control futurista (morado y verde neón, esquinas cortadas, hexágonos, franjas de peligro, pantalla de arranque animada, transiciones de escáner y aviso animado cuando la glucosa está alta o baja). También cambia el overlay.
-- **9 animaciones de alarma** para el overlay: parpadeo, sirena, franjas de peligro, escáner, latido rojo, terremoto, arcoíris, borde de neón e interferencia.
-- **13 idiomas** (detecta el idioma de Windows automáticamente): español, English, português, français, Deutsch, italiano, Nederlands, polski, Türkçe, русский, 中文, 日本語, Filipino.
-- Arranca con Windows, contraseñas cifradas con tu usuario de Windows (DPAPI), sin instalar nada más.
+- **Tema Neón Mecha**: estilo de panel de control futurista (morado y verde neón, esquinas cortadas, hexágonos, franjas de peligro, pantalla de arranque animada y transiciones de escáner). También cambia el overlay.
+- **13 idiomas**, con el idioma de Windows detectado automáticamente: español, English, português, français, Deutsch, italiano, Nederlands, polski, Türkçe, русский, 中文, 日本語, Filipino.
+- **Icono en la bandeja** con el valor: clic para el *modo ajuste* rápido, clic derecho para el menú.
+- **Arranca con Windows**, se actualiza sola y no necesita instalar nada más.
 
 ## 📸 Capturas
 
