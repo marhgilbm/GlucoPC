@@ -59,24 +59,48 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 
 ### New in this fork
 
+**Reports** (one card, a drop-down of reports, each with its own dates, an ⓘ explanation, hover numbers, ⤢ enlarge and ↓ export to CSV)
+
 | | |
 |---|---|
-| 📊 **Redesigned Dashboard** | A Statistics column with a time-in-range ring and the key figures, a reports card of about the same size below it, and everything fits the window without scrolling. |
-| 📅 **Readings by day or date range** | Pick one day or any two dates with a calendar and see every single reading, with no averaging. |
-| 📈 **GMI by day** | See how your 14-day GMI changes from day to day over any date range. |
+| 📅 **Readings by day / by date range** | Every single reading of one day or between any two dates, with no averaging, picked from a theme-coloured calendar. |
+| 📈 **GMI by day** | How your 14-day GMI changes from day to day ("Insufficient Data" when there aren't enough readings). |
 | 🩺 **Glucose profile (AGP)** | Your typical day: median and spread of your readings at each time of day, the report diabetes clinics use. |
-| 📉 **Lows and highs, by hour and weekday** | Count lows and highs per day, and see which hours and which days of the week go best and worst. |
-| 📶 **Daily range and distribution** | How far glucose swung each day, and how your readings spread across values. |
+| 📉 **Lows and highs by day** | How many times each day glucose stayed low or high for at least 15 minutes, and for how long. |
+| 🕒 **In range by hour of day** | Stacked low / in range / high bars for each hour: when lows and highs tend to happen. |
+| 📆 **By day of the week** | The same stacked bars for each weekday, with the average and number of readings. |
+| ⏰ **Average by hour of day** | The average glucose of each hour over any date range. |
+| 📶 **Daily range** | Each day's lowest-to-highest bar, coloured by range, with a mark at the average. |
+| 📊 **Distribution** | A histogram of your readings by value, with your target range shaded. |
+
+**Dashboard**
+
+| | |
+|---|---|
+| 🧭 **Redesigned layout** | A Statistics column beside History, with Statistics and Reports about the same size, and everything fits the window without scrolling. |
+| 🍩 **Statistics** | A time-in-range ring, average, GMI (% and mmol/mol), variability and standard deviation, each with an ⓘ explanation, over its own range from 3 hours to all. |
+| 📉 **Longer History chart** | Ranges up to 1 year or all, with longer periods averaged so lows and highs stay visible. |
 | 🖱️ **Numbers on hover** | Point at any chart to see the exact value, time, or number of readings. |
-| ⓘ **Explained statistics** | Hover the info icon next to Average, GMI, variability and the others for a short explanation. |
-| 🗂️ **History as long as you want** | Days, months, years or unlimited, instead of a fixed 8 days. Charts go up to 1 year or all. |
-| 📄 **Export to CSV** | Save the readings in the chart's range, or the figures behind any report, for Excel or your doctor. |
-| 🔄 **Automatic updates** | A daily check that asks first, then downloads, verifies and installs the new version by itself. |
-| 📦 **Built-in installer** | Installs into your user folder and appears in Windows' installed apps; no scripts that antivirus tools flag. |
-| 🔒 **Security fixes** | Usernames and tokens encrypted too, safer Nightscout defaults and no glucose values in log files. |
-| 🖱️ **Double-click the overlay** | Opens the Dashboard straight away. |
+| 📄 **Export to CSV** | Save the History chart's readings, or the figures behind any report, for Excel or your doctor. |
 | ☰ **Foldable sidebar** | Fold the menu down to icons for more room. |
-| 🇵🇭 **Filipino translation** | Plus an alphabetical language list and fixes to untranslated texts. |
+| 🖱️ **Double-click the overlay** | Opens the Dashboard straight away. |
+
+**Data, installing and updating**
+
+| | |
+|---|---|
+| 🗂️ **History as long as you want** | Days, months, years or unlimited, instead of a fixed 8 days, in a faster history file. |
+| 📦 **Built-in installer** | Installs into your user folder and appears in Windows' installed apps; no scripts that antivirus tools flag. |
+| 🔄 **Automatic updates** | A daily check that asks first, then downloads, verifies and installs the new version by itself, and reopens on the Dashboard. |
+| 🔒 **Security fixes** | Usernames and tokens encrypted too, safer Nightscout defaults and no glucose values in log files. |
+| 📖 **[Data source setup guide](docs/SOURCES.md)** | Step-by-step setup for every supported service, including Ottai via Nightscout. |
+
+**Languages**
+
+| | |
+|---|---|
+| 🇵🇭 **Filipino translation** | 13 languages in all, every new screen and report translated. |
+| 🌐 **Language fixes** | An alphabetical language list, "Automatic" shows the real Windows language, GlucoPC reopens in the new language, and leftover Spanish texts are translated. |
 
 ### Overlay
 

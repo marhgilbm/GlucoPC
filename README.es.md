@@ -60,24 +60,48 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 
 ### Novedades de este fork
 
+**Informes** (una tarjeta con una lista desplegable de informes, cada uno con sus fechas, una explicación ⓘ, cifras al pasar el ratón, ⤢ ampliar y ↓ exportar a CSV)
+
 | | |
 |---|---|
-| 📊 **Panel rediseñado** | Una columna de estadísticas con un anillo de tiempo en rango y las cifras clave, debajo una tarjeta de informes de un tamaño parecido, y todo cabe en la ventana sin desplazarse. |
-| 📅 **Lecturas por día o por intervalo de fechas** | Elige un día o dos fechas cualesquiera en un calendario y ve todas las lecturas, sin promedios. |
-| 📈 **GMI por día** | Mira cómo cambia tu GMI de 14 días de un día a otro en cualquier intervalo de fechas. |
+| 📅 **Lecturas por día / por intervalo de fechas** | Todas las lecturas de un día o entre dos fechas cualesquiera, sin promedios, elegidas en un calendario con los colores del tema. |
+| 📈 **GMI por día** | Cómo cambia tu GMI de 14 días de un día a otro ("Datos insuficientes" si no hay lecturas suficientes). |
 | 🩺 **Perfil de glucosa (AGP)** | Tu día típico: la mediana y la dispersión de tus lecturas a cada hora, el informe que usan las consultas de diabetes. |
-| 📉 **Bajas y altas, por hora y día de la semana** | Cuenta las bajadas y subidas de cada día, y mira qué horas y qué días de la semana van mejor y peor. |
-| 📶 **Rango diario y distribución** | Cuánto osciló la glucosa cada día y cómo se reparten tus lecturas entre los valores. |
+| 📉 **Bajas y altas por día** | Cuántas veces al día la glucosa estuvo baja o alta durante al menos 15 minutos, y cuánto tiempo. |
+| 🕒 **En rango por hora del día** | Barras apiladas de bajo / en rango / alto para cada hora: a qué horas suelen ocurrir las bajadas y las subidas. |
+| 📆 **Por día de la semana** | Las mismas barras apiladas para cada día de la semana, con la media y el número de lecturas. |
+| ⏰ **Media por hora del día** | La media de la glucosa de cada hora en cualquier intervalo de fechas. |
+| 📶 **Rango diario** | Una barra por día de la lectura más baja a la más alta, en los colores del rango, con una marca en la media. |
+| 📊 **Distribución** | Un histograma de tus lecturas por valor, con tu rango objetivo sombreado. |
+
+**Panel**
+
+| | |
+|---|---|
+| 🧭 **Diseño renovado** | Una columna de Estadísticas junto al Historial, con Estadísticas e Informes de tamaño parecido, y todo cabe en la ventana sin desplazarse. |
+| 🍩 **Estadísticas** | Un anillo de tiempo en rango, media, GMI (% y mmol/mol), variabilidad y desviación estándar, cada una con su explicación ⓘ, con su propio periodo de 3 horas a todo. |
+| 📉 **Gráfico del historial más largo** | Periodos de hasta 1 año o todo, con los periodos largos promediados de forma que las bajadas y subidas sigan viéndose. |
 | 🖱️ **Cifras al pasar el ratón** | Señala cualquier gráfico para ver el valor exacto, la hora o el número de lecturas. |
-| ⓘ **Estadísticas explicadas** | Pasa el ratón por el icono de información junto a Media, GMI, variabilidad y las demás para ver una breve explicación. |
-| 🗂️ **Historial durante el tiempo que quieras** | Días, meses, años o ilimitado, en lugar de 8 días fijos. Los gráficos llegan hasta 1 año o todo. |
-| 📄 **Exportar a CSV** | Guarda las lecturas del periodo del gráfico, o las cifras de cualquier informe, para Excel o tu médico. |
-| 🔄 **Actualizaciones automáticas** | Una comprobación diaria que pregunta primero y luego descarga, verifica e instala la versión nueva sola. |
-| 📦 **Instalador integrado** | Se instala en tu carpeta de usuario y aparece en las aplicaciones instaladas de Windows; sin scripts que los antivirus marquen. |
-| 🔒 **Correcciones de seguridad** | Usuarios y tokens también cifrados, valores más seguros para Nightscout y sin valores de glucosa en los registros. |
-| 🖱️ **Doble clic en el overlay** | Abre el Panel directamente. |
+| 📄 **Exportar a CSV** | Guarda las lecturas del gráfico del historial, o las cifras de cualquier informe, para Excel o tu médico. |
 | ☰ **Menú lateral plegable** | Pliega el menú a solo iconos para tener más espacio. |
-| 🇵🇭 **Traducción al filipino** | Además de una lista de idiomas en orden alfabético y textos que faltaban por traducir. |
+| 🖱️ **Doble clic en el overlay** | Abre el Panel directamente. |
+
+**Datos, instalación y actualizaciones**
+
+| | |
+|---|---|
+| 🗂️ **Historial durante el tiempo que quieras** | Días, meses, años o ilimitado, en lugar de 8 días fijos, en un archivo de historial más rápido. |
+| 📦 **Instalador integrado** | Se instala en tu carpeta de usuario y aparece en las aplicaciones instaladas de Windows; sin scripts que los antivirus marquen. |
+| 🔄 **Actualizaciones automáticas** | Una comprobación diaria que pregunta primero, y luego descarga, verifica e instala la versión nueva por sí sola, y vuelve a abrirse en el Panel. |
+| 🔒 **Correcciones de seguridad** | Usuarios y tokens también cifrados, valores de Nightscout más seguros y ningún valor de glucosa en los registros. |
+| 📖 **[Guía de configuración de fuentes](docs/SOURCES.md)** | Configuración paso a paso de cada servicio compatible, incluido Ottai mediante Nightscout (en inglés). |
+
+**Idiomas**
+
+| | |
+|---|---|
+| 🇵🇭 **Traducción al filipino** | 13 idiomas en total, con todas las pantallas e informes nuevos traducidos. |
+| 🌐 **Mejoras de idioma** | Lista de idiomas en orden alfabético, "Automático" muestra el idioma real de Windows, GlucoPC se vuelve a abrir en el idioma nuevo, y se tradujeron los textos que seguían en español. |
 
 ### Overlay
 
