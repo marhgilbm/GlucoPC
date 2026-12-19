@@ -502,3 +502,7 @@
 528|Data de fim
 529|Período anterior
 530|Período seguinte
+531|GMI por dia
+532|Dados insuficientes
+533|GMI dos 14 dias até cada dia
+534|Média de 14 dias

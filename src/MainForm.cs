@@ -1500,7 +1500,11 @@ namespace GlucoPC
         Bitmap dayPic;
         string dayPicKey;
 
-        bool RangeMode { get { return S.DayRangeMode; } }
+        /// <summary>The card's view: 0 readings by day, 1 readings by date range, 2 GMI by day (also a date range).</summary>
+        int DayView { get { return S.DayGmiMode ? 2 : S.DayRangeMode ? 1 : 0; } }
+        /// <summary>A start and an end date are picked (date range and GMI views).</summary>
+        bool RangeMode { get { return DayView != 0; } }
+        bool GmiMode { get { return S.DayGmiMode; } }
 
         /// <summary>The readings card under Statistics. A drop-down picks the view: Readings by day (one date, with a calendar)
         /// or Readings by date range (a start and an end date, each with a calendar). Arrows move the shown days back or forward
@@ -1511,17 +1515,21 @@ namespace GlucoPC
             dayMode = new DarkCombo();
             dayMode.Items.Add(new UiItem("day", I18n.T("Lecturas por día")));
             dayMode.Items.Add(new UiItem("range", I18n.T("Lecturas por intervalo de fechas")));
+            dayMode.Items.Add(new UiItem("gmi", I18n.T("GMI por día")));
             dayMode.DropDownWidth = dayMode.Items.Cast<UiItem>().Max(i => TextRenderer.MeasureText(i.Text, dayMode.Font).Width) + Theme.S(30);
-            dayMode.SelectedIndex = RangeMode ? 1 : 0;
+            dayMode.SelectedIndex = DayView;
             dayMode.SelectedIndexChanged += delegate
             {
-                bool range = dayMode.SelectedIndex == 1;
-                if (range == RangeMode) return;
-                S.DayRangeMode = range;
+                int view = dayMode.SelectedIndex, was = DayView;
+                if (view == was) return;
+                S.DayRangeMode = view == 1;
+                S.DayGmiMode = view == 2;
                 S.Save();
-                // by day shows the last day of the range; a new range starts as the week up to the day shown
-                if (range) SetDays(dayEnd.AddDays(-6), dayEnd);
-                else SetDays(dayEnd, dayEnd);
+                // by day shows the last day of the range; a new range starts as the week (GMI: two weeks) up to the day
+                // shown; between the two range views the dates stay
+                if (view == 0) SetDays(dayEnd, dayEnd);
+                else if (was == 0) SetDays(dayEnd.AddDays(view == 2 ? -13 : -6), dayEnd);
+                else SetDays(dayStart, dayEnd);
             };
             dayPrev = new IconBtn("\uE76B", delegate { ShiftDays(-1); });
             dayNext = new IconBtn("\uE76C", delegate { ShiftDays(1); });
@@ -1538,7 +1546,7 @@ namespace GlucoPC
             dayCard.MouseMove += (s, e) => { if (e.X != dayHoverX) { dayHoverX = e.X; dayCard.Invalidate(); } };
             dayCard.MouseLeave += delegate { dayHoverX = -1; dayCard.Invalidate(); };
             dashRow.Controls.Add(dayCard);
-            if (RangeMode) SetDays(DateTime.Today.AddDays(-6), DateTime.Today, false);
+            if (RangeMode) SetDays(DateTime.Today.AddDays(GmiMode ? -13 : -6), DateTime.Today, false);
             else SetDays(DateTime.Today, DateTime.Today, false);
         }
 
@@ -1599,7 +1607,7 @@ namespace GlucoPC
             int dates = range ? dayFromBtn.Width + dash + dayToBtn.Width : dayBtn.Width;
             int full = range ? dates : dayPrev.Width + gap + dates + gap + dayNext.Width; // no arrows for a date range
             // the drop-down is as wide as the chosen view's name; its list fits the longest
-            dayMode.Width = TextRenderer.MeasureText(dayMode.Items[range ? 1 : 0].ToString(), dayMode.Font).Width + Theme.S(30);
+            dayMode.Width = TextRenderer.MeasureText(dayMode.Items[DayView].ToString(), dayMode.Font).Width + Theme.S(30);
             dayMode.Location = new Point(Theme.S(18), Theme.S(14));
             int titleRight = dayMode.Right + Theme.S(12), edge = dayCard.Width - Theme.S(14), x, mid;
             bool arrows = !range;
@@ -1661,6 +1669,7 @@ namespace GlucoPC
                 SetDays(dayStart.AddDays(moved), DateTime.Today, false);
                 return;
             }
+            if (GmiMode) { PaintGmiCard(g); return; }
             long from = Gl.FromDate(dayStart), to = Gl.FromDate(dayEnd.AddDays(1));
             var vals = Engine.Store.Range(from, to - 1);
             int top = dayTop;
@@ -1708,6 +1717,145 @@ namespace GlucoPC
                 Txt(g, none, Theme.Base, Theme.Dim, rc.X + rc.Width / 2 - TextW(none, Theme.Base) / 2, rc.Y + rc.Height / 2 - Theme.S(10));
             }
             else if (dayReveal >= 1) PaintChartHover(g, dayMap, dayHoverX);
+        }
+
+        // GMI by day: for each day of the range, the GMI of the 14 days up to and including it (null: not enough data) and
+        // that 14-day average in mg/dL; cached until the range, the stored readings or the date change.
+        double?[] gmiVals;
+        double[] gmiAvg;
+        string gmiKey;
+
+        /// <summary>GMI (%) = 3.31 + 0.02392 × mean glucose (mg/dL) of the 14 days up to and including each day of the range.
+        /// A day only gets a value when its 14 days have readings in at least 70 % of their 15-minute periods (for today, of
+        /// the periods so far): the usual minimum for a 14-day sensor report.</summary>
+        void ComputeGmi()
+        {
+            string key = dayStart.Ticks + "|" + dayEnd.Ticks + "|" + Engine.Store.FirstTime + "|" + Engine.Store.LastTime + "|" + DateTime.Today.Ticks;
+            if (key == gmiKey && gmiVals != null) return;
+            DateTime a = dayStart.AddDays(-13);
+            int n = (int)(dayEnd - a).TotalDays + 1;
+            var sum = new double[n];
+            var cnt = new int[n];
+            var slots = new int[n];
+            var last = new long[n];
+            for (int i = 0; i < n; i++) last[i] = -1;
+            foreach (var v in Engine.Store.Range(Gl.FromDate(a), Gl.FromDate(dayEnd.AddDays(1)) - 1))
+            {
+                int d = (int)(Gl.Local(v.Time).Date - a).TotalDays;
+                if (d < 0 || d >= n) continue;
+                sum[d] += v.Mgdl; cnt[d]++;
+                long b = v.Time / 900000; // 15-minute period; readings come in time order
+                if (b != last[d]) { slots[d]++; last[d] = b; }
+            }
+            int days = n - 13;
+            gmiVals = new double?[days];
+            gmiAvg = new double[days];
+            DateTime now = DateTime.Now;
+            for (int k = 0; k < days; k++)
+            {
+                double s = 0; int c = 0, sl = 0;
+                for (int j = k; j <= k + 13; j++) { s += sum[j]; c += cnt[j]; sl += slots[j]; }
+                DateTime day = dayStart.AddDays(k);
+                double possible = 13 * 96 + (day == DateTime.Today ? Math.Max(1, Math.Floor((now - day).TotalMinutes / 15) + 1) : 96);
+                if (c > 0 && sl >= 0.7 * possible) { gmiAvg[k] = s / c; gmiVals[k] = 3.31 + 0.02392 * gmiAvg[k]; }
+            }
+            gmiKey = key;
+        }
+
+        /// <summary>The GMI by day view: one point per day of the range joined by a line (broken where a day has too little
+        /// data), the GMI scale on the left and the dates below; hovering shows the day's GMI, in mmol/mol too, and its
+        /// 14-day average. "Insufficient Data" when no day of the range has enough readings.</summary>
+        void PaintGmiCard(Graphics g)
+        {
+            ComputeGmi();
+            int top = dayTop;
+            if (dayCard.Height - top >= Theme.S(170))
+            {
+                Txt(g, I18n.T("GMI de los 14 días hasta cada día"), Theme.Small, Theme.Dim, Theme.S(22), top - Theme.S(4));
+                top += Theme.S(20);
+            }
+            var rc = new RectangleF(Theme.S(16), top, dayCard.Width - Theme.S(36), dayCard.Height - top - Theme.S(14));
+            var known = gmiVals.Where(v => v.HasValue).Select(v => v.Value).ToList();
+            if (known.Count == 0)
+            {
+                string none = I18n.T("Datos insuficientes");
+                Txt(g, none, Theme.Base, Theme.Dim, rc.X + rc.Width / 2 - TextW(none, Theme.Base) / 2, rc.Y + rc.Height / 2 - Theme.S(10));
+                return;
+            }
+            double lo = known.Min(), hi = known.Max();
+            double step = hi - lo > 2 ? 1 : 0.5;
+            lo = Math.Floor((lo - 0.2) / step) * step;
+            hi = Math.Ceiling((hi + 0.2) / step) * step;
+            if (hi - lo < 2 * step) hi = lo + 2 * step;
+            int days = gmiVals.Length;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            using (var f = Theme.F(8.5f, FontStyle.Regular))
+            {
+                float fh = f.GetHeight(g);
+                float left = rc.X + TextW("10.0 %", f) + Theme.S(8), right = rc.Right - Theme.S(8);
+                float ptop = rc.Y + fh / 2 + Theme.S(2), bottom = rc.Bottom - fh - Theme.S(8);
+                Func<double, float> Y = v => bottom - (float)((v - lo) / (hi - lo)) * (bottom - ptop);
+                Func<int, float> X = k => days == 1 ? (left + right) / 2 : left + (right - left) * k / (days - 1f);
+
+                // GMI scale
+                using (var pen = new Pen(Theme.Border))
+                    for (double v = lo; v <= hi + 1e-9; v += step)
+                    {
+                        float y = Y(v);
+                        g.DrawLine(pen, left, y, right, y);
+                        string s = v.ToString("0.0") + " %";
+                        Txt(g, s, f, Theme.Dim, left - Theme.S(6) - TextW(s, f), y - fh / 2);
+                    }
+                // dates, spaced so they don't overlap
+                string sample = new DateTime(2000, 9, 30).ToString("d MMM");
+                int every = Math.Max(1, (int)Math.Ceiling(days * (TextW(sample, f) + Theme.S(14)) / Math.Max(1f, right - left + Theme.S(40))));
+                for (int k = days - 1; k >= 0; k -= every) // counted back from the last day, so the last date always shows
+                {
+                    string s = dayStart.AddDays(k).ToString("d MMM");
+                    float w = TextW(s, f), x = Math.Max(rc.X, Math.Min(X(k) - w / 2, rc.Right - w));
+                    Txt(g, s, f, Theme.Dim, x, bottom + Theme.S(6));
+                }
+
+                if (dayReveal < 1) g.SetClip(new RectangleF(0, 0, left + (right - left) * dayReveal + Theme.S(6), dayCard.Height));
+                // the line, broken at days without enough data
+                using (var pen = new Pen(Theme.Accent, Theme.S(2)) { LineJoin = LineJoin.Round })
+                    for (int k = 1; k < days; k++)
+                        if (gmiVals[k].HasValue && gmiVals[k - 1].HasValue)
+                            g.DrawLine(pen, X(k - 1), Y(gmiVals[k - 1].Value), X(k), Y(gmiVals[k].Value));
+                bool dots = days == 1 || (right - left) / (days - 1f) >= Theme.S(9);
+                float r = Theme.S(3);
+                using (var b = new SolidBrush(Theme.Accent))
+                    for (int k = 0; k < days; k++)
+                    {
+                        if (!gmiVals[k].HasValue) continue;
+                        bool alone = (k == 0 || !gmiVals[k - 1].HasValue) && (k == days - 1 || !gmiVals[k + 1].HasValue);
+                        if (dots || alone) g.FillEllipse(b, X(k) - r, Y(gmiVals[k].Value) - r, 2 * r, 2 * r);
+                    }
+                g.ResetClip();
+
+                // hover: the nearest day
+                if (dayReveal >= 1 && dayHoverX >= left - Theme.S(12) && dayHoverX <= right + Theme.S(12))
+                {
+                    int k = days == 1 ? 0 : (int)Math.Round((dayHoverX - left) / (right - left) * (days - 1));
+                    k = Math.Max(0, Math.Min(days - 1, k));
+                    float px = X(k);
+                    var bounds = RectangleF.FromLTRB(rc.X, rc.Y, rc.Right, rc.Bottom);
+                    using (var pen = new Pen(Color.FromArgb(140, Theme.Dim), 1) { DashStyle = DashStyle.Dash })
+                        g.DrawLine(pen, px, ptop, px, bottom);
+                    string when = dayStart.AddDays(k).ToString("ddd d MMM");
+                    if (gmiVals[k].HasValue)
+                    {
+                        double v = gmiVals[k].Value;
+                        float py = Y(v), rr = Theme.S(5);
+                        using (var b = new SolidBrush(Theme.Accent)) g.FillEllipse(b, px - rr, py - rr, 2 * rr, 2 * rr);
+                        using (var pen = new Pen(Theme.CardFill, Theme.S(2))) g.DrawEllipse(pen, px - rr, py - rr, 2 * rr, 2 * rr);
+                        DrawTip(g, px, py, bounds, Theme.Accent, "GMI " + v.ToString("0.0") + " %",
+                            Math.Round(Stats.GmiMmolMol(v)).ToString("0") + " mmol/mol", when,
+                            I18n.T("Media de 14 días") + " " + Gl.Fmt((int)Math.Round(gmiAvg[k]), S.UseMmol) + " " + Gl.Unit(S.UseMmol));
+                    }
+                    else DrawTip(g, px, (ptop + bottom) / 2, bounds, Theme.Dim, I18n.T("Datos insuficientes"), when);
+                }
+            }
         }
 
         /// <summary>Folds the sidebar to icons only (collapsed) or opens it again, with a short slide.</summary>

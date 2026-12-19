@@ -502,3 +502,7 @@
 528|Enddatum
 529|Vorheriger Zeitraum
 530|Nächster Zeitraum
+531|GMI pro Tag
+532|Nicht genügend Daten
+533|GMI der 14 Tage bis zum jeweiligen Tag
+534|14-Tage-Mittelwert

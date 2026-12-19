@@ -502,3 +502,7 @@
 528|Bitiş tarihi
 529|Önceki dönem
 530|Sonraki dönem
+531|Güne göre GMI
+532|Yetersiz veri
+533|Her güne kadarki 14 günün GMI değeri
+534|14 günlük ortalama

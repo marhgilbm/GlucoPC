@@ -502,3 +502,7 @@
 528|Data końcowa
 529|Poprzedni okres
 530|Następny okres
+531|GMI według dni
+532|Za mało danych
+533|GMI z 14 dni do danego dnia
+534|Średnia z 14 dni

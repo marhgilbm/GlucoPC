@@ -502,3 +502,7 @@
 528|Einddatum
 529|Vorige periode
 530|Volgende periode
+531|GMI per dag
+532|Onvoldoende gegevens
+533|GMI over de 14 dagen tot en met elke dag
+534|Gemiddelde over 14 dagen
