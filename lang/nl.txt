@@ -516,3 +516,4 @@
 542|Terug naar het dashboard
 543|Wordt in een vergroot venster getoond
 544|Klik hier om het weer op het dashboard te tonen
+545|De gemiddelde glucose voor elk uur van de dag (00:00 tot 01:00, 01:00 tot 02:00…) over alle metingen in de periode. Zo zie je op welke momenten van de dag je vaak hoog of laag zit. Wijs een balk aan om het gemiddelde en het aantal metingen te zien.

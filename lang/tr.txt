@@ -516,3 +516,4 @@
 542|Panele dön
 543|Büyütülmüş bir pencerede gösteriliyor
 544|Panelde yeniden göstermek için buraya tıklayın
+545|Tarih aralığındaki tüm ölçümlerden günün her saati (00:00–01:00, 01:00–02:00…) için ortalama glikoz. Günün hangi saatlerinde genellikle yüksek ya da düşük olduğunuzu gösterir. Ortalamasını ve ölçüm sayısını görmek için bir çubuğun üzerine gelin.

@@ -516,3 +516,4 @@
 542|Torna al pannello
 543|Mostrato in una finestra ingrandita
 544|Fai clic qui per mostrarlo di nuovo nel pannello
+545|La glicemia media per ogni ora del giorno (dalle 00:00 alle 01:00, dalle 01:00 alle 02:00…) su tutte le letture del periodo. Mostra in quali momenti della giornata tendi a essere alto o basso. Passa il mouse su una barra per vedere la sua media e il numero di letture.

@@ -516,3 +516,4 @@
 542|Zurück zum Dashboard
 543|Wird in einem vergrößerten Fenster angezeigt
 544|Hier klicken, um es wieder im Dashboard anzuzeigen
+545|Der durchschnittliche Glukosewert für jede Stunde des Tages (00:00 bis 01:00, 01:00 bis 02:00…) über alle Messwerte im Zeitraum. So siehst du, zu welchen Tageszeiten du eher hoch oder niedrig liegst. Fahre über einen Balken, um seinen Durchschnitt und die Anzahl der Messwerte zu sehen.

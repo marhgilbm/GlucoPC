@@ -518,3 +518,4 @@
 542|Bumalik sa Dashboard
 543|Ipinapakita sa pinalaking window
 544|I-click dito para ipakita ulit sa Dashboard
+545|Ang average na glucose sa bawat oras ng araw (00:00 hanggang 01:00, 01:00 hanggang 02:00…) mula sa lahat ng reading sa saklaw ng petsa. Makikita mo kung anong oras ng araw ka madalas tumataas o bumababa. I-hover ang isang bar para makita ang average nito at ang bilang ng mga reading.

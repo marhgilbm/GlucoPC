@@ -516,3 +516,4 @@
 542|Retour au tableau de bord
 543|Affiché dans une fenêtre agrandie
 544|Cliquez ici pour l'afficher à nouveau dans le tableau de bord
+545|La glycémie moyenne pour chaque heure de la journée (00:00 à 01:00, 01:00 à 02:00…) sur toutes les mesures de la période. Elle montre à quels moments de la journée vous avez tendance à être haut ou bas. Survolez une barre pour voir sa moyenne et le nombre de mesures.

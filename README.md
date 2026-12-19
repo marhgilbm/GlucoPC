@@ -61,7 +61,7 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 
 | | |
 |---|---|
-| 📊 **Redesigned Dashboard** | A Statistics column with a time-in-range ring and an average-by-hour bar chart, and everything fits the window without scrolling. |
+| 📊 **Redesigned Dashboard** | A Statistics column with a time-in-range ring and the key figures, a reports card of about the same size below it, and everything fits the window without scrolling. |
 | 📅 **Readings by day or date range** | Pick one day or any two dates with a calendar and see every single reading, with no averaging. |
 | 📈 **GMI by day** | See how your 14-day GMI changes from day to day over any date range. |
 | 🎯 **In range by day** | A stacked bar for each day of any date range: time below, in and above your target range. |
@@ -98,11 +98,11 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 - **History chart** from 3 hours to 1 year, or all of it; hover to see each reading's value and time.
 - **Statistics** over its own choice of range:
   - a **time-in-range ring** (very high, high, in range, low, very low);
-  - an **average-by-hour-of-day bar chart**;
   - **average, GMI** (in % and mmol/mol), **variability (CV)**, **standard deviation** and number of readings, each with an ⓘ explanation.
 - **Readings by day or by date range**: every reading between the dates you pick, with a theme-coloured calendar.
 - **GMI by day**: a line graph of the GMI for each day of a date range, each from the 14 days of readings up to that day ("Insufficient Data" when there aren't enough readings).
 - **In range by day**: a stacked bar for each day of a date range showing the share of readings below, within and above your target range; hover a bar for the percentages.
+- **Average by hour of day**: a bar for each hour of the day with the average glucose of that hour over a date range, coloured like the values over your target band; hover a bar for its average and number of readings.
 - **Enlarge**: the ⤢ button at the top right of the reports card opens it in a big window in the middle of the screen, with the same views, dates and hover numbers. Close it, press Esc or click the card's place on the Dashboard to bring it back.
 - **Export to CSV** of the chart's range.
 - **Fits the window**: no scrolling at normal sizes.

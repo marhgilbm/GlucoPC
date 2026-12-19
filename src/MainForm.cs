@@ -765,14 +765,13 @@ namespace GlucoPC
             if (peopleCard != null && !peopleCard.IsDisposed) { peopleCard.SetBounds(0, y, lw, peopleCard.Height); y += peopleCard.Height + gap; }
             if (side)
             {
-                // right column: Statistics on top (always with room for its bar chart), the readings card below it (about a
-                // third of the height, less when Statistics needs it); below these minimums the page scrolls
+                // right column: Statistics on top and the reports card below it, about half the height each (Statistics more
+                // when it needs it); below these minimums the page scrolls
                 int statsMin = (int)Math.Ceiling(StatsMinHeight(sw)), dayMin = Theme.S(180);
                 H = Math.Max(avail, Math.Max(y + Theme.S(240), statsMin + gap + dayMin));
                 chartCard.SetBounds(0, y, lw, H - y);
-                int dh = Math.Max(dayMin, Math.Min(Theme.S(360), H * 30 / 100));
-                if (H - dh - gap < statsMin) dh = Math.Max(dayMin, H - gap - statsMin);
-                statsCard.SetBounds(lw + gap, 0, sw, H - dh - gap);
+                int sh = Math.Max(statsMin, (H - gap) / 2), dh = H - gap - sh;
+                statsCard.SetBounds(lw + gap, 0, sw, sh);
                 dayCardSlot.SetBounds(lw + gap, H - dh, sw, dh);
             }
             else
@@ -1183,11 +1182,8 @@ namespace GlucoPC
 
         Stats statsCache;
         string statsKey;
-        double[] hourAvg = new double[24];
-        int[] hourCnt = new int[24];
 
-        /// <summary>Statistics of the range chosen on the Statistics card (-1 = everything stored), plus the average of each hour
-        /// of the day; recomputed at most once a minute or when a new reading, the range or the target changes, so long ranges
+        /// <summary>Statistics of the range chosen on the Statistics card (-1 = everything stored),; recomputed at most once a minute or when a new reading, the range or the target changes, so long ranges
         /// don't slow down repainting.</summary>
         Stats StatsFor(long now)
         {
@@ -1197,65 +1193,46 @@ namespace GlucoPC
                 long from = S.StatsHours > 0 ? now - S.StatsHours * 3600000L : 0;
                 var vals = Engine.Store.Range(from, now);
                 statsCache = Stats.Compute(vals, S.TargetMin, S.TargetMax);
-                var sum = new double[24];
-                var cnt = new int[24];
-                foreach (var v in vals) { int hr = Gl.Local(v.Time).Hour; sum[hr] += v.Mgdl; cnt[hr]++; }
-                hourAvg = Enumerable.Range(0, 24).Select(i => cnt[i] > 0 ? sum[i] / cnt[i] : double.NaN).ToArray();
-                hourCnt = cnt;
                 statsKey = key;
             }
             return statsCache;
         }
 
-        /// <summary>Places the parts of the Statistics column: time-in-range donut, its legend, the average-by-hour bar chart and
-        /// the figures list. h = card height to fit (the donut and bar chart shrink, and the bar chart is dropped when there is no
-        /// room), or 0 for natural sizes. Returns the height used.</summary>
-        /// <summary>Smallest Statistics card height (for a card w wide) that still fits the donut, legend, the average-by-hour
-        /// bar chart and the figures: the sizes StatsLayout shrinks to before it would drop the bar chart.</summary>
+        /// <summary>Smallest Statistics card height (for a card w wide) that still fits the donut, its legend and the figures.</summary>
         static float StatsMinHeight(float w)
         {
             float pad = Theme.S(22), inner = w - 2 * pad, sp = Theme.S(16), head = Theme.S(62), foot = Theme.S(18);
-            float legH = 5 * Theme.S(20), listH = 5 * Theme.S(24), barsExtra = Theme.S(42), legW = Theme.S(130);
+            float legH = 5 * Theme.S(20), listH = 5 * Theme.S(24), legW = Theme.S(130);
             bool beside = inner >= Theme.S(80) + sp + legW;
             float top = beside ? Math.Max(Theme.S(80), legH) : Theme.S(60) + sp + legH;
-            float bars = beside ? barsExtra + Theme.S(50) : barsExtra + Theme.S(150) - Theme.S(60); // stacked: needs 150 for donut + bars
-            return head + top + sp + bars + sp + listH + foot + Theme.S(2);
+            return head + top + sp + listH + foot + Theme.S(2);
         }
 
+        /// <summary>Places the parts of the Statistics column: time-in-range donut, its legend and the figures list. h = card
+        /// height to fit (the donut shrinks or grows within its limits, centred in the room above the figures), or 0 for
+        /// natural sizes. bars is always empty (the average by hour is a report view now). Returns the height used.</summary>
         float StatsLayout(float w, float h, out RectangleF donut, out RectangleF legend, out RectangleF bars, out RectangleF list)
         {
             float pad = Theme.S(22), inner = w - 2 * pad, sp = Theme.S(16), head = Theme.S(62), foot = Theme.S(18);
-            float legH = 5 * Theme.S(20), listH = 5 * Theme.S(24), barsExtra = Theme.S(42); // bar chart title + hour labels
-            float legW = Theme.S(130);
-            // the legend sits beside the donut when the column is wide enough, which leaves more room for the charts
+            float legH = 5 * Theme.S(20), listH = 5 * Theme.S(24), legW = Theme.S(130);
+            // the legend sits beside the donut when the column is wide enough
             bool beside = inner >= Theme.S(80) + sp + legW;
-            float D, plot, topH;
+            float D, topH, rem;
             if (beside)
             {
                 D = Math.Min(inner - legW - sp, Theme.S(170));
-                if (h <= 0) plot = Theme.S(110);
-                else
-                {
-                    float rem = h - head - listH - foot - 2 * sp; // what is left for the donut row and the bar chart
-                    D = Math.Max(Theme.S(80), Math.Min(D, rem - barsExtra - Theme.S(60)));
-                    plot = Math.Min(Theme.S(220), rem - Math.Max(D, legH) - barsExtra);
-                    if (plot < Theme.S(50) - 1) plot = 0;
-                }
+                rem = h - head - listH - foot - sp; // room for the donut row
+                if (h > 0) D = Math.Max(Theme.S(80), Math.Min(D, rem));
                 topH = Math.Max(D, legH);
             }
-            else if (h <= 0) { D = Math.Min(inner, Theme.S(170)); plot = Theme.S(110); topH = D + sp + legH; }
             else
             {
-                float rem = h - head - legH - listH - foot - 3 * sp; // what is left for the donut and the bar chart
-                if (rem - barsExtra < Theme.S(150)) { plot = 0; D = Math.Max(Theme.S(60), Math.Min(Math.Min(inner * 0.8f, Theme.S(200)), rem + sp)); }
-                else
-                {
-                    D = Math.Min(Math.Min(inner * 0.8f, Theme.S(210)), (rem - barsExtra) * 0.55f);
-                    plot = Math.Min(Theme.S(220), rem - barsExtra - D);
-                }
+                D = Math.Min(Math.Min(inner * 0.8f, Theme.S(210)), Theme.S(170));
+                rem = h - head - listH - foot - sp; // room for the donut and the legend under it
+                if (h > 0) D = Math.Max(Theme.S(60), Math.Min(D, rem - sp - legH));
                 topH = D + sp + legH;
             }
-            float y = head;
+            float y = head + (h > 0 ? Math.Max(0, (rem - topH) / 2) : 0);
             if (beside)
             {
                 donut = new RectangleF(pad, y + (topH - D) / 2, D, D);
@@ -1266,10 +1243,9 @@ namespace GlucoPC
                 donut = new RectangleF(pad + (inner - D) / 2, y, D, D);
                 legend = new RectangleF(pad, y + D + sp, inner, legH);
             }
-            y += topH + sp;
-            bars = plot > 0 ? new RectangleF(pad, y, inner, plot + barsExtra) : RectangleF.Empty;
-            if (plot > 0) y += plot + barsExtra + sp;
-            float listY = h > 0 ? Math.Max(y, h - foot - listH) : y; // figures sit at the bottom of the card
+            bars = RectangleF.Empty;
+            float below = y + topH + sp;
+            float listY = h > 0 ? Math.Max(below, h - foot - listH) : below; // figures sit at the bottom of the card
             list = new RectangleF(pad, listY, inner, listH);
             return listY + listH + foot;
         }
@@ -1324,8 +1300,7 @@ namespace GlucoPC
                 Txt(g, pc, Theme.Small, Theme.Fg, rl.Right - TextW(pc, Theme.Small), ry);
             }
 
-            statsDonut = rd; statsThick = thick; statsParts = parts; statsBars = RectangleF.Empty;
-            if (!rb.IsEmpty) PaintHourBars(g, rb);
+            statsDonut = rd; statsThick = thick; statsParts = parts;
 
             // figures
             var rows = new[] {
@@ -1356,7 +1331,7 @@ namespace GlucoPC
             if (statsReveal >= 1) PaintStatsHover(g, st);
         }
 
-        RectangleF statsDonut, statsBars;
+        RectangleF statsDonut;
         float statsThick;
         /// <summary>Hover areas of the figures (name + info icon), with the figure's name and its explanation key.</summary>
         readonly List<Tuple<RectangleF, string, string>> statsInfo = new List<Tuple<RectangleF, string, string>>();
@@ -1411,7 +1386,7 @@ namespace GlucoPC
         Point statsHover = new Point(-1, -1);
 
         /// <summary>Mouse over the Statistics charts. Ring: the slice under the mouse pops out, with its share, readings and
-        /// glucose range. Bars: the hour under the mouse is outlined, with its average and number of readings.</summary>
+        /// glucose range. A figure's name or info icon: its explanation.</summary>
         void PaintStatsHover(Graphics g, Stats st)
         {
             if (statsHover.X < 0) return;
@@ -1449,55 +1424,87 @@ namespace GlucoPC
                     }
                 }
             }
-
-            // bars: the hour column under the mouse
-            if (!statsBars.IsEmpty && statsHover.X >= statsBars.X && statsHover.X < statsBars.Right
-                && statsHover.Y >= statsBars.Y - Theme.S(10) && statsHover.Y <= statsBars.Bottom + Theme.S(18))
-            {
-                float bw = statsBars.Width / 24;
-                int h = Math.Max(0, Math.Min(23, (int)((statsHover.X - statsBars.X) / bw)));
-                if (double.IsNaN(hourAvg[h])) return;
-                int mg = (int)Math.Round(hourAvg[h]);
-                double min = 40, max = 250;
-                foreach (var v in hourAvg) if (!double.IsNaN(v)) max = Math.Max(max, v + 20);
-                float top = statsBars.Bottom - (float)((Math.Max(min, Math.Min(max, hourAvg[h])) - min) / (max - min)) * statsBars.Height;
-                using (var pen = new Pen(Theme.Fg, Theme.S(1.5f)))
-                    g.DrawRectangle(pen, statsBars.X + h * bw + bw * 0.1f, top - Theme.S(2), bw * 0.8f, statsBars.Bottom - top + Theme.S(2));
-                DrawTip(g, statsHover.X, top, bounds, Draw.ValueColor(S, mg),
-                    I18n.T("Media") + " " + Gl.Fmt(mg, S.UseMmol) + " " + Gl.Unit(S.UseMmol),
-                    h.ToString("00") + ":00 – " + ((h + 1) % 24).ToString("00") + ":00",
-                    I18n.T("{0} lecturas", hourCnt[h]));
-            }
         }
 
-        /// <summary>Bar chart of the average glucose for each hour of the day over the statistics range, coloured like the
-        /// values, over the target band.</summary>
-        void PaintHourBars(Graphics g, RectangleF r)
+        // Average by hour of day: the average and number of readings of each hour over the range's days; cached like the GMI.
+        double[] hourAvg = new double[24];
+        int[] hourCnt = new int[24];
+        string hourKey;
+
+        void ComputeHours()
         {
-            Txt(g, I18n.T("Media por hora del día"), Theme.Small, Theme.Dim, r.X, r.Y);
+            string key = dayStart.Ticks + "|" + dayEnd.Ticks + "|" + Engine.Store.FirstTime + "|" + Engine.Store.LastTime;
+            if (key == hourKey) return;
+            var sum = new double[24];
+            var cnt = new int[24];
+            foreach (var v in Engine.Store.Range(Gl.FromDate(dayStart), Gl.FromDate(dayEnd.AddDays(1)) - 1))
+            {
+                int hr = Gl.Local(v.Time).Hour;
+                sum[hr] += v.Mgdl; cnt[hr]++;
+            }
+            hourAvg = Enumerable.Range(0, 24).Select(i => cnt[i] > 0 ? sum[i] / cnt[i] : double.NaN).ToArray();
+            hourCnt = cnt;
+            hourKey = key;
+        }
+
+        /// <summary>The Average by hour of day view: a bar for each hour of the day with the average glucose of that hour over
+        /// the range's days, coloured like the values, over the target band. Hovering a bar shows its average, hours and number
+        /// of readings.</summary>
+        void PaintHourCard(Graphics g)
+        {
+            ComputeHours();
+            int top = dayTop, total = hourCnt.Sum();
+            if (total > 0 && dayCard.Height - top >= Theme.S(170))
+            {
+                Txt(g, I18n.T("{0} lecturas", total), Theme.Small, Theme.Dim, Theme.S(22), top - Theme.S(4));
+                top += Theme.S(20);
+            }
+            var rc = new RectangleF(Theme.S(16), top, dayCard.Width - Theme.S(36), dayCard.Height - top - Theme.S(14));
+            if (total == 0)
+            {
+                string none = I18n.T("Sin datos en este periodo");
+                Txt(g, none, Theme.Base, Theme.Dim, rc.X + rc.Width / 2 - TextW(none, Theme.Base) / 2, rc.Y + rc.Height / 2 - Theme.S(10));
+                return;
+            }
+            g.SmoothingMode = SmoothingMode.AntiAlias;
             string lo = Gl.Fmt(S.TargetMin, S.UseMmol), hi = Gl.Fmt(S.TargetMax, S.UseMmol);
-            float lab = Math.Max(TextW(lo, Theme.Small), TextW(hi, Theme.Small)) + Theme.S(6);
-            var plot = new RectangleF(r.X + lab, r.Y + Theme.S(26), r.Width - lab, r.Height - Theme.S(44));
-            statsBars = plot;
+            var f = Theme.Small;
+            float fh = f.GetHeight(g), lab = Math.Max(TextW(lo, f), TextW(hi, f)) + Theme.S(8);
+            var plot = new RectangleF(rc.X + lab, rc.Y + fh / 2 + Theme.S(4), rc.Width - lab, rc.Height - fh - fh / 2 - Theme.S(12));
             double min = 40, max = 250;
             foreach (var v in hourAvg) if (!double.IsNaN(v)) max = Math.Max(max, v + 20);
             Func<double, float> Y = v => plot.Bottom - (float)((Math.Max(min, Math.Min(max, v)) - min) / (max - min)) * plot.Height;
             using (var b = new SolidBrush(Color.FromArgb(30, Draw.C(S.ColorOk))))
                 g.FillRectangle(b, plot.X, Y(S.TargetMax), plot.Width, Y(S.TargetMin) - Y(S.TargetMax));
-            float fh = Theme.Small.GetHeight(g);
-            Txt(g, hi, Theme.Small, Theme.Dim, r.X, Y(S.TargetMax) - fh / 2);
-            Txt(g, lo, Theme.Small, Theme.Dim, r.X, Y(S.TargetMin) - fh / 2);
+            Txt(g, hi, f, Theme.Dim, rc.X, Y(S.TargetMax) - fh / 2);
+            Txt(g, lo, f, Theme.Dim, rc.X, Y(S.TargetMin) - fh / 2);
             float bw = plot.Width / 24;
+            int hover = dayReveal >= 1 && dayHoverX >= plot.X && dayHoverX < plot.Right ? Math.Min(23, (int)((dayHoverX - plot.X) / bw)) : -1;
             for (int h = 0; h < 24; h++)
             {
                 if (double.IsNaN(hourAvg[h])) continue;
-                float bh = (plot.Bottom - Y(hourAvg[h])) * statsReveal;
-                using (var b = new SolidBrush(Draw.ValueColor(S, (int)Math.Round(hourAvg[h]))))
+                float bh = (plot.Bottom - Y(hourAvg[h])) * dayReveal;
+                Color c = Draw.ValueColor(S, (int)Math.Round(hourAvg[h]));
+                using (var b = new SolidBrush(h == hover ? ControlPaint.Light(c, 0.3f) : c))
                     g.FillRectangle(b, plot.X + h * bw + bw * 0.15f, plot.Bottom - bh, bw * 0.7f, bh);
             }
             using (var pen = new Pen(Theme.Border)) g.DrawLine(pen, plot.X, plot.Bottom, plot.Right, plot.Bottom);
-            foreach (int h in new[] { 0, 6, 12, 18 })
-                Txt(g, h.ToString("00"), Theme.Small, Theme.Dim, plot.X + h * bw, plot.Bottom + Theme.S(3));
+            // hour labels every 6 hours, or every 3 or 2 when the bars are wide enough
+            int every = bw * 2 >= TextW("00", f) + Theme.S(18) ? 2 : bw * 3 >= TextW("00", f) + Theme.S(18) ? 3 : 6;
+            for (int h = 0; h < 24; h += every)
+                Txt(g, h.ToString("00"), f, Theme.Dim, plot.X + h * bw, plot.Bottom + Theme.S(3));
+
+            if (hover >= 0 && !double.IsNaN(hourAvg[hover]))
+            {
+                int mg = (int)Math.Round(hourAvg[hover]);
+                float y = Y(hourAvg[hover]);
+                using (var pen = new Pen(Theme.Fg, Theme.S(1.5f)))
+                    g.DrawRectangle(pen, plot.X + hover * bw + bw * 0.1f, y - Theme.S(2), bw * 0.8f, plot.Bottom - y + Theme.S(2));
+                DrawTip(g, plot.X + hover * bw + bw / 2, y, RectangleF.FromLTRB(rc.X, rc.Y, rc.Right, rc.Bottom), Draw.ValueColor(S, mg),
+                    I18n.T("Media") + " " + Gl.Fmt(mg, S.UseMmol) + " " + Gl.Unit(S.UseMmol),
+                    hover.ToString("00") + ":00 – " + ((hover + 1) % 24).ToString("00") + ":00",
+                    I18n.T("{0} lecturas", hourCnt[hover]));
+            }
         }
 
         // Readings card: by day (one date) or by date range (start and end, both included). dayStart = dayEnd in day mode.
@@ -1521,11 +1528,12 @@ namespace GlucoPC
 
         /// <summary>The card's view: 0 readings by day, 1 readings by date range, 2 GMI by day, 3 in range by day (the last
         /// three over a date range).</summary>
-        int DayView { get { return S.DayTirMode ? 3 : S.DayGmiMode ? 2 : S.DayRangeMode ? 1 : 0; } }
+        int DayView { get { return S.DayHourMode ? 4 : S.DayTirMode ? 3 : S.DayGmiMode ? 2 : S.DayRangeMode ? 1 : 0; } }
         /// <summary>A start and an end date are picked (every view but readings by day).</summary>
         bool RangeMode { get { return DayView != 0; } }
         bool GmiMode { get { return DayView == 2; } }
         bool TirMode { get { return DayView == 3; } }
+        bool HourMode { get { return DayView == 4; } }
 
         /// <summary>The target range as text, e.g. "3.9 – 10.0 mmol/L".</summary>
         string TargetText() { return Gl.Fmt(S.TargetMin, S.UseMmol) + " – " + Gl.Fmt(S.TargetMax, S.UseMmol) + " " + Gl.Unit(S.UseMmol); }
@@ -1543,9 +1551,10 @@ namespace GlucoPC
             "Todas las lecturas de un día, de medianoche a medianoche, sin promedios. Elige el día con las flechas o con el calendario, donde los días con lecturas llevan un punto.",
             "Todas las lecturas entre la fecha de inicio y la de fin, ambas incluidas, sin promedios. Elige la misma fecha dos veces para ver un solo día.",
             "Cada punto es el GMI (indicador de gestión de la glucosa) de ese día, calculado con la media de las lecturas de los 14 días hasta ese día, incluido. Un día necesita lecturas en al menos el 70 % de esos 14 días; si no, se omite y, si no hay ninguno, aparece \"Datos insuficientes\".",
-            "Para cada día del intervalo, una barra apilada: por debajo del rango abajo, dentro de tu rango objetivo ({0}) en el centro y por encima arriba. Pasa el ratón por una barra para ver los porcentajes y el número de lecturas." };
+            "Para cada día del intervalo, una barra apilada: por debajo del rango abajo, dentro de tu rango objetivo ({0}) en el centro y por encima arriba. Pasa el ratón por una barra para ver los porcentajes y el número de lecturas.",
+            "La media de la glucosa en cada hora del día (de 00:00 a 01:00, de 01:00 a 02:00…) con todas las lecturas del intervalo de fechas. Muestra a qué horas sueles estar alto o bajo. Pasa el ratón por una barra para ver su media y el número de lecturas." };
 
-        static readonly string[] DayViewNames = { "Lecturas por día", "Lecturas por intervalo de fechas", "GMI por día", "En rango por día" };
+        static readonly string[] DayViewNames = { "Lecturas por día", "Lecturas por intervalo de fechas", "GMI por día", "En rango por día", "Media por hora del día" };
         static string DayViewName(int view) { return I18n.T(DayViewNames[view]); }
         /// <summary>Position of a view in the (alphabetical) drop-down.</summary>
         int DayItem(int view) { for (int i = 0; i < dayMode.Items.Count; i++) if (((UiItem)dayMode.Items[i]).Key == view.ToString()) return i; return 0; }
@@ -1569,6 +1578,7 @@ namespace GlucoPC
                 S.DayRangeMode = view == 1;
                 S.DayGmiMode = view == 2;
                 S.DayTirMode = view == 3;
+                S.DayHourMode = view == 4;
                 S.Save();
                 if (dayPop != null) dayPop.Text = "GlucoPC · " + DayViewName(view);
                 // by day shows the last day of the range; a new range starts as the week (GMI: two weeks) up to the day
@@ -1840,6 +1850,7 @@ namespace GlucoPC
             }
             if (GmiMode) { PaintGmiCard(g); return; }
             if (TirMode) { PaintTirCard(g); return; }
+            if (HourMode) { PaintHourCard(g); return; }
             long from = Gl.FromDate(dayStart), to = Gl.FromDate(dayEnd.AddDays(1));
             var vals = Engine.Store.Range(from, to - 1);
             int top = dayTop;

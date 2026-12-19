@@ -518,3 +518,4 @@
 542|Back to the Dashboard
 543|Shown in an enlarged window
 544|Click here to show it on the Dashboard again
+545|The average glucose for each hour of the day (00:00 to 01:00, 01:00 to 02:00…) over all readings in the date range. It shows at which times of day you tend to run high or low. Hover a bar to see its average and the number of readings.

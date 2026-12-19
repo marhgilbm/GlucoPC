@@ -309,6 +309,8 @@ namespace GlucoPC
         public bool DayGmiMode { get; set; }
         /// <summary>Dashboard: the readings card shows the time in range of each day of a date range (overrides the two above).</summary>
         public bool DayTirMode { get; set; }
+        /// <summary>Dashboard: the readings card shows the average of each hour of the day over a date range (overrides the others).</summary>
+        public bool DayHourMode { get; set; }
         /// <summary>Look for a new release on GitHub the first time GlucoPC starts each day.</summary>
         public bool AutoUpdateCheck { get; set; }
         /// <summary>Date (yyyy-MM-dd) of the last daily update check.</summary>

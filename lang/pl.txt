@@ -516,3 +516,4 @@
 542|Wróć do panelu
 543|Wyświetlane w powiększonym oknie
 544|Kliknij tutaj, aby znów pokazać w panelu
+545|Średnia glukoza dla każdej godziny doby (00:00–01:00, 01:00–02:00…) ze wszystkich odczytów w okresie. Pokazuje, o jakich porach dnia masz zwykle wysokie lub niskie wartości. Najedź na słupek, aby zobaczyć jego średnią i liczbę odczytów.

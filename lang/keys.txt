@@ -530,3 +530,4 @@
 542|Volver al panel
 543|Se muestra en una ventana ampliada
 544|Haz clic aquí para volver a mostrarlo en el panel
+545|La media de la glucosa en cada hora del día (de 00:00 a 01:00, de 01:00 a 02:00…) con todas las lecturas del intervalo de fechas. Muestra a qué horas sueles estar alto o bajo. Pasa el ratón por una barra para ver su media y el número de lecturas.

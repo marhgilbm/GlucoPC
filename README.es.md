@@ -62,7 +62,7 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 
 | | |
 |---|---|
-| 📊 **Panel rediseñado** | Una columna de estadísticas con un anillo de tiempo en rango y un gráfico de barras de la media por hora, y todo cabe en la ventana sin desplazarse. |
+| 📊 **Panel rediseñado** | Una columna de estadísticas con un anillo de tiempo en rango y las cifras clave, debajo una tarjeta de informes de un tamaño parecido, y todo cabe en la ventana sin desplazarse. |
 | 📅 **Lecturas por día o por intervalo de fechas** | Elige un día o dos fechas cualesquiera en un calendario y ve todas las lecturas, sin promedios. |
 | 📈 **GMI por día** | Mira cómo cambia tu GMI de 14 días de un día a otro en cualquier intervalo de fechas. |
 | 🎯 **En rango por día** | Una barra apilada por cada día de cualquier intervalo de fechas: tiempo por debajo, dentro y por encima de tu rango objetivo. |
@@ -99,11 +99,11 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 - **Gráfico del historial** de 3 horas a 1 año, o todo; pasa el ratón para ver el valor y la hora de cada lectura.
 - **Estadísticas** con su propio periodo a elegir:
   - un **anillo de tiempo en rango** (muy alta, alta, en rango, baja, muy baja);
-  - un **gráfico de barras de la media por hora del día**;
   - **media, GMI** (en % y mmol/mol), **variabilidad (CV)**, **desviación estándar** y número de lecturas, cada una con su explicación ⓘ.
 - **Lecturas por día o por intervalo de fechas**: todas las lecturas entre las fechas que elijas, con un calendario en los colores del tema.
 - **GMI por día**: un gráfico de líneas con el GMI de cada día de un intervalo de fechas, calculado con los 14 días de lecturas hasta ese día ("Datos insuficientes" si no hay lecturas suficientes).
 - **En rango por día**: una barra apilada por cada día de un intervalo de fechas con la parte de lecturas por debajo, dentro y por encima de tu rango objetivo; pasa el ratón por una barra para ver los porcentajes.
+- **Media por hora del día**: una barra por cada hora del día con la media de la glucosa de esa hora en un intervalo de fechas, en los colores de los valores sobre tu rango objetivo; pasa el ratón por una barra para ver su media y el número de lecturas.
 - **Ampliar**: el botón ⤢ arriba a la derecha de la tarjeta de informes la abre en una ventana grande en el centro de la pantalla, con las mismas vistas, fechas y valores al pasar el ratón. Ciérrala, pulsa Esc o haz clic en su hueco del panel para devolverla.
 - **Exportar a CSV** el periodo del gráfico.
 - **Cabe en la ventana**: sin desplazarse en tamaños normales.
