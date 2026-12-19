@@ -452,7 +452,7 @@
 478|2.5 oder älter
 479|Eine neue Version von GlucoPC ist verfügbar.\n\nInstalliert: {0}\nNeu: {1}\n\nJetzt aktualisieren? GlucoPC wird geschlossen und wieder geöffnet. Deine Einstellungen und dein Verlauf bleiben erhalten.
 480|GlucoPC ist noch geöffnet und konnte nicht geschlossen werden.\n\nSchließe es (Rechtsklick auf das Symbol neben der Uhr > Beenden) und öffne diese Datei dann erneut, um zu aktualisieren.
-481|Als CSV exportieren...
+481|Als CSV exportieren
 482|Exportiert die Messwerte des ausgewählten Zeitraums.
 483|Hauptperson
 484|Keine Messwerte zum Exportieren.

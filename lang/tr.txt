@@ -452,7 +452,7 @@
 478|2.5 veya daha eski
 479|GlucoPC'nin yeni bir sürümü var.\n\nYüklü: {0}\nYeni: {1}\n\nŞimdi güncellensin mi? GlucoPC kapanıp yeniden açılacak. Ayarlarınız ve geçmişiniz korunur.
 480|GlucoPC hâlâ açık ve kapatılamadı.\n\nKapatın (saatin yanındaki simgesine sağ tıklayın > Çıkış), ardından güncellemek için bu dosyayı yeniden açın.
-481|CSV olarak dışa aktar...
+481|CSV olarak dışa aktar
 482|Seçili aralıktaki ölçümleri dışa aktarır.
 483|Ana kişi
 484|Dışa aktarılacak ölçüm yok.

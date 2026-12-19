@@ -696,19 +696,17 @@ namespace GlucoPC
             }
 
             chartCard = new DBPanel { Height = Theme.S(400), BackColor = Color.Transparent };
-            // CSV export at the far right of the History card: full label when it fits beside the title, "CSV" when the window is narrow
-            var tip = I18n.T("Exportar a CSV...") + "\n" + I18n.T("Exporta las lecturas del periodo seleccionado.");
-            var tips = new ToolTip();
-            var exp = new[] { I18n.T("Exportar a CSV..."), "CSV" }.Select(t => new FlatBtn(t, false, delegate { ExportCsv(); })).ToArray();
-            foreach (var b in exp) tips.SetToolTip(b, tip);
-            AddRangePicker(chartCard, I18n.T("Historial"), () => S.ChartHours, h => { S.ChartHours = h; S.Save(); RevealChart(); }, 6, exp);
+            // CSV export at the far right of the History card: the same download icon as on the Reports card
+            var exp = new IconBtn("\uE896", delegate { ExportCsv(); }) { Size = new Size(Theme.S(30), Theme.S(30)) };
+            new ToolTip().SetToolTip(exp, I18n.T("Exportar a CSV"));
+            AddRangePicker(chartCard, I18n.T("Historial"), () => S.ChartHours, h => { S.ChartHours = h; S.Save(); RevealChart(); }, 6, new Control[] { exp });
             chartCard.Paint += PaintChartCard;
             chartCard.MouseMove += (s, e) => { if (e.X != chartHoverX) { chartHoverX = e.X; chartCard.Invalidate(); } };
             chartCard.MouseLeave += delegate { chartHoverX = -1; chartCard.Invalidate(); };
             dashRow.Controls.Add(chartCard);
 
             statsCard = new DBPanel { Height = Theme.S(250), BackColor = Color.Transparent };
-            AddRangePicker(statsCard, I18n.T("Estadísticas"), () => S.StatsHours, h => { S.StatsHours = h; S.Save(); RevealStats(); }, 24, new FlatBtn[0]);
+            AddRangePicker(statsCard, I18n.T("Estadísticas"), () => S.StatsHours, h => { S.StatsHours = h; S.Save(); RevealStats(); }, 24, new Control[0]);
             statsCard.Paint += PaintStats;
             statsCard.MouseMove += (s, e) =>
             {
@@ -790,7 +788,7 @@ namespace GlucoPC
         /// ranges the kept history allows, and in a narrow window one list with every range instead. get/set read and store the
         /// chosen hours (-1 = all); a stored value that is not offered becomes fallback. right: optional buttons at the far right,
         /// alternatives from widest to narrowest (the widest that fits beside the title is shown).</summary>
-        void AddRangePicker(DBPanel card, string title, Func<int> get, Action<int> set, int fallback, FlatBtn[] right)
+        void AddRangePicker(DBPanel card, string title, Func<int> get, Action<int> set, int fallback, Control[] right)
         {
             var longs = LongRanges();
             var allHours = RangeHours.Concat(longs).ToArray();
@@ -1612,7 +1610,7 @@ namespace GlucoPC
             dayMax.Size = new Size(Theme.S(30), Theme.S(30));
             dayCsv = new IconBtn("\uE896", delegate { ExportReport(); });
             dayCsv.Size = dayMax.Size;
-            dayTips.SetToolTip(dayCsv, I18n.T("Exportar a CSV..."));
+            dayTips.SetToolTip(dayCsv, I18n.T("Exportar a CSV"));
             dayTips.SetToolTip(dayMax, I18n.T("Ampliar"));
             foreach (Control c in new Control[] { dayMode, dayPrev, dayBtn, dayFromBtn, dayToBtn, dayNext, dayMax, dayCsv }) dayCard.Controls.Add(c);
             dayCard.Resize += delegate { PlaceDayControls(); };

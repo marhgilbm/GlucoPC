@@ -454,7 +454,7 @@
 478|2.5 o mas luma
 479|May bagong bersyon ng GlucoPC.\n\nNaka-install: {0}\nBago: {1}\n\nI-update ngayon? Magsasara at muling magbubukas ang GlucoPC. Itinatago ang iyong mga setting at kasaysayan.
 480|Bukas pa ang GlucoPC at hindi ito maisara.\n\nIsara ito (i-right click ang icon nito sa tabi ng orasan > Lumabas), pagkatapos ay buksan ulit ang file na ito para mag-update.
-481|I-export sa CSV...
+481|I-export sa CSV
 482|Ini-export ang mga pagbasa sa napiling saklaw.
 483|Pangunahing tao
 484|Walang pagbasang mae-export.
