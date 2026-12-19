@@ -757,7 +757,7 @@ namespace GlucoPC
             foreach (Control c in p.Controls) { if (c == dashRow) break; top += c.Height + c.Margin.Vertical; }
             int avail = p.ClientSize.Height - top - p.Padding.Bottom - Theme.S(4);
             bool side = W >= Theme.S(640);
-            int sw = side ? Math.Max(Theme.S(270), Math.Min(Theme.S(440), W * 30 / 100)) : W;
+            int sw = side ? Math.Max(Theme.S(304), Math.Min(Theme.S(440), W * 33 / 100)) : W; // wide enough for the reports header on one row
             int lw = side ? W - sw - gap : W;
             int hh = Math.Max(heroBase, heroNeed);
             hero.SetBounds(0, 0, lw, hh);
@@ -1584,7 +1584,7 @@ namespace GlucoPC
             };
             dayPrev = new IconBtn("\uE76B", delegate { ShiftDays(-1); });
             dayNext = new IconBtn("\uE76C", delegate { ShiftDays(1); });
-            dayBtn = new FlatBtn("", false, "\uE787", delegate { ShowDayCalendar(dayBtn, true); });
+            dayBtn = new FlatBtn("", false, delegate { ShowDayCalendar(dayBtn, true); }); // just the date, like the range buttons
             dayFromBtn = new FlatBtn("", false, delegate { ShowDayCalendar(dayFromBtn, true); });
             dayToBtn = new FlatBtn("", false, delegate { ShowDayCalendar(dayToBtn, false); });
             dayTips = new ToolTip();
@@ -1592,6 +1592,7 @@ namespace GlucoPC
             dayTips.SetToolTip(dayFromBtn, I18n.T("Fecha de inicio"));
             dayTips.SetToolTip(dayToBtn, I18n.T("Fecha de fin"));
             dayMax = new IconBtn("\uE740", delegate { ToggleDayPop(); });
+            dayMax.Size = new Size(Theme.S(30), Theme.S(30));
             dayTips.SetToolTip(dayMax, I18n.T("Ampliar"));
             foreach (Control c in new Control[] { dayMode, dayPrev, dayBtn, dayFromBtn, dayToBtn, dayNext, dayMax }) dayCard.Controls.Add(c);
             dayCard.Resize += delegate { PlaceDayControls(); };
@@ -1639,8 +1640,8 @@ namespace GlucoPC
             if (start > end) start = end;
             dayStart = start; dayEnd = end;
             dayFollowsToday = end == today;
-            dayBtn.Text = end.ToString(end.Year == today.Year ? "ddd d MMM" : "ddd d MMM yyyy");
-            dayBtn.Width = TextRenderer.MeasureText(dayBtn.Text, dayBtn.Font).Width + Theme.S(52);
+            dayBtn.Text = end.ToString(end.Year == today.Year ? "d MMM" : "d MMM yyyy");
+            dayBtn.Width = TextRenderer.MeasureText(dayBtn.Text, dayBtn.Font).Width + Theme.S(32);
             dayFromBtn.Text = start.ToString(start.Year == today.Year ? "d MMM" : "d MMM yyyy");
             dayToBtn.Text = end.ToString(end.Year == today.Year ? "d MMM" : "d MMM yyyy");
             foreach (var b in new[] { dayFromBtn, dayToBtn }) b.Width = TextRenderer.MeasureText(b.Text, b.Font).Width + Theme.S(32);
@@ -1744,13 +1745,15 @@ namespace GlucoPC
             int full = range ? dates : dayPrev.Width + gap + dates + gap + dayNext.Width; // no arrows for a date range
             // the drop-down is as wide as the chosen view's name; its list fits the longest
             dayMode.Width = TextRenderer.MeasureText(DayViewName(DayView), dayMode.Font).Width + Theme.S(30);
-            dayMode.Location = new Point(Theme.S(18), Theme.S(14));
+            dayMode.Location = new Point(Theme.S(16), Theme.S(14));
             int ic = Theme.S(18);
-            dayInfo = new RectangleF(dayMode.Right + Theme.S(6), dayMode.Top + (dayMode.Height - ic) / 2f, ic, ic);
+            dayInfo = new RectangleF(dayMode.Right + Theme.S(4), dayMode.Top + (dayMode.Height - ic) / 2f, ic, ic);
             // the enlarge button at the top right; the date picker goes left of it
-            dayMax.Location = new Point(dayCard.Width - Theme.S(10) - dayMax.Width, dayMode.Top + (dayMode.Height - dayMax.Height) / 2);
-            int titleRight = (int)dayInfo.Right + Theme.S(12), edge = dayMax.Left - Theme.S(6), x, mid;
+            dayMax.Location = new Point(dayCard.Width - Theme.S(8) - dayMax.Width, dayMode.Top + (dayMode.Height - dayMax.Height) / 2);
+            int titleRight = (int)dayInfo.Right + Theme.S(6), edge = dayMax.Left - Theme.S(4), x, mid;
             bool arrows = !range;
+            // a single day: the date stays beside the drop-down without its arrows rather than move to a row of its own
+            if (!range && edge - full < titleRight && edge - dates >= titleRight) { arrows = false; full = dates; }
             if (edge - full >= titleRight) { x = edge - full; mid = dayMode.Top + dayMode.Height / 2; dayTop = Theme.S(62); }
             else
             {
