@@ -15,6 +15,7 @@
 
 <p align="center">
 <a href="../../releases/latest"><b>⬇ Descargar GlucoPC.exe (Windows)</b></a>
+<br><sub>⚠ Sin firma digital: Windows o tu antivirus pueden avisarte. <a href="#si-windows-o-tu-antivirus-avisan">Qué hacer</a></sub>
 </p>
 
 <p align="center"><img src="docs/demo.gif" width="640" alt="El overlay de GlucoPC: el número de glucosa se anima cuando la glucosa está alta"></p>
@@ -110,7 +111,22 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 
 ### Si Windows o tu antivirus avisan
 
-GlucoPC es gratuito y de código abierto, pero el `.exe` **todavía no está firmado digitalmente**. Los programas nuevos y sin firma suelen tratarse como sospechosos hasta que los usa suficiente gente.
+GlucoPC es gratuito y de código abierto, pero el `.exe` **no está firmado digitalmente**: un certificado de firma de código cuesta dinero cada año, y GlucoPC es un proyecto personal y gratuito. Windows y algunos antivirus tratan los programas sin firma como desconocidos, así que pueden avisarte o bloquear el archivo. Es un falso positivo.
+
+**Antes de permitirlo, asegúrate de que el archivo es auténtico:**
+
+1. Descárgalo solo desde la [página de versiones](../../releases/latest) de este repositorio, nunca desde otras webs.
+2. Opcional pero recomendable: compara su suma de comprobación. Cada versión indica la suma SHA-256 del archivo. En PowerShell, ejecuta:
+
+   ```powershell
+   Get-FileHash "$env:USERPROFILE\Downloads\GlucoPC.exe"
+   ```
+
+   El código largo que muestra debe coincidir con el de la versión (da igual mayúsculas o minúsculas). Si no coincide, borra el archivo y no lo abras.
+
+Las actualizaciones automáticas hacen esta comprobación por ti: GlucoPC solo instala una actualización cuya suma coincide con la publicada en la versión.
+
+**Después:**
 
 - **Windows SmartScreen** («Windows protegió su PC»): pulsa **Más información → Ejecutar de todas formas**.
 - **Antivirus (p. ej. ESET)** bloquea la descarga o el archivo: es un falso positivo. Antes de permitir el archivo, comprueba que viene de la [página de versiones](../../releases/latest) de este repositorio. Después tu antivirus puede restaurarlo o añadirle una excepción. Por favor, notifícalo también como falso positivo al fabricante de tu antivirus (la mayoría tiene en su web un formulario para «enviar una muestra» o «falso positivo»). Así ayudas a todos.

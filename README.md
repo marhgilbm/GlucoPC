@@ -14,7 +14,7 @@
 
 <p align="center">
 <a href="../../releases/latest"><b>⬇ Download GlucoPC.exe (Windows)</b></a>
-<br><sub>Code signing by <a href="https://signpath.org">SignPath Foundation</a> (application pending) · <a href="#-code-signing-policy">policy</a></sub>
+<br><sub>⚠ Not code-signed: Windows or your antivirus may warn you. <a href="#if-windows-or-your-antivirus-warns-you">What to do</a></sub>
 </p>
 
 <p align="center"><img src="docs/demo.gif" width="640" alt="GlucoPC overlay: the glucose number animates when glucose is high"></p>
@@ -97,7 +97,7 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 
 Download **`GlucoPC.exe`** from the [Releases page](https://github.com/marhgilbm/GlucoPC/releases) ([latest version](https://github.com/marhgilbm/GlucoPC/releases/latest)).
 
-**Code signing:** this project uses free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). The application to SignPath Foundation is pending: until it is approved, releases are not signed yet. See the [code signing policy](#-code-signing-policy).
+> ⚠ **GlucoPC is not code-signed.** Windows SmartScreen or your antivirus may warn you when you download or open it. See [If Windows or your antivirus warns you](#if-windows-or-your-antivirus-warns-you) before allowing it.
 
 ### Install
 
@@ -116,7 +116,22 @@ Download **`GlucoPC.exe`** from the [Releases page](https://github.com/marhgilbm
 
 ### If Windows or your antivirus warns you
 
-GlucoPC is free and open source, but the `.exe` is **not digitally signed** yet. Programs that are new and unsigned are often treated as suspicious until enough people have used them.
+GlucoPC is free and open source, but the `.exe` is **not digitally signed**: a code-signing certificate costs money every year, and GlucoPC is a free personal project. Windows and some antivirus programs treat unsigned programs as unknown, so they may warn you or block the file. This is a false positive.
+
+**Before you allow it, make sure the file is genuine:**
+
+1. Download it only from this repository's [Releases page](../../releases/latest), never from other websites.
+2. Optional but recommended: compare its checksum. Each release lists the file's SHA-256 checksum. In PowerShell, run:
+
+   ```powershell
+   Get-FileHash "$env:USERPROFILE\Downloads\GlucoPC.exe"
+   ```
+
+   The long code it shows must match the release's checksum (upper or lower case doesn't matter). If it doesn't match, delete the file and don't run it.
+
+Automatic updates do this check for you: GlucoPC only installs an update whose checksum matches the one published with the release.
+
+**Then:**
 
 - **Windows SmartScreen** ("Windows protected your PC"): click **More info → Run anyway**.
 - **Antivirus (e.g. ESET)** blocks the download or the file: this is a false positive. Before allowing the file, check that it came from this repository's [Releases page](../../releases/latest). Your antivirus can then restore it or add an exception for it. Please also report it to your antivirus maker as a false positive (most have a "submit a sample" or "false positive" form on their website). That helps everyone.
@@ -167,24 +182,7 @@ build.bat
 
 Releases are built by GitHub Actions from this repository's source code ([`.github/workflows/release.yml`](.github/workflows/release.yml)), not on a personal computer.
 
-## 🔏 Code signing policy
-
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
-
-> **Status:** applied for, not approved yet. Until it is, releases are **not signed**. Check a download against the `GlucoPC.exe.sha256` file published with each release.
-
-**What is signed:** only `GlucoPC.exe` files that GitHub Actions builds from this repository's source code. Signed files show *SignPath Foundation* as the publisher. A file signed this way is published on this repository's [Releases page](../../releases).
-
-### Team roles
-
-- Committers and reviewers: [marhgilbm](https://github.com/marhgilbm)
-- Approvers (each release is approved by hand before it is signed): [marhgilbm](https://github.com/marhgilbm)
-
-Changes from other people, including the [original GlucoPC project](https://github.com/Jaam196/GlucoPC), are reviewed by a committer before they are merged.
-
-All team members use multi-factor authentication for GitHub and SignPath.
-
-### Privacy policy
+## 🔒 Privacy policy
 
 This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. GlucoPC only contacts:
 
