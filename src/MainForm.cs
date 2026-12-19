@@ -1539,7 +1539,7 @@ namespace GlucoPC
             "Todas las lecturas de un día, de medianoche a medianoche, sin promedios. Elige el día con las flechas o con el calendario, donde los días con lecturas llevan un punto.",
             "Todas las lecturas entre la fecha de inicio y la de fin, ambas incluidas, sin promedios. Elige la misma fecha dos veces para ver un solo día.",
             "Cada punto es el GMI (indicador de gestión de la glucosa) de ese día, calculado con la media de las lecturas de los 14 días hasta ese día, incluido. Un día necesita lecturas en al menos el 70 % de esos 14 días; si no, se omite y, si no hay ninguno, aparece \"Datos insuficientes\".",
-            "Para cada día del intervalo, el porcentaje de lecturas dentro de tu rango objetivo ({0}). Pasa el ratón por una barra para ver también el tiempo por debajo y por encima del rango y el número de lecturas." };
+            "Para cada día del intervalo, una barra apilada: por debajo del rango abajo, dentro de tu rango objetivo ({0}) en el centro y por encima arriba. Pasa el ratón por una barra para ver los porcentajes y el número de lecturas." };
 
         /// <summary>The readings card under Statistics. A drop-down picks the view: Readings by day (one date, with a calendar)
         /// or Readings by date range (a start and an end date, each with a calendar). Arrows move the shown days back or forward
@@ -1987,16 +1987,15 @@ namespace GlucoPC
                 Txt(g, none, Theme.Base, Theme.Dim, rc.X + rc.Width / 2 - TextW(none, Theme.Base) / 2, rc.Y + rc.Height / 2 - Theme.S(10));
                 return;
             }
-            Color ok = Draw.C(S.ColorOk);
+            // stacked like the Statistics ring: low at the bottom, in range in the middle, high on top
+            Color ok = Draw.C(S.ColorOk), lowC = Draw.C(S.ColorAlarm), highC = Draw.C(S.ColorOut);
             g.SmoothingMode = SmoothingMode.AntiAlias;
             using (var f = Theme.F(8.5f, FontStyle.Regular))
             {
                 float fh = f.GetHeight(g);
                 float left = rc.X + TextW("100 %", f) + Theme.S(8), right = rc.Right - Theme.S(4);
                 float slot = (right - left) / days;
-                // the percentage over each bar when it fits: "72 %", or just "72" when the bars are a little narrower
-                bool labels = slot >= TextW("100", f) + Theme.S(4), pctSign = slot >= TextW("100 %", f) + Theme.S(4);
-                float ptop = rc.Y + (labels ? fh + Theme.S(4) : fh / 2 + Theme.S(2)), bottom = rc.Bottom - fh - Theme.S(8);
+                float ptop = rc.Y + fh / 2 + Theme.S(2), bottom = rc.Bottom - fh - Theme.S(8);
                 Func<double, float> Y = p => bottom - (float)(p / 100) * (bottom - ptop);
                 Func<int, float> X = k => left + slot * (k + 0.5f);
                 float bw = Math.Max(1f, Math.Min(Theme.S(28), slot * 0.7f));
@@ -2028,14 +2027,14 @@ namespace GlucoPC
                 {
                     int n = tirIn[k] + tirLow[k] + tirHigh[k];
                     if (n == 0) continue;
-                    double pct = tirIn[k] * 100.0 / n;
-                    float yTop = Y(pct * dayReveal), x = X(k) - bw / 2;
-                    using (var b = new SolidBrush(Color.FromArgb(40, Theme.Fg))) g.FillRectangle(b, x, ptop, bw, bottom - ptop); // the 100 % track
-                    using (var b = new SolidBrush(k == hover ? ControlPaint.Light(ok, 0.3f) : ok)) g.FillRectangle(b, x, yTop, bw, bottom - yTop);
-                    if (labels && dayReveal >= 1)
+                    float x = X(k) - bw / 2, y0 = bottom;
+                    var segs = new[] { Tuple.Create(tirLow[k], lowC), Tuple.Create(tirIn[k], ok), Tuple.Create(tirHigh[k], highC) };
+                    foreach (var sg in segs)
                     {
-                        string s = pct.ToString("0") + (pctSign ? " %" : "");
-                        Txt(g, s, f, Theme.Fg, X(k) - TextW(s, f) / 2, yTop - fh - Theme.S(1));
+                        if (sg.Item1 == 0) continue;
+                        float y1 = y0 - (float)(sg.Item1 * (double)dayReveal / n) * (bottom - ptop);
+                        using (var b = new SolidBrush(k == hover ? ControlPaint.Light(sg.Item2, 0.3f) : sg.Item2)) g.FillRectangle(b, x, y1, bw, y0 - y1);
+                        y0 = y1;
                     }
                 }
 
@@ -2049,9 +2048,9 @@ namespace GlucoPC
                     if (n > 0)
                     {
                         double pIn = tirIn[hover] * 100.0 / n, pLow = tirLow[hover] * 100.0 / n, pHigh = tirHigh[hover] * 100.0 / n;
-                        using (var pen = new Pen(Theme.Fg, Theme.S(1.5f))) g.DrawRectangle(pen, px - bw / 2, Y(pIn), bw, bottom - Y(pIn));
-                        DrawTip(g, px, Y(pIn), bounds, ok, I18n.T("En rango") + " " + pIn.ToString("0") + " %", when,
-                            I18n.T("Bajo") + " " + pLow.ToString("0") + " %  ·  " + I18n.T("Alto") + " " + pHigh.ToString("0") + " %",
+                        using (var pen = new Pen(Theme.Fg, Theme.S(1.5f))) g.DrawRectangle(pen, px - bw / 2, ptop, bw, bottom - ptop);
+                        DrawTip(g, px, ptop + Theme.S(4), bounds, ok, I18n.T("En rango") + " " + pIn.ToString("0") + " %", when,
+                            I18n.T("Alto") + " " + pHigh.ToString("0") + " %  ·  " + I18n.T("Bajo") + " " + pLow.ToString("0") + " %",
                             I18n.T("{0} lecturas", n));
                     }
                     else DrawTip(g, px, (ptop + bottom) / 2, bounds, Theme.Dim, I18n.T("Sin datos en este periodo"), when);

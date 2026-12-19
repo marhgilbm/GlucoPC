@@ -510,5 +510,5 @@
 536|Toutes les mesures entre la date de début et la date de fin, incluses, sans moyenne. Choisissez deux fois la même date pour voir un seul jour.
 537|Chaque point est le GMI (indicateur de gestion du glucose) de ce jour, calculé à partir de la moyenne des mesures des 14 jours jusqu'à ce jour inclus. Un jour doit avoir des mesures sur au moins 70 % de ces 14 jours ; sinon il est omis et, si aucun jour ne convient, la carte affiche « Données insuffisantes ».
 538|Dans la cible par jour
-539|Pour chaque jour de la période, le pourcentage de mesures dans votre plage cible ({0}). Survolez une barre pour voir aussi le temps sous et au-dessus de la cible et le nombre de mesures.
+539|Pour chaque jour de la période, une barre empilée : sous la cible en bas, dans votre plage cible ({0}) au milieu et au-dessus en haut. Survolez une barre pour voir les pourcentages et le nombre de mesures.
 540|Pourcentage de mesures dans la cible ({0})

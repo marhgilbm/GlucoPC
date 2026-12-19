@@ -510,5 +510,5 @@
 536|Tutte le letture tra la data di inizio e quella di fine, entrambe incluse, senza medie. Scegli due volte la stessa data per vedere un solo giorno.
 537|Ogni punto è il GMI (indicatore di gestione del glucosio) di quel giorno, calcolato dalla media delle letture dei 14 giorni fino a quel giorno incluso. Un giorno richiede letture in almeno il 70 % di quei 14 giorni; altrimenti viene omesso e, se nessun giorno è valido, compare "Dati insufficienti".
 538|Nell'intervallo per giorno
-539|Per ogni giorno del periodo, la percentuale di letture entro il tuo intervallo obiettivo ({0}). Passa il mouse su una barra per vedere anche il tempo sotto e sopra l'intervallo e il numero di letture.
+539|Per ogni giorno del periodo, una barra in pila: sotto l'intervallo in basso, entro il tuo intervallo obiettivo ({0}) al centro e sopra in alto. Passa il mouse su una barra per vedere le percentuali e il numero di letture.
 540|Percentuale di letture nell'intervallo ({0})
