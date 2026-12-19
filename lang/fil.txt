@@ -511,3 +511,6 @@
 535|Lahat ng reading sa isang araw, mula hatinggabi hanggang hatinggabi, nang walang pag-a-average. Piliin ang araw gamit ang mga arrow o ang kalendaryo, kung saan may tuldok ang mga araw na may reading.
 536|Lahat ng reading mula sa petsa ng simula hanggang sa petsa ng katapusan, kasama ang dalawa, nang walang pag-a-average. Piliin nang dalawang beses ang parehong petsa para makita ang isang araw lang.
 537|Ang bawat punto ay ang GMI (Glucose Management Indicator) ng araw na iyon, kinuwenta mula sa average ng mga reading sa 14 na araw hanggang sa araw na iyon, kasama ito. Kailangan ng reading sa hindi bababa sa 70 % ng 14 na araw na iyon; kung hindi, nilalaktawan ang araw, at kung walang araw na pasado, "Kulang ang datos" ang lalabas.
+538|Nasa saklaw ayon sa araw
+539|Para sa bawat araw ng saklaw, ang porsiyento ng mga reading na nasa loob ng iyong target na saklaw ({0}). I-hover ang isang bar para makita rin ang oras na mababa at mataas sa saklaw at ang bilang ng mga reading.
+540|Porsiyento ng mga reading na nasa saklaw ({0})

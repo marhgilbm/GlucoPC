@@ -509,3 +509,6 @@
 535|Alle metingen van één dag, van middernacht tot middernacht, zonder gemiddelden. Kies de dag met de pijlen of in de kalender, waar dagen met metingen een stip hebben.
 536|Alle metingen tussen de begin- en einddatum, beide inbegrepen, zonder gemiddelden. Kies twee keer dezelfde datum om één dag te zien.
 537|Elk punt is de GMI (glucosemanagementindicator) van die dag, berekend uit het gemiddelde van de metingen in de 14 dagen tot en met die dag. Een dag heeft metingen nodig in minstens 70 % van die 14 dagen; anders wordt hij weggelaten, en als geen enkele dag voldoet, staat er "Onvoldoende gegevens".
+538|Binnen bereik per dag
+539|Voor elke dag van de periode het percentage metingen binnen je doelbereik ({0}). Wijs een balk aan om ook de tijd onder en boven het bereik en het aantal metingen te zien.
+540|Percentage metingen binnen bereik ({0})

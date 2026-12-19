@@ -509,3 +509,6 @@
 535|Todas as leituras de um dia, da meia-noite à meia-noite, sem médias. Escolha o dia com as setas ou com o calendário, onde os dias com leituras têm um ponto.
 536|Todas as leituras entre a data de início e a de fim, ambas incluídas, sem médias. Escolha a mesma data duas vezes para ver um só dia.
 537|Cada ponto é o GMI (indicador de gestão da glicose) desse dia, calculado com a média das leituras dos 14 dias até esse dia, inclusive. Um dia precisa de leituras em pelo menos 70 % desses 14 dias; caso contrário é omitido e, se nenhum dia tiver, aparece "Dados insuficientes".
+538|No alvo por dia
+539|Para cada dia do intervalo, a percentagem de leituras dentro do seu intervalo alvo ({0}). Passe o rato sobre uma barra para ver também o tempo abaixo e acima do alvo e o número de leituras.
+540|Percentagem de leituras no alvo ({0})

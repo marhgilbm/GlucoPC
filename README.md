@@ -64,6 +64,7 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 | 📊 **Redesigned Dashboard** | A Statistics column with a time-in-range ring and an average-by-hour bar chart, and everything fits the window without scrolling. |
 | 📅 **Readings by day or date range** | Pick one day or any two dates with a calendar and see every single reading, with no averaging. |
 | 📈 **GMI by day** | See how your 14-day GMI changes from day to day over any date range. |
+| 🎯 **In range by day** | The percentage of readings in your target range for each day of any date range. |
 | 🖱️ **Numbers on hover** | Point at any chart to see the exact value, time, or number of readings. |
 | ⓘ **Explained statistics** | Hover the info icon next to Average, GMI, variability and the others for a short explanation. |
 | 🗂️ **History as long as you want** | Days, months, years or unlimited, instead of a fixed 8 days. Charts go up to 1 year or all. |
@@ -101,6 +102,7 @@ This app was created by talking with **Claude** (Anthropic), without writing the
   - **average, GMI** (in % and mmol/mol), **variability (CV)**, **standard deviation** and number of readings, each with an ⓘ explanation.
 - **Readings by day or by date range**: every reading between the dates you pick, with a theme-coloured calendar.
 - **GMI by day**: a line graph of the GMI for each day of a date range, each from the 14 days of readings up to that day ("Insufficient Data" when there aren't enough readings).
+- **In range by day**: a bar for each day of a date range showing the percentage of that day's readings within your target range.
 - **Export to CSV** of the chart's range.
 - **Fits the window**: no scrolling at normal sizes.
 

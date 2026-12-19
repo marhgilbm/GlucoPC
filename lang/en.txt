@@ -511,3 +511,6 @@
 535|Every reading of one day, from midnight to midnight, with no averaging. Pick the day with the arrows or the calendar, where days with readings have a dot.
 536|Every reading between the start and end dates, both included, with no averaging. Pick the same date twice to see a single day.
 537|Each point is that day's GMI (Glucose Management Indicator), worked out from the average of the readings in the 14 days up to and including that day. A day needs readings in at least 70 % of those 14 days; otherwise it is left out, and if no day qualifies the card shows "Insufficient Data".
+538|In range by day
+539|For each day of the range, the percentage of readings within your target range ({0}). Hover a bar to also see the time below and above the range and the number of readings.
+540|Percentage of readings in range ({0})

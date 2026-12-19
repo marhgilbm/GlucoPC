@@ -65,6 +65,7 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 | 📊 **Panel rediseñado** | Una columna de estadísticas con un anillo de tiempo en rango y un gráfico de barras de la media por hora, y todo cabe en la ventana sin desplazarse. |
 | 📅 **Lecturas por día o por intervalo de fechas** | Elige un día o dos fechas cualesquiera en un calendario y ve todas las lecturas, sin promedios. |
 | 📈 **GMI por día** | Mira cómo cambia tu GMI de 14 días de un día a otro en cualquier intervalo de fechas. |
+| 🎯 **En rango por día** | El porcentaje de lecturas dentro de tu rango objetivo para cada día de cualquier intervalo de fechas. |
 | 🖱️ **Cifras al pasar el ratón** | Señala cualquier gráfico para ver el valor exacto, la hora o el número de lecturas. |
 | ⓘ **Estadísticas explicadas** | Pasa el ratón por el icono de información junto a Media, GMI, variabilidad y las demás para ver una breve explicación. |
 | 🗂️ **Historial durante el tiempo que quieras** | Días, meses, años o ilimitado, en lugar de 8 días fijos. Los gráficos llegan hasta 1 año o todo. |
@@ -102,6 +103,7 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
   - **media, GMI** (en % y mmol/mol), **variabilidad (CV)**, **desviación estándar** y número de lecturas, cada una con su explicación ⓘ.
 - **Lecturas por día o por intervalo de fechas**: todas las lecturas entre las fechas que elijas, con un calendario en los colores del tema.
 - **GMI por día**: un gráfico de líneas con el GMI de cada día de un intervalo de fechas, calculado con los 14 días de lecturas hasta ese día ("Datos insuficientes" si no hay lecturas suficientes).
+- **En rango por día**: una barra por cada día de un intervalo de fechas con el porcentaje de lecturas de ese día dentro de tu rango objetivo.
 - **Exportar a CSV** el periodo del gráfico.
 - **Cabe en la ventana**: sin desplazarse en tamaños normales.
 

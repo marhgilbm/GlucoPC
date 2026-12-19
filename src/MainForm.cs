@@ -1515,11 +1515,19 @@ namespace GlucoPC
         Bitmap dayPic;
         string dayPicKey;
 
-        /// <summary>The card's view: 0 readings by day, 1 readings by date range, 2 GMI by day (also a date range).</summary>
-        int DayView { get { return S.DayGmiMode ? 2 : S.DayRangeMode ? 1 : 0; } }
-        /// <summary>A start and an end date are picked (date range and GMI views).</summary>
+        /// <summary>The card's view: 0 readings by day, 1 readings by date range, 2 GMI by day, 3 in range by day (the last
+        /// three over a date range).</summary>
+        int DayView { get { return S.DayTirMode ? 3 : S.DayGmiMode ? 2 : S.DayRangeMode ? 1 : 0; } }
+        /// <summary>A start and an end date are picked (every view but readings by day).</summary>
         bool RangeMode { get { return DayView != 0; } }
-        bool GmiMode { get { return S.DayGmiMode; } }
+        bool GmiMode { get { return DayView == 2; } }
+        bool TirMode { get { return DayView == 3; } }
+
+        /// <summary>The target range as text, e.g. "3.9 – 10.0 mmol/L".</summary>
+        string TargetText() { return Gl.Fmt(S.TargetMin, S.UseMmol) + " – " + Gl.Fmt(S.TargetMax, S.UseMmol) + " " + Gl.Unit(S.UseMmol); }
+
+        /// <summary>The explanation of the chosen view.</summary>
+        string DayInfoText() { return TirMode ? I18n.T(DayViewInfo[3], TargetText()) : I18n.T(DayViewInfo[DayView]); }
 
         // Info icon beside the drop-down and the mouse position over the card; the explanation of each view, by DayView.
         RectangleF dayInfo;
@@ -1530,7 +1538,8 @@ namespace GlucoPC
         static readonly string[] DayViewInfo = {
             "Todas las lecturas de un día, de medianoche a medianoche, sin promedios. Elige el día con las flechas o con el calendario, donde los días con lecturas llevan un punto.",
             "Todas las lecturas entre la fecha de inicio y la de fin, ambas incluidas, sin promedios. Elige la misma fecha dos veces para ver un solo día.",
-            "Cada punto es el GMI (indicador de gestión de la glucosa) de ese día, calculado con la media de las lecturas de los 14 días hasta ese día, incluido. Un día necesita lecturas en al menos el 70 % de esos 14 días; si no, se omite y, si no hay ninguno, aparece \"Datos insuficientes\"." };
+            "Cada punto es el GMI (indicador de gestión de la glucosa) de ese día, calculado con la media de las lecturas de los 14 días hasta ese día, incluido. Un día necesita lecturas en al menos el 70 % de esos 14 días; si no, se omite y, si no hay ninguno, aparece \"Datos insuficientes\".",
+            "Para cada día del intervalo, el porcentaje de lecturas dentro de tu rango objetivo ({0}). Pasa el ratón por una barra para ver también el tiempo por debajo y por encima del rango y el número de lecturas." };
 
         /// <summary>The readings card under Statistics. A drop-down picks the view: Readings by day (one date, with a calendar)
         /// or Readings by date range (a start and an end date, each with a calendar). Arrows move the shown days back or forward
@@ -1542,6 +1551,7 @@ namespace GlucoPC
             dayMode.Items.Add(new UiItem("day", I18n.T("Lecturas por día")));
             dayMode.Items.Add(new UiItem("range", I18n.T("Lecturas por intervalo de fechas")));
             dayMode.Items.Add(new UiItem("gmi", I18n.T("GMI por día")));
+            dayMode.Items.Add(new UiItem("tir", I18n.T("En rango por día")));
             dayMode.DropDownWidth = dayMode.Items.Cast<UiItem>().Max(i => TextRenderer.MeasureText(i.Text, dayMode.Font).Width) + Theme.S(30);
             dayMode.SelectedIndex = DayView;
             dayMode.SelectedIndexChanged += delegate
@@ -1550,6 +1560,7 @@ namespace GlucoPC
                 if (view == was) return;
                 S.DayRangeMode = view == 1;
                 S.DayGmiMode = view == 2;
+                S.DayTirMode = view == 3;
                 S.Save();
                 // by day shows the last day of the range; a new range starts as the week (GMI: two weeks) up to the day
                 // shown; between the two range views the dates stay
@@ -1583,7 +1594,7 @@ namespace GlucoPC
             if (dayTip != null) dayTip.Dispose(); // from the Dashboard built before
             dayTip = new DBPanel { Visible = false, BackColor = Theme.Input };
             dayTip.Paint += (s, e) => PaintInfoTip(e.Graphics, dayInfo, dayTipBounds, dayMode.Items[DayView].ToString(),
-                I18n.T(DayViewInfo[DayView]), dayTipAt.X, dayTipAt.Y);
+                DayInfoText(), dayTipAt.X, dayTipAt.Y);
             Controls.Add(dayTip);
             dayCard.Disposed += delegate { if (dayTip != null) dayTip.Visible = false; };
             dashRow.Controls.Add(dayCard);
@@ -1722,7 +1733,7 @@ namespace GlucoPC
             dayTipBounds = RectangleF.FromLTRB(Theme.S(6), -origin.Y + Theme.S(6), dayCard.Width - Theme.S(6), ClientSize.Height - origin.Y - Theme.S(6));
             RectangleF box;
             using (var g = dayCard.CreateGraphics())
-                box = InfoTipBox(g, dayInfo, dayTipBounds, I18n.T(DayViewInfo[DayView]));
+                box = InfoTipBox(g, dayInfo, dayTipBounds, DayInfoText());
             var r = Rectangle.FromLTRB((int)Math.Floor(box.Left), (int)Math.Floor(box.Top), (int)Math.Ceiling(box.Right) + 1, (int)Math.Ceiling(box.Bottom) + 1);
             dayTipAt = r.Location;
             dayTip.Bounds = new Rectangle(r.X + origin.X, r.Y + origin.Y, r.Width, r.Height);
@@ -1746,6 +1757,7 @@ namespace GlucoPC
                 return;
             }
             if (GmiMode) { PaintGmiCard(g); return; }
+            if (TirMode) { PaintTirCard(g); return; }
             long from = Gl.FromDate(dayStart), to = Gl.FromDate(dayEnd.AddDays(1));
             var vals = Engine.Store.Range(from, to - 1);
             int top = dayTop;
@@ -1930,6 +1942,119 @@ namespace GlucoPC
                             I18n.T("Media de 14 días") + " " + Gl.Fmt((int)Math.Round(gmiAvg[k]), S.UseMmol) + " " + Gl.Unit(S.UseMmol));
                     }
                     else DrawTip(g, px, (ptop + bottom) / 2, bounds, Theme.Dim, I18n.T("Datos insuficientes"), when);
+                }
+            }
+        }
+
+        // In range by day: readings per day of the range in, below and above the target range; cached like the GMI.
+        int[] tirIn, tirLow, tirHigh;
+        string tirKey;
+
+        void ComputeTir()
+        {
+            string key = dayStart.Ticks + "|" + dayEnd.Ticks + "|" + Engine.Store.FirstTime + "|" + Engine.Store.LastTime + "|" + S.TargetMin + "|" + S.TargetMax;
+            if (key == tirKey && tirIn != null) return;
+            int days = (int)(dayEnd - dayStart).TotalDays + 1;
+            tirIn = new int[days]; tirLow = new int[days]; tirHigh = new int[days];
+            foreach (var v in Engine.Store.Range(Gl.FromDate(dayStart), Gl.FromDate(dayEnd.AddDays(1)) - 1))
+            {
+                int d = (int)(Gl.Local(v.Time).Date - dayStart).TotalDays;
+                if (d < 0 || d >= days) continue;
+                if (v.Mgdl < S.TargetMin) tirLow[d]++;
+                else if (v.Mgdl > S.TargetMax) tirHigh[d]++;
+                else tirIn[d]++;
+            }
+            tirKey = key;
+        }
+
+        /// <summary>The In range by day view: one bar per day of the range, as tall as the share of that day's readings
+        /// within the target range (0–100 %), with the percentage on top when there is room. Hovering a bar shows its
+        /// share in range, below and above, and the number of readings.</summary>
+        void PaintTirCard(Graphics g)
+        {
+            ComputeTir();
+            int top = dayTop;
+            if (dayCard.Height - top >= Theme.S(170))
+            {
+                Txt(g, I18n.T("Porcentaje de lecturas en rango ({0})", TargetText()), Theme.Small, Theme.Dim, Theme.S(22), top - Theme.S(4));
+                top += Theme.S(20);
+            }
+            var rc = new RectangleF(Theme.S(16), top, dayCard.Width - Theme.S(36), dayCard.Height - top - Theme.S(14));
+            int days = tirIn.Length;
+            if (!Enumerable.Range(0, days).Any(k => tirIn[k] + tirLow[k] + tirHigh[k] > 0))
+            {
+                string none = I18n.T("Sin datos en este periodo");
+                Txt(g, none, Theme.Base, Theme.Dim, rc.X + rc.Width / 2 - TextW(none, Theme.Base) / 2, rc.Y + rc.Height / 2 - Theme.S(10));
+                return;
+            }
+            Color ok = Draw.C(S.ColorOk);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            using (var f = Theme.F(8.5f, FontStyle.Regular))
+            {
+                float fh = f.GetHeight(g);
+                float left = rc.X + TextW("100 %", f) + Theme.S(8), right = rc.Right - Theme.S(4);
+                float slot = (right - left) / days;
+                // the percentage over each bar when it fits: "72 %", or just "72" when the bars are a little narrower
+                bool labels = slot >= TextW("100", f) + Theme.S(4), pctSign = slot >= TextW("100 %", f) + Theme.S(4);
+                float ptop = rc.Y + (labels ? fh + Theme.S(4) : fh / 2 + Theme.S(2)), bottom = rc.Bottom - fh - Theme.S(8);
+                Func<double, float> Y = p => bottom - (float)(p / 100) * (bottom - ptop);
+                Func<int, float> X = k => left + slot * (k + 0.5f);
+                float bw = Math.Max(1f, Math.Min(Theme.S(28), slot * 0.7f));
+
+                // 0–100 % scale, in steps of 25 (50 or just 0 and 100 when the graph is short)
+                float h = bottom - ptop;
+                int pstep = h / 4 >= fh * 1.3f ? 25 : h / 2 >= fh * 1.3f ? 50 : 100;
+                using (var pen = new Pen(Theme.Border))
+                    for (int p = 0; p <= 100; p += pstep)
+                    {
+                        float y = Y(p);
+                        g.DrawLine(pen, left, y, right, y);
+                        string s = p + " %";
+                        Txt(g, s, f, Theme.Dim, left - Theme.S(6) - TextW(s, f), y - fh / 2);
+                    }
+                // dates, spaced so they don't overlap; the last day always shows
+                string sample = new DateTime(2000, 9, 30).ToString("d MMM");
+                int every = Math.Max(1, (int)Math.Ceiling((TextW(sample, f) + Theme.S(14)) / slot));
+                for (int k = days - 1; k >= 0; k -= every)
+                {
+                    string s = dayStart.AddDays(k).ToString("d MMM");
+                    float w = TextW(s, f), x = Math.Max(rc.X, Math.Min(X(k) - w / 2, rc.Right - w));
+                    Txt(g, s, f, Theme.Dim, x, bottom + Theme.S(6));
+                }
+
+                // bars (growing in when the dates change)
+                int hover = dayReveal >= 1 && dayHoverX >= left && dayHoverX < right ? Math.Min(days - 1, (int)((dayHoverX - left) / slot)) : -1;
+                for (int k = 0; k < days; k++)
+                {
+                    int n = tirIn[k] + tirLow[k] + tirHigh[k];
+                    if (n == 0) continue;
+                    double pct = tirIn[k] * 100.0 / n;
+                    float yTop = Y(pct * dayReveal), x = X(k) - bw / 2;
+                    using (var b = new SolidBrush(Color.FromArgb(40, Theme.Fg))) g.FillRectangle(b, x, ptop, bw, bottom - ptop); // the 100 % track
+                    using (var b = new SolidBrush(k == hover ? ControlPaint.Light(ok, 0.3f) : ok)) g.FillRectangle(b, x, yTop, bw, bottom - yTop);
+                    if (labels && dayReveal >= 1)
+                    {
+                        string s = pct.ToString("0") + (pctSign ? " %" : "");
+                        Txt(g, s, f, Theme.Fg, X(k) - TextW(s, f) / 2, yTop - fh - Theme.S(1));
+                    }
+                }
+
+                // hover: the day's split and number of readings
+                if (hover >= 0)
+                {
+                    int n = tirIn[hover] + tirLow[hover] + tirHigh[hover];
+                    float px = X(hover);
+                    var bounds = RectangleF.FromLTRB(rc.X, rc.Y, rc.Right, rc.Bottom);
+                    string when = dayStart.AddDays(hover).ToString("ddd d MMM");
+                    if (n > 0)
+                    {
+                        double pIn = tirIn[hover] * 100.0 / n, pLow = tirLow[hover] * 100.0 / n, pHigh = tirHigh[hover] * 100.0 / n;
+                        using (var pen = new Pen(Theme.Fg, Theme.S(1.5f))) g.DrawRectangle(pen, px - bw / 2, Y(pIn), bw, bottom - Y(pIn));
+                        DrawTip(g, px, Y(pIn), bounds, ok, I18n.T("En rango") + " " + pIn.ToString("0") + " %", when,
+                            I18n.T("Bajo") + " " + pLow.ToString("0") + " %  ·  " + I18n.T("Alto") + " " + pHigh.ToString("0") + " %",
+                            I18n.T("{0} lecturas", n));
+                    }
+                    else DrawTip(g, px, (ptop + bottom) / 2, bounds, Theme.Dim, I18n.T("Sin datos en este periodo"), when);
                 }
             }
         }
