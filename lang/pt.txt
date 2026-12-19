@@ -478,3 +478,13 @@
 504|Versão derivada (fork) de {0}, mantida por {1}.
 505|Ocultar menu
 506|Mostrar menu
+507|Atualizações
+508|Procurar atualizações uma vez por dia
+509|Na primeira vez que o GlucoPC abre a cada dia, verifica no GitHub se há uma versão nova e pergunta antes de instalá-la.
+510|Procurar atualizações agora
+511|Versão atual: {0}
+512|Verificar
+513|Não foi possível procurar atualizações: 
+514|Você já tem a versão mais recente ({0}).
+515|O GlucoPC {0} está disponível (você tem a {1}).\n\nBaixar e instalar agora? O GlucoPC será fechado e reaberto com a nova versão. Suas configurações e seu histórico são mantidos.
+516|Não foi possível baixar a atualização: 

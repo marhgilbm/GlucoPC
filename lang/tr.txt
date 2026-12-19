@@ -478,3 +478,13 @@
 504|{0} projesinin türetilmiş sürümü (fork), geliştiren: {1}.
 505|Menüyü gizle
 506|Menüyü göster
+507|Güncellemeler
+508|Günde bir kez güncelleme ara
+509|GlucoPC her gün ilk açıldığında GitHub'da yeni sürüm olup olmadığını kontrol eder ve yüklemeden önce size sorar.
+510|Şimdi güncelleme ara
+511|Geçerli sürüm: {0}
+512|Kontrol et
+513|Güncellemeler kontrol edilemedi: 
+514|En son sürüme sahipsiniz ({0}).
+515|GlucoPC {0} kullanılabilir (sizdeki {1}).\n\nŞimdi indirilip yüklensin mi? GlucoPC kapanıp yeni sürümle yeniden açılacak. Ayarlarınız ve geçmişiniz korunur.
+516|Güncelleme indirilemedi: 

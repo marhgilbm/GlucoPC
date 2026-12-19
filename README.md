@@ -124,6 +124,10 @@ GlucoPC is free and open source, but the `.exe` is **not digitally signed** yet.
 
 ### Update to a new version
 
+**Automatic (2.6.3 and later):** the first time GlucoPC opens each day, it checks this project's GitHub releases. If there is a new version, it asks you once. Click **Yes** and it downloads the update, checks it against the published SHA-256 checksum, installs it and reopens. You can turn the daily check off, or check right away, in **General → Updates**.
+
+**By hand:**
+
 1. Download the new `GlucoPC.exe` and open it. You don't need to close GlucoPC first.
 2. GlucoPC asks **"A new version of GlucoPC is available… Update now?"** and shows the installed and new version numbers. Click **Yes**.
 
@@ -185,9 +189,10 @@ All team members use multi-factor authentication for GitHub and SignPath.
 This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. GlucoPC only contacts:
 
 - the glucose data service the user chooses and signs in to (LibreLinkUp, Dexcom Share, Medtrum EasyFollow or Nightscout), to read the user's own glucose data;
-- PhoneBox on the same PC (`127.0.0.1`), only if the user turns on *Send to phone*.
+- PhoneBox on the same PC (`127.0.0.1`), only if the user turns on *Send to phone*;
+- GitHub (`api.github.com` and `github.com`), once a day, to see whether a newer GlucoPC release exists, and to download it only after the user agrees. The user can turn this off in *General → Updates*. The request carries only GlucoPC's version number, no personal or glucose data.
 
-It sends no analytics or usage data and does not check for updates. Settings, encrypted credentials and glucose history stay on the user's PC in `%APPDATA%\GlucoPC`.
+It sends no analytics or usage data. Settings, encrypted credentials and glucose history stay on the user's PC in `%APPDATA%\GlucoPC`.
 
 ## ⚠ Disclaimer
 

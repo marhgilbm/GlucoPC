@@ -244,6 +244,10 @@ namespace GlucoPC
             if (pa != null) BeginInvoke(new Action(() => { ShowMain(); Navigate(int.Parse(pa.Substring(8))); }));
             if (OpenAdjust) BeginInvoke(new Action(() => ShowQuick(true)));
             else if (string.IsNullOrEmpty(S.Source)) BeginInvoke(new Action(() => { ShowMain(); Navigate(1); }));
+            // daily update check, a little after start so the network is up after a PC boot
+            var upd = new System.Windows.Forms.Timer { Interval = 15000 };
+            upd.Tick += delegate { upd.Stop(); upd.Dispose(); Updater.CheckDaily(this, S); };
+            upd.Start();
         }
 
         protected override void SetVisibleCore(bool value)

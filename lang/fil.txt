@@ -480,3 +480,13 @@
 504|Forked na bersyon ng {0}, minemaintain ni {1}.
 505|Itago ang menu
 506|Ipakita ang menu
+507|Mga update
+508|Maghanap ng update isang beses kada araw
+509|Sa unang pagbukas ng GlucoPC bawat araw, tinitingnan nito sa GitHub kung may bagong bersyon at nagtatanong muna bago i-install.
+510|Maghanap ng update ngayon
+511|Kasalukuyang bersyon: {0}
+512|Tingnan
+513|Hindi makahanap ng update: 
+514|Nasa pinakabagong bersyon ka na ({0}).
+515|Available na ang GlucoPC {0} (ang nasa iyo ay {1}).\n\nI-download at i-install na ngayon? Magsasara at muling magbubukas ang GlucoPC sa bagong bersyon. Itinatago ang iyong mga setting at kasaysayan.
+516|Hindi ma-download ang update: 

@@ -480,3 +480,13 @@
 504|Forked version of {0}, maintained by {1}.
 505|Hide menu
 506|Show menu
+507|Updates
+508|Check for updates once a day
+509|The first time GlucoPC opens each day, it checks GitHub for a new version and asks you before installing it.
+510|Check for updates now
+511|Current version: {0}
+512|Check
+513|Could not check for updates: 
+514|You have the latest version ({0}).
+515|GlucoPC {0} is available (you have {1}).\n\nDownload and install it now? GlucoPC will close and reopen with the new version. Your settings and history are kept.
+516|Could not download the update: 

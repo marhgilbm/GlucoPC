@@ -731,6 +731,14 @@ namespace GlucoPC
                         catch (Exception ex) { Log.E("Install: " + ex); MessageBox.Show(m, I18n.T("No se pudo instalar: ") + ex.Message, "GlucoPC"); }
                     }) { Anchor = AnchorStyles.Right });
 
+            if (Installer.RunningInstalled)
+            {
+                var up = p.Section(I18n.T("Actualizaciones"));
+                up.Row(I18n.T("Buscar actualizaciones una vez al día"), I18n.T("Al abrir GlucoPC por primera vez cada día, comprueba en GitHub si hay una versión nueva y te pregunta antes de instalarla."), T(S.AutoUpdateCheck, v => { S.AutoUpdateCheck = v; S.Save(); }));
+                up.Row(I18n.T("Buscar actualizaciones ahora"), I18n.T("Versión actual: {0}", Program.Version),
+                    new FlatBtn(I18n.T("Comprobar"), false, delegate { Updater.Check(m, true); }) { Anchor = AnchorStyles.Right });
+            }
+
             var pb = p.Section(I18n.T("Enviar al móvil (PhoneBox)"));
             pb.Row(I18n.T("Enviar la glucosa y las alarmas a PhoneBox"),
                 I18n.T("Muestra la glucosa en un teléfono Android conectado al PC. Necesita PhoneBox abierto en este PC; si no lo está, no pasa nada."),

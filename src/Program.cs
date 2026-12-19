@@ -39,7 +39,7 @@ namespace GlucoPC
             // a copy that is not the installed one: update the installed copy, or hand over to it
             if (!minimized)
             {
-                try { if (Installer.HandOver()) return; }
+                try { if (Installer.HandOver(has("/autoupdate"))) return; } // /autoupdate: downloaded by the updater, the user already said yes
                 catch (Exception ex) { Log.E("Update check: " + ex); }
             }
             bool created;

@@ -478,3 +478,13 @@
 504|Afgeleide versie (fork) van {0}, onderhouden door {1}.
 505|Menu verbergen
 506|Menu tonen
+507|Updates
+508|Eén keer per dag naar updates zoeken
+509|De eerste keer dat GlucoPC elke dag opent, kijkt het op GitHub of er een nieuwe versie is en vraagt het je voordat het die installeert.
+510|Nu naar updates zoeken
+511|Huidige versie: {0}
+512|Controleren
+513|Kon niet naar updates zoeken: 
+514|Je hebt al de nieuwste versie ({0}).
+515|GlucoPC {0} is beschikbaar (je hebt {1}).\n\nNu downloaden en installeren? GlucoPC sluit en opent opnieuw met de nieuwe versie. Je instellingen en geschiedenis blijven behouden.
+516|Kon de update niet downloaden: 

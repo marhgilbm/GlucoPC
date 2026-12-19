@@ -303,6 +303,10 @@ namespace GlucoPC
         public bool StartMinimized { get; set; }
         /// <summary>Sidebar folded to icons only.</summary>
         public bool SideCollapsed { get; set; }
+        /// <summary>Look for a new release on GitHub the first time GlucoPC starts each day.</summary>
+        public bool AutoUpdateCheck { get; set; }
+        /// <summary>Date (yyyy-MM-dd) of the last daily update check.</summary>
+        public string LastUpdateCheck { get; set; }
         public bool TrayValueIcon { get; set; }
         public bool Hotkeys { get; set; }
 
@@ -337,7 +341,7 @@ namespace GlucoPC
             OvFxIntensity = 60; OvFxSpeed = 100; OvFxTarget = "number"; OvAlarmStyle = "flash"; OvStyle = ""; UiStyle = "";
             Theme.LoadPreset(this, 0); UiCardAlpha = 100; UiFont = "Segoe UI"; UiFontScale = 100; UiBgImage = ""; UiBgDim = 55; UiBgMode = "cover";
             UiAnimations = true; UiAnimSpeed = 100; UiValueAnim = true; OvBgImage = "";
-            StartWithWindows = true; StartMinimized = false; TrayValueIcon = true; Hotkeys = true;
+            StartWithWindows = true; StartMinimized = false; AutoUpdateCheck = true; LastUpdateCheck = ""; TrayValueIcon = true; Hotkeys = true;
             MultiEnabled = false; MainName = ""; MultiOverlay = true; People = new List<PersonConfig>();
             EnsureDefaults();
         }

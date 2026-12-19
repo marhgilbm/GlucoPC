@@ -118,6 +118,10 @@ GlucoPC es gratuito y de código abierto, pero el `.exe` **todavía no está fir
 
 ### Actualizar a una versión nueva
 
+**Automático (2.6.3 y posteriores):** la primera vez que GlucoPC se abre cada día, consulta las versiones publicadas de este proyecto en GitHub. Si hay una nueva, te pregunta una sola vez. Pulsa **Sí** y la descarga, la comprueba con la suma SHA-256 publicada, la instala y vuelve a abrirse. Puedes desactivar la comprobación diaria, o comprobar al momento, en **General → Actualizaciones**.
+
+**A mano:**
+
 1. Descarga el nuevo `GlucoPC.exe` y ábrelo. No hace falta cerrar GlucoPC antes.
 2. GlucoPC pregunta **«Hay una versión nueva de GlucoPC… ¿Actualizar ahora?»** y muestra la versión instalada y la nueva. Pulsa **Sí**.
 

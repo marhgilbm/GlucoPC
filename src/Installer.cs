@@ -62,7 +62,7 @@ namespace GlucoPC
         /// Newer than the installed copy: asks, closes the running copy, updates the installed copy and starts it.
         /// Same or older: opens the installed copy instead (it shows its window if already running).
         /// Returns true when this process should exit.</summary>
-        public static bool HandOver()
+        public static bool HandOver(bool auto)
         {
             if (RunningInstalled || !File.Exists(Exe)) return false;
             var mine = typeof(Program).Assembly.GetName().Version;
@@ -77,7 +77,7 @@ namespace GlucoPC
             var s = AppSettings.Load();
             I18n.Init(s.UiLanguage);
             string from = inst.Major == 0 ? I18n.T("2.5 o anterior") : inst.ToString(3);
-            if (MessageBox.Show(I18n.T("Hay una versión nueva de GlucoPC.\n\nInstalada: {0}\nNueva: {1}\n\n¿Actualizar ahora? GlucoPC se cerrará y volverá a abrirse. Tu configuración y tu historial se conservan.", from, Program.Version),
+            if (!auto && MessageBox.Show(I18n.T("Hay una versión nueva de GlucoPC.\n\nInstalada: {0}\nNueva: {1}\n\n¿Actualizar ahora? GlucoPC se cerrará y volverá a abrirse. Tu configuración y tu historial se conservan.", from, Program.Version),
                 "GlucoPC", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
             {
                 Log.I("Actualización a " + Program.Version + " rechazada");
