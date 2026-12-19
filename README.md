@@ -99,6 +99,24 @@ Download **`GlucoPC.exe`** from the [Releases page](https://github.com/marhgilbm
 
 > ⚠ **GlucoPC is not code-signed.** Windows SmartScreen or your antivirus may warn you when you download or open it. See [If Windows or your antivirus warns you](#if-windows-or-your-antivirus-warns-you) before allowing it.
 
+#### If your browser blocks the download
+
+Chrome, Edge and other Chromium-based browsers may stop the download because GlucoPC "isn't commonly downloaded". The wording varies a little between browsers.
+
+1. The download list shows a warning that the file isn't commonly downloaded:
+
+   <img src="docs/browser-warning.png" width="436" alt="Browser warning: GlucoPC.exe isn't commonly downloaded. Make sure you trust GlucoPC.exe before you open it.">
+
+2. Click the **⋯** (more options) next to the warning, then click **Keep**. Optionally, click **Report this file as safe** first: each report helps Microsoft learn that GlucoPC is safe, so the warning shows up less for everyone.
+
+   <img src="docs/browser-keep.png" width="250" alt="Download menu with Delete, Keep, Report this file as safe, Learn more and Copy download link">
+
+3. A box asks you to make sure you trust the file. Click the arrow next to **Delete**, then click **Keep anyway**. "Publisher: Unknown" is expected, because GlucoPC isn't code-signed. You can also click **Report this app as safe** here.
+
+   <img src="docs/browser-keep-anyway.png" width="400" alt="Make sure you trust GlucoPC.exe before you open it, with the Delete menu open showing Keep anyway">
+
+The file is then saved to your Downloads folder.
+
 ### Install
 
 1. Download **`GlucoPC.exe`** from the [latest release](../../releases/latest). Always download it from this page, not from other websites.
@@ -133,6 +151,7 @@ Automatic updates do this check for you: GlucoPC only installs an update whose c
 
 **Then:**
 
+- **Your browser** (Chrome, Edge and similar) says the file "isn't commonly downloaded": click **Keep**, then **Keep anyway**. See [If your browser blocks the download](#if-your-browser-blocks-the-download), with screenshots.
 - **Windows SmartScreen** ("Windows protected your PC"): click **More info → Run anyway**.
 - **Antivirus (e.g. ESET)** blocks the download or the file: this is a false positive. Before allowing the file, check that it came from this repository's [Releases page](../../releases/latest). Your antivirus can then restore it or add an exception for it. Please also report it to your antivirus maker as a false positive (most have a "submit a sample" or "false positive" form on their website). That helps everyone.
 - If you'd rather not trust a downloaded `.exe`, **build it yourself** from this source code: see [Build](#-build). It takes one command.

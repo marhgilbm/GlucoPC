@@ -94,6 +94,24 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 
 **Requisitos:** Windows 10 u 11. No hay que instalar nada más: GlucoPC usa .NET Framework 4.8, que ya viene con Windows. No necesita permisos de administrador.
 
+### Si tu navegador bloquea la descarga
+
+Chrome, Edge y otros navegadores basados en Chromium pueden detener la descarga porque GlucoPC «no se descarga con frecuencia». Las capturas están en inglés; en un navegador en español, los botones se llaman **Conservar** y **Conservar de todos modos**, y el texto puede variar un poco según el navegador.
+
+1. La lista de descargas muestra un aviso de que el archivo no se descarga con frecuencia:
+
+   <img src="docs/browser-warning.png" width="436" alt="Aviso del navegador: GlucoPC.exe no se descarga con frecuencia">
+
+2. Pulsa **⋯** (más opciones) junto al aviso y luego **Keep** (Conservar). Si quieres, pulsa antes **Report this file as safe** (Notificar que este archivo es seguro): cada informe ayuda a que Microsoft sepa que GlucoPC es seguro, y el aviso aparecerá menos para todos.
+
+   <img src="docs/browser-keep.png" width="250" alt="Menú de la descarga con Delete, Keep, Report this file as safe, Learn more y Copy download link">
+
+3. Un cuadro te pide que te asegures de que confías en el archivo. Pulsa la flecha junto a **Delete** (Eliminar) y luego **Keep anyway** (Conservar de todos modos). «Publisher: Unknown» (editor desconocido) es normal, porque GlucoPC no está firmado. Aquí también puedes pulsar **Report this app as safe**.
+
+   <img src="docs/browser-keep-anyway.png" width="400" alt="Cuadro para confirmar que confías en GlucoPC.exe, con el menú de Delete abierto mostrando Keep anyway">
+
+El archivo se guarda entonces en tu carpeta Descargas.
+
 ### Instalar
 
 1. Descarga **`GlucoPC.exe`** de la [última versión](../../releases/latest). Descárgalo siempre de esta página, no de otras webs.
@@ -128,6 +146,7 @@ Las actualizaciones automáticas hacen esta comprobación por ti: GlucoPC solo i
 
 **Después:**
 
+- **Tu navegador** (Chrome, Edge y similares) dice que el archivo «no se descarga con frecuencia»: pulsa **Conservar** y luego **Conservar de todos modos**. Mira [Si tu navegador bloquea la descarga](#si-tu-navegador-bloquea-la-descarga), con capturas.
 - **Windows SmartScreen** («Windows protegió su PC»): pulsa **Más información → Ejecutar de todas formas**.
 - **Antivirus (p. ej. ESET)** bloquea la descarga o el archivo: es un falso positivo. Antes de permitir el archivo, comprueba que viene de la [página de versiones](../../releases/latest) de este repositorio. Después tu antivirus puede restaurarlo o añadirle una excepción. Por favor, notifícalo también como falso positivo al fabricante de tu antivirus (la mayoría tiene en su web un formulario para «enviar una muestra» o «falso positivo»). Así ayudas a todos.
 - Si prefieres no fiarte de un `.exe` descargado, **compílalo tú mismo** desde este código: mira [Compilar](#-compilar). Es un solo comando.
