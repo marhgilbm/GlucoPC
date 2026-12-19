@@ -1545,6 +1545,11 @@ namespace GlucoPC
             "Cada punto es el GMI (indicador de gestión de la glucosa) de ese día, calculado con la media de las lecturas de los 14 días hasta ese día, incluido. Un día necesita lecturas en al menos el 70 % de esos 14 días; si no, se omite y, si no hay ninguno, aparece \"Datos insuficientes\".",
             "Para cada día del intervalo, una barra apilada: por debajo del rango abajo, dentro de tu rango objetivo ({0}) en el centro y por encima arriba. Pasa el ratón por una barra para ver los porcentajes y el número de lecturas." };
 
+        static readonly string[] DayViewNames = { "Lecturas por día", "Lecturas por intervalo de fechas", "GMI por día", "En rango por día" };
+        static string DayViewName(int view) { return I18n.T(DayViewNames[view]); }
+        /// <summary>Position of a view in the (alphabetical) drop-down.</summary>
+        int DayItem(int view) { for (int i = 0; i < dayMode.Items.Count; i++) if (((UiItem)dayMode.Items[i]).Key == view.ToString()) return i; return 0; }
+
         /// <summary>The readings card under Statistics. A drop-down picks the view: Readings by day (one date, with a calendar)
         /// or Readings by date range (a start and an end date, each with a calendar). Arrows move the shown days back or forward
         /// by their own length. The graph shows every reading, never averages, and its time axis follows the length.</summary>
@@ -1552,21 +1557,20 @@ namespace GlucoPC
         {
             dayCard = new DBPanel { Height = Theme.S(280), BackColor = Color.Transparent };
             dayMode = new DarkCombo();
-            dayMode.Items.Add(new UiItem("day", I18n.T("Lecturas por día")));
-            dayMode.Items.Add(new UiItem("range", I18n.T("Lecturas por intervalo de fechas")));
-            dayMode.Items.Add(new UiItem("gmi", I18n.T("GMI por día")));
-            dayMode.Items.Add(new UiItem("tir", I18n.T("En rango por día")));
+            // the views in alphabetical order of their names in the chosen language; each item's key is its view number
+            foreach (var it in DayViewNames.Select((n, k) => new UiItem(k.ToString(), I18n.T(n))).OrderBy(i => i.Text, StringComparer.CurrentCulture))
+                dayMode.Items.Add(it);
             dayMode.DropDownWidth = dayMode.Items.Cast<UiItem>().Max(i => TextRenderer.MeasureText(i.Text, dayMode.Font).Width) + Theme.S(30);
-            dayMode.SelectedIndex = DayView;
+            dayMode.SelectedIndex = DayItem(DayView);
             dayMode.SelectedIndexChanged += delegate
             {
-                int view = dayMode.SelectedIndex, was = DayView;
+                int view = int.Parse(((UiItem)dayMode.SelectedItem).Key), was = DayView;
                 if (view == was) return;
                 S.DayRangeMode = view == 1;
                 S.DayGmiMode = view == 2;
                 S.DayTirMode = view == 3;
                 S.Save();
-                if (dayPop != null) dayPop.Text = "GlucoPC · " + dayMode.Items[view];
+                if (dayPop != null) dayPop.Text = "GlucoPC · " + DayViewName(view);
                 // by day shows the last day of the range; a new range starts as the week (GMI: two weeks) up to the day
                 // shown; between the two range views the dates stay
                 if (view == 0) SetDays(dayEnd, dayEnd);
@@ -1600,7 +1604,7 @@ namespace GlucoPC
             dayCard.MouseLeave += delegate { dayHoverX = -1; dayHoverPt = new Point(-1, -1); ShowDayTip(false); dayCard.Invalidate(); };
             if (dayTip != null) dayTip.Dispose(); // from the Dashboard built before
             dayTip = new DBPanel { Visible = false, BackColor = Theme.Input };
-            dayTip.Paint += (s, e) => PaintInfoTip(e.Graphics, dayInfo, dayTipBounds, dayMode.Items[DayView].ToString(),
+            dayTip.Paint += (s, e) => PaintInfoTip(e.Graphics, dayInfo, dayTipBounds, DayViewName(DayView),
                 DayInfoText(), dayTipAt.X, dayTipAt.Y);
             Controls.Add(dayTip);
             dayCard.Disposed += delegate { if (dayTip != null) dayTip.Visible = false; };
@@ -1667,7 +1671,7 @@ namespace GlucoPC
             int y = Math.Max(area.Top, Math.Min(area.Bottom - h, Top + (Height - h) / 2));
             var pop = new Form
             {
-                Text = "GlucoPC · " + dayMode.Items[DayView], Icon = Icon, ShowInTaskbar = false, MinimizeBox = false,
+                Text = "GlucoPC · " + DayViewName(DayView), Icon = Icon, ShowInTaskbar = false, MinimizeBox = false,
                 StartPosition = FormStartPosition.Manual, Bounds = new Rectangle(x, y, w, h),
                 MinimumSize = new Size(Theme.S(520), Theme.S(380)), BackColor = Theme.Bg, KeyPreview = true,
                 Padding = new Padding(Theme.S(14)), Font = Font,
@@ -1734,7 +1738,7 @@ namespace GlucoPC
             int dates = range ? dayFromBtn.Width + dash + dayToBtn.Width : dayBtn.Width;
             int full = range ? dates : dayPrev.Width + gap + dates + gap + dayNext.Width; // no arrows for a date range
             // the drop-down is as wide as the chosen view's name; its list fits the longest
-            dayMode.Width = TextRenderer.MeasureText(dayMode.Items[DayView].ToString(), dayMode.Font).Width + Theme.S(30);
+            dayMode.Width = TextRenderer.MeasureText(DayViewName(DayView), dayMode.Font).Width + Theme.S(30);
             dayMode.Location = new Point(Theme.S(18), Theme.S(14));
             int ic = Theme.S(18);
             dayInfo = new RectangleF(dayMode.Right + Theme.S(6), dayMode.Top + (dayMode.Height - ic) / 2f, ic, ic);
