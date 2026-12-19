@@ -764,10 +764,13 @@ namespace GlucoPC
             if (peopleCard != null && !peopleCard.IsDisposed) { peopleCard.SetBounds(0, y, lw, peopleCard.Height); y += peopleCard.Height + gap; }
             if (side)
             {
-                H = Math.Max(avail, Math.Max(y + Theme.S(240), Theme.S(620))); // below these minimums the page scrolls
+                // right column: Statistics on top (always with room for its bar chart), the readings card below it (about a
+                // third of the height, less when Statistics needs it); below these minimums the page scrolls
+                int statsMin = (int)Math.Ceiling(StatsMinHeight(sw)), dayMin = Theme.S(180);
+                H = Math.Max(avail, Math.Max(y + Theme.S(240), statsMin + gap + dayMin));
                 chartCard.SetBounds(0, y, lw, H - y);
-                // right column: Statistics on top, Readings by day below it (about a third of the height)
-                int dh = Math.Max(Theme.S(200), Math.Min(Theme.S(360), H * 30 / 100));
+                int dh = Math.Max(dayMin, Math.Min(Theme.S(360), H * 30 / 100));
+                if (H - dh - gap < statsMin) dh = Math.Max(dayMin, H - gap - statsMin);
                 statsCard.SetBounds(lw + gap, 0, sw, H - dh - gap);
                 dayCard.SetBounds(lw + gap, H - dh, sw, dh);
             }
@@ -1206,6 +1209,18 @@ namespace GlucoPC
         /// <summary>Places the parts of the Statistics column: time-in-range donut, its legend, the average-by-hour bar chart and
         /// the figures list. h = card height to fit (the donut and bar chart shrink, and the bar chart is dropped when there is no
         /// room), or 0 for natural sizes. Returns the height used.</summary>
+        /// <summary>Smallest Statistics card height (for a card w wide) that still fits the donut, legend, the average-by-hour
+        /// bar chart and the figures: the sizes StatsLayout shrinks to before it would drop the bar chart.</summary>
+        static float StatsMinHeight(float w)
+        {
+            float pad = Theme.S(22), inner = w - 2 * pad, sp = Theme.S(16), head = Theme.S(62), foot = Theme.S(18);
+            float legH = 5 * Theme.S(20), listH = 5 * Theme.S(24), barsExtra = Theme.S(42), legW = Theme.S(130);
+            bool beside = inner >= Theme.S(80) + sp + legW;
+            float top = beside ? Math.Max(Theme.S(80), legH) : Theme.S(60) + sp + legH;
+            float bars = beside ? barsExtra + Theme.S(50) : barsExtra + Theme.S(150) - Theme.S(60); // stacked: needs 150 for donut + bars
+            return head + top + sp + bars + sp + listH + foot + Theme.S(2);
+        }
+
         float StatsLayout(float w, float h, out RectangleF donut, out RectangleF legend, out RectangleF bars, out RectangleF list)
         {
             float pad = Theme.S(22), inner = w - 2 * pad, sp = Theme.S(16), head = Theme.S(62), foot = Theme.S(18);
@@ -1223,7 +1238,7 @@ namespace GlucoPC
                     float rem = h - head - listH - foot - 2 * sp; // what is left for the donut row and the bar chart
                     D = Math.Max(Theme.S(80), Math.Min(D, rem - barsExtra - Theme.S(60)));
                     plot = Math.Min(Theme.S(220), rem - Math.Max(D, legH) - barsExtra);
-                    if (plot < Theme.S(50)) plot = 0;
+                    if (plot < Theme.S(50) - 1) plot = 0;
                 }
                 topH = Math.Max(D, legH);
             }
