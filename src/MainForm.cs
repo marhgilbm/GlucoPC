@@ -1453,36 +1453,62 @@ namespace GlucoPC
                 Txt(g, h.ToString("00"), Theme.Small, Theme.Dim, plot.X + h * bw, plot.Bottom + Theme.S(3));
         }
 
-        // Readings by day: the day shown, whether it follows today (moves on at midnight), chart layout and mouse position
-        DateTime dayDate = DateTime.Today;
+        // Readings card: by day (one date) or by date range (start and end, both included). dayStart = dayEnd in day mode.
+        // Also: whether the dates follow today (move on at midnight), chart layout, mouse position, and a picture of a long
+        // chart so hovering doesn't redraw every reading.
+        DateTime dayStart = DateTime.Today, dayEnd = DateTime.Today;
         bool dayFollowsToday = true;
         ChartMap dayMap;
         int dayHoverX = -1, dayTop;
         float dayReveal = 1;
-        FlatBtn dayBtn;
+        DarkCombo dayMode;
+        FlatBtn dayBtn, dayFromBtn, dayToBtn;
         IconBtn dayPrev, dayNext;
+        ToolTip dayTips;
+        PointF dayDash;
+        Bitmap dayPic;
+        string dayPicKey;
 
-        /// <summary>The Readings by day card under Statistics: a day picker (previous day, calendar drop-down, next day) and a
-        /// line graph of every reading on that day.</summary>
+        bool RangeMode { get { return S.DayRangeMode; } }
+
+        /// <summary>The readings card under Statistics. A drop-down picks the view: Readings by day (one date, with a calendar)
+        /// or Readings by date range (a start and an end date, each with a calendar). Arrows move the shown days back or forward
+        /// by their own length. The graph shows every reading, never averages, and its time axis follows the length.</summary>
         void BuildDayCard()
         {
             dayCard = new DBPanel { Height = Theme.S(280), BackColor = Color.Transparent };
-            dayPrev = new IconBtn("\uE76B", delegate { SetDay(dayDate.AddDays(-1)); });
-            dayNext = new IconBtn("\uE76C", delegate { SetDay(dayDate.AddDays(1)); });
-            dayBtn = new FlatBtn("", false, "\uE787", delegate { ShowDayCalendar(); });
-            var tips = new ToolTip();
-            tips.SetToolTip(dayPrev, I18n.T("Día anterior"));
-            tips.SetToolTip(dayNext, I18n.T("Día siguiente"));
-            tips.SetToolTip(dayBtn, I18n.T("Elegir fecha"));
-            dayCard.Controls.Add(dayPrev);
-            dayCard.Controls.Add(dayBtn);
-            dayCard.Controls.Add(dayNext);
+            dayMode = new DarkCombo();
+            dayMode.Items.Add(new UiItem("day", I18n.T("Lecturas por día")));
+            dayMode.Items.Add(new UiItem("range", I18n.T("Lecturas por intervalo de fechas")));
+            dayMode.Width = dayMode.Items.Cast<UiItem>().Max(i => TextRenderer.MeasureText(i.Text, dayMode.Font).Width) + Theme.S(48);
+            dayMode.SelectedIndex = RangeMode ? 1 : 0;
+            dayMode.SelectedIndexChanged += delegate
+            {
+                bool range = dayMode.SelectedIndex == 1;
+                if (range == RangeMode) return;
+                S.DayRangeMode = range;
+                S.Save();
+                // by day shows the last day of the range; a new range starts as the week up to the day shown
+                if (range) SetDays(dayEnd.AddDays(-6), dayEnd);
+                else SetDays(dayEnd, dayEnd);
+            };
+            dayPrev = new IconBtn("\uE76B", delegate { ShiftDays(-1); });
+            dayNext = new IconBtn("\uE76C", delegate { ShiftDays(1); });
+            dayBtn = new FlatBtn("", false, "\uE787", delegate { ShowDayCalendar(dayBtn, true); });
+            dayFromBtn = new FlatBtn("", false, delegate { ShowDayCalendar(dayFromBtn, true); });
+            dayToBtn = new FlatBtn("", false, delegate { ShowDayCalendar(dayToBtn, false); });
+            dayTips = new ToolTip();
+            dayTips.SetToolTip(dayBtn, I18n.T("Elegir fecha"));
+            dayTips.SetToolTip(dayFromBtn, I18n.T("Fecha de inicio"));
+            dayTips.SetToolTip(dayToBtn, I18n.T("Fecha de fin"));
+            foreach (Control c in new Control[] { dayMode, dayPrev, dayBtn, dayFromBtn, dayToBtn, dayNext }) dayCard.Controls.Add(c);
             dayCard.Resize += delegate { PlaceDayControls(); };
             dayCard.Paint += PaintDayCard;
             dayCard.MouseMove += (s, e) => { if (e.X != dayHoverX) { dayHoverX = e.X; dayCard.Invalidate(); } };
             dayCard.MouseLeave += delegate { dayHoverX = -1; dayCard.Invalidate(); };
             dashRow.Controls.Add(dayCard);
-            SetDay(dayFollowsToday ? DateTime.Today : dayDate, false);
+            if (RangeMode) SetDays(DateTime.Today.AddDays(-6), DateTime.Today, false);
+            else SetDays(DateTime.Today, DateTime.Today, false);
         }
 
         /// <summary>First day with a stored reading (today when there is none).</summary>
@@ -1493,64 +1519,119 @@ namespace GlucoPC
             return d > DateTime.Today ? DateTime.Today : d;
         }
 
-        /// <summary>Shows the given day (kept between the first stored day and today) and updates the picker.</summary>
-        void SetDay(DateTime d, bool reveal = true)
+        /// <summary>Shows the readings from start to end (whole days, both included; in day mode just end), kept between the
+        /// first stored day and today with start never after end, and updates the date buttons and arrows.</summary>
+        void SetDays(DateTime start, DateTime end, bool reveal = true)
         {
-            d = d.Date;
-            if (d > DateTime.Today) d = DateTime.Today;
-            var first = FirstDay();
-            if (d < first) d = first;
-            dayDate = d;
-            dayFollowsToday = d == DateTime.Today;
-            dayBtn.Text = d.ToString(d.Year == DateTime.Today.Year ? "ddd d MMM" : "ddd d MMM yyyy");
+            DateTime first = FirstDay(), today = DateTime.Today;
+            start = start.Date; end = end.Date;
+            if (end > today) end = today;
+            if (end < first) end = first;
+            if (!RangeMode) start = end;
+            if (start < first) start = first;
+            if (start > end) start = end;
+            dayStart = start; dayEnd = end;
+            dayFollowsToday = end == today;
+            dayBtn.Text = end.ToString(end.Year == today.Year ? "ddd d MMM" : "ddd d MMM yyyy");
             dayBtn.Width = TextRenderer.MeasureText(dayBtn.Text, dayBtn.Font).Width + Theme.S(52);
-            dayPrev.Enabled = d > first;
-            dayNext.Enabled = d < DateTime.Today;
+            dayFromBtn.Text = start.ToString(start.Year == today.Year ? "d MMM" : "d MMM yyyy");
+            dayToBtn.Text = end.ToString(end.Year == today.Year ? "d MMM" : "d MMM yyyy");
+            foreach (var b in new[] { dayFromBtn, dayToBtn }) b.Width = TextRenderer.MeasureText(b.Text, b.Font).Width + Theme.S(32);
+            dayPrev.Enabled = start > first;
+            dayNext.Enabled = end < today;
+            dayTips.SetToolTip(dayPrev, RangeMode ? I18n.T("Periodo anterior") : I18n.T("Día anterior"));
+            dayTips.SetToolTip(dayNext, RangeMode ? I18n.T("Periodo siguiente") : I18n.T("Día siguiente"));
             PlaceDayControls();
             if (reveal) { dayReveal = 0; Anim.Run("day", 600, p => { dayReveal = (float)p; if (dayCard != null && !dayCard.IsDisposed) dayCard.Invalidate(); }, null); }
             dayCard.Invalidate();
         }
 
-        /// <summary>Puts the day picker beside the title when it fits, otherwise on its own row under the title.</summary>
-        void PlaceDayControls()
+        /// <summary>Moves the shown days back (-1) or forward (1) by their own length: a day, or e.g. a whole week.</summary>
+        void ShiftDays(int dir)
         {
-            if (dayCard == null || dayBtn == null) return;
-            int gap = Theme.S(4), w = dayPrev.Width + gap + dayBtn.Width + gap + dayNext.Width;
-            int titleRight = Theme.S(22) + TextRenderer.MeasureText(I18n.T("Lecturas por día"), Theme.Section).Width + Theme.S(12);
-            int edge = dayCard.Width - Theme.S(14), x, mid;
-            if (edge - w >= titleRight) { x = edge - w; mid = Theme.S(31); dayTop = Theme.S(62); }
-            else { x = Theme.S(16); mid = Theme.S(66); dayTop = Theme.S(92); }
-            dayPrev.Location = new Point(x, mid - dayPrev.Height / 2);
-            dayBtn.Location = new Point(dayPrev.Right + gap, mid - dayBtn.Height / 2);
-            dayNext.Location = new Point(dayBtn.Right + gap, mid - dayNext.Height / 2);
+            int len = (int)(dayEnd - dayStart).TotalDays + 1;
+            DateTime first = FirstDay(), today = DateTime.Today, s = dayStart.AddDays(dir * len), e = dayEnd.AddDays(dir * len);
+            if (e > today) { s = s.AddDays(-(e - today).TotalDays); e = today; }  // keep the length at either end
+            if (s < first) { e = e.AddDays((first - s).TotalDays); s = first; }
+            SetDays(s, e);
         }
 
-        /// <summary>Calendar that drops down under the date button; days with readings are in bold.</summary>
-        void ShowDayCalendar()
+        /// <summary>Mode drop-down where the title goes; the date picker beside it when it fits, otherwise on its own row
+        /// under it (without the arrows when even that row is too narrow).</summary>
+        void PlaceDayControls()
         {
-            var cal = new DayCalendar(FirstDay(), DateTime.Today, dayDate,
+            if (dayCard == null || dayMode == null) return;
+            bool range = RangeMode;
+            dayBtn.Visible = !range;
+            dayFromBtn.Visible = dayToBtn.Visible = range;
+            int gap = Theme.S(4), dash = Theme.S(14);
+            int dates = range ? dayFromBtn.Width + dash + dayToBtn.Width : dayBtn.Width;
+            int full = dayPrev.Width + gap + dates + gap + dayNext.Width;
+            dayMode.Location = new Point(Theme.S(18), Theme.S(14));
+            int titleRight = dayMode.Right + Theme.S(12), edge = dayCard.Width - Theme.S(14), x, mid;
+            bool arrows = true;
+            if (edge - full >= titleRight) { x = edge - full; mid = dayMode.Top + dayMode.Height / 2; dayTop = Theme.S(62); }
+            else
+            {
+                mid = dayMode.Bottom + Theme.S(28); dayTop = mid + Theme.S(26);
+                arrows = Theme.S(16) + full <= edge;
+                x = Theme.S(16);
+            }
+            dayPrev.Visible = dayNext.Visible = arrows;
+            if (arrows) { dayPrev.Location = new Point(x, mid - dayPrev.Height / 2); x = dayPrev.Right + gap; }
+            if (range)
+            {
+                dayFromBtn.Location = new Point(x, mid - dayFromBtn.Height / 2);
+                dayToBtn.Location = new Point(dayFromBtn.Right + dash, mid - dayToBtn.Height / 2);
+                dayDash = new PointF(dayFromBtn.Right + dash / 2f, mid);
+                x = dayToBtn.Right;
+            }
+            else { dayBtn.Location = new Point(x, mid - dayBtn.Height / 2); x = dayBtn.Right; }
+            if (arrows) dayNext.Location = new Point(x + gap, mid - dayNext.Height / 2);
+            dayCard.Invalidate();
+        }
+
+        /// <summary>Calendar that drops down under a date button; days with readings have a dot, and in range mode the range
+        /// is shaded. Choosing a start after the end, or an end before the start, makes a one-day range.</summary>
+        void ShowDayCalendar(Control btn, bool start)
+        {
+            bool range = RangeMode;
+            var cal = new DayCalendar(FirstDay(), DateTime.Today, start && range ? dayStart : dayEnd,
                 Engine.Store.Range(0, long.MaxValue).Select(v => Gl.Local(v.Time).Date).Distinct());
+            if (range) { cal.RangeStart = dayStart; cal.RangeEnd = dayEnd; }
             var host = new ToolStripControlHost(cal) { Margin = Padding.Empty, Padding = Padding.Empty, AutoSize = false, Size = cal.Size };
             var drop = new ToolStripDropDown { Padding = Padding.Empty, BackColor = cal.BackColor, Renderer = new PlainDropRenderer() };
             drop.Items.Add(host);
-            cal.Picked += d => { drop.Close(); SetDay(d); };
+            cal.Picked += d =>
+            {
+                drop.Close();
+                if (!range) SetDays(d, d);
+                else if (start) SetDays(d, d > dayEnd ? d : dayEnd);
+                else SetDays(d < dayStart ? d : dayStart, d);
+            };
             drop.Closed += delegate { BeginInvoke((Action)drop.Dispose); };
-            int x = Math.Min(0, dayBtn.Width - cal.Width);
-            var scr = dayBtn.PointToScreen(new Point(x, dayBtn.Height + Theme.S(4)));
+            int x = Math.Min(0, btn.Width - cal.Width);
+            var scr = btn.PointToScreen(new Point(x, btn.Height + Theme.S(4)));
             if (scr.X < 0) x -= scr.X;
-            drop.Show(dayBtn, new Point(x, dayBtn.Height + Theme.S(4)));
+            drop.Show(btn, new Point(x, btn.Height + Theme.S(4)));
         }
 
         void PaintDayCard(object sender, PaintEventArgs e)
         {
             var g = e.Graphics;
             CardBg(g, dayCard);
-            Txt(g, I18n.T("Lecturas por día"), Theme.Section, Theme.Fg, Theme.S(22), Theme.S(18));
-            if (dayFollowsToday && dayDate != DateTime.Today) { SetDay(DateTime.Today, false); return; } // past midnight
-            long from = Gl.FromDate(dayDate), to = Gl.FromDate(dayDate.AddDays(1));
+            if (RangeMode)
+                using (var pen = new Pen(Theme.Dim, Theme.S(1.5f))) g.DrawLine(pen, dayDash.X - Theme.S(4), dayDash.Y, dayDash.X + Theme.S(4), dayDash.Y);
+            if (dayFollowsToday && dayEnd != DateTime.Today) // past midnight: the shown days move on with today
+            {
+                int moved = (int)(DateTime.Today - dayEnd).TotalDays;
+                SetDays(dayStart.AddDays(moved), DateTime.Today, false);
+                return;
+            }
+            long from = Gl.FromDate(dayStart), to = Gl.FromDate(dayEnd.AddDays(1));
             var vals = Engine.Store.Range(from, to - 1);
             int top = dayTop;
-            // one line of figures for the day when there is room for it above the graph
+            // one line of figures when there is room for it above the graph
             if (vals.Count > 0 && dayCard.Height - top >= Theme.S(170))
             {
                 var st = Stats.Compute(vals, S.TargetMin, S.TargetMax);
@@ -1561,9 +1642,32 @@ namespace GlucoPC
             }
             var rc = new RectangleF(Theme.S(16), top, dayCard.Width - Theme.S(36), dayCard.Height - top - Theme.S(14));
             if (dayReveal < 1) g.SetClip(new RectangleF(0, 0, rc.X + Theme.S(50) + (rc.Width - Theme.S(50)) * dayReveal, dayCard.Height));
-            dayMap = new ChartMap();
-            using (var f = Theme.F(8.5f, FontStyle.Regular))
-                Draw.Chart(g, rc, vals, from, to, S, true, f, Theme.Border, Theme.Dim, dayMap, false);
+            // every reading is drawn (no averaging); a long range is drawn once into a picture so hovering stays smooth
+            if (vals.Count > 3000)
+            {
+                string key = from + "|" + to + "|" + vals.Count + "|" + Engine.Store.LastTime + "|" + rc + "|" + Theme.Fg.ToArgb() + "|"
+                    + S.UseMmol + "|" + S.TargetMin + "|" + S.TargetMax;
+                if (key != dayPicKey || dayPic == null)
+                {
+                    if (dayPic != null) dayPic.Dispose();
+                    dayPic = new Bitmap(Math.Max(1, (int)Math.Ceiling(rc.Right)), Math.Max(1, (int)Math.Ceiling(rc.Bottom)), System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+                    using (var pg2 = Graphics.FromImage(dayPic))
+                    using (var f = Theme.F(8.5f, FontStyle.Regular))
+                    {
+                        pg2.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+                        dayMap = new ChartMap();
+                        Draw.Chart(pg2, rc, vals, from, to, S, true, f, Theme.Border, Theme.Dim, dayMap, false);
+                    }
+                    dayPicKey = key;
+                }
+                g.DrawImageUnscaled(dayPic, 0, 0);
+            }
+            else
+            {
+                dayMap = new ChartMap();
+                using (var f = Theme.F(8.5f, FontStyle.Regular))
+                    Draw.Chart(g, rc, vals, from, to, S, true, f, Theme.Border, Theme.Dim, dayMap, false);
+            }
             g.ResetClip();
             if (vals.Count == 0)
             {

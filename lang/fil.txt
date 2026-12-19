@@ -499,3 +499,8 @@
 523|Coefficient of variation: gaano kalaki ang pagtaas-baba ng glucose sa paligid ng average (standard deviation ÷ average). Itinuturing na stable ang 36 % pababa.
 524|Standard deviation: gaano kalayo karaniwan ang mga reading sa average, sa iyong unit. Mas mababa, mas stable.
 525|Bilang ng mga reading ng sensor sa napiling panahon. Kung may reading kada 5 minuto, 288 ang isang buong araw.
+526|Mga reading ayon sa saklaw ng petsa
+527|Petsa ng simula
+528|Petsa ng katapusan
+529|Nakaraang panahon
+530|Susunod na panahon

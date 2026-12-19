@@ -497,3 +497,8 @@
 523|Coeficiente de variação: quanto a glicose oscila em torno da média (desvio padrão ÷ média). 36 % ou menos é considerado estável.
 524|Desvio padrão: quanto as leituras costumam afastar-se da média, nas suas unidades. Quanto mais baixo, mais estável.
 525|Número de leituras do sensor no período escolhido. Com uma leitura a cada 5 minutos, um dia completo tem 288.
+526|Leituras por intervalo de datas
+527|Data de início
+528|Data de fim
+529|Período anterior
+530|Período seguinte

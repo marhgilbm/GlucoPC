@@ -839,6 +839,8 @@ namespace GlucoPC
     class DayCalendar : Control
     {
         public event Action<DateTime> Picked;
+        /// <summary>Optional date range to shade (when RangeEnd is after RangeStart).</summary>
+        public DateTime RangeStart, RangeEnd;
         readonly DateTime min, max, selected;
         readonly HashSet<DateTime> marked;
         DateTime month;
@@ -923,6 +925,14 @@ namespace GlucoPC
                     float dia = Math.Min(rc.Width, rc.Height) - Theme.S(4);
                     var circle = new RectangleF(rc.X + (rc.Width - dia) / 2, rc.Y + (rc.Height - dia) / 2, dia, dia);
                     bool inMonth = d.Month == month.Month, on = Allowed(d), sel = d == selected, has = marked.Contains(d);
+                    // the chosen date range: a soft band from the start day to the end day, both ends marked
+                    if (RangeEnd > RangeStart && d >= RangeStart && d <= RangeEnd)
+                    {
+                        float bx0 = d == RangeStart ? rc.X + rc.Width / 2 : rc.X, bx1 = d == RangeEnd ? rc.X + rc.Width / 2 : rc.Right;
+                        using (var b = new SolidBrush(Color.FromArgb(50, Theme.Accent))) g.FillRectangle(b, bx0, circle.Y, bx1 - bx0, dia);
+                        if ((d == RangeStart || d == RangeEnd) && !sel)
+                            using (var b = new SolidBrush(Color.FromArgb(110, Theme.Accent))) g.FillEllipse(b, circle);
+                    }
                     if (sel) using (var b = new SolidBrush(Theme.Accent)) g.FillEllipse(b, circle);
                     else if (on && i == hoverCell) using (var b = new SolidBrush(Theme.Mix(Theme.Input, Theme.Fg, 0.15f))) g.FillEllipse(b, circle);
                     if (d == DateTime.Today && !sel) using (var pen = new Pen(Theme.Accent, Theme.S(1.5f))) g.DrawEllipse(pen, circle);

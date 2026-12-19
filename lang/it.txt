@@ -497,3 +497,8 @@
 523|Coefficiente di variazione: quanto oscilla la glicemia attorno alla media (deviazione standard ÷ media). Il 36 % o meno è considerato stabile.
 524|Deviazione standard: quanto le letture si allontanano di solito dalla media, nelle tue unità. Più è bassa, più è stabile.
 525|Numero di letture del sensore nel periodo scelto. Con una lettura ogni 5 minuti, un giorno intero ne ha 288.
+526|Letture per intervallo di date
+527|Data di inizio
+528|Data di fine
+529|Periodo precedente
+530|Periodo successivo

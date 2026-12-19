@@ -497,3 +497,8 @@
 523|Współczynnik zmienności: jak bardzo glikemia waha się wokół średniej (odchylenie standardowe ÷ średnia). 36 % lub mniej uznaje się za stabilne.
 524|Odchylenie standardowe: jak daleko odczyty zwykle odbiegają od średniej, w Twoich jednostkach. Im niższe, tym stabilniej.
 525|Liczba odczytów z sensora w wybranym okresie. Przy odczycie co 5 minut pełny dzień ma ich 288.
+526|Odczyty z zakresu dat
+527|Data początkowa
+528|Data końcowa
+529|Poprzedni okres
+530|Następny okres

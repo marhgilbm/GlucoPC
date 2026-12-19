@@ -497,3 +497,8 @@
 523|Variationskoeffizient: wie stark der Zucker um den Durchschnitt schwankt (Standardabweichung ÷ Durchschnitt). 36 % oder weniger gilt als stabil.
 524|Standardabweichung: wie weit die Messwerte üblicherweise vom Durchschnitt abweichen, in Ihrer Einheit. Je niedriger, desto stabiler.
 525|Anzahl der Sensor-Messwerte im gewählten Zeitraum. Mit einem Wert alle 5 Minuten hat ein ganzer Tag 288.
+526|Messwerte nach Zeitraum
+527|Startdatum
+528|Enddatum
+529|Vorheriger Zeitraum
+530|Nächster Zeitraum

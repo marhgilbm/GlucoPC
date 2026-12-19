@@ -497,3 +497,8 @@
 523|Coefficient de variation : l'amplitude des variations du glucose autour de la moyenne (écart type ÷ moyenne). 36 % ou moins est considéré comme stable.
 524|Écart type : de combien les mesures s'écartent habituellement de la moyenne, dans vos unités. Plus il est bas, plus c'est stable.
 525|Nombre de mesures du capteur sur la période choisie. Avec une mesure toutes les 5 minutes, une journée complète en compte 288.
+526|Mesures par période
+527|Date de début
+528|Date de fin
+529|Période précédente
+530|Période suivante

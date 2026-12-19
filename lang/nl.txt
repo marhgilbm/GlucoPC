@@ -497,3 +497,8 @@
 523|Variatiecoëfficiënt: hoeveel de glucose schommelt rond het gemiddelde (standaarddeviatie ÷ gemiddelde). 36 % of minder geldt als stabiel.
 524|Standaarddeviatie: hoe ver de metingen gewoonlijk van het gemiddelde liggen, in jouw eenheid. Hoe lager, hoe stabieler.
 525|Aantal sensormetingen in de gekozen periode. Met een meting elke 5 minuten heeft een hele dag er 288.
+526|Metingen per periode
+527|Begindatum
+528|Einddatum
+529|Vorige periode
+530|Volgende periode

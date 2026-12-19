@@ -511,3 +511,8 @@
 523|Coeficiente de variación: cuánto oscila la glucosa alrededor de la media (desviación estándar ÷ media). Un 36 % o menos se considera estable.
 524|Desviación estándar: cuánto se alejan normalmente las lecturas de la media, en tus unidades. Cuanto más baja, más estable.
 525|Número de lecturas del sensor en el periodo elegido. Con una lectura cada 5 minutos, un día completo tiene 288.
+526|Lecturas por intervalo de fechas
+527|Fecha de inicio
+528|Fecha de fin
+529|Periodo anterior
+530|Periodo siguiente
