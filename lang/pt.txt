@@ -506,3 +506,6 @@
 532|Dados insuficientes
 533|GMI dos 14 dias até cada dia
 534|Média de 14 dias
+535|Todas as leituras de um dia, da meia-noite à meia-noite, sem médias. Escolha o dia com as setas ou com o calendário, onde os dias com leituras têm um ponto.
+536|Todas as leituras entre a data de início e a de fim, ambas incluídas, sem médias. Escolha a mesma data duas vezes para ver um só dia.
+537|Cada ponto é o GMI (indicador de gestão da glicose) desse dia, calculado com a média das leituras dos 14 dias até esse dia, inclusive. Um dia precisa de leituras em pelo menos 70 % desses 14 dias; caso contrário é omitido e, se nenhum dia tiver, aparece "Dados insuficientes".

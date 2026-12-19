@@ -508,3 +508,6 @@
 532|Insufficient Data
 533|GMI from the 14 days up to each day
 534|14-day average
+535|Every reading of one day, from midnight to midnight, with no averaging. Pick the day with the arrows or the calendar, where days with readings have a dot.
+536|Every reading between the start and end dates, both included, with no averaging. Pick the same date twice to see a single day.
+537|Each point is that day's GMI (Glucose Management Indicator), worked out from the average of the readings in the 14 days up to and including that day. A day needs readings in at least 70 % of those 14 days; otherwise it is left out, and if no day qualifies the card shows "Insufficient Data".

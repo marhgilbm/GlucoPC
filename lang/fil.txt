@@ -508,3 +508,6 @@
 532|Kulang ang datos
 533|GMI mula sa 14 na araw hanggang sa bawat araw
 534|Average sa 14 na araw
+535|Lahat ng reading sa isang araw, mula hatinggabi hanggang hatinggabi, nang walang pag-a-average. Piliin ang araw gamit ang mga arrow o ang kalendaryo, kung saan may tuldok ang mga araw na may reading.
+536|Lahat ng reading mula sa petsa ng simula hanggang sa petsa ng katapusan, kasama ang dalawa, nang walang pag-a-average. Piliin nang dalawang beses ang parehong petsa para makita ang isang araw lang.
+537|Ang bawat punto ay ang GMI (Glucose Management Indicator) ng araw na iyon, kinuwenta mula sa average ng mga reading sa 14 na araw hanggang sa araw na iyon, kasama ito. Kailangan ng reading sa hindi bababa sa 70 % ng 14 na araw na iyon; kung hindi, nilalaktawan ang araw, at kung walang araw na pasado, "Kulang ang datos" ang lalabas.

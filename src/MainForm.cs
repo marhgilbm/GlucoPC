@@ -1506,6 +1506,14 @@ namespace GlucoPC
         bool RangeMode { get { return DayView != 0; } }
         bool GmiMode { get { return S.DayGmiMode; } }
 
+        // Info icon beside the drop-down and the mouse position over the card; the explanation of each view, by DayView.
+        RectangleF dayInfo;
+        Point dayHoverPt = new Point(-1, -1);
+        static readonly string[] DayViewInfo = {
+            "Todas las lecturas de un día, de medianoche a medianoche, sin promedios. Elige el día con las flechas o con el calendario, donde los días con lecturas llevan un punto.",
+            "Todas las lecturas entre la fecha de inicio y la de fin, ambas incluidas, sin promedios. Elige la misma fecha dos veces para ver un solo día.",
+            "Cada punto es el GMI (indicador de gestión de la glucosa) de ese día, calculado con la media de las lecturas de los 14 días hasta ese día, incluido. Un día necesita lecturas en al menos el 70 % de esos 14 días; si no, se omite y, si no hay ninguno, aparece \"Datos insuficientes\"." };
+
         /// <summary>The readings card under Statistics. A drop-down picks the view: Readings by day (one date, with a calendar)
         /// or Readings by date range (a start and an end date, each with a calendar). Arrows move the shown days back or forward
         /// by their own length. The graph shows every reading, never averages, and its time axis follows the length.</summary>
@@ -1543,8 +1551,16 @@ namespace GlucoPC
             foreach (Control c in new Control[] { dayMode, dayPrev, dayBtn, dayFromBtn, dayToBtn, dayNext }) dayCard.Controls.Add(c);
             dayCard.Resize += delegate { PlaceDayControls(); };
             dayCard.Paint += PaintDayCard;
-            dayCard.MouseMove += (s, e) => { if (e.X != dayHoverX) { dayHoverX = e.X; dayCard.Invalidate(); } };
-            dayCard.MouseLeave += delegate { dayHoverX = -1; dayCard.Invalidate(); };
+            dayCard.MouseMove += (s, e) =>
+            {
+                // the graph's hover label only below the drop-down row; the info icon explains the view
+                int hx = e.Y >= dayTop - Theme.S(6) ? e.X : -1;
+                bool wasIn = dayInfo.Contains(dayHoverPt), isIn = dayInfo.Contains(e.Location);
+                dayHoverPt = e.Location;
+                dayCard.Cursor = isIn ? Cursors.Help : Cursors.Default;
+                if (hx != dayHoverX || wasIn != isIn) { dayHoverX = hx; dayCard.Invalidate(); }
+            };
+            dayCard.MouseLeave += delegate { dayHoverX = -1; dayHoverPt = new Point(-1, -1); dayCard.Invalidate(); };
             dashRow.Controls.Add(dayCard);
             if (RangeMode) SetDays(DateTime.Today.AddDays(GmiMode ? -13 : -6), DateTime.Today, false);
             else SetDays(DateTime.Today, DateTime.Today, false);
@@ -1609,7 +1625,9 @@ namespace GlucoPC
             // the drop-down is as wide as the chosen view's name; its list fits the longest
             dayMode.Width = TextRenderer.MeasureText(dayMode.Items[DayView].ToString(), dayMode.Font).Width + Theme.S(30);
             dayMode.Location = new Point(Theme.S(18), Theme.S(14));
-            int titleRight = dayMode.Right + Theme.S(12), edge = dayCard.Width - Theme.S(14), x, mid;
+            int ic = Theme.S(18);
+            dayInfo = new RectangleF(dayMode.Right + Theme.S(6), dayMode.Top + (dayMode.Height - ic) / 2f, ic, ic);
+            int titleRight = (int)dayInfo.Right + Theme.S(12), edge = dayCard.Width - Theme.S(14), x, mid;
             bool arrows = !range;
             if (edge - full >= titleRight) { x = edge - full; mid = dayMode.Top + dayMode.Height / 2; dayTop = Theme.S(62); }
             else
@@ -1659,7 +1677,22 @@ namespace GlucoPC
 
         void PaintDayCard(object sender, PaintEventArgs e)
         {
+            PaintDayCardBody(e.Graphics);
+            // info icon beside the drop-down; hovering it explains the chosen view
             var g = e.Graphics;
+            bool hot = dayInfo.Contains(dayHoverPt);
+            using (var fi = Theme.Icon(9f))
+                TextRenderer.DrawText(g, "\uE946", fi, Rectangle.Round(dayInfo), hot ? Theme.Accent : Theme.Mix(Theme.Dim, Theme.Card, 0.25f),
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            if (hot)
+            {
+                var bounds = new RectangleF(Theme.S(6), Theme.S(6), dayCard.Width - Theme.S(12), dayCard.Height - Theme.S(12));
+                PaintInfoTip(g, dayInfo, bounds, dayMode.Items[DayView].ToString(), I18n.T(DayViewInfo[DayView]));
+            }
+        }
+
+        void PaintDayCardBody(Graphics g)
+        {
             CardBg(g, dayCard);
             if (RangeMode)
                 using (var pen = new Pen(Theme.Dim, Theme.S(1.5f))) g.DrawLine(pen, dayDash.X - Theme.S(4), dayDash.Y, dayDash.X + Theme.S(4), dayDash.Y);

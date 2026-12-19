@@ -506,3 +506,6 @@
 532|Za mało danych
 533|GMI z 14 dni do danego dnia
 534|Średnia z 14 dni
+535|Wszystkie odczyty z jednego dnia, od północy do północy, bez uśredniania. Wybierz dzień strzałkami lub w kalendarzu, gdzie dni z odczytami mają kropkę.
+536|Wszystkie odczyty między datą początkową a końcową, włącznie, bez uśredniania. Wybierz dwa razy tę samą datę, aby zobaczyć jeden dzień.
+537|Każdy punkt to GMI (wskaźnik zarządzania glukozą) danego dnia, obliczony ze średniej odczytów z 14 dni do tego dnia włącznie. Dzień wymaga odczytów w co najmniej 70 % tych 14 dni; w przeciwnym razie jest pomijany, a gdy żaden dzień się nie kwalifikuje, pojawia się „Za mało danych".

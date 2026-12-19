@@ -506,3 +506,6 @@
 532|Dati insufficienti
 533|GMI dei 14 giorni fino a ogni giorno
 534|Media di 14 giorni
+535|Tutte le letture di un giorno, da mezzanotte a mezzanotte, senza medie. Scegli il giorno con le frecce o con il calendario, dove i giorni con letture hanno un punto.
+536|Tutte le letture tra la data di inizio e quella di fine, entrambe incluse, senza medie. Scegli due volte la stessa data per vedere un solo giorno.
+537|Ogni punto è il GMI (indicatore di gestione del glucosio) di quel giorno, calcolato dalla media delle letture dei 14 giorni fino a quel giorno incluso. Un giorno richiede letture in almeno il 70 % di quei 14 giorni; altrimenti viene omesso e, se nessun giorno è valido, compare "Dati insufficienti".

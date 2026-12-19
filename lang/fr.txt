@@ -506,3 +506,6 @@
 532|Données insuffisantes
 533|GMI des 14 jours jusqu'à chaque jour
 534|Moyenne sur 14 jours
+535|Toutes les mesures d'une journée, de minuit à minuit, sans moyenne. Choisissez le jour avec les flèches ou le calendrier, où les jours avec des mesures ont un point.
+536|Toutes les mesures entre la date de début et la date de fin, incluses, sans moyenne. Choisissez deux fois la même date pour voir un seul jour.
+537|Chaque point est le GMI (indicateur de gestion du glucose) de ce jour, calculé à partir de la moyenne des mesures des 14 jours jusqu'à ce jour inclus. Un jour doit avoir des mesures sur au moins 70 % de ces 14 jours ; sinon il est omis et, si aucun jour ne convient, la carte affiche « Données insuffisantes ».

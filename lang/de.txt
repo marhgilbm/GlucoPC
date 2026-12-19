@@ -506,3 +506,6 @@
 532|Nicht genügend Daten
 533|GMI der 14 Tage bis zum jeweiligen Tag
 534|14-Tage-Mittelwert
+535|Alle Messwerte eines Tages, von Mitternacht bis Mitternacht, ohne Mittelwerte. Wähle den Tag mit den Pfeilen oder im Kalender, wo Tage mit Messwerten einen Punkt haben.
+536|Alle Messwerte zwischen Start- und Enddatum, beide eingeschlossen, ohne Mittelwerte. Wähle zweimal dasselbe Datum, um einen einzelnen Tag zu sehen.
+537|Jeder Punkt ist der GMI (Glukose-Management-Indikator) des Tages, berechnet aus dem Mittelwert der Messwerte der 14 Tage bis einschließlich dieses Tages. Ein Tag braucht Messwerte in mindestens 70 % dieser 14 Tage; sonst wird er ausgelassen, und wenn kein Tag genügt, steht dort „Nicht genügend Daten".

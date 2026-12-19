@@ -506,3 +506,6 @@
 532|Yetersiz veri
 533|Her güne kadarki 14 günün GMI değeri
 534|14 günlük ortalama
+535|Bir günün tüm ölçümleri, gece yarısından gece yarısına, ortalama alınmadan. Günü oklarla ya da takvimden seçin; ölçümü olan günlerde nokta vardır.
+536|Başlangıç ve bitiş tarihleri dahil, aradaki tüm ölçümler, ortalama alınmadan. Tek bir günü görmek için aynı tarihi iki kez seçin.
+537|Her nokta o günün GMI değeridir (glukoz yönetim göstergesi); o gün dahil önceki 14 günün ölçümlerinin ortalamasından hesaplanır. Bir gün için bu 14 günün en az %70'inde ölçüm gerekir; yoksa atlanır ve hiçbir gün uygun değilse "Yetersiz veri" gösterilir.
