@@ -1454,11 +1454,6 @@ namespace GlucoPC
         {
             ComputeHours();
             int top = dayTop, total = hourCnt.Sum();
-            if (total > 0 && dayCard.Height - top >= Theme.S(170))
-            {
-                Txt(g, I18n.T("{0} lecturas", total), Theme.Small, Theme.Dim, Theme.S(22), top - Theme.S(4));
-                top += Theme.S(20);
-            }
             var rc = new RectangleF(Theme.S(16), top, dayCard.Width - Theme.S(36), dayCard.Height - top - Theme.S(14));
             if (total == 0)
             {
@@ -1854,15 +1849,6 @@ namespace GlucoPC
             long from = Gl.FromDate(dayStart), to = Gl.FromDate(dayEnd.AddDays(1));
             var vals = Engine.Store.Range(from, to - 1);
             int top = dayTop;
-            // one line of figures when there is room for it above the graph
-            if (vals.Count > 0 && dayCard.Height - top >= Theme.S(170))
-            {
-                var st = Stats.Compute(vals, S.TargetMin, S.TargetMax);
-                string sum = I18n.T("{0} lecturas", vals.Count) + "  ·  " + I18n.T("Media") + " " + Gl.Fmt((int)Math.Round(st.Avg), S.UseMmol)
-                    + "  ·  " + I18n.T("En rango") + " " + st.InRange.ToString("0") + " %";
-                Txt(g, sum, Theme.Small, Theme.Dim, Theme.S(22), top - Theme.S(4));
-                top += Theme.S(20);
-            }
             var rc = new RectangleF(Theme.S(16), top, dayCard.Width - Theme.S(36), dayCard.Height - top - Theme.S(14));
             if (dayReveal < 1) g.SetClip(new RectangleF(0, 0, rc.X + Theme.S(50) + (rc.Width - Theme.S(50)) * dayReveal, dayCard.Height));
             // every reading is drawn (no averaging); a long range is drawn once into a picture so hovering stays smooth
@@ -1950,11 +1936,6 @@ namespace GlucoPC
         {
             ComputeGmi();
             int top = dayTop;
-            if (dayCard.Height - top >= Theme.S(170))
-            {
-                Txt(g, I18n.T("GMI de los 14 días hasta cada día"), Theme.Small, Theme.Dim, Theme.S(22), top - Theme.S(4));
-                top += Theme.S(20);
-            }
             var rc = new RectangleF(Theme.S(16), top, dayCard.Width - Theme.S(36), dayCard.Height - top - Theme.S(14));
             var known = gmiVals.Where(v => v.HasValue).Select(v => v.Value).ToList();
             if (known.Count == 0)
@@ -2067,11 +2048,6 @@ namespace GlucoPC
         {
             ComputeTir();
             int top = dayTop;
-            if (dayCard.Height - top >= Theme.S(170))
-            {
-                Txt(g, I18n.T("Porcentaje de lecturas en rango ({0})", TargetText()), Theme.Small, Theme.Dim, Theme.S(22), top - Theme.S(4));
-                top += Theme.S(20);
-            }
             var rc = new RectangleF(Theme.S(16), top, dayCard.Width - Theme.S(36), dayCard.Height - top - Theme.S(14));
             int days = tirIn.Length;
             if (!Enumerable.Range(0, days).Any(k => tirIn[k] + tirLow[k] + tirHigh[k] > 0))
