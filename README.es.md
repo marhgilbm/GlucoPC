@@ -185,11 +185,11 @@ Chrome, Edge y otros navegadores basados en Chromium pueden detener la descarga 
 
 1. La lista de descargas muestra un aviso de que el archivo no se descarga con frecuencia:
 
-   <img src="docs/browser-warning.png" width="436" alt="Aviso del navegador: GlucoWin.exe no se descarga con frecuencia">
+   <img src="docs/browser-warning.png" width="456" alt="Aviso del navegador: GlucoWin.exe no se descarga con frecuencia">
 
 2. Pulsa **⋯** (más opciones) junto al aviso y luego **Keep** (Conservar). Si quieres, pulsa antes **Report this file as safe** (Notificar que este archivo es seguro): cada informe ayuda a que Microsoft sepa que GlucoWin es seguro, y el aviso aparecerá menos para todos.
 
-   <img src="docs/browser-keep.png" width="250" alt="Menú de la descarga con Delete, Keep, Report this file as safe, Learn more y Copy download link">
+   <img src="docs/browser-keep.png" width="257" alt="Menú de la descarga con Delete, Keep, Report this file as safe, Learn more y Copy download link">
 
 3. Un cuadro te pide que te asegures de que confías en el archivo. Pulsa la flecha junto a **Delete** (Eliminar) y luego **Keep anyway** (Conservar de todos modos). «Publisher: Unknown» (editor desconocido) es normal, porque GlucoWin no está firmado. Aquí también puedes pulsar **Report this app as safe**.
 

@@ -190,11 +190,11 @@ Chrome, Edge and other Chromium-based browsers may stop the download because Glu
 
 1. The download list shows a warning that the file isn't commonly downloaded:
 
-   <img src="docs/browser-warning.png" width="436" alt="Browser warning: GlucoWin.exe isn't commonly downloaded. Make sure you trust GlucoWin.exe before you open it.">
+   <img src="docs/browser-warning.png" width="456" alt="Browser warning: GlucoWin.exe isn't commonly downloaded. Make sure you trust GlucoWin.exe before you open it.">
 
 2. Click the **⋯** (more options) next to the warning, then click **Keep**. Optionally, click **Report this file as safe** first: each report helps Microsoft learn that GlucoWin is safe, so the warning shows up less for everyone.
 
-   <img src="docs/browser-keep.png" width="250" alt="Download menu with Delete, Keep, Report this file as safe, Learn more and Copy download link">
+   <img src="docs/browser-keep.png" width="257" alt="Download menu with Delete, Keep, Report this file as safe, Learn more and Copy download link">
 
 3. A box asks you to make sure you trust the file. Click the arrow next to **Delete**, then click **Keep anyway**. "Publisher: Unknown" is expected, because GlucoWin isn't code-signed. You can also click **Report this app as safe** here.
 
