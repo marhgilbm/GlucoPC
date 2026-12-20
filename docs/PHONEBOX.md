@@ -2,7 +2,7 @@
 
 # 📱 See your glucose on an Android phone with PhoneBox (optional)
 
-Since version 2.5, GlucoWin can send your glucose and your alarms to an **old Android phone** on your desk, turned into an extra screen with **[PhoneBox](https://github.com/ersinkoc/phonebox)**.
+GlucoWin can send your glucose and your alarms to an **old Android phone** on your desk, turned into an extra screen with **[PhoneBox](https://github.com/ersinkoc/phonebox)**.
 
 It is **completely optional** and **off by default**: if you don't turn it on, GlucoWin works exactly as before.
 
@@ -43,7 +43,7 @@ Your Android phone (full screen)
 
 ## What you need
 
-- A **Windows 10 or 11 PC** (x64 or ARM64) with **GlucoWin 2.5** or newer.
+- A **Windows 10 or 11 PC** (x64 or ARM64) with **GlucoWin** (or GlucoPC 2.5 or newer, its name before version 2.8.0).
 - An **Android 5.0+ phone** (Android 6 or newer is better) and a **USB data cable** (some cables only charge). Wi-Fi works too.
 
 ---

@@ -2,7 +2,7 @@
 
 # 📱 Ver la glucosa en un móvil Android con PhoneBox (opcional)
 
-Desde la versión 2.5, GlucoWin puede enviar tu glucosa y tus alarmas a un **móvil Android viejo** que tengas encima de la mesa, convertido en una pantalla extra con **[PhoneBox](https://github.com/ersinkoc/phonebox)**.
+GlucoWin puede enviar tu glucosa y tus alarmas a un **móvil Android viejo** que tengas encima de la mesa, convertido en una pantalla extra con **[PhoneBox](https://github.com/ersinkoc/phonebox)**.
 
 Es **totalmente opcional** y viene **desactivado**: si no lo activas, GlucoWin funciona exactamente igual que antes.
 
@@ -43,7 +43,7 @@ Tu móvil Android (pantalla completa)
 
 ## Qué necesitas
 
-- Un **PC con Windows 10 u 11** (x64 o ARM64) con **GlucoWin 2.5** o más nuevo.
+- Un **PC con Windows 10 u 11** (x64 o ARM64) con **GlucoWin** (o GlucoPC 2.5 o más nuevo, su nombre antes de la versión 2.8.0).
 - Un **móvil Android 5.0 o superior** (mejor Android 6 o más) y un **cable USB de datos** (algunos cables solo cargan). También puede ir por Wi-Fi.
 
 ---

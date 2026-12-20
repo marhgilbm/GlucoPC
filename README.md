@@ -249,7 +249,7 @@ Automatic updates do this check for you: GlucoWin only installs an update whose 
 
 ### Update to a new version
 
-**Automatic (2.6.3 and later):** the first time GlucoWin opens each day, it checks this project's GitHub releases. If there is a new version, it asks you once. Click **Yes** and it downloads the update, checks it against the published SHA-256 checksum, installs it and reopens. You can turn the daily check off, or check right away, in **General → Updates**.
+**Automatic (every GlucoWin version, and GlucoPC 2.6.3 and later):** the first time GlucoWin opens each day, it checks this project's GitHub releases. If there is a new version, it asks you once. Click **Yes** and it downloads the update, checks it against the published SHA-256 checksum, installs it and reopens. You can turn the daily check off, or check right away, in **General → Updates**.
 
 **By hand:**
 
@@ -275,14 +275,14 @@ GlucoWin then replaces GlucoPC and moves everything over by itself:
 
 GlucoPC disappears from your PC; nothing needs setting up again.
 
-### Updating from version 2.5 or earlier (installed with `Instalar.bat`)
+### Updating from GlucoPC 2.5 or earlier (installed with `Instalar.bat`)
 
-Older versions used a script installer and can't be closed automatically:
+These GlucoPC versions used a script installer and can't be closed automatically:
 
-1. Close GlucoWin: right-click its icon next to the Windows clock → **Exit**.
-2. Open the new `GlucoWin.exe`. When it asks to update, click **Yes**.
+1. Close GlucoPC: right-click its icon next to the Windows clock → **Exit**.
+2. Open `GlucoWin.exe`. When it asks to update, click **Yes**.
 
-It replaces the old installation, removes the old script files and adds GlucoWin to Windows' installed apps. Your settings are kept.
+GlucoWin replaces the old GlucoPC installation, removes the old script files and adds GlucoWin to Windows' installed apps. Your settings and history are moved over, as described in [Coming from GlucoPC](#coming-from-glucopc).
 
 ### Uninstall
 

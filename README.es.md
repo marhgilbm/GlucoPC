@@ -244,7 +244,7 @@ Las actualizaciones automáticas hacen esta comprobación por ti: GlucoWin solo 
 
 ### Actualizar a una versión nueva
 
-**Automático (2.6.3 y posteriores):** la primera vez que GlucoWin se abre cada día, consulta las versiones publicadas de este proyecto en GitHub. Si hay una nueva, te pregunta una sola vez. Pulsa **Sí** y la descarga, la comprueba con la suma SHA-256 publicada, la instala y vuelve a abrirse. Puedes desactivar la comprobación diaria, o comprobar al momento, en **General → Actualizaciones**.
+**Automático (todas las versiones de GlucoWin, y GlucoPC 2.6.3 y posteriores):** la primera vez que GlucoWin se abre cada día, consulta las versiones publicadas de este proyecto en GitHub. Si hay una nueva, te pregunta una sola vez. Pulsa **Sí** y la descarga, la comprueba con la suma SHA-256 publicada, la instala y vuelve a abrirse. Puedes desactivar la comprobación diaria, o comprobar al momento, en **General → Actualizaciones**.
 
 **A mano:**
 
@@ -270,14 +270,14 @@ GlucoWin sustituye entonces a GlucoPC y lo traslada todo por sí mismo:
 
 GlucoPC desaparece de tu PC; no hay que volver a configurar nada.
 
-### Si tenías la versión 2.5 o anterior (instalada con `Instalar.bat`)
+### Si tenías GlucoPC 2.5 o anterior (instalado con `Instalar.bat`)
 
-Las versiones antiguas usaban un instalador por script y no se pueden cerrar automáticamente:
+Esas versiones de GlucoPC usaban un instalador por script y no se pueden cerrar automáticamente:
 
-1. Cierra GlucoWin: clic derecho en su icono junto al reloj de Windows → **Salir**.
-2. Abre el nuevo `GlucoWin.exe`. Cuando pregunte si quieres actualizar, pulsa **Sí**.
+1. Cierra GlucoPC: clic derecho en su icono junto al reloj de Windows → **Salir**.
+2. Abre `GlucoWin.exe`. Cuando pregunte si quieres actualizar, pulsa **Sí**.
 
-Sustituye la instalación antigua, borra los archivos del script y añade GlucoWin a las aplicaciones instaladas de Windows. Tu configuración se conserva.
+GlucoWin sustituye la instalación antigua de GlucoPC, borra los archivos del script y añade GlucoWin a las aplicaciones instaladas de Windows. Tu configuración y tu historial se trasladan, como se explica en [Si vienes de GlucoPC](#si-vienes-de-glucopc).
 
 ### Desinstalar
 
