@@ -287,7 +287,16 @@ Tu configuración y tu historial de glucosa se quedan en `%APPDATA%\GlucoWin`, p
 
 ### Usarlo sin instalar
 
-Pulsa **No** cuando pregunte y guarda `GlucoWin.exe` donde quieras (por ejemplo, en un USB). La configuración se guarda igualmente en `%APPDATA%\GlucoWin`. Para que arranque con Windows de todos modos, activa **General → Inicio → Iniciar al encender el PC**.
+También puedes usar GlucoWin directamente desde el archivo descargado, sin instalarlo (una copia "portable"):
+
+1. La primera vez que abras `GlucoWin.exe`, pregunta **"¿Instalar GlucoWin en este PC?"**. Pulsa **No**.
+2. Guarda `GlucoWin.exe` en la carpeta que quieras, por ejemplo *Documentos* o un USB, y ábrelo desde ahí cada vez que quieras usarlo.
+
+Conviene saber:
+
+- **La configuración y el historial se guardan en este PC, no junto a `GlucoWin.exe`.** Van en la carpeta `%APPDATA%\GlucoWin`, la misma que usa una copia instalada. Así que si llevas GlucoWin en un USB a otro PC, tendrás que configurarlo de nuevo allí.
+- **No arranca con Windows salvo que lo actives.** Abre GlucoWin y activa **General → Inicio → Iniciar al encender el PC**. Después, deja `GlucoWin.exe` donde está: si lo mueves, lo borras o desconectas el USB, Windows no podrá iniciarlo.
+- **Puedes instalarlo más tarde:** **General → Inicio → Instalar en este PC → Instalar**.
 
 ## 🛠 Compilar
 
