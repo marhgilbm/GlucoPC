@@ -105,7 +105,7 @@ namespace GlucoPC
             Alarms = new AlarmManager(S);
             pg = new Pages(this);
 
-            Text = "GlucoPC";
+            Text = "GlucoWin";
             Icon = Draw.AppIcon;
             BackColor = Theme.Bg;
             ForeColor = Theme.Fg;
@@ -129,7 +129,7 @@ namespace GlucoPC
                 if (Theme.Mecha)
                 {
                     using (var f = Theme.Named("Bahnschrift SemiBold Condensed", 17f) ?? Theme.Semi(15f))
-                        TextRenderer.DrawText(e.Graphics, "GLUCOPC", f, new Point(Theme.S(62), Theme.S(14)), Theme.Fg);
+                        TextRenderer.DrawText(e.Graphics, "GLUCOWIN", f, new Point(Theme.S(62), Theme.S(14)), Theme.Fg);
                     using (var f = new Font("Consolas", 7.5f))
                         TextRenderer.DrawText(e.Graphics, "MONITOR SYSTEM // ONLINE", f, new Point(Theme.S(64), Theme.S(44)), Theme.Accent);
                     float y = Theme.S(60), x0 = Theme.S(64), sw = Theme.S(6);
@@ -139,7 +139,7 @@ namespace GlucoPC
                 }
                 else
                 using (var f = Theme.Semi(15f))
-                    TextRenderer.DrawText(e.Graphics, "GlucoPC", f, new Point(Theme.S(62), Theme.S(22)), Theme.Fg);
+                    TextRenderer.DrawText(e.Graphics, "GlucoWin", f, new Point(Theme.S(62), Theme.S(22)), Theme.Fg);
             };
             // icon, text, page index (the "People" page is number 7 but shown after "Data source")
             string[][] nav = {
@@ -175,7 +175,7 @@ namespace GlucoPC
             PlaceSide();
 
             // ---- tray + overlay
-            tray = new NotifyIcon { Icon = Draw.AppIcon, Text = "GlucoPC", Visible = true };
+            tray = new NotifyIcon { Icon = Draw.AppIcon, Text = "GlucoWin", Visible = true };
             tray.MouseClick += (o, e) => { if (e.Button == MouseButtons.Left) ShowQuick(true); };
             tray.DoubleClick += delegate { ShowMain(); };
             overlay = new OverlayForm(this);
@@ -204,7 +204,7 @@ namespace GlucoPC
             }) { IsBackground = true };
             t.Start();
 
-            // "GlucoPC.exe /uninstall" asks this copy to exit normally (saving first)
+            // "GlucoWin.exe /uninstall" asks this copy to exit normally (saving first)
             var tx = new Thread(() =>
             {
                 try { if (Program.ExitSignal != null) Program.ExitSignal.WaitOne(); else return; } catch { return; }
@@ -278,7 +278,7 @@ namespace GlucoPC
                 e.Cancel = true;
                 Hide();
                 if (balloonShown) return; balloonShown = true;
-                tray.ShowBalloonTip(2500, I18n.T("GlucoPC sigue funcionando"), I18n.T("Está junto al reloj de Windows. Clic derecho en el icono para salir."), ToolTipIcon.Info);
+                tray.ShowBalloonTip(2500, I18n.T("GlucoWin sigue funcionando"), I18n.T("Está junto al reloj de Windows. Clic derecho en el icono para salir."), ToolTipIcon.Info);
                 return;
             }
             base.OnFormClosing(e);
@@ -461,7 +461,7 @@ namespace GlucoPC
             foreach (var pr in people) pr.Alarms.SnoozeUntil = Alarms.SnoozeUntil;
             if (alarmForm != null && !alarmForm.IsDisposed) alarmForm.Close();
             if (visualAlarm != null) { visualAlarm = null; AlarmDone(); }
-            tray.ShowBalloonTip(3000, "GlucoPC", I18n.T("Alarmas pospuestas {0} min.", minutes), ToolTipIcon.Info);
+            tray.ShowBalloonTip(3000, "GlucoWin", I18n.T("Alarmas pospuestas {0} min.", minutes), ToolTipIcon.Info);
             UpdateAll();
         }
 
@@ -507,7 +507,7 @@ namespace GlucoPC
             long cut = S.HistoryCutoff(Gl.Now());
             int lose = cut <= 0 ? 0 : Engine.Store.CountBefore(cut) + people.Sum(pr => pr.Engine.Store.CountBefore(cut));
             if (lose > 0 && MessageBox.Show(this, I18n.T("Se borrarán {0} lecturas anteriores al {1}.\n\n¿Continuar?", lose, Gl.Local(cut).ToString("d")),
-                    "GlucoPC", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+                    "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
             {
                 S.HistoryKeep = oldKeep;
                 S.HistoryUnit = oldUnit;
@@ -639,13 +639,13 @@ namespace GlucoPC
             if (exiting) return;
             var r = Engine.Store.Current;
             long now = Gl.Now();
-            string txt = r == null ? I18n.T("GlucoPC: sin datos") :
-                "GlucoPC " + Gl.Fmt(r.Mgdl, S.UseMmol) + " " + Gl.ArrowChar(r.Rate) + " " + Gl.FmtDelta(r.Delta, S.UseMmol) + " (" + Gl.Ago(r.Time, now) + ")";
-            if (Engine.LastError != "" && r == null) txt = "GlucoPC: " + Engine.LastError;
+            string txt = r == null ? I18n.T("GlucoWin: sin datos") :
+                "GlucoWin " + Gl.Fmt(r.Mgdl, S.UseMmol) + " " + Gl.ArrowChar(r.Rate) + " " + Gl.FmtDelta(r.Delta, S.UseMmol) + " (" + Gl.Ago(r.Time, now) + ")";
+            if (Engine.LastError != "" && r == null) txt = "GlucoWin: " + Engine.LastError;
             if (people.Count > 0)
             {
                 // short form for everyone: the tooltip only holds 63 characters
-                var sb = new System.Text.StringBuilder(r == null ? "GlucoPC: --" : (S.MainName != "" ? S.MainName : "GlucoPC") + " " + Gl.Fmt(r.Mgdl, S.UseMmol) + Gl.ArrowChar(r.Rate));
+                var sb = new System.Text.StringBuilder(r == null ? "GlucoWin: --" : (S.MainName != "" ? S.MainName : "GlucoWin") + " " + Gl.Fmt(r.Mgdl, S.UseMmol) + Gl.ArrowChar(r.Rate));
                 foreach (var pr in people)
                 {
                     var c = pr.Engine.Store.Current;
@@ -861,21 +861,21 @@ namespace GlucoPC
             sets.Add(new KeyValuePair<string, List<GlucoseValue>>(S.MainName != "" ? S.MainName : I18n.T("Persona principal"), Engine.Store.Range(from, now)));
             if (multi) foreach (var pr in people.ToArray()) sets.Add(new KeyValuePair<string, List<GlucoseValue>>(pr.Name, pr.Engine.Store.Range(from, now)));
             int n = sets.Sum(x => x.Value.Count);
-            if (n == 0) { MessageBox.Show(this, I18n.T("No hay lecturas para exportar."), "GlucoPC"); return; }
+            if (n == 0) { MessageBox.Show(this, I18n.T("No hay lecturas para exportar."), "GlucoWin"); return; }
 
-            using (var dlg = new SaveFileDialog { Filter = I18n.T("Historial") + " (*.csv)|*.csv", FileName = "GlucoPC-" + DateTime.Now.ToString("yyyy-MM-dd") + "-" + range + ".csv" })
+            using (var dlg = new SaveFileDialog { Filter = I18n.T("Historial") + " (*.csv)|*.csv", FileName = "GlucoWin-" + DateTime.Now.ToString("yyyy-MM-dd") + "-" + range + ".csv" })
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 try
                 {
                     System.IO.File.WriteAllText(dlg.FileName, BuildCsv(sets, multi, System.Globalization.CultureInfo.CurrentCulture), new System.Text.UTF8Encoding(true));
                     Log.I("Historial exportado a CSV: " + n + " lecturas");
-                    MessageBox.Show(this, I18n.T("Se exportaron {0} lecturas a:\n{1}", n, dlg.FileName), "GlucoPC");
+                    MessageBox.Show(this, I18n.T("Se exportaron {0} lecturas a:\n{1}", n, dlg.FileName), "GlucoWin");
                 }
                 catch (Exception ex)
                 {
                     Log.E("Export CSV: " + ex.Message);
-                    MessageBox.Show(this, I18n.T("No se pudo exportar: ") + ex.Message, "GlucoPC", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(this, I18n.T("No se pudo exportar: ") + ex.Message, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
         }
@@ -1590,7 +1590,7 @@ namespace GlucoPC
                 S.DayHourMode = view == 4;
                 S.DayReport = view;
                 S.Save();
-                if (dayPop != null) dayPop.Text = "GlucoPC · " + DayViewName(view);
+                if (dayPop != null) dayPop.Text = "GlucoWin · " + DayViewName(view);
                 // by day shows the last day of the range; a new range starts as the week (GMI: two weeks) up to the day
                 // shown; between the two range views the dates stay
                 if (view == 0) SetDays(dayEnd, dayEnd);
@@ -1695,7 +1695,7 @@ namespace GlucoPC
             int y = Math.Max(area.Top, Math.Min(area.Bottom - h, Top + (Height - h) / 2));
             var pop = new Form
             {
-                Text = "GlucoPC · " + DayViewName(DayView), Icon = Icon, ShowInTaskbar = false, MinimizeBox = false,
+                Text = "GlucoWin · " + DayViewName(DayView), Icon = Icon, ShowInTaskbar = false, MinimizeBox = false,
                 StartPosition = FormStartPosition.Manual, Bounds = new Rectangle(x, y, w, h),
                 MinimumSize = new Size(Theme.S(520), Theme.S(380)), BackColor = Theme.Bg, KeyPreview = true,
                 Padding = new Padding(Theme.S(14)), Font = Font,
@@ -1727,7 +1727,7 @@ namespace GlucoPC
             dayMax.Icon = "\uE73F"; dayMax.Invalidate();
             dayTips.SetToolTip(dayMax, I18n.T("Volver al panel"));
             EventHandler hidden = null;
-            hidden = delegate { if (!Visible && dayPop != null) dayPop.Close(); }; // GlucoPC hidden in the tray
+            hidden = delegate { if (!Visible && dayPop != null) dayPop.Close(); }; // GlucoWin hidden in the tray
             VisibleChanged += hidden;
             pop.FormClosed += delegate
             {
@@ -2200,7 +2200,7 @@ namespace GlucoPC
 
         public AlarmForm(MainForm m, string type, Reading r, AlarmConfig cfg, string who)
         {
-            Text = "GlucoPC - " + I18n.T("Alarma");
+            Text = "GlucoWin - " + I18n.T("Alarma");
             Icon = Draw.AppIcon;
             TopMost = true;
             FormBorderStyle = FormBorderStyle.FixedDialog;

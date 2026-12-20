@@ -1,23 +1,23 @@
-<p align="center"><img src="docs/logo.png" width="128" alt="GlucoPC"></p>
+<p align="center"><img src="docs/logo.png" width="128" alt="GlucoWin"></p>
 
-<h1 align="center">GlucoPC</h1>
+<h1 align="center">GlucoWin</h1>
 <p align="center"><b>English</b> · <a href="README.es.md">Español</a></p>
 
 <p align="center"><b>Your glucose always on screen on your Windows PC, like an FPS counter.</b></p>
 
 > [!NOTE]
-> **This is a fork of [Jaam196/GlucoPC](https://github.com/Jaam196/GlucoPC)**, the original GlucoPC created by Jaam196. All credit for the app goes to the original project.
+> **GlucoWin is a fork of [Jaam196/GlucoPC](https://github.com/Jaam196/GlucoPC)**, the original GlucoPC created by Jaam196. All credit for the original app goes to that project. This fork was called GlucoPC too until version 2.8.0, when it was renamed GlucoWin so it isn’t mistaken for the original (see [Coming from GlucoPC](#coming-from-glucopc)).
 >
 > This fork is maintained separately by [marhgilbm](https://github.com/marhgilbm). It adds security fixes, a built-in installer with automatic updates, a redesigned Dashboard with new charts and statistics, history kept as long as you want, CSV export, a Filipino translation and more: see **[New in this fork](#new-in-this-fork)**. The security and installer fixes are also offered back to the original project in [pull request #3](https://github.com/Jaam196/GlucoPC/pull/3).
 >
 > The downloads on this page are this fork's own builds. For the original version, see [the original project's releases](https://github.com/Jaam196/GlucoPC/releases).
 
 <p align="center">
-<a href="../../releases/latest"><b>⬇ Download GlucoPC.exe (Windows)</b></a>
+<a href="../../releases/latest"><b>⬇ Download GlucoWin.exe (Windows)</b></a>
 <br><sub>⚠ Not code-signed: Windows or your antivirus may warn you. <a href="#if-windows-or-your-antivirus-warns-you">What to do</a> · 🛡 <a href="https://www.virustotal.com/gui/url/7d3121d82a4f65ef2581b6c42fbade9c37aa9e20cafea5839c198cff572e1296/detection">VirusTotal scan</a></sub>
 </p>
 
-<p align="center"><img src="docs/demo.gif" width="640" alt="GlucoPC overlay: the glucose number animates when glucose is high"></p>
+<p align="center"><img src="docs/demo.gif" width="640" alt="GlucoWin overlay: the glucose number animates when glucose is high"></p>
 
 ## ⭐ Highlights
 
@@ -34,7 +34,7 @@
 
 ## 👋 A brand-new tool: try it and tell us what you think!
 
-GlucoPC is a **new, free tool** made for everyone who spends many hours at the computer (working, studying or gaming) and wants to see their glucose **without picking up the phone**.
+GlucoWin is a **new, free tool** made for everyone who spends many hours at the computer (working, studying or gaming) and wants to see their glucose **without picking up the phone**.
 
 We'd love you to try it. All feedback is welcome, and you don't need to know how to code to help:
 
@@ -48,8 +48,8 @@ Thank you for trying it! 💙
 
 ## 🙏 Thanks to GlucoDataHandler
 
-GlucoPC exists thanks to **[GlucoDataHandler](https://github.com/pachi81/GlucoDataHandler)**, the Android app by **Michael Pach ([@pachi81](https://github.com/pachi81))**, the **original creator** of the idea and of the way to read data from LibreLinkUp, Dexcom Share, Medtrum and Nightscout.
-GlucoPC is **not an official** GlucoDataHandler app: it is a **PC (Windows) version** written from scratch and inspired by it. If you use Android, use and support GlucoDataHandler. Thank you very much, Michael! 💙
+GlucoWin exists thanks to **[GlucoDataHandler](https://github.com/pachi81/GlucoDataHandler)**, the Android app by **Michael Pach ([@pachi81](https://github.com/pachi81))**, the **original creator** of the idea and of the way to read data from LibreLinkUp, Dexcom Share, Medtrum and Nightscout.
+GlucoWin is **not an official** GlucoDataHandler app: it is a **PC (Windows) version** written from scratch and inspired by it. If you use Android, use and support GlucoDataHandler. Thank you very much, Michael! 💙
 
 ## 🤖 Built with Claude
 
@@ -90,6 +90,7 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 | | |
 |---|---|
 | 🗂️ **History as long as you want** | Days, months, years or unlimited, instead of a fixed 8 days, in a faster history file. |
+| 🏷️ **New name and logo** | GlucoPC is now GlucoWin, with its own logo, so it isn't mistaken for the original. An installed GlucoPC moves over by itself, with all its settings and history ([Coming from GlucoPC](#coming-from-glucopc)). |
 | 📦 **Built-in installer** | Installs into your user folder and appears in Windows' installed apps; no scripts that antivirus tools flag. |
 | 🔄 **Automatic updates** | A daily check that asks first, then downloads, verifies and installs the new version by itself, and reopens on the Dashboard. |
 | 🔒 **Security fixes** | Usernames and tokens encrypted too, safer Nightscout defaults and no glucose values in log files. |
@@ -100,7 +101,7 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 | | |
 |---|---|
 | 🇵🇭 **Filipino translation** | 13 languages in all, every new screen and report translated. |
-| 🌐 **Language fixes** | An alphabetical language list, "Automatic" shows the real Windows language, GlucoPC reopens in the new language, and leftover Spanish texts are translated. |
+| 🌐 **Language fixes** | An alphabetical language list, "Automatic" shows the real Windows language, GlucoWin reopens in the new language, and leftover Spanish texts are translated. |
 
 ### Overlay
 
@@ -175,50 +176,50 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 
 ## ⬇ Installation
 
-**Requirements:** Windows 10 or 11. Nothing else to install: GlucoPC uses .NET Framework 4.8, which is already part of Windows. No administrator rights needed.
+**Requirements:** Windows 10 or 11. Nothing else to install: GlucoWin uses .NET Framework 4.8, which is already part of Windows. No administrator rights needed.
 
 ### Download
 
-Download **`GlucoPC.exe`** from the [Releases page](https://github.com/marhgilbm/GlucoPC/releases) ([latest version](https://github.com/marhgilbm/GlucoPC/releases/latest)).
+Download **`GlucoWin.exe`** from the [Releases page](https://github.com/marhgilbm/GlucoWin/releases) ([latest version](https://github.com/marhgilbm/GlucoWin/releases/latest)).
 
-> ⚠ **GlucoPC is not code-signed.** Windows SmartScreen or your antivirus may warn you when you download or open it. See [If Windows or your antivirus warns you](#if-windows-or-your-antivirus-warns-you) before allowing it.
+> ⚠ **GlucoWin is not code-signed.** Windows SmartScreen or your antivirus may warn you when you download or open it. See [If Windows or your antivirus warns you](#if-windows-or-your-antivirus-warns-you) before allowing it.
 
 #### If your browser blocks the download
 
-Chrome, Edge and other Chromium-based browsers may stop the download because GlucoPC "isn't commonly downloaded". The wording varies a little between browsers.
+Chrome, Edge and other Chromium-based browsers may stop the download because GlucoWin "isn't commonly downloaded". The wording varies a little between browsers.
 
 1. The download list shows a warning that the file isn't commonly downloaded:
 
-   <img src="docs/browser-warning.png" width="436" alt="Browser warning: GlucoPC.exe isn't commonly downloaded. Make sure you trust GlucoPC.exe before you open it.">
+   <img src="docs/browser-warning.png" width="436" alt="Browser warning: GlucoWin.exe isn't commonly downloaded. Make sure you trust GlucoWin.exe before you open it.">
 
-2. Click the **⋯** (more options) next to the warning, then click **Keep**. Optionally, click **Report this file as safe** first: each report helps Microsoft learn that GlucoPC is safe, so the warning shows up less for everyone.
+2. Click the **⋯** (more options) next to the warning, then click **Keep**. Optionally, click **Report this file as safe** first: each report helps Microsoft learn that GlucoWin is safe, so the warning shows up less for everyone.
 
    <img src="docs/browser-keep.png" width="250" alt="Download menu with Delete, Keep, Report this file as safe, Learn more and Copy download link">
 
-3. A box asks you to make sure you trust the file. Click the arrow next to **Delete**, then click **Keep anyway**. "Publisher: Unknown" is expected, because GlucoPC isn't code-signed. You can also click **Report this app as safe** here.
+3. A box asks you to make sure you trust the file. Click the arrow next to **Delete**, then click **Keep anyway**. "Publisher: Unknown" is expected, because GlucoWin isn't code-signed. You can also click **Report this app as safe** here.
 
-   <img src="docs/browser-keep-anyway.png" width="400" alt="Make sure you trust GlucoPC.exe before you open it, with the Delete menu open showing Keep anyway">
+   <img src="docs/browser-keep-anyway.png" width="400" alt="Make sure you trust GlucoWin.exe before you open it, with the Delete menu open showing Keep anyway">
 
 The file is then saved to your Downloads folder.
 
 ### Install
 
-1. Download **`GlucoPC.exe`** from the [latest release](../../releases/latest). Always download it from this page, not from other websites.
-2. Open `GlucoPC.exe`.
-3. The first time, GlucoPC asks **"Install GlucoPC on this PC?"** Click **Yes**. GlucoPC then:
-   - copies itself to `%LOCALAPPDATA%\Programs\GlucoPC`;
+1. Download **`GlucoWin.exe`** from the [latest release](../../releases/latest). Always download it from this page, not from other websites.
+2. Open `GlucoWin.exe`.
+3. The first time, GlucoWin asks **"Install GlucoWin on this PC?"** Click **Yes**. GlucoWin then:
+   - copies itself to `%LOCALAPPDATA%\Programs\GlucoWin`;
    - adds shortcuts to the Start menu and the desktop;
    - starts with Windows (shown in *Task Manager → Startup apps*);
    - appears in *Windows Settings → Apps → Installed apps*.
 
-   The installed copy opens by itself. You can delete the `GlucoPC.exe` you downloaded.
+   The installed copy opens by itself. You can delete the `GlucoWin.exe` you downloaded.
 4. In **Data source**, choose your service, enter your user and password and click **Save and connect**.
 
-> Clicked **No**? GlucoPC runs from where it is and doesn't ask again. To install it later: **General → Startup → Install on this PC → Install**.
+> Clicked **No**? GlucoWin runs from where it is and doesn't ask again. To install it later: **General → Startup → Install on this PC → Install**.
 
 ### If Windows or your antivirus warns you
 
-GlucoPC is free and open source, but the `.exe` is **not digitally signed**: a code-signing certificate costs money every year, and GlucoPC is a free personal project. Windows and some antivirus programs treat unsigned programs as unknown, so they may warn you or block the file. This is a false positive.
+GlucoWin is free and open source, but the `.exe` is **not digitally signed**: a code-signing certificate costs money every year, and GlucoWin is a free personal project. Windows and some antivirus programs treat unsigned programs as unknown, so they may warn you or block the file. This is a false positive.
 
 **Before you allow it, make sure the file is genuine:**
 
@@ -226,12 +227,12 @@ GlucoPC is free and open source, but the `.exe` is **not digitally signed**: a c
 2. Optional but recommended: compare its checksum. Each release lists the file's SHA-256 checksum. In PowerShell, run:
 
    ```powershell
-   Get-FileHash "$env:USERPROFILE\Downloads\GlucoPC.exe"
+   Get-FileHash "$env:USERPROFILE\Downloads\GlucoWin.exe"
    ```
 
    The long code it shows must match the release's checksum (upper or lower case doesn't matter). If it doesn't match, delete the file and don't run it.
 
-Automatic updates do this check for you: GlucoPC only installs an update whose checksum matches the one published with the release.
+Automatic updates do this check for you: GlucoWin only installs an update whose checksum matches the one published with the release.
 
 🛡 **Independent check:** see the [VirusTotal scan](https://www.virustotal.com/gui/url/7d3121d82a4f65ef2581b6c42fbade9c37aa9e20cafea5839c198cff572e1296/detection), where dozens of antivirus engines check the download.
 
@@ -241,42 +242,57 @@ Automatic updates do this check for you: GlucoPC only installs an update whose c
 - **Windows SmartScreen** ("Windows protected your PC"): click **More info → Run anyway**.
 - **Windows Security (Microsoft Defender)** removes the download as a threat, often named `Trojan:Win32/Wacatac.H!ml`: the "!ml" means a machine-learning guess about a new, unsigned file, not known malware found inside it. It is being reported to Microsoft as a false positive. To allow it:
   1. Open **Windows Security → Virus & threat protection → Protection history**.
-  2. Click the GlucoPC entry, check that its file came from this repository's Releases page (`github.com/marhgilbm/GlucoPC` or `release-assets.githubusercontent.com`), then choose **Actions → Allow on device** (or **Restore**).
+  2. Click the GlucoWin entry, check that its file came from this repository's Releases page (`github.com/marhgilbm/GlucoWin` or `release-assets.githubusercontent.com`), then choose **Actions → Allow on device** (or **Restore**).
   3. Download it again if it was removed, and compare its checksum as above before opening it.
 - **Antivirus (e.g. ESET)** blocks the download or the file: this is a false positive. Before allowing the file, check that it came from this repository's [Releases page](../../releases/latest). Your antivirus can then restore it or add an exception for it. Please also report it to your antivirus maker as a false positive (most have a "submit a sample" or "false positive" form on their website). That helps everyone.
 - If you'd rather not trust a downloaded `.exe`, **build it yourself** from this source code: see [Build](#-build). It takes one command.
 
 ### Update to a new version
 
-**Automatic (2.6.3 and later):** the first time GlucoPC opens each day, it checks this project's GitHub releases. If there is a new version, it asks you once. Click **Yes** and it downloads the update, checks it against the published SHA-256 checksum, installs it and reopens. You can turn the daily check off, or check right away, in **General → Updates**.
+**Automatic (2.6.3 and later):** the first time GlucoWin opens each day, it checks this project's GitHub releases. If there is a new version, it asks you once. Click **Yes** and it downloads the update, checks it against the published SHA-256 checksum, installs it and reopens. You can turn the daily check off, or check right away, in **General → Updates**.
 
 **By hand:**
 
-1. Download the new `GlucoPC.exe` and open it. You don't need to close GlucoPC first.
-2. GlucoPC asks **"A new version of GlucoPC is available… Update now?"** and shows the installed and new version numbers. Click **Yes**.
+1. Download the new `GlucoWin.exe` and open it. You don't need to close GlucoWin first.
+2. GlucoWin asks **"A new version of GlucoWin is available… Update now?"** and shows the installed and new version numbers. Click **Yes**.
 
-GlucoPC closes the running copy, replaces the installed version and opens the new one. Your settings, accounts, history and start-up choice are kept. Check the version in **General → About**.
+GlucoWin closes the running copy, replaces the installed version and opens the new one. Your settings, accounts, history and start-up choice are kept. Check the version in **General → About**.
 
-> Opening a `GlucoPC.exe` that is the same version as the installed one (or older) doesn't ask anything: it just opens the installed GlucoPC. GlucoPC never replaces a newer version with an older one.
+> Opening a `GlucoWin.exe` that is the same version as the installed one (or older) doesn't ask anything: it just opens the installed GlucoWin. GlucoWin never replaces a newer version with an older one.
+
+### Coming from GlucoPC
+
+Until version 2.7.0 this app was called GlucoPC. If you have GlucoPC 2.5.1 or later installed, you don't need to do anything special:
+
+- **Automatic updates** (GlucoPC 2.6.3 and later) offer GlucoWin like any other update. Click **Yes**.
+- **By hand:** download `GlucoWin.exe` and open it, then click **Yes** when it offers to update.
+
+GlucoWin then replaces GlucoPC and moves everything over by itself:
+
+- your settings, accounts, alarms and glucose history, from `%APPDATA%\GlucoPC` to `%APPDATA%\GlucoWin`;
+- the program, from `%LOCALAPPDATA%\Programs\GlucoPC` to `%LOCALAPPDATA%\Programs\GlucoWin`;
+- the Start menu and desktop shortcuts, the start-with-Windows entry (including a choice you made in Task Manager) and the entry in Windows' installed apps.
+
+GlucoPC disappears from your PC; nothing needs setting up again.
 
 ### Updating from version 2.5 or earlier (installed with `Instalar.bat`)
 
 Older versions used a script installer and can't be closed automatically:
 
-1. Close GlucoPC: right-click its icon next to the Windows clock → **Exit**.
-2. Open the new `GlucoPC.exe`. When it asks to update, click **Yes**.
+1. Close GlucoWin: right-click its icon next to the Windows clock → **Exit**.
+2. Open the new `GlucoWin.exe`. When it asks to update, click **Yes**.
 
-It replaces the old installation, removes the old script files and adds GlucoPC to Windows' installed apps. Your settings are kept.
+It replaces the old installation, removes the old script files and adds GlucoWin to Windows' installed apps. Your settings are kept.
 
 ### Uninstall
 
-*Windows Settings → Apps → Installed apps → GlucoPC → Uninstall.* GlucoPC closes by itself and removes its program, shortcuts and startup entry.
+*Windows Settings → Apps → Installed apps → GlucoWin → Uninstall.* GlucoWin closes by itself and removes its program, shortcuts and startup entry.
 
-Your settings and glucose history stay in `%APPDATA%\GlucoPC`, in case you reinstall. Delete that folder to remove them too.
+Your settings and glucose history stay in `%APPDATA%\GlucoWin`, in case you reinstall. Delete that folder to remove them too.
 
 ### Use it without installing
 
-Click **No** when asked and keep `GlucoPC.exe` wherever you like (for example a USB stick). Settings are still saved in `%APPDATA%\GlucoPC`. To start it with Windows anyway, turn on **General → Startup → Start when the PC starts**.
+Click **No** when asked and keep `GlucoWin.exe` wherever you like (for example a USB stick). Settings are still saved in `%APPDATA%\GlucoWin`. To start it with Windows anyway, turn on **General → Startup → Start when the PC starts**.
 
 ## 🛠 Build
 
@@ -293,17 +309,17 @@ Releases are built by GitHub Actions from this repository's source code ([`.gith
 
 ## 🔒 Privacy policy
 
-This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. GlucoPC only contacts:
+This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. GlucoWin only contacts:
 
 - the glucose data service the user chooses and signs in to (LibreLinkUp, Dexcom Share, Medtrum EasyFollow or Nightscout), to read the user's own glucose data;
 - PhoneBox on the same PC (`127.0.0.1`), only if the user turns on *Send to phone*;
-- GitHub (`api.github.com` and `github.com`), once a day, to see whether a newer GlucoPC release exists, and to download it only after the user agrees. The user can turn this off in *General → Updates*. The request carries only GlucoPC's version number, no personal or glucose data.
+- GitHub (`api.github.com` and `github.com`), once a day, to see whether a newer GlucoWin release exists, and to download it only after the user agrees. The user can turn this off in *General → Updates*. The request carries only GlucoWin's version number, no personal or glucose data.
 
-It sends no analytics or usage data. Settings, encrypted credentials and glucose history stay on the user's PC in `%APPDATA%\GlucoPC`.
+It sends no analytics or usage data. Settings, encrypted credentials and glucose history stay on the user's PC in `%APPDATA%\GlucoWin`.
 
 ## ⚠ Disclaimer
 
-**GlucoPC is not a medical device.** Do not make treatment decisions based only on this data. Always use your meter or your sensor's official app. The LibreLinkUp, Dexcom and Medtrum APIs are unofficial and may change.
+**GlucoWin is not a medical device.** Do not make treatment decisions based only on this data. Always use your meter or your sensor's official app. The LibreLinkUp, Dexcom and Medtrum APIs are unofficial and may change.
 
 ## 📄 License
 

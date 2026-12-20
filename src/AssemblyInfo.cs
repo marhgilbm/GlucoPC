@@ -3,12 +3,12 @@ using System.Runtime.InteropServices;
 
 // Shown in the file's Properties > Details and used by antivirus reputation checks.
 // Change the version here for each release (it is also shown in Windows' installed apps list).
-[assembly: AssemblyTitle("GlucoPC")]
-[assembly: AssemblyDescription("GlucoPC - glucose on screen")]
-[assembly: AssemblyProduct("GlucoPC")]
-[assembly: AssemblyCompany("GlucoPC contributors")]
+[assembly: AssemblyTitle("GlucoWin")]
+[assembly: AssemblyDescription("GlucoWin - glucose on screen")]
+[assembly: AssemblyProduct("GlucoWin")]
+[assembly: AssemblyCompany("GlucoWin contributors")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 GlucoPC contributors. MIT License.")]
-[assembly: AssemblyVersion("2.7.0.0")]
-[assembly: AssemblyFileVersion("2.7.0.0")]
-[assembly: AssemblyInformationalVersion("2.7.0")]
+[assembly: AssemblyVersion("2.8.0.0")]
+[assembly: AssemblyFileVersion("2.8.0.0")]
+[assembly: AssemblyInformationalVersion("2.8.0")]
 [assembly: ComVisible(false)]

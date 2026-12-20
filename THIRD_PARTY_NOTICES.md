@@ -1,11 +1,20 @@
 # Third-party notices / Avisos de terceros
 
+## GlucoPC
+
+GlucoWin is a renamed fork of GlucoPC by Jaam196: https://github.com/Jaam196/GlucoPC
+GlucoPC is licensed under the MIT License; its copyright notice ("Copyright (c) 2026 GlucoPC contributors")
+and license text are kept in this project's [LICENSE](LICENSE) file.
+
+GlucoWin es un fork renombrado de GlucoPC, de Jaam196. GlucoPC tiene licencia MIT; su aviso de copyright y
+el texto de la licencia se conservan en el archivo [LICENSE](LICENSE) de este proyecto.
+
 ## GlucoDataHandler
 
-GlucoPC is an independent Windows application **inspired by** GlucoDataHandler, the original
+GlucoWin is an independent Windows application **inspired by** GlucoDataHandler, the original
 Android app by Michael Pach (@pachi81): https://github.com/pachi81/GlucoDataHandler
 
-The way GlucoPC talks to LibreLinkUp, Dexcom Share, Medtrum EasyFollow and Nightscout, the alarm
+The way GlucoWin talks to LibreLinkUp, Dexcom Share, Medtrum EasyFollow and Nightscout, the alarm
 types and many options follow GlucoDataHandler. GlucoDataHandler is licensed under the MIT License:
 
 ```
@@ -37,4 +46,4 @@ Thank you, pachi81! / ¡Gracias, pachi81!
 ## Trademarks / Marcas
 
 FreeStyle Libre and LibreLinkUp are trademarks of Abbott. Dexcom is a trademark of Dexcom, Inc.
-Medtrum is a trademark of Medtrum Technologies. GlucoPC is not affiliated with or endorsed by any of them.
+Medtrum is a trademark of Medtrum Technologies. GlucoWin is not affiliated with or endorsed by any of them.

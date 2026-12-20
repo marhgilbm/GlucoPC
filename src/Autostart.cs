@@ -13,6 +13,11 @@ namespace GlucoPC
     static class Autostart
     {
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
+        /// <summary>Where Task Manager keeps "Disabled" for Run entries, by the same value name.</summary>
+        const string ApprovedKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
+        const string Name = "GlucoWin";
+        /// <summary>The Run entry's name before the rename (GlucoPC 2.7.0 and older).</summary>
+        const string OldName = "GlucoPC";
 
         /// <summary>Shortcut that older versions put in the Startup folder (removed: the Run entry is enough).</summary>
         static string LegacyLink { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "GlucoPC.lnk"); } }
@@ -22,7 +27,7 @@ namespace GlucoPC
             try
             {
                 using (var k = Registry.CurrentUser.OpenSubKey(RunKey, false))
-                    return k != null && k.GetValue("GlucoPC") != null;
+                    return k != null && k.GetValue(Name) != null;
             }
             catch { return false; }
         }
@@ -31,17 +36,47 @@ namespace GlucoPC
         public static void Set(bool on, string exe = null)
         {
             if (exe == null) exe = Application.ExecutablePath;
+            MoveTaskManagerChoice();
             try
             {
                 using (var k = Registry.CurrentUser.CreateSubKey(RunKey))
                 {
-                    if (on) k.SetValue("GlucoPC", "\"" + exe + "\" /min");
-                    else k.DeleteValue("GlucoPC", false);
+                    if (on) k.SetValue(Name, "\"" + exe + "\" /min");
+                    else k.DeleteValue(Name, false);
+                    k.DeleteValue(OldName, false);
                 }
             }
             catch (Exception ex) { Log.E("Autostart registry: " + ex.Message); }
             try { if (File.Exists(LegacyLink)) File.Delete(LegacyLink); }
             catch (Exception ex) { Log.E("Autostart old shortcut: " + ex.Message); }
+        }
+
+        /// <summary>GlucoPC's Run entry from before the rename is still there.</summary>
+        public static bool HasOld()
+        {
+            try
+            {
+                using (var k = Registry.CurrentUser.OpenSubKey(RunKey, false))
+                    return k != null && k.GetValue(OldName) != null;
+            }
+            catch { return false; }
+        }
+
+        /// <summary>A user who disabled GlucoPC in Task Manager > Startup apps keeps GlucoWin disabled there too.</summary>
+        static void MoveTaskManagerChoice()
+        {
+            try
+            {
+                using (var k = Registry.CurrentUser.OpenSubKey(ApprovedKey, true))
+                {
+                    if (k == null) return;
+                    var old = k.GetValue(OldName);
+                    if (old == null) return;
+                    if (k.GetValue(Name) == null) k.SetValue(Name, old, k.GetValueKind(OldName));
+                    k.DeleteValue(OldName, false);
+                }
+            }
+            catch (Exception ex) { Log.E("Autostart Task Manager choice: " + ex.Message); }
         }
     }
 

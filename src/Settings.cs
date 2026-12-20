@@ -313,7 +313,7 @@ namespace GlucoPC
         public bool DayHourMode { get; set; }
         /// <summary>Dashboard: which report the readings card shows (index into its list of views); -1 = from the older switches above.</summary>
         public int DayReport { get; set; }
-        /// <summary>Look for a new release on GitHub the first time GlucoPC starts each day.</summary>
+        /// <summary>Look for a new release on GitHub the first time GlucoWin starts each day.</summary>
         public bool AutoUpdateCheck { get; set; }
         /// <summary>Date (yyyy-MM-dd) of the last daily update check.</summary>
         public string LastUpdateCheck { get; set; }

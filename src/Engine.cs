@@ -41,7 +41,7 @@ namespace GlucoPC
 
         public void Start()
         {
-            th = new Thread(Loop) { IsBackground = true, Name = "GlucoPC-poll" + (Tag == "" ? "" : "-" + Tag) };
+            th = new Thread(Loop) { IsBackground = true, Name = "GlucoWin-poll" + (Tag == "" ? "" : "-" + Tag) };
             th.Start();
         }
 

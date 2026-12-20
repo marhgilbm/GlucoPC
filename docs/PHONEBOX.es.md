@@ -2,11 +2,11 @@
 
 # 📱 Ver la glucosa en un móvil Android con PhoneBox (opcional)
 
-Desde la versión 2.5, GlucoPC puede enviar tu glucosa y tus alarmas a un **móvil Android viejo** que tengas encima de la mesa, convertido en una pantalla extra con **[PhoneBox](https://github.com/ersinkoc/phonebox)**.
+Desde la versión 2.5, GlucoWin puede enviar tu glucosa y tus alarmas a un **móvil Android viejo** que tengas encima de la mesa, convertido en una pantalla extra con **[PhoneBox](https://github.com/ersinkoc/phonebox)**.
 
-Es **totalmente opcional** y viene **desactivado**: si no lo activas, GlucoPC funciona exactamente igual que antes.
+Es **totalmente opcional** y viene **desactivado**: si no lo activas, GlucoWin funciona exactamente igual que antes.
 
-> PhoneBox es un proyecto libre (licencia MIT) de **[@ersinkoc](https://github.com/ersinkoc)**, independiente de GlucoPC. Gracias por crearlo. 💙
+> PhoneBox es un proyecto libre (licencia MIT) de **[@ersinkoc](https://github.com/ersinkoc)**, independiente de GlucoWin. Gracias por crearlo. 💙
 
 ---
 
@@ -14,9 +14,9 @@ Es **totalmente opcional** y viene **desactivado**: si no lo activas, GlucoPC fu
 
 ```
 Tu sensor (LibreLinkUp, Dexcom, Medtrum, Nightscout)
-        │  GlucoPC lo lee como siempre
+        │  GlucoWin lo lee como siempre
         ▼
-GlucoPC (en tu PC)
+GlucoWin (en tu PC)
         │  deja cada lectura nueva en PhoneBox, dentro del mismo PC
         ▼
 PhoneBox (en tu PC)
@@ -25,25 +25,25 @@ PhoneBox (en tu PC)
 Tu móvil Android (pantalla completa)
 ```
 
-- GlucoPC **sigue haciendo todo** (leer los datos, las alarmas, el overlay). PhoneBox solo hace de **pantalla extra**.
-- GlucoPC habla con PhoneBox en `http://127.0.0.1:8765`, que es **tu propio PC**: tus datos de glucosa **no salen a internet** por esto.
-- Si PhoneBox está cerrado, GlucoPC lo ignora y sigue funcionando igual.
+- GlucoWin **sigue haciendo todo** (leer los datos, las alarmas, el overlay). PhoneBox solo hace de **pantalla extra**.
+- GlucoWin habla con PhoneBox en `http://127.0.0.1:8765`, que es **tu propio PC**: tus datos de glucosa **no salen a internet** por esto.
+- Si PhoneBox está cerrado, GlucoWin lo ignora y sigue funcionando igual.
 
 ### Qué se ve en el móvil
 
 | | |
 |---|---|
-| **Valor de glucosa** | en grande, con la unidad (mg/dL o mmol/L, la misma que en GlucoPC) |
+| **Valor de glucosa** | en grande, con la unidad (mg/dL o mmol/L, la misma que en GlucoWin) |
 | **Color** | 🟢 verde dentro de tu rango objetivo · 🟡 amarillo fuera del rango · 🔴 rojo en *Muy baja* o *Muy alta* (los niveles de tus alarmas) |
 | **Debajo** | flecha de tendencia, delta y hora de la lectura |
-| **Alarmas** | cuando GlucoPC da una alarma, el móvil **vibra, enciende la pantalla** y muestra el aviso |
-| **Datos antiguos** | si no llegan datos nuevos, el valor **desaparece** del móvil cuando pasa el tiempo de *dato antiguo* de GlucoPC (10 min por defecto), para que nunca veas un número viejo como si fuera actual |
+| **Alarmas** | cuando GlucoWin da una alarma, el móvil **vibra, enciende la pantalla** y muestra el aviso |
+| **Datos antiguos** | si no llegan datos nuevos, el valor **desaparece** del móvil cuando pasa el tiempo de *dato antiguo* de GlucoWin (10 min por defecto), para que nunca veas un número viejo como si fuera actual |
 
 ---
 
 ## Qué necesitas
 
-- Un **PC con Windows 10 u 11** (x64 o ARM64) con **GlucoPC 2.5** o más nuevo.
+- Un **PC con Windows 10 u 11** (x64 o ARM64) con **GlucoWin 2.5** o más nuevo.
 - Un **móvil Android 5.0 o superior** (mejor Android 6 o más) y un **cable USB de datos** (algunos cables solo cargan). También puede ir por Wi-Fi.
 
 ---
@@ -98,9 +98,9 @@ En **Pages**, en la página que quieras, añade el widget **Pushed value** (cate
 Opcional: añade también el widget **Notifications** para ver las últimas alarmas.
 </details>
 
-## Paso 4 · Activar el envío en GlucoPC
+## Paso 4 · Activar el envío en GlucoWin
 
-En GlucoPC, abre la página **General**, busca la sección **Enviar al móvil (PhoneBox)** y activa **"Enviar la glucosa y las alarmas a PhoneBox"**.
+En GlucoWin, abre la página **General**, busca la sección **Enviar al móvil (PhoneBox)** y activa **"Enviar la glucosa y las alarmas a PhoneBox"**.
 
 Al activarlo se envía enseguida el último valor (si es reciente). A partir de ahí, cada lectura nueva aparece en el móvil en unos segundos. **¡Listo!** 🎉
 
@@ -114,14 +114,14 @@ Estos ajustes de PhoneBox convierten el móvil o la tablet en una pantalla que s
 |---|---|
 | **la página de glucosa sea la primera** | En **Pages**, ponla la primera de la lista o elígela como página de inicio. El panel vuelve a ella cuando no tocas la pantalla. |
 | **PhoneBox sea lo primero que se abra** en el móvil (al encenderlo y con el botón de inicio) | En **Settings → General**, activa la opción para usar el panel como **pantalla de inicio** del móvil (*home screen*). La primera vez, el móvil pregunta *"Seleccionar una aplicación de la pantalla principal"*: toca **PhoneBox** y luego **Siempre**. |
-| **se conecte solo al encender el PC** | El instalador de PhoneBox ofrece *arrancar con Windows*: di que sí. Activa también **Iniciar al encender el PC** en la página **General** de GlucoPC. Con el móvil enchufado por USB, PhoneBox lo despierta y abre el panel solo. |
+| **se conecte solo al encender el PC** | El instalador de PhoneBox ofrece *arrancar con Windows*: di que sí. Activa también **Iniciar al encender el PC** en la página **General** de GlucoWin. Con el móvil enchufado por USB, PhoneBox lo despierta y abre el panel solo. |
 | **siga conectado aunque falle el cable** | Activa el Wi-Fi de PhoneBox: **Settings → General → Wi-Fi & Tailscale → Let the phone connect without the USB cable**, **Save** y **Restart to apply**. Con el móvil enchufado por USB queda emparejado: si el cable falla, pasa solo al Wi-Fi, y vuelve al USB cuando se recupera. El móvil y el PC tienen que estar en la **misma red Wi-Fi**. Cuando Windows pregunte por el cortafuegos, permite PhoneBox en **redes privadas** (y marca la Wi-Fi de tu casa como *Red privada* en Windows). |
 
 ### ¿Y si apago el PC?
 
 | Sigue funcionando | Se para |
 |---|---|
-| El panel, el **reloj** y el **tiempo** (el móvil los saca de internet por su Wi-Fi) | La **glucosa** (la lee GlucoPC en el PC; a los 10 min desaparece para no mostrar un dato viejo) y la **música** (es la del PC) |
+| El panel, el **reloj** y el **tiempo** (el móvil los saca de internet por su Wi-Fi) | La **glucosa** (la lee GlucoWin en el PC; a los 10 min desaparece para no mostrar un dato viejo) y la **música** (es la del PC) |
 
 Al encender el PC, todo vuelve solo. Con el PC apagado el USB suele dejar de cargar: si quieres que el móvil siga encendido, ponlo en un **cargador**.
 
@@ -129,7 +129,7 @@ Al encender el PC, todo vuelve solo. Con el PC apagado el USB suele dejar de car
 
 ## Varias personas
 
-Si sigues a varias personas (página **Personas** de GlucoPC), cada una se envía con su propia clave:
+Si sigues a varias personas (página **Personas** de GlucoWin), cada una se envía con su propia clave:
 
 | Persona | Key del widget |
 |---|---|
@@ -144,17 +144,17 @@ Añade un widget **Pushed value** por persona con su key. Las alarmas de todas l
 
 | Problema | Qué hacer |
 |---|---|
-| El widget dice que no hay datos | Comprueba que la opción de GlucoPC está **activada**, que PhoneBox está **abierto** (icono en la bandeja) y que la **key** del widget es `glucosa`. Espera a la siguiente lectura (1–5 min). |
-| El valor aparece y luego desaparece | GlucoPC no está recibiendo datos nuevos del sensor (mira el panel de GlucoPC). Es a propósito: el móvil no muestra datos antiguos. |
+| El widget dice que no hay datos | Comprueba que la opción de GlucoWin está **activada**, que PhoneBox está **abierto** (icono en la bandeja) y que la **key** del widget es `glucosa`. Espera a la siguiente lectura (1–5 min). |
+| El valor aparece y luego desaparece | GlucoWin no está recibiendo datos nuevos del sensor (mira el panel de GlucoWin). Es a propósito: el móvil no muestra datos antiguos. |
 | El móvil no aparece en PhoneBox | Revisa el cable (que sea de datos), que la **depuración USB** esté activada y que hayas pulsado **Permitir** en el móvil. |
 | Sale **"Ordenador no conectado"** de vez en cuando | Casi siempre es el **cable USB** (flojo, malo o en un hub). Prueba otro cable u otro puerto directamente en el PC, y activa el **Wi-Fi** de PhoneBox como respaldo (ver *Dejarlo como pantalla fija*). |
 | Aviso amarillo **"WebView desactualizado"** | Actualiza *Android System WebView* desde Google Play. En Android 5 ya no hay actualización: toca la **✕** del aviso y no vuelve a salir. El panel funciona igual; algunos widgets pueden verse algo peor escalados. |
 | El reloj del móvil marca otra hora | Es la zona horaria del móvil: **Ajustes → Fecha y hora**, desactiva *Zona horaria automática* y elige la tuya. En Android 5 no aparece Madrid: elige **Bruselas**, **Berlín** o **Ámsterdam**, que tienen la misma hora que España peninsular (también en verano). |
-| Quiero dejar de usarlo | Desactiva la opción en GlucoPC. Para quitar PhoneBox: [desinstalar PhoneBox](https://github.com/ersinkoc/phonebox/blob/main/docs/SETUP.md). |
+| Quiero dejar de usarlo | Desactiva la opción en GlucoWin. Para quitar PhoneBox: [desinstalar PhoneBox](https://github.com/ersinkoc/phonebox/blob/main/docs/SETUP.md). |
 
 ## Privacidad
 
-- GlucoPC solo envía a PhoneBox **en tu propio PC** (`127.0.0.1`): el valor, la unidad, la flecha, el delta, la hora, el nombre de la persona (si sigues a varias) y el tipo de alarma. **Nunca** envía tus contraseñas ni tus cuentas.
+- GlucoWin solo envía a PhoneBox **en tu propio PC** (`127.0.0.1`): el valor, la unidad, la flecha, el delta, la hora, el nombre de la persona (si sigues a varias) y el tipo de alarma. **Nunca** envía tus contraseñas ni tus cuentas.
 - PhoneBox lo pasa al móvil por USB, o por tu red local si activas el Wi-Fi. Qué conexiones hace PhoneBox: [PRIVACY.md de PhoneBox](https://github.com/ersinkoc/phonebox/blob/main/PRIVACY.md).
 
-> ⚠ **GlucoPC no es un dispositivo médico.** El móvil es solo una pantalla de comodidad: no tomes decisiones de tratamiento solo con estos datos.
+> ⚠ **GlucoWin no es un dispositivo médico.** El móvil es solo una pantalla de comodidad: no tomes decisiones de tratamiento solo con estos datos.

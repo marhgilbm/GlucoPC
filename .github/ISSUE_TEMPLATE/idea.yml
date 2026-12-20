@@ -1,10 +1,10 @@
 name: "💡 Idea o mejora / Idea or improvement"
-description: "¿Qué te gustaría que hiciera GlucoPC? / What would you like GlucoPC to do?"
+description: "¿Qué te gustaría que hiciera GlucoWin? / What would you like GlucoWin to do?"
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
-      value: "¡Gracias por ayudar a mejorar GlucoPC! Todas las ideas son bienvenidas. 💙 / Thanks for helping improve GlucoPC! Every idea is welcome. 💙"
+      value: "¡Gracias por ayudar a mejorar GlucoWin! Todas las ideas son bienvenidas. 💙 / Thanks for helping improve GlucoWin! Every idea is welcome. 💙"
   - type: textarea
     id: idea
     attributes:

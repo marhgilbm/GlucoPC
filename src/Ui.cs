@@ -1120,7 +1120,7 @@ namespace GlucoPC
         readonly DateTime start = DateTime.Now;
         const double Total = 2.1;
         static readonly string[] Lines = {
-            "GLUCOPC SYSTEM BOOT ........ OK",
+            "GLUCOWIN SYSTEM BOOT ........ OK",
             "NEURAL LINK ................ OK",
             "SENSOR FEED ................ OK",
             "OVERLAY MODULE ............. OK",
@@ -1167,8 +1167,8 @@ namespace GlucoPC
             using (var f = Theme.Named("Bahnschrift SemiBold Condensed", 30f) ?? new Font("Segoe UI", 24f, FontStyle.Bold))
             using (var b = new SolidBrush(Color.FromArgb(A((float)(t * 2 - 0.3)), Theme.Fg)))
             {
-                var sz = g.MeasureString("GLUCOPC", f);
-                g.DrawString("GLUCOPC", f, b, cx - sz.Width / 2, cy + Theme.S(98));
+                var sz = g.MeasureString("GLUCOWIN", f);
+                g.DrawString("GLUCOWIN", f, b, cx - sz.Width / 2, cy + Theme.S(98));
             }
             // logo in the middle of the rings
             float lg = Theme.S(52);

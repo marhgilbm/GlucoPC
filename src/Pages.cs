@@ -116,7 +116,7 @@ namespace GlucoPC
         // ------------------------------------------------------------------ source
         public Page Source()
         {
-            var p = new Page(I18n.T("Fuente de datos"), I18n.T("De dónde obtiene GlucoPC tus valores de glucosa."));
+            var p = new Page(I18n.T("Fuente de datos"), I18n.T("De dónde obtiene GlucoWin tus valores de glucosa."));
             var groups = new Dictionary<string, Control[]>();
 
             var c = p.Section(I18n.T("Conexión"));
@@ -230,7 +230,7 @@ namespace GlucoPC
                         m.BeginInvoke(new Action(() =>
                         {
                             b.Enabled = true; b.Invalidate();
-                            if (res == null || res.Count == 0) { MessageBox.Show(m, err == "" ? "No se encontraron pacientes." : err, "GlucoPC"); return; }
+                            if (res == null || res.Count == 0) { MessageBox.Show(m, err == "" ? "No se encontraron pacientes." : err, "GlucoWin"); return; }
                             string cur = get();
                             c.Items.Clear();
                             c.Items.Add(new UiItem("", I18n.T("Automático (el primero)")));
@@ -266,7 +266,7 @@ namespace GlucoPC
         {
             var p = new Page(I18n.T("Personas"), I18n.T("Sigue la glucosa de varias personas a la vez (familia, hijos, pareja...)."));
             var g = p.Section(I18n.T("Varias personas"));
-            g.Row(I18n.T("Seguir a varias personas"), S.MultiEnabled ? null : I18n.T("Desactivado: GlucoPC solo muestra a la persona de \"Fuente de datos\"."),
+            g.Row(I18n.T("Seguir a varias personas"), S.MultiEnabled ? null : I18n.T("Desactivado: GlucoWin solo muestra a la persona de \"Fuente de datos\"."),
                 T(S.MultiEnabled, v => { S.MultiEnabled = v; ApplyPeople(); }));
             if (!S.MultiEnabled)
             {
@@ -345,7 +345,7 @@ namespace GlucoPC
                     new FlatBtn(I18n.T("Usar la cuenta de la persona principal"), false, "", delegate { pc.CopyFrom(S); pc.LibrePatientId = ""; pc.MedPatientId = ""; peopleDirty = true; S.Save(); m.RebuildPages(); }),
                     new FlatBtn(I18n.T("Quitar persona"), false, "", delegate
                     {
-                        if (MessageBox.Show(m, I18n.T("¿Quitar a {0}? Se borra su configuración y su historial en este PC.", title), "GlucoPC", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+                        if (MessageBox.Show(m, I18n.T("¿Quitar a {0}? Se borra su configuración y su historial en este PC.", title), "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
                         S.People.Remove(pc);
                         try { var f = Paths.Get(pc.HistoryFile); if (System.IO.File.Exists(f)) System.IO.File.Delete(f); } catch { }
                         ApplyPeople();
@@ -518,7 +518,7 @@ namespace GlucoPC
                     File.Copy(dlg.FileName, dest, true);
                     return dest;
                 }
-                catch (Exception ex) { MessageBox.Show(m, I18n.T("No se pudo abrir la imagen: ") + ex.Message, "GlucoPC"); return null; }
+                catch (Exception ex) { MessageBox.Show(m, I18n.T("No se pudo abrir la imagen: ") + ex.Message, "GlucoWin"); return null; }
             }
         }
 
@@ -562,7 +562,7 @@ namespace GlucoPC
             var b = p.Section(I18n.T("Fondo de la aplicación"));
             var bl = new Label { AutoSize = true, ForeColor = Theme.Dim, BackColor = Color.Transparent, Margin = new Padding(0, Theme.S(9), Theme.S(10), 0), MaximumSize = new Size(Theme.S(220), 0),
                 Text = string.IsNullOrEmpty(S.UiBgImage) ? I18n.T("Sin imagen") : Path.GetFileName(S.UiBgImage) };
-            b.Row(I18n.T("Imagen de fondo"), I18n.T("JPG, PNG, BMP o GIF. Se copia a la carpeta de GlucoPC."), Flow(bl,
+            b.Row(I18n.T("Imagen de fondo"), I18n.T("JPG, PNG, BMP o GIF. Se copia a la carpeta de GlucoWin."), Flow(bl,
                 new FlatBtn(I18n.T("Importar..."), true, "", delegate
                 {
                     string path = ImportImage();
@@ -709,7 +709,7 @@ namespace GlucoPC
             var det = I18n.Languages.First(l => l[0] == I18n.Detect());
             var langs = new List<UiItem> { new UiItem("", I18n.T("Automático: idioma de Windows ({0})", det[1])) };
             foreach (var l in I18n.Languages.OrderBy(x => x[1], StringComparer.InvariantCultureIgnoreCase)) langs.Add(new UiItem(l[0], l[1]));
-            lg.Row(I18n.T("Idioma de la aplicación"), I18n.T("GlucoPC se reiniciará para aplicar el cambio."), Cmb(langs.ToArray(), S.UiLanguage ?? "", v =>
+            lg.Row(I18n.T("Idioma de la aplicación"), I18n.T("GlucoWin se reiniciará para aplicar el cambio."), Cmb(langs.ToArray(), S.UiLanguage ?? "", v =>
             {
                 if (v == (S.UiLanguage ?? "")) return;
                 S.UiLanguage = v;
@@ -719,22 +719,22 @@ namespace GlucoPC
                 m.BeginInvoke(new Action(m.ExitApp));
             }));
             var s = p.Section(I18n.T("Inicio"));
-            s.Row(I18n.T("Iniciar al encender el PC"), I18n.T("GlucoPC arranca con Windows y muestra el overlay."), T(S.StartWithWindows, v => { S.StartWithWindows = v; Autostart.Set(v); S.Save(); }));
+            s.Row(I18n.T("Iniciar al encender el PC"), I18n.T("GlucoWin arranca con Windows y muestra el overlay."), T(S.StartWithWindows, v => { S.StartWithWindows = v; Autostart.Set(v); S.Save(); }));
             s.Row(I18n.T("Abrir solo el overlay al iniciar"), I18n.T("Al abrirlo tú, sin la ventana principal (al encender el PC siempre arranca minimizado)."), T(S.StartMinimized, v => { S.StartMinimized = v; S.Save(); }));
             if (Installer.RunningInstalled)
-                s.Note(I18n.T("GlucoPC está instalado en este PC. Para desinstalarlo: Configuración de Windows > Aplicaciones > Aplicaciones instaladas > GlucoPC."));
+                s.Note(I18n.T("GlucoWin está instalado en este PC. Para desinstalarlo: Configuración de Windows > Aplicaciones > Aplicaciones instaladas > GlucoWin."));
             else
-                s.Row(I18n.T("Instalar en este PC"), I18n.T("Copia GlucoPC a tu carpeta de programas, crea accesos directos y lo añade a las aplicaciones instaladas de Windows."),
+                s.Row(I18n.T("Instalar en este PC"), I18n.T("Copia GlucoWin a tu carpeta de programas, crea accesos directos y lo añade a las aplicaciones instaladas de Windows."),
                     new FlatBtn(I18n.T("Instalar"), true, delegate
                     {
                         try { Program.RestartPath = Installer.Install(S); m.BeginInvoke(new Action(m.ExitApp)); }
-                        catch (Exception ex) { Log.E("Install: " + ex); MessageBox.Show(m, I18n.T("No se pudo instalar: ") + ex.Message, "GlucoPC"); }
+                        catch (Exception ex) { Log.E("Install: " + ex); MessageBox.Show(m, I18n.T("No se pudo instalar: ") + ex.Message, "GlucoWin"); }
                     }) { Anchor = AnchorStyles.Right });
 
             if (Installer.RunningInstalled)
             {
                 var up = p.Section(I18n.T("Actualizaciones"));
-                up.Row(I18n.T("Buscar actualizaciones una vez al día"), I18n.T("Al abrir GlucoPC por primera vez cada día, comprueba en GitHub si hay una versión nueva y te pregunta antes de instalarla."), T(S.AutoUpdateCheck, v => { S.AutoUpdateCheck = v; S.Save(); }));
+                up.Row(I18n.T("Buscar actualizaciones una vez al día"), I18n.T("Al abrir GlucoWin por primera vez cada día, comprueba en GitHub si hay una versión nueva y te pregunta antes de instalarla."), T(S.AutoUpdateCheck, v => { S.AutoUpdateCheck = v; S.Save(); }));
                 up.Row(I18n.T("Buscar actualizaciones ahora"), I18n.T("Versión actual: {0}", Program.Version),
                     new FlatBtn(I18n.T("Comprobar"), false, delegate { Updater.Check(m, true); }) { Anchor = AnchorStyles.Right });
             }
@@ -793,12 +793,12 @@ namespace GlucoPC
 
             d.Row(I18n.T("Historial de glucosa"), null, new FlatBtn(I18n.T("Borrar historial"), false, delegate
             {
-                if (MessageBox.Show(m, I18n.T("¿Borrar todo el historial de glucosa guardado en este PC?"), "GlucoPC", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                if (MessageBox.Show(m, I18n.T("¿Borrar todo el historial de glucosa guardado en este PC?"), "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                     m.SourceReset(true);
             }) { Anchor = AnchorStyles.Right });
 
             var a = p.Section(I18n.T("Acerca de"));
-            a.Note(I18n.T("GlucoPC {0} — versión para Windows inspirada en GlucoDataHandler (pachi81).", Program.Version) + "\n"
+            a.Note(I18n.T("GlucoWin {0} — versión para Windows inspirada en GlucoDataHandler (pachi81).", Program.Version) + "\n"
                 + I18n.T("Versión derivada (fork) de {0}, mantenida por {1}.", "Jaam196/GlucoPC", "Marhgil Macuha (marhgil@macuha.com)") + "\n"
                 + I18n.T("No es un dispositivo médico: no tomes decisiones de tratamiento solo con estos datos."));
             return p;
@@ -806,7 +806,7 @@ namespace GlucoPC
 
         void Export()
         {
-            using (var dlg = new SaveFileDialog { Filter = I18n.T("Configuración GlucoPC") + " (*.json)|*.json", FileName = "GlucoPC-config.json" })
+            using (var dlg = new SaveFileDialog { Filter = I18n.T("Configuración GlucoWin") + " (*.json)|*.json", FileName = "GlucoWin-config.json" })
                 if (dlg.ShowDialog(m) == DialogResult.OK)
                 {
                     S.Save();
@@ -816,7 +816,7 @@ namespace GlucoPC
 
         void Import()
         {
-            using (var dlg = new OpenFileDialog { Filter = I18n.T("Configuración GlucoPC") + " (*.json)|*.json" })
+            using (var dlg = new OpenFileDialog { Filter = I18n.T("Configuración GlucoWin") + " (*.json)|*.json" })
                 if (dlg.ShowDialog(m) == DialogResult.OK)
                 {
                     try
@@ -824,12 +824,12 @@ namespace GlucoPC
                         var test = Json.De<AppSettings>(File.ReadAllText(dlg.FileName));
                         if (test == null) throw new Exception(I18n.T("archivo vacío"));
                         File.Copy(dlg.FileName, AppSettings.FilePath, true);
-                        MessageBox.Show(m, I18n.T("Configuración importada. GlucoPC se reiniciará."), "GlucoPC");
+                        MessageBox.Show(m, I18n.T("Configuración importada. GlucoWin se reiniciará."), "GlucoWin");
                         Program.Restart = true;
                         Program.RestartArgs = "/pagina:6"; // reopen the window on General, even if it normally starts as overlay only
                         m.ExitApp();
                     }
-                    catch (Exception ex) { MessageBox.Show(m, I18n.T("Archivo no válido: ") + ex.Message, "GlucoPC"); }
+                    catch (Exception ex) { MessageBox.Show(m, I18n.T("Archivo no válido: ") + ex.Message, "GlucoWin"); }
                 }
         }
     }

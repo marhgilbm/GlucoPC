@@ -18,7 +18,7 @@ namespace GlucoPC
         {
             m = main;
             S = main.S;
-            Text = "GlucoPC - " + I18n.T("Modo ajuste");
+            Text = "GlucoWin - " + I18n.T("Modo ajuste");
             Icon = Draw.AppIcon;
             FormBorderStyle = FormBorderStyle.FixedToolWindow;
             TopMost = true;

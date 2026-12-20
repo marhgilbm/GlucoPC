@@ -248,7 +248,7 @@
 274|Langue
 275|Automatique : langue de Windows ({0})
 276|Langue de l'app
-277|GlucoPC va redémarrer pour appliquer le changement.
+277|GlucoWin va redémarrer pour appliquer le changement.
 278|Démarrage
 279|Ouvrir seulement l'overlay au démarrage
 280|Quand vous l'ouvrez vous-même, sans la fenêtre principale (au démarrage du PC, il démarre toujours réduit).
@@ -335,27 +335,27 @@
 361|Sable
 362|Contraste élevé
 363|Personnalisé
-364|GlucoPC continue de fonctionner
+364|GlucoWin continue de fonctionner
 365|Il est à côté de l'horloge de Windows. Clic droit sur l'icône pour quitter.
 366|Alarmes reportées de {0} min.
-367|GlucoPC : pas de données
+367|GlucoWin : pas de données
 368|Alarme : {0}
-369|D'où GlucoPC obtient vos valeurs de glycémie.
+369|D'où GlucoWin obtient vos valeurs de glycémie.
 370|Impossible d'ouvrir l'image :
 371|Image de fond
-372|JPG, PNG, BMP ou GIF. Elle est copiée dans le dossier de GlucoPC.
+372|JPG, PNG, BMP ou GIF. Elle est copiée dans le dossier de GlucoWin.
 373|Apparence d'origine
 374|Thème sombre, police Segoe UI, sans image de fond.
-375|GlucoPC démarre avec Windows et affiche l'overlay.
+375|GlucoWin démarre avec Windows et affiche l'overlay.
 376|Dossier des données et journaux
 377|Ouvrir le dossier
 378|Supprimer tout l'historique de glycémie enregistré sur ce PC ?
-379|GlucoPC {0} — version Windows inspirée de GlucoDataHandler (pachi81).
+379|GlucoWin {0} — version Windows inspirée de GlucoDataHandler (pachi81).
 380|Ce n'est pas un dispositif médical : ne prenez pas de décisions de traitement uniquement avec ces données.
-381|Paramètres GlucoPC
-382|Paramètres importés. GlucoPC va redémarrer.
+381|Paramètres GlucoWin
+382|Paramètres importés. GlucoWin va redémarrer.
 383|Fichier non valide :
-384|GlucoPC n'a pas pu démarrer :
+384|GlucoWin n'a pas pu démarrer :
 385|Pulsation
 386|Double battement (cœur)
 387|Tremblement
@@ -414,7 +414,7 @@
 440|Suivez la glycémie de plusieurs personnes à la fois (famille, enfants, conjoint...).
 441|Plusieurs personnes
 442|Suivre plusieurs personnes
-443|Désactivé : GlucoPC n'affiche que la personne de « Source de données ».
+443|Désactivé : GlucoWin n'affiche que la personne de « Source de données ».
 444|Activez-le pour ajouter autant de personnes que vous voulez. Chacune a son propre compte ou serveur, son historique et ses alarmes.
 445|Nom de la personne principale
 446|Celle de « Source de données ». Facultatif.
@@ -435,23 +435,23 @@
 461|Glycémie
 462|Uniquement pour des serveurs locaux de confiance : désactive la vérification de sécurité de la connexion.
 463|Attention : avec une adresse http:// ou avec « Accepter les certificats non valides » activé, d'autres personnes sur ton réseau peuvent voir ton API secret et ton token. Utilise https:// dès que possible.
-464|Installer GlucoPC sur ce PC ?\n\nIl sera copié dans ton dossier de programmes, avec des raccourcis dans le menu Démarrer et sur le bureau, et démarrera avec Windows. Aucun droit administrateur requis.\n\nTu peux aussi le faire plus tard depuis les paramètres de GlucoPC.
+464|Installer GlucoWin sur ce PC ?\n\nIl sera copié dans ton dossier de programmes, avec des raccourcis dans le menu Démarrer et sur le bureau, et démarrera avec Windows. Aucun droit administrateur requis.\n\nTu peux aussi le faire plus tard depuis les paramètres de GlucoWin.
 465|Installer sur ce PC
-466|Copie GlucoPC dans ton dossier de programmes, crée des raccourcis et l'ajoute aux applications installées de Windows.
+466|Copie GlucoWin dans ton dossier de programmes, crée des raccourcis et l'ajoute aux applications installées de Windows.
 467|Installer
-468|GlucoPC est installé sur ce PC. Pour le désinstaller : Paramètres Windows > Applications > Applications installées > GlucoPC.
+468|GlucoWin est installé sur ce PC. Pour le désinstaller : Paramètres Windows > Applications > Applications installées > GlucoWin.
 469|Impossible d'installer : 
-470|Désinstaller GlucoPC ?\n\nTes paramètres et ton historique sont conservés dans {0}.
-471|GlucoPC a été désinstallé.
-472|Ouvrir GlucoPC
+470|Désinstaller GlucoWin ?\n\nTes paramètres et ton historique sont conservés dans {0}.
+471|GlucoWin a été désinstallé.
+472|Ouvrir GlucoWin
 473|Importer...
 474|Exporter...
 475|Choisir...
 476|stable
 477|élevée
 478|2.5 ou antérieure
-479|Une nouvelle version de GlucoPC est disponible.\n\nInstallée : {0}\nNouvelle : {1}\n\nMettre à jour maintenant ? GlucoPC va se fermer et se rouvrir. Tes paramètres et ton historique sont conservés.
-480|GlucoPC est encore ouvert et n'a pas pu être fermé.\n\nFerme-le (clic droit sur son icône près de l'horloge > Quitter), puis rouvre ce fichier pour mettre à jour.
+479|Une nouvelle version de GlucoWin est disponible.\n\nInstallée : {0}\nNouvelle : {1}\n\nMettre à jour maintenant ? GlucoWin va se fermer et se rouvrir. Tes paramètres et ton historique sont conservés.
+480|GlucoWin est encore ouvert et n'a pas pu être fermé.\n\nFerme-le (clic droit sur son icône près de l'horloge > Quitter), puis rouvre ce fichier pour mettre à jour.
 481|Exporter en CSV
 482|Exporte les mesures de la période sélectionnée.
 483|Personne principale
@@ -480,13 +480,13 @@
 506|Afficher le menu
 507|Mises à jour
 508|Rechercher les mises à jour une fois par jour
-509|À la première ouverture de GlucoPC chaque jour, il vérifie sur GitHub s'il existe une nouvelle version et vous demande avant de l'installer.
+509|À la première ouverture de GlucoWin chaque jour, il vérifie sur GitHub s'il existe une nouvelle version et vous demande avant de l'installer.
 510|Rechercher les mises à jour maintenant
 511|Version actuelle : {0}
 512|Vérifier
 513|Impossible de rechercher les mises à jour : 
 514|Vous avez déjà la dernière version ({0}).
-515|GlucoPC {0} est disponible (vous avez la {1}).\n\nLa télécharger et l'installer maintenant ? GlucoPC se fermera et se rouvrira avec la nouvelle version. Vos réglages et votre historique sont conservés.
+515|GlucoWin {0} est disponible (vous avez la {1}).\n\nLa télécharger et l'installer maintenant ? GlucoWin se fermera et se rouvrira avec la nouvelle version. Vos réglages et votre historique sont conservés.
 516|Impossible de télécharger la mise à jour : 
 517|Mesures par jour
 518|Choisir une date

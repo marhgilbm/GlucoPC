@@ -11,13 +11,13 @@ using System.Windows.Forms;
 
 namespace GlucoPC
 {
-    /// <summary>Checks this fork's GitHub releases for a newer GlucoPC (once a day, or on request), and on the user's
+    /// <summary>Checks this fork's GitHub releases for a newer GlucoWin (once a day, or on request), and on the user's
     /// "Yes" downloads it, verifies its SHA-256 checksum and version, and runs it with /autoupdate, which closes this
     /// copy and replaces the installed one without asking again.</summary>
     static class Updater
     {
-        public const string Repo = "marhgilbm/GlucoPC";
-        static readonly string TempDir = Path.Combine(Path.GetTempPath(), "GlucoPC-update");
+        public const string Repo = "marhgilbm/GlucoWin";
+        static readonly string TempDir = Path.Combine(Path.GetTempPath(), "GlucoWin-update");
         static bool busy;
 
         class Release { public Version Version; public string Tag, ExeUrl, ShaUrl; }
@@ -25,7 +25,9 @@ namespace GlucoPC
         /// <summary>At most once a day (first start of the day), only for the installed copy and if the setting is on.</summary>
         public static void CheckDaily(Form owner, AppSettings s)
         {
-            try { if (Directory.Exists(TempDir)) Directory.Delete(TempDir, true); } catch { } // left over from the last update
+            // left over from the last update (GlucoPC-update: the update from GlucoPC, before the rename)
+            foreach (var dir in new[] { TempDir, Path.Combine(Path.GetTempPath(), "GlucoPC-update") })
+                try { if (Directory.Exists(dir)) Directory.Delete(dir, true); } catch { }
             if (!s.AutoUpdateCheck || !Installer.RunningInstalled) return;
             string today = DateTime.Now.ToString("yyyy-MM-dd");
             if (s.LastUpdateCheck == today) return;
@@ -51,7 +53,7 @@ namespace GlucoPC
 
         static Release Latest()
         {
-            var h = new Dictionary<string, string> { { "Accept", "application/vnd.github+json" }, { "User-Agent", "GlucoPC/" + Program.Version } };
+            var h = new Dictionary<string, string> { { "Accept", "application/vnd.github+json" }, { "User-Agent", "GlucoWin/" + Program.Version } };
             var r = Http.Request("GET", "https://api.github.com/repos/" + Repo + "/releases/latest", h, null, null, false);
             if (!r.Ok) throw new Exception(r.Error != "" ? r.Error : "HTTP " + r.Code);
             var d = Json.Parse(r.Body) as Dictionary<string, object>;
@@ -67,8 +69,8 @@ namespace GlucoPC
                     var a = o as Dictionary<string, object>;
                     if (a == null || !a.ContainsKey("name") || !a.ContainsKey("browser_download_url")) continue;
                     string name = Convert.ToString(a["name"]), url = Convert.ToString(a["browser_download_url"]);
-                    if (name == "GlucoPC.exe") rel.ExeUrl = url;
-                    else if (name == "GlucoPC.exe.sha256") rel.ShaUrl = url;
+                    if (name == "GlucoWin.exe") rel.ExeUrl = url;
+                    else if (name == "GlucoWin.exe.sha256") rel.ShaUrl = url;
                 }
             return rel;
         }
@@ -90,7 +92,7 @@ namespace GlucoPC
                 return;
             }
             Log.I("Actualización disponible: " + rel.Tag);
-            if (Ask(owner, I18n.T("GlucoPC {0} está disponible (tienes la {1}).\n\n¿Descargarla e instalarla ahora? GlucoPC se cerrará y volverá a abrirse con la versión nueva. Tu configuración y tu historial se conservan.", latest.ToString(3), Program.Version)) != DialogResult.Yes)
+            if (Ask(owner, I18n.T("GlucoWin {0} está disponible (tienes la {1}).\n\n¿Descargarla e instalarla ahora? GlucoWin se cerrará y volverá a abrirse con la versión nueva. Tu configuración y tu historial se conservan.", latest.ToString(3), Program.Version)) != DialogResult.Yes)
             {
                 Log.I("Actualización a " + rel.Tag + " rechazada");
                 return;
@@ -116,18 +118,18 @@ namespace GlucoPC
             });
         }
 
-        /// <summary>Downloads the release's GlucoPC.exe to the temp folder and checks its SHA-256 checksum and version.</summary>
+        /// <summary>Downloads the release's GlucoWin.exe to the temp folder and checks its SHA-256 checksum and version.</summary>
         static string Download(Release rel)
         {
-            var sha = Http.Request("GET", rel.ShaUrl, new Dictionary<string, string> { { "User-Agent", "GlucoPC/" + Program.Version } }, null, null, false);
+            var sha = Http.Request("GET", rel.ShaUrl, new Dictionary<string, string> { { "User-Agent", "GlucoWin/" + Program.Version } }, null, null, false);
             if (!sha.Ok) throw new Exception("checksum: HTTP " + sha.Code);
             string expected = sha.Body.Trim().Split(' ', '\t', '\r', '\n')[0].ToLowerInvariant();
             if (expected.Length != 64) throw new Exception("checksum: invalid file");
 
             Directory.CreateDirectory(TempDir);
-            string file = Path.Combine(TempDir, "GlucoPC.exe");
+            string file = Path.Combine(TempDir, "GlucoWin.exe");
             var req = (HttpWebRequest)WebRequest.Create(rel.ExeUrl);
-            req.UserAgent = "GlucoPC/" + Program.Version;
+            req.UserAgent = "GlucoWin/" + Program.Version;
             req.Timeout = 60000;
             req.ReadWriteTimeout = 60000;
             using (var resp = (HttpWebResponse)req.GetResponse())
@@ -162,7 +164,7 @@ namespace GlucoPC
             using (var top = new Form { TopMost = true, ShowInTaskbar = false, StartPosition = FormStartPosition.CenterScreen, Size = new System.Drawing.Size(1, 1), Opacity = 0 })
             {
                 top.Show();
-                return MessageBox.Show(owner.Visible ? (IWin32Window)owner : top, text, "GlucoPC", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
+                return MessageBox.Show(owner.Visible ? (IWin32Window)owner : top, text, "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
             }
         }
 
@@ -171,7 +173,7 @@ namespace GlucoPC
             using (var top = new Form { TopMost = true, ShowInTaskbar = false, StartPosition = FormStartPosition.CenterScreen, Size = new System.Drawing.Size(1, 1), Opacity = 0 })
             {
                 top.Show();
-                MessageBox.Show(owner.Visible ? (IWin32Window)owner : top, text, "GlucoPC", MessageBoxButtons.OK, icon);
+                MessageBox.Show(owner.Visible ? (IWin32Window)owner : top, text, "GlucoWin", MessageBoxButtons.OK, icon);
             }
         }
     }

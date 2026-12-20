@@ -248,7 +248,7 @@
 274|Język
 275|Automatycznie: język Windows ({0})
 276|Język aplikacji
-277|GlucoPC uruchomi się ponownie, aby zastosować zmianę.
+277|GlucoWin uruchomi się ponownie, aby zastosować zmianę.
 278|Uruchamianie
 279|Przy starcie otwieraj tylko nakładkę
 280|Gdy otwierasz ją samodzielnie, bez okna głównego (przy starcie komputera zawsze uruchamia się zminimalizowana).
@@ -335,27 +335,27 @@
 361|Piasek
 362|Wysoki kontrast
 363|Własny
-364|GlucoPC nadal działa
+364|GlucoWin nadal działa
 365|Jest obok zegara Windows. Kliknij ikonę prawym przyciskiem, aby zakończyć.
 366|Alarmy wstrzymane na {0} min.
-367|GlucoPC: brak danych
+367|GlucoWin: brak danych
 368|Alarm: {0}
-369|Skąd GlucoPC pobiera Twoje wartości glukozy.
+369|Skąd GlucoWin pobiera Twoje wartości glukozy.
 370|Nie można otworzyć obrazu:
 371|Obraz tła
-372|JPG, PNG, BMP lub GIF. Zostanie skopiowany do folderu GlucoPC.
+372|JPG, PNG, BMP lub GIF. Zostanie skopiowany do folderu GlucoWin.
 373|Oryginalny wygląd
 374|Ciemny motyw, czcionka Segoe UI, bez obrazu tła.
-375|GlucoPC uruchamia się z Windows i pokazuje nakładkę.
+375|GlucoWin uruchamia się z Windows i pokazuje nakładkę.
 376|Folder danych i dzienników
 377|Otwórz folder
 378|Usunąć całą historię glukozy zapisaną na tym komputerze?
-379|GlucoPC {0} — wersja dla Windows inspirowana GlucoDataHandler (pachi81).
+379|GlucoWin {0} — wersja dla Windows inspirowana GlucoDataHandler (pachi81).
 380|To nie jest wyrób medyczny: nie podejmuj decyzji o leczeniu wyłącznie na podstawie tych danych.
-381|Ustawienia GlucoPC
-382|Ustawienia zaimportowane. GlucoPC uruchomi się ponownie.
+381|Ustawienia GlucoWin
+382|Ustawienia zaimportowane. GlucoWin uruchomi się ponownie.
 383|Nieprawidłowy plik:
-384|Nie udało się uruchomić GlucoPC:
+384|Nie udało się uruchomić GlucoWin:
 385|Puls
 386|Podwójne uderzenie (serce)
 387|Drżenie
@@ -414,7 +414,7 @@
 440|Śledź glukozę kilku osób jednocześnie (rodzina, dzieci, partner...).
 441|Kilka osób
 442|Śledź kilka osób
-443|Wyłączone: GlucoPC pokazuje tylko osobę ze „Źródła danych”.
+443|Wyłączone: GlucoWin pokazuje tylko osobę ze „Źródła danych”.
 444|Włącz, aby dodać dowolną liczbę osób. Każda ma własne konto lub serwer, historię i alarmy.
 445|Imię głównej osoby
 446|Osoba ze „Źródła danych”. Opcjonalnie.
@@ -435,23 +435,23 @@
 461|Glukoza
 462|Tylko dla zaufanych serwerów lokalnych: wyłącza sprawdzanie bezpieczeństwa połączenia.
 463|Uwaga: przy adresie http:// lub z włączoną opcją „Akceptuj nieprawidłowe certyfikaty” inni w Twojej sieci mogą zobaczyć Twój API secret i token. Używaj https://, gdy tylko możesz.
-464|Zainstalować GlucoPC na tym komputerze?\n\nZostanie skopiowany do folderu programów, ze skrótami w menu Start i na pulpicie, i będzie uruchamiany z systemem Windows. Nie są potrzebne uprawnienia administratora.\n\nMożesz to zrobić także później w ustawieniach GlucoPC.
+464|Zainstalować GlucoWin na tym komputerze?\n\nZostanie skopiowany do folderu programów, ze skrótami w menu Start i na pulpicie, i będzie uruchamiany z systemem Windows. Nie są potrzebne uprawnienia administratora.\n\nMożesz to zrobić także później w ustawieniach GlucoWin.
 465|Zainstaluj na tym komputerze
-466|Kopiuje GlucoPC do folderu programów, tworzy skróty i dodaje go do zainstalowanych aplikacji Windows.
+466|Kopiuje GlucoWin do folderu programów, tworzy skróty i dodaje go do zainstalowanych aplikacji Windows.
 467|Zainstaluj
-468|GlucoPC jest zainstalowany na tym komputerze. Aby go odinstalować: Ustawienia Windows > Aplikacje > Zainstalowane aplikacje > GlucoPC.
+468|GlucoWin jest zainstalowany na tym komputerze. Aby go odinstalować: Ustawienia Windows > Aplikacje > Zainstalowane aplikacje > GlucoWin.
 469|Nie udało się zainstalować: 
-470|Odinstalować GlucoPC?\n\nTwoje ustawienia i historia zostaną zachowane w {0}.
-471|GlucoPC został odinstalowany.
-472|Otwórz GlucoPC
+470|Odinstalować GlucoWin?\n\nTwoje ustawienia i historia zostaną zachowane w {0}.
+471|GlucoWin został odinstalowany.
+472|Otwórz GlucoWin
 473|Importuj...
 474|Eksportuj...
 475|Wybierz...
 476|stabilna
 477|wysoka
 478|2.5 lub starsza
-479|Dostępna jest nowa wersja GlucoPC.\n\nZainstalowana: {0}\nNowa: {1}\n\nZaktualizować teraz? GlucoPC zostanie zamknięty i otwarty ponownie. Ustawienia i historia zostaną zachowane.
-480|GlucoPC jest nadal otwarty i nie udało się go zamknąć.\n\nZamknij go (kliknij prawym przyciskiem ikonę obok zegara > Zakończ), a następnie otwórz ten plik ponownie, aby zaktualizować.
+479|Dostępna jest nowa wersja GlucoWin.\n\nZainstalowana: {0}\nNowa: {1}\n\nZaktualizować teraz? GlucoWin zostanie zamknięty i otwarty ponownie. Ustawienia i historia zostaną zachowane.
+480|GlucoWin jest nadal otwarty i nie udało się go zamknąć.\n\nZamknij go (kliknij prawym przyciskiem ikonę obok zegara > Zakończ), a następnie otwórz ten plik ponownie, aby zaktualizować.
 481|Eksportuj do CSV
 482|Eksportuje odczyty z wybranego okresu.
 483|Osoba główna
@@ -480,13 +480,13 @@
 506|Pokaż menu
 507|Aktualizacje
 508|Szukaj aktualizacji raz dziennie
-509|Przy pierwszym uruchomieniu GlucoPC każdego dnia sprawdza na GitHubie, czy jest nowa wersja, i pyta przed jej zainstalowaniem.
+509|Przy pierwszym uruchomieniu GlucoWin każdego dnia sprawdza na GitHubie, czy jest nowa wersja, i pyta przed jej zainstalowaniem.
 510|Szukaj aktualizacji teraz
 511|Obecna wersja: {0}
 512|Sprawdź
 513|Nie udało się sprawdzić aktualizacji: 
 514|Masz już najnowszą wersję ({0}).
-515|Dostępny jest GlucoPC {0} (masz {1}).\n\nPobrać i zainstalować teraz? GlucoPC zamknie się i uruchomi ponownie w nowej wersji. Ustawienia i historia zostaną zachowane.
+515|Dostępny jest GlucoWin {0} (masz {1}).\n\nPobrać i zainstalować teraz? GlucoWin zamknie się i uruchomi ponownie w nowej wersji. Ustawienia i historia zostaną zachowane.
 516|Nie udało się pobrać aktualizacji: 
 517|Odczyty według dnia
 518|Wybierz datę

@@ -1,6 +1,7 @@
-﻿# Genera el logo de GlucoPC: app.ico (16-256 px) y logo.png (1024 px)
-# Diseño: cuadrado redondeado con degradado índigo -> cian, gota blanca con sombra suave
-# y una línea de tendencia que "corta" la gota (mismo degradado que el fondo).
+﻿# Genera el logo de GlucoWin: app.ico (16-256 px) y logo.png (1024 px)
+# Diseño: cuadrado redondeado oscuro (pizarra) con la banda verde del rango objetivo y una línea de glucosa
+# que dibuja una "W" (de GlucoWin) en degradado verde -> cian, terminada en un punto: la lectura actual.
+# Sin gota de sangre (símbolo muy usado por otras apps de diabetes) ni cuadrados de colores (logo de Microsoft).
 param([string]$outDir = (Join-Path $PSScriptRoot '..'))
 Add-Type -AssemblyName System.Drawing
 
@@ -12,68 +13,68 @@ function Rnd([float]$x, [float]$y, [float]$w, [float]$h, [float]$r) {
     $p.CloseFigure(); return $p
 }
 
-function Drop([float]$cx, [float]$top, [float]$r) {
-    # tear drop: tip at (cx, top), round body of radius r centred at (cx, top + 2.35 r)
-    $p = New-Object Drawing.Drawing2D.GraphicsPath
-    $cy = $top + 2.35 * $r
-    $p.AddBezier($cx, $top, ($cx - 0.25 * $r), ($top + 0.75 * $r), ($cx - $r), ($cy - 0.85 * $r), ($cx - $r), $cy)
-    $p.AddArc(($cx - $r), ($cy - $r), (2 * $r), (2 * $r), 180, -180)
-    $p.AddBezier(($cx + $r), $cy, ($cx + $r), ($cy - 0.85 * $r), ($cx + 0.25 * $r), ($top + 0.75 * $r), $cx, $top)
-    $p.CloseFigure(); return $p
-}
-
 function Render([int]$S, [bool]$detail) {
     $bmp = New-Object Drawing.Bitmap $S, $S, ([Drawing.Imaging.PixelFormat]::Format32bppArgb)
     $g = [Drawing.Graphics]::FromImage($bmp)
     $g.SmoothingMode = 'AntiAlias'; $g.PixelOffsetMode = 'HighQuality'; $g.Clear([Drawing.Color]::Transparent)
     $k = $S / 1024.0
-    $rect = [Drawing.RectangleF]::new(0, 0, $S, $S)
-    $c1 = [Drawing.Color]::FromArgb(255, 99, 91, 255)    # indigo
-    $c2 = [Drawing.Color]::FromArgb(255, 6, 182, 212)    # cyan
-    $grad = New-Object Drawing.Drawing2D.LinearGradientBrush $rect, $c1, $c2, 45.0
+    $m = $(if ($detail) { 40 } else { 16 }) * $k
 
-    $m = 40 * $k
-    $bg = Rnd $m $m ($S - 2 * $m) ($S - 2 * $m) (220 * $k)
-    $g.FillPath($grad, $bg)
-    # soft highlight top-left
+    # background: dark slate, lighter at the top
+    $bg = Rnd $m $m ($S - 2 * $m) ($S - 2 * $m) ($(if ($detail) { 220 } else { 200 }) * $k)
+    $bgBrush = New-Object Drawing.Drawing2D.LinearGradientBrush ([Drawing.RectangleF]::new(0, 0, $S, $S)),
+        ([Drawing.Color]::FromArgb(255, 36, 48, 68)), ([Drawing.Color]::FromArgb(255, 12, 18, 32)), 90.0
+    $g.FillPath($bgBrush, $bg)
     $g.SetClip($bg)
-    $hl = New-Object Drawing.Drawing2D.GraphicsPath
-    $hl.AddEllipse((-200 * $k), (-260 * $k), (900 * $k), (760 * $k))
-    $hb = New-Object Drawing.Drawing2D.PathGradientBrush $hl
-    $hb.CenterColor = [Drawing.Color]::FromArgb(70, 255, 255, 255); $hb.SurroundColors = @([Drawing.Color]::FromArgb(0, 255, 255, 255))
-    $g.FillPath($hb, $hl)
-    $g.ResetClip()
 
-    $r = 205 * $k
-    $top = 178 * $k
-    $q = 205.0 / 245.0
-    # shadow (clipped to the background)
-    $g.SetClip($bg)
-    for ($i = 6; $i -ge 1; $i--) {
-        $sh = Drop (512 * $k) ($top + (14 + $i * 4) * $k) ($r + $i * 3 * $k)
-        $g.FillPath((New-Object Drawing.SolidBrush ([Drawing.Color]::FromArgb(10, 10, 10, 60))), $sh)
-    }
-    $g.ResetClip()
-    $drop = Drop (512 * $k) $top $r
-    $g.FillPath((New-Object Drawing.SolidBrush ([Drawing.Color]::White)), $drop)
+    # the W: a glucose trace, down-up-down-up, ending in the current reading
+    if ($detail) { $pts = @(@(196, 330), @(352, 700), @(512, 452), @(672, 700), @(800, 400)) }
+    else { $pts = @(@(150, 280), @(330, 760), @(512, 470), @(694, 760), @(850, 330)) }
+    $pf = foreach ($p in $pts) { [Drawing.PointF]::new($p[0] * $k, $p[1] * $k) }
+    $last = $pf[$pf.Count - 1]
 
     if ($detail) {
-        # trend / pulse line cut into the drop
-        $pen = New-Object Drawing.Pen $grad, ([Math]::Max(1.6, 42 * $k))
-        $pen.StartCap = 'Round'; $pen.EndCap = 'Round'; $pen.LineJoin = 'Round'
-        $y = $top + 2.35 * $r + 10 * $k
-        $pts = @(
-            [Drawing.PointF]::new((512 - 167 * $q) * $k, $y),
-            [Drawing.PointF]::new((512 - 87 * $q) * $k, $y),
-            [Drawing.PointF]::new((512 - 44 * $q) * $k, ($y - 120 * $q * $k)),
-            [Drawing.PointF]::new((512 + 28 * $q) * $k, ($y + 120 * $q * $k)),
-            [Drawing.PointF]::new((512 + 78 * $q) * $k, ($y - 40 * $q * $k)),
-            [Drawing.PointF]::new((512 + 167 * $q) * $k, ($y - 40 * $q * $k)))
-        $g.DrawLines($pen, $pts)
-    } else {
-        # tiny sizes: a simple dot so the drop still reads as "glucose"
-        $d = 120 * $k
-        $g.FillEllipse($grad, (512 * $k - $d / 2), ($top + 2.35 * $r - $d / 2 + 20 * $k), $d, $d)
+        # target band, like the green band on GlucoWin's History chart
+        $band = Rnd (120 * $k) (470 * $k) (784 * $k) (250 * $k) (36 * $k)
+        $g.FillPath((New-Object Drawing.SolidBrush ([Drawing.Color]::FromArgb(56, 34, 197, 94))), $band)
+        $bandPen = New-Object Drawing.Pen ([Drawing.Color]::FromArgb(90, 34, 197, 94)), ([Math]::Max(1, 6 * $k))
+        $bandPen.DashStyle = 'Dash'
+        $g.DrawLine($bandPen, (120 * $k), (470 * $k), (904 * $k), (470 * $k))
+        $g.DrawLine($bandPen, (120 * $k), (720 * $k), (904 * $k), (720 * $k))
+    }
+
+    $lineBrush = New-Object Drawing.Drawing2D.LinearGradientBrush ([Drawing.RectangleF]::new(0, 0, $S, $S)),
+        ([Drawing.Color]::FromArgb(255, 34, 197, 94)), ([Drawing.Color]::FromArgb(255, 6, 182, 212)), 0.0
+    $w = $(if ($detail) { 84 } else { 130 }) * $k
+    if ($detail) {
+        # soft glow under the line
+        for ($i = 4; $i -ge 1; $i--) {
+            $glow = New-Object Drawing.Pen ([Drawing.Color]::FromArgb(14, 45, 212, 191)), ($w + $i * 26 * $k)
+            $glow.LineJoin = 'Round'; $glow.StartCap = 'Round'; $glow.EndCap = 'Round'
+            $g.DrawLines($glow, $pf)
+        }
+    }
+    $pen = New-Object Drawing.Pen $lineBrush, ([Math]::Max(1.6, $w))
+    $pen.StartCap = 'Round'; $pen.EndCap = 'Round'; $pen.LineJoin = 'Round'
+    $g.DrawLines($pen, $pf)
+
+    # the current reading: white dot with a cyan ring
+    $r = $(if ($detail) { 92 } else { 120 }) * $k
+    if ($detail) {
+        for ($i = 5; $i -ge 1; $i--) {
+            $gr = $r + $i * 20 * $k
+            $g.FillEllipse((New-Object Drawing.SolidBrush ([Drawing.Color]::FromArgb(16, 6, 182, 212))), ($last.X - $gr), ($last.Y - $gr), (2 * $gr), (2 * $gr))
+        }
+    }
+    $g.FillEllipse((New-Object Drawing.SolidBrush ([Drawing.Color]::FromArgb(255, 6, 182, 212))), ($last.X - $r), ($last.Y - $r), (2 * $r), (2 * $r))
+    $ri = $r * 0.58
+    $g.FillEllipse((New-Object Drawing.SolidBrush ([Drawing.Color]::White)), ($last.X - $ri), ($last.Y - $ri), (2 * $ri), (2 * $ri))
+
+    $g.ResetClip()
+    if ($detail) {
+        # thin light edge so the tile stands out on dark backgrounds
+        $edge = New-Object Drawing.Pen ([Drawing.Color]::FromArgb(40, 255, 255, 255)), ([Math]::Max(1, 6 * $k))
+        $g.DrawPath($edge, $bg)
     }
     $g.Dispose()
     return $bmp
@@ -84,7 +85,7 @@ $big.Save((Join-Path $outDir 'logo.png'), [Drawing.Imaging.ImageFormat]::Png)
 
 $sizes = 16, 20, 24, 32, 40, 48, 64, 128, 256
 $pngs = foreach ($s in $sizes) {
-    $b = Render $s ($s -ge 32)
+    $b = Render $s ($s -ge 40)
     $ms = New-Object IO.MemoryStream; $b.Save($ms, [Drawing.Imaging.ImageFormat]::Png); ,($ms.ToArray())
 }
 $fs = New-Object IO.MemoryStream; $w = New-Object IO.BinaryWriter $fs

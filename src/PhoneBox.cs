@@ -52,7 +52,7 @@ namespace GlucoPC
             bool danger = type == AlarmTypes.VeryLow || type == AlarmTypes.VeryHigh || type == AlarmTypes.Low;
             var data = new Dictionary<string, object>
             {
-                { "title", "GlucoPC: " + title },
+                { "title", "GlucoWin: " + title },
                 { "text", text },
                 { "level", danger ? "error" : "warn" },
                 { "vibrate", true },

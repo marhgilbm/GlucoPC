@@ -248,7 +248,7 @@
 274|Dil
 275|Otomatik: Windows dili ({0})
 276|Uygulama dili
-277|Değişikliği uygulamak için GlucoPC yeniden başlatılacak.
+277|Değişikliği uygulamak için GlucoWin yeniden başlatılacak.
 278|Başlangıç
 279|Başlangıçta sadece overlay'i aç
 280|Kendiniz açtığınızda, ana pencere olmadan (bilgisayar açılırken her zaman simge durumunda başlar).
@@ -335,27 +335,27 @@
 361|Kum
 362|Yüksek kontrast
 363|Özel
-364|GlucoPC çalışmaya devam ediyor
+364|GlucoWin çalışmaya devam ediyor
 365|Windows saatinin yanında. Çıkmak için simgeye sağ tıklayın.
 366|Alarmlar {0} dk ertelendi.
-367|GlucoPC: veri yok
+367|GlucoWin: veri yok
 368|Alarm: {0}
-369|GlucoPC'nin glukoz değerlerinizi nereden aldığı.
+369|GlucoWin'nin glukoz değerlerinizi nereden aldığı.
 370|Resim açılamadı:
 371|Arka plan resmi
-372|JPG, PNG, BMP veya GIF. GlucoPC klasörüne kopyalanır.
+372|JPG, PNG, BMP veya GIF. GlucoWin klasörüne kopyalanır.
 373|Orijinal görünüm
 374|Koyu tema, Segoe UI yazı tipi, arka plan resmi yok.
-375|GlucoPC Windows ile başlar ve overlay'i gösterir.
+375|GlucoWin Windows ile başlar ve overlay'i gösterir.
 376|Veri ve günlük klasörü
 377|Klasörü aç
 378|Bu bilgisayarda kayıtlı tüm glukoz geçmişi silinsin mi?
-379|GlucoPC {0} — GlucoDataHandler'dan (pachi81) esinlenen Windows sürümü.
+379|GlucoWin {0} — GlucoDataHandler'dan (pachi81) esinlenen Windows sürümü.
 380|Tıbbi cihaz değildir: tedavi kararlarını yalnızca bu verilere dayanarak vermeyin.
-381|GlucoPC ayarları
-382|Ayarlar içe aktarıldı. GlucoPC yeniden başlatılacak.
+381|GlucoWin ayarları
+382|Ayarlar içe aktarıldı. GlucoWin yeniden başlatılacak.
 383|Geçersiz dosya:
-384|GlucoPC başlatılamadı:
+384|GlucoWin başlatılamadı:
 385|Nabız
 386|Çift atım (kalp)
 387|Titreme
@@ -414,7 +414,7 @@
 440|Birden fazla kişinin glikozunu aynı anda takip et (aile, çocuklar, eş...).
 441|Birden fazla kişi
 442|Birden fazla kişiyi takip et
-443|Kapalı: GlucoPC yalnızca "Veri kaynağı"ndaki kişiyi gösterir.
+443|Kapalı: GlucoWin yalnızca "Veri kaynağı"ndaki kişiyi gösterir.
 444|İstediğin kadar kişi eklemek için aç. Her birinin kendi hesabı veya sunucusu, geçmişi ve alarmları olur.
 445|Ana kişinin adı
 446|"Veri kaynağı"ndaki kişi. İsteğe bağlı.
@@ -435,23 +435,23 @@
 461|Glikoz
 462|Yalnızca güvenilir yerel sunucular için: bağlantının güvenlik denetimini kapatır.
 463|Uyarı: http:// adresiyle veya 'Geçersiz sertifikaları kabul et' açıkken ağınızdaki başkaları API secret ve token'ınızı görebilir. Mümkün olduğunda https:// kullanın.
-464|GlucoPC bu bilgisayara kurulsun mu?\n\nProgramlar klasörünüze kopyalanır, Başlat menüsünde ve masaüstünde kısayolları oluşturulur ve Windows ile birlikte başlar. Yönetici izni gerekmez.\n\nBunu daha sonra GlucoPC ayarlarından da yapabilirsiniz.
+464|GlucoWin bu bilgisayara kurulsun mu?\n\nProgramlar klasörünüze kopyalanır, Başlat menüsünde ve masaüstünde kısayolları oluşturulur ve Windows ile birlikte başlar. Yönetici izni gerekmez.\n\nBunu daha sonra GlucoWin ayarlarından da yapabilirsiniz.
 465|Bu bilgisayara kur
-466|GlucoPC'yi programlar klasörünüze kopyalar, kısayollar oluşturur ve Windows'un yüklü uygulamalarına ekler.
+466|GlucoWin'yi programlar klasörünüze kopyalar, kısayollar oluşturur ve Windows'un yüklü uygulamalarına ekler.
 467|Kur
-468|GlucoPC bu bilgisayarda kurulu. Kaldırmak için: Windows Ayarları > Uygulamalar > Yüklü uygulamalar > GlucoPC.
+468|GlucoWin bu bilgisayarda kurulu. Kaldırmak için: Windows Ayarları > Uygulamalar > Yüklü uygulamalar > GlucoWin.
 469|Kurulamadı: 
-470|GlucoPC kaldırılsın mı?\n\nAyarlarınız ve geçmişiniz {0} konumunda kalır.
-471|GlucoPC kaldırıldı.
-472|GlucoPC'yi aç
+470|GlucoWin kaldırılsın mı?\n\nAyarlarınız ve geçmişiniz {0} konumunda kalır.
+471|GlucoWin kaldırıldı.
+472|GlucoWin'yi aç
 473|İçe aktar...
 474|Dışa aktar...
 475|Seç...
 476|kararlı
 477|yüksek
 478|2.5 veya daha eski
-479|GlucoPC'nin yeni bir sürümü var.\n\nYüklü: {0}\nYeni: {1}\n\nŞimdi güncellensin mi? GlucoPC kapanıp yeniden açılacak. Ayarlarınız ve geçmişiniz korunur.
-480|GlucoPC hâlâ açık ve kapatılamadı.\n\nKapatın (saatin yanındaki simgesine sağ tıklayın > Çıkış), ardından güncellemek için bu dosyayı yeniden açın.
+479|GlucoWin'nin yeni bir sürümü var.\n\nYüklü: {0}\nYeni: {1}\n\nŞimdi güncellensin mi? GlucoWin kapanıp yeniden açılacak. Ayarlarınız ve geçmişiniz korunur.
+480|GlucoWin hâlâ açık ve kapatılamadı.\n\nKapatın (saatin yanındaki simgesine sağ tıklayın > Çıkış), ardından güncellemek için bu dosyayı yeniden açın.
 481|CSV olarak dışa aktar
 482|Seçili aralıktaki ölçümleri dışa aktarır.
 483|Ana kişi
@@ -480,13 +480,13 @@
 506|Menüyü göster
 507|Güncellemeler
 508|Günde bir kez güncelleme ara
-509|GlucoPC her gün ilk açıldığında GitHub'da yeni sürüm olup olmadığını kontrol eder ve yüklemeden önce size sorar.
+509|GlucoWin her gün ilk açıldığında GitHub'da yeni sürüm olup olmadığını kontrol eder ve yüklemeden önce size sorar.
 510|Şimdi güncelleme ara
 511|Geçerli sürüm: {0}
 512|Kontrol et
 513|Güncellemeler kontrol edilemedi: 
 514|En son sürüme sahipsiniz ({0}).
-515|GlucoPC {0} kullanılabilir (sizdeki {1}).\n\nŞimdi indirilip yüklensin mi? GlucoPC kapanıp yeni sürümle yeniden açılacak. Ayarlarınız ve geçmişiniz korunur.
+515|GlucoWin {0} kullanılabilir (sizdeki {1}).\n\nŞimdi indirilip yüklensin mi? GlucoWin kapanıp yeni sürümle yeniden açılacak. Ayarlarınız ve geçmişiniz korunur.
 516|Güncelleme indirilemedi: 
 517|Güne göre ölçümler
 518|Tarih seç

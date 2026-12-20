@@ -250,7 +250,7 @@
 274|Wika
 275|Awtomatiko: wika ng Windows ({0})
 276|Wika ng app
-277|Magre-restart ang GlucoPC para ilapat ang pagbabago.
+277|Magre-restart ang GlucoWin para ilapat ang pagbabago.
 278|Pagsisimula
 279|Overlay lang ang buksan sa pagsisimula
 280|Kapag ikaw mismo ang nagbukas, nang walang pangunahing window (sa pagbukas ng PC, laging naka-minimize ito).
@@ -337,27 +337,27 @@
 361|Buhangin
 362|Mataas na contrast
 363|Pasadya
-364|Tumatakbo pa ang GlucoPC
+364|Tumatakbo pa ang GlucoWin
 365|Nasa tabi ito ng orasan ng Windows. I-right click ang icon para lumabas.
 366|Naka-snooze ang mga alarma nang {0} min.
-367|GlucoPC: walang data
+367|GlucoWin: walang data
 368|Alarma: {0}
-369|Kung saan kinukuha ng GlucoPC ang iyong mga halaga ng glucose.
+369|Kung saan kinukuha ng GlucoWin ang iyong mga halaga ng glucose.
 370|Hindi mabuksan ang larawan:
 371|Background image
-372|JPG, PNG, BMP o GIF. Kinokopya ito sa folder ng GlucoPC.
+372|JPG, PNG, BMP o GIF. Kinokopya ito sa folder ng GlucoWin.
 373|Orihinal na itsura
 374|Madilim na tema, font na Segoe UI, walang background image.
-375|Nagsisimula ang GlucoPC kasabay ng Windows at ipinapakita ang overlay.
+375|Nagsisimula ang GlucoWin kasabay ng Windows at ipinapakita ang overlay.
 376|Folder ng data at log
 377|Buksan ang folder
 378|Burahin ang lahat ng kasaysayan ng glucose na nakatago sa PC na ito?
-379|GlucoPC {0} — bersyon para sa Windows na hango sa GlucoDataHandler (pachi81).
+379|GlucoWin {0} — bersyon para sa Windows na hango sa GlucoDataHandler (pachi81).
 380|Hindi ito medical device: huwag magpasya ng gamutan batay lang sa data na ito.
-381|Mga setting ng GlucoPC
-382|Na-import ang mga setting. Magre-restart ang GlucoPC.
+381|Mga setting ng GlucoWin
+382|Na-import ang mga setting. Magre-restart ang GlucoWin.
 383|Di-wastong file:
-384|Hindi masimulan ang GlucoPC:
+384|Hindi masimulan ang GlucoWin:
 385|Pintig
 386|Dobleng tibok (puso)
 387|Yanig
@@ -416,7 +416,7 @@
 440|Sundan ang glucose ng ilang tao nang sabay-sabay (pamilya, anak, kapareha...).
 441|Ilang tao
 442|Sundan ang ilang tao
-443|Naka-off: ang tao lang sa "Pinagkukunan ng data" ang ipinapakita ng GlucoPC.
+443|Naka-off: ang tao lang sa "Pinagkukunan ng data" ang ipinapakita ng GlucoWin.
 444|I-on ito para magdagdag ng kahit ilang tao. Bawat isa ay may sariling account o server, kasaysayan at mga alarma.
 445|Pangalan ng pangunahing tao
 446|Ang nasa "Pinagkukunan ng data". Opsyonal.
@@ -437,23 +437,23 @@
 461|Glucose
 462|Para lang sa mga pinagkakatiwalaang lokal na server: pinapatay ang security check ng koneksyon.
 463|Babala: sa http:// na address o kapag naka-on ang 'Tanggapin ang mga di-wastong sertipiko', makikita ng iba sa iyong network ang iyong API secret at token. Gamitin ang https:// hangga't maaari.
-464|I-install ang GlucoPC sa PC na ito?\n\nKokopyahin ito sa iyong folder ng mga programa, na may mga shortcut sa Start menu at sa desktop, at magsisimula kasabay ng Windows. Hindi kailangan ng administrator rights.\n\nMagagawa mo rin ito mamaya mula sa mga setting ng GlucoPC.
+464|I-install ang GlucoWin sa PC na ito?\n\nKokopyahin ito sa iyong folder ng mga programa, na may mga shortcut sa Start menu at sa desktop, at magsisimula kasabay ng Windows. Hindi kailangan ng administrator rights.\n\nMagagawa mo rin ito mamaya mula sa mga setting ng GlucoWin.
 465|I-install sa PC na ito
-466|Kinokopya ang GlucoPC sa iyong folder ng mga programa, gumagawa ng mga shortcut at idinadagdag ito sa mga naka-install na app ng Windows.
+466|Kinokopya ang GlucoWin sa iyong folder ng mga programa, gumagawa ng mga shortcut at idinadagdag ito sa mga naka-install na app ng Windows.
 467|I-install
-468|Naka-install ang GlucoPC sa PC na ito. Para i-uninstall: Windows Settings > Apps > Installed apps > GlucoPC.
+468|Naka-install ang GlucoWin sa PC na ito. Para i-uninstall: Windows Settings > Apps > Installed apps > GlucoWin.
 469|Hindi ma-install: 
-470|I-uninstall ang GlucoPC?\n\nItinatago ang iyong mga setting at kasaysayan sa {0}.
-471|Na-uninstall na ang GlucoPC.
-472|Buksan ang GlucoPC
+470|I-uninstall ang GlucoWin?\n\nItinatago ang iyong mga setting at kasaysayan sa {0}.
+471|Na-uninstall na ang GlucoWin.
+472|Buksan ang GlucoWin
 473|Mag-import...
 474|Mag-export...
 475|Pumili...
 476|matatag
 477|mataas
 478|2.5 o mas luma
-479|May bagong bersyon ng GlucoPC.\n\nNaka-install: {0}\nBago: {1}\n\nI-update ngayon? Magsasara at muling magbubukas ang GlucoPC. Itinatago ang iyong mga setting at kasaysayan.
-480|Bukas pa ang GlucoPC at hindi ito maisara.\n\nIsara ito (i-right click ang icon nito sa tabi ng orasan > Lumabas), pagkatapos ay buksan ulit ang file na ito para mag-update.
+479|May bagong bersyon ng GlucoWin.\n\nNaka-install: {0}\nBago: {1}\n\nI-update ngayon? Magsasara at muling magbubukas ang GlucoWin. Itinatago ang iyong mga setting at kasaysayan.
+480|Bukas pa ang GlucoWin at hindi ito maisara.\n\nIsara ito (i-right click ang icon nito sa tabi ng orasan > Lumabas), pagkatapos ay buksan ulit ang file na ito para mag-update.
 481|I-export sa CSV
 482|Ini-export ang mga pagbasa sa napiling saklaw.
 483|Pangunahing tao
@@ -482,13 +482,13 @@
 506|Ipakita ang menu
 507|Mga update
 508|Maghanap ng update isang beses kada araw
-509|Sa unang pagbukas ng GlucoPC bawat araw, tinitingnan nito sa GitHub kung may bagong bersyon at nagtatanong muna bago i-install.
+509|Sa unang pagbukas ng GlucoWin bawat araw, tinitingnan nito sa GitHub kung may bagong bersyon at nagtatanong muna bago i-install.
 510|Maghanap ng update ngayon
 511|Kasalukuyang bersyon: {0}
 512|Tingnan
 513|Hindi makahanap ng update: 
 514|Nasa pinakabagong bersyon ka na ({0}).
-515|Available na ang GlucoPC {0} (ang nasa iyo ay {1}).\n\nI-download at i-install na ngayon? Magsasara at muling magbubukas ang GlucoPC sa bagong bersyon. Itinatago ang iyong mga setting at kasaysayan.
+515|Available na ang GlucoWin {0} (ang nasa iyo ay {1}).\n\nI-download at i-install na ngayon? Magsasara at muling magbubukas ang GlucoWin sa bagong bersyon. Itinatago ang iyong mga setting at kasaysayan.
 516|Hindi ma-download ang update: 
 517|Mga reading kada araw
 518|Pumili ng petsa

@@ -10,16 +10,67 @@ using System.Web.Script.Serialization;
 
 namespace GlucoPC
 {
+    /// <summary>The folder with the user's settings, history and log: %APPDATA%\GlucoWin.
+    /// Before the rename it was %APPDATA%\GlucoPC: that folder stays in use until MoveOldFolder() moves it,
+    /// which runs only when no other copy can be using it (see Program.Main).</summary>
     static class Paths
     {
-        public static readonly string Dir;
+        public static string Dir { get; private set; }
+        static readonly string AppData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        static readonly string NewDir = Path.Combine(AppData, "GlucoWin");
+        /// <summary>The data folder of GlucoPC 2.7.0 and older.</summary>
+        static readonly string OldDir = Path.Combine(AppData, "GlucoPC");
+        static readonly bool Overridden;
+
         static Paths()
         {
-            string over = Environment.GetEnvironmentVariable("GLUCOPC_DATA");
-            Dir = !string.IsNullOrEmpty(over) ? over : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "GlucoPC");
+            string over = Environment.GetEnvironmentVariable("GLUCOWIN_DATA");
+            if (string.IsNullOrEmpty(over)) over = Environment.GetEnvironmentVariable("GLUCOPC_DATA");
+            if (!string.IsNullOrEmpty(over)) { Dir = over; Overridden = true; }
+            else Dir = !HasFiles(NewDir) && HasFiles(OldDir) ? OldDir : NewDir;
             try { Directory.CreateDirectory(Dir); } catch { }
         }
+
+        static bool HasFiles(string dir)
+        {
+            try { return Directory.Exists(dir) && Directory.GetFileSystemEntries(dir).Length > 0; }
+            catch { return false; }
+        }
+
         public static string Get(string name) { return Path.Combine(Dir, name); }
+
+        /// <summary>Moves GlucoPC's data folder to GlucoWin's (one rename, so all or nothing) and updates the file paths
+        /// saved in the settings (background images, alarm sounds). If the move fails, the old folder stays in use.</summary>
+        public static void MoveOldFolder()
+        {
+            if (Overridden || !string.Equals(Dir, OldDir, StringComparison.OrdinalIgnoreCase)) return;
+            try
+            {
+                if (Directory.Exists(NewDir))
+                {
+                    if (HasFiles(NewDir)) return;
+                    Directory.Delete(NewDir);
+                }
+                Directory.Move(OldDir, NewDir);
+                Dir = NewDir;
+            }
+            catch (Exception ex) { Log.E("Move data folder " + OldDir + ": " + ex.Message); return; }
+            Log.I("Datos movidos de " + OldDir + " a " + NewDir);
+            try
+            {
+                // paths are saved with JSON-escaped backslashes: C:\\Users\\...\\GlucoPC\\fondos\\x.jpg
+                string f = Get("settings.json");
+                if (!File.Exists(f)) return;
+                string text = File.ReadAllText(f);
+                string from = OldDir.Replace("\\", "\\\\") + "\\\\", to = NewDir.Replace("\\", "\\\\") + "\\\\";
+                if (text.IndexOf(from, StringComparison.OrdinalIgnoreCase) < 0) return;
+                text = System.Text.RegularExpressions.Regex.Replace(text, System.Text.RegularExpressions.Regex.Escape(from),
+                    to.Replace("$", "$$"), System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                File.WriteAllText(f, text);
+                Log.I("Rutas de archivos actualizadas en settings.json");
+            }
+            catch (Exception ex) { Log.E("Update paths in settings: " + ex.Message); }
+        }
     }
 
     static class Log
@@ -123,7 +174,7 @@ namespace GlucoPC
                 req.Timeout = 30000;
                 req.ReadWriteTimeout = 30000;
                 req.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
-                req.UserAgent = "GlucoPC/1.0";
+                req.UserAgent = "GlucoWin/1.0";
                 if (cookies != null) req.CookieContainer = cookies;
                 if (trustAll) req.ServerCertificateValidationCallback = delegate { return true; };
                 if (headers != null)

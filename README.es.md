@@ -1,24 +1,24 @@
-<p align="center"><img src="docs/logo.png" width="128" alt="GlucoPC"></p>
+<p align="center"><img src="docs/logo.png" width="128" alt="GlucoWin"></p>
 
-<h1 align="center">GlucoPC</h1>
+<h1 align="center">GlucoWin</h1>
 <p align="center"><a href="README.md">English</a> · <b>Español</b></p>
 
 <p align="center"><b>Tu glucosa siempre a la vista en el PC con Windows, como un contador de FPS.</b>
 </p>
 
 > [!NOTE]
-> **Esto es un fork de [Jaam196/GlucoPC](https://github.com/Jaam196/GlucoPC)**, el GlucoPC original creado por Jaam196. Todo el mérito de la aplicación es del proyecto original.
+> **GlucoWin es un fork de [Jaam196/GlucoPC](https://github.com/Jaam196/GlucoPC)**, el GlucoPC original creado por Jaam196. Todo el mérito de la aplicación original es de ese proyecto. Este fork también se llamaba GlucoPC hasta la versión 2.8.0, cuando pasó a llamarse GlucoWin para que no se confunda con el original (consulta [Si vienes de GlucoPC](#si-vienes-de-glucopc)).
 >
 > Este fork lo mantiene por separado [marhgilbm](https://github.com/marhgilbm). Añade correcciones de seguridad, un instalador integrado con actualizaciones automáticas, un Panel rediseñado con nuevos gráficos y estadísticas, historial durante el tiempo que quieras, exportación a CSV, traducción al filipino y más: consulta **[Novedades de este fork](#novedades-de-este-fork)**. Las correcciones de seguridad y del instalador también se han ofrecido al proyecto original en la [pull request #3](https://github.com/Jaam196/GlucoPC/pull/3).
 >
 > Las descargas de esta página son las versiones propias de este fork. Para la versión original, consulta [las versiones del proyecto original](https://github.com/Jaam196/GlucoPC/releases).
 
 <p align="center">
-<a href="../../releases/latest"><b>⬇ Descargar GlucoPC.exe (Windows)</b></a>
+<a href="../../releases/latest"><b>⬇ Descargar GlucoWin.exe (Windows)</b></a>
 <br><sub>⚠ Sin firma digital: Windows o tu antivirus pueden avisarte. <a href="#si-windows-o-tu-antivirus-avisan">Qué hacer</a> · 🛡 <a href="https://www.virustotal.com/gui/url/7d3121d82a4f65ef2581b6c42fbade9c37aa9e20cafea5839c198cff572e1296/detection">Análisis de VirusTotal</a></sub>
 </p>
 
-<p align="center"><img src="docs/demo.gif" width="640" alt="El overlay de GlucoPC: el número de glucosa se anima cuando la glucosa está alta"></p>
+<p align="center"><img src="docs/demo.gif" width="640" alt="El overlay de GlucoWin: el número de glucosa se anima cuando la glucosa está alta"></p>
 
 ## ⭐ Lo más destacado
 
@@ -35,7 +35,7 @@
 
 ## 👋 Una herramienta nueva: ¡pruébala y cuéntanos!
 
-GlucoPC es una **herramienta nueva** y gratuita, hecha con cariño para quienes pasamos muchas horas delante del ordenador (trabajando, estudiando o jugando) y queremos ver la glucosa **sin coger el móvil**.
+GlucoWin es una **herramienta nueva** y gratuita, hecha con cariño para quienes pasamos muchas horas delante del ordenador (trabajando, estudiando o jugando) y queremos ver la glucosa **sin coger el móvil**.
 
 Nos encantaría que la probaras. Todas las opiniones son bienvenidas, y no hace falta saber programar para ayudar:
 
@@ -49,8 +49,8 @@ Nos encantaría que la probaras. Todas las opiniones son bienvenidas, y no hace 
 
 ## 🙏 Gracias a GlucoDataHandler
 
-GlucoPC existe gracias a **[GlucoDataHandler](https://github.com/pachi81/GlucoDataHandler)**, la app de Android de **Michael Pach ([@pachi81](https://github.com/pachi81))**, que es el **creador original** de la idea y de la forma de leer los datos de LibreLinkUp, Dexcom Share, Medtrum y Nightscout.
-GlucoPC **no es una app oficial** de GlucoDataHandler: es una versión **para PC (Windows)** hecha desde cero e inspirada en ella. Si usas Android, usa y apoya GlucoDataHandler. ¡Muchas gracias, pachi81! 💙
+GlucoWin existe gracias a **[GlucoDataHandler](https://github.com/pachi81/GlucoDataHandler)**, la app de Android de **Michael Pach ([@pachi81](https://github.com/pachi81))**, que es el **creador original** de la idea y de la forma de leer los datos de LibreLinkUp, Dexcom Share, Medtrum y Nightscout.
+GlucoWin **no es una app oficial** de GlucoDataHandler: es una versión **para PC (Windows)** hecha desde cero e inspirada en ella. Si usas Android, usa y apoya GlucoDataHandler. ¡Muchas gracias, pachi81! 💙
 
 ## 🤖 Hecho con Claude
 
@@ -91,6 +91,7 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 | | |
 |---|---|
 | 🗂️ **Historial durante el tiempo que quieras** | Días, meses, años o ilimitado, en lugar de 8 días fijos, en un archivo de historial más rápido. |
+| 🏷️ **Nombre y logo nuevos** | GlucoPC ahora se llama GlucoWin y tiene su propio logo, para que no se confunda con el original. Un GlucoPC instalado se traslada solo, con toda su configuración y su historial ([Si vienes de GlucoPC](#si-vienes-de-glucopc)). |
 | 📦 **Instalador integrado** | Se instala en tu carpeta de usuario y aparece en las aplicaciones instaladas de Windows; sin scripts que los antivirus marquen. |
 | 🔄 **Actualizaciones automáticas** | Una comprobación diaria que pregunta primero, y luego descarga, verifica e instala la versión nueva por sí sola, y vuelve a abrirse en el Panel. |
 | 🔒 **Correcciones de seguridad** | Usuarios y tokens también cifrados, valores de Nightscout más seguros y ningún valor de glucosa en los registros. |
@@ -101,7 +102,7 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 | | |
 |---|---|
 | 🇵🇭 **Traducción al filipino** | 13 idiomas en total, con todas las pantallas e informes nuevos traducidos. |
-| 🌐 **Mejoras de idioma** | Lista de idiomas en orden alfabético, "Automático" muestra el idioma real de Windows, GlucoPC se vuelve a abrir en el idioma nuevo, y se tradujeron los textos que seguían en español. |
+| 🌐 **Mejoras de idioma** | Lista de idiomas en orden alfabético, "Automático" muestra el idioma real de Windows, GlucoWin se vuelve a abrir en el idioma nuevo, y se tradujeron los textos que seguían en español. |
 
 ### Overlay
 
@@ -176,44 +177,44 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 
 ## ⬇ Instalación
 
-**Requisitos:** Windows 10 u 11. No hay que instalar nada más: GlucoPC usa .NET Framework 4.8, que ya viene con Windows. No necesita permisos de administrador.
+**Requisitos:** Windows 10 u 11. No hay que instalar nada más: GlucoWin usa .NET Framework 4.8, que ya viene con Windows. No necesita permisos de administrador.
 
 ### Si tu navegador bloquea la descarga
 
-Chrome, Edge y otros navegadores basados en Chromium pueden detener la descarga porque GlucoPC «no se descarga con frecuencia». Las capturas están en inglés; en un navegador en español, los botones se llaman **Conservar** y **Conservar de todos modos**, y el texto puede variar un poco según el navegador.
+Chrome, Edge y otros navegadores basados en Chromium pueden detener la descarga porque GlucoWin «no se descarga con frecuencia». Las capturas están en inglés; en un navegador en español, los botones se llaman **Conservar** y **Conservar de todos modos**, y el texto puede variar un poco según el navegador.
 
 1. La lista de descargas muestra un aviso de que el archivo no se descarga con frecuencia:
 
-   <img src="docs/browser-warning.png" width="436" alt="Aviso del navegador: GlucoPC.exe no se descarga con frecuencia">
+   <img src="docs/browser-warning.png" width="436" alt="Aviso del navegador: GlucoWin.exe no se descarga con frecuencia">
 
-2. Pulsa **⋯** (más opciones) junto al aviso y luego **Keep** (Conservar). Si quieres, pulsa antes **Report this file as safe** (Notificar que este archivo es seguro): cada informe ayuda a que Microsoft sepa que GlucoPC es seguro, y el aviso aparecerá menos para todos.
+2. Pulsa **⋯** (más opciones) junto al aviso y luego **Keep** (Conservar). Si quieres, pulsa antes **Report this file as safe** (Notificar que este archivo es seguro): cada informe ayuda a que Microsoft sepa que GlucoWin es seguro, y el aviso aparecerá menos para todos.
 
    <img src="docs/browser-keep.png" width="250" alt="Menú de la descarga con Delete, Keep, Report this file as safe, Learn more y Copy download link">
 
-3. Un cuadro te pide que te asegures de que confías en el archivo. Pulsa la flecha junto a **Delete** (Eliminar) y luego **Keep anyway** (Conservar de todos modos). «Publisher: Unknown» (editor desconocido) es normal, porque GlucoPC no está firmado. Aquí también puedes pulsar **Report this app as safe**.
+3. Un cuadro te pide que te asegures de que confías en el archivo. Pulsa la flecha junto a **Delete** (Eliminar) y luego **Keep anyway** (Conservar de todos modos). «Publisher: Unknown» (editor desconocido) es normal, porque GlucoWin no está firmado. Aquí también puedes pulsar **Report this app as safe**.
 
-   <img src="docs/browser-keep-anyway.png" width="400" alt="Cuadro para confirmar que confías en GlucoPC.exe, con el menú de Delete abierto mostrando Keep anyway">
+   <img src="docs/browser-keep-anyway.png" width="400" alt="Cuadro para confirmar que confías en GlucoWin.exe, con el menú de Delete abierto mostrando Keep anyway">
 
 El archivo se guarda entonces en tu carpeta Descargas.
 
 ### Instalar
 
-1. Descarga **`GlucoPC.exe`** de la [última versión](../../releases/latest). Descárgalo siempre de esta página, no de otras webs.
-2. Abre `GlucoPC.exe`.
-3. La primera vez, GlucoPC pregunta **«¿Instalar GlucoPC en este PC?»**. Pulsa **Sí**. GlucoPC entonces:
-   - se copia en `%LOCALAPPDATA%\Programs\GlucoPC`;
+1. Descarga **`GlucoWin.exe`** de la [última versión](../../releases/latest). Descárgalo siempre de esta página, no de otras webs.
+2. Abre `GlucoWin.exe`.
+3. La primera vez, GlucoWin pregunta **«¿Instalar GlucoWin en este PC?»**. Pulsa **Sí**. GlucoWin entonces:
+   - se copia en `%LOCALAPPDATA%\Programs\GlucoWin`;
    - crea accesos directos en el menú Inicio y en el escritorio;
    - arranca con Windows (aparece en *Administrador de tareas → Aplicaciones de arranque*);
    - aparece en *Configuración de Windows → Aplicaciones → Aplicaciones instaladas*.
 
-   La copia instalada se abre sola. Puedes borrar el `GlucoPC.exe` que descargaste.
+   La copia instalada se abre sola. Puedes borrar el `GlucoWin.exe` que descargaste.
 4. En **Fuente de datos**, elige tu servicio, escribe tu usuario y contraseña y pulsa **Guardar y conectar**.
 
-> ¿Pulsaste **No**? GlucoPC funciona desde donde está y no vuelve a preguntar. Para instalarlo más tarde: **General → Inicio → Instalar en este PC → Instalar**.
+> ¿Pulsaste **No**? GlucoWin funciona desde donde está y no vuelve a preguntar. Para instalarlo más tarde: **General → Inicio → Instalar en este PC → Instalar**.
 
 ### Si Windows o tu antivirus avisan
 
-GlucoPC es gratuito y de código abierto, pero el `.exe` **no está firmado digitalmente**: un certificado de firma de código cuesta dinero cada año, y GlucoPC es un proyecto personal y gratuito. Windows y algunos antivirus tratan los programas sin firma como desconocidos, así que pueden avisarte o bloquear el archivo. Es un falso positivo.
+GlucoWin es gratuito y de código abierto, pero el `.exe` **no está firmado digitalmente**: un certificado de firma de código cuesta dinero cada año, y GlucoWin es un proyecto personal y gratuito. Windows y algunos antivirus tratan los programas sin firma como desconocidos, así que pueden avisarte o bloquear el archivo. Es un falso positivo.
 
 **Antes de permitirlo, asegúrate de que el archivo es auténtico:**
 
@@ -221,12 +222,12 @@ GlucoPC es gratuito y de código abierto, pero el `.exe` **no está firmado digi
 2. Opcional pero recomendable: compara su suma de comprobación. Cada versión indica la suma SHA-256 del archivo. En PowerShell, ejecuta:
 
    ```powershell
-   Get-FileHash "$env:USERPROFILE\Downloads\GlucoPC.exe"
+   Get-FileHash "$env:USERPROFILE\Downloads\GlucoWin.exe"
    ```
 
    El código largo que muestra debe coincidir con el de la versión (da igual mayúsculas o minúsculas). Si no coincide, borra el archivo y no lo abras.
 
-Las actualizaciones automáticas hacen esta comprobación por ti: GlucoPC solo instala una actualización cuya suma coincide con la publicada en la versión.
+Las actualizaciones automáticas hacen esta comprobación por ti: GlucoWin solo instala una actualización cuya suma coincide con la publicada en la versión.
 
 🛡 **Comprobación independiente:** consulta el [análisis de VirusTotal](https://www.virustotal.com/gui/url/7d3121d82a4f65ef2581b6c42fbade9c37aa9e20cafea5839c198cff572e1296/detection), donde decenas de antivirus revisan la descarga.
 
@@ -236,42 +237,57 @@ Las actualizaciones automáticas hacen esta comprobación por ti: GlucoPC solo i
 - **Windows SmartScreen** («Windows protegió su PC»): pulsa **Más información → Ejecutar de todas formas**.
 - **Seguridad de Windows (Microsoft Defender)** elimina la descarga como amenaza, a menudo con el nombre `Trojan:Win32/Wacatac.H!ml`: el «!ml» indica una estimación por aprendizaje automático sobre un archivo nuevo y sin firma, no un malware conocido encontrado dentro. Se está comunicando a Microsoft como falso positivo. Para permitirlo:
   1. Abre **Seguridad de Windows → Protección antivirus y contra amenazas → Historial de protección**.
-  2. Haz clic en la entrada de GlucoPC, comprueba que su archivo viene de la página de versiones de este repositorio (`github.com/marhgilbm/GlucoPC` o `release-assets.githubusercontent.com`) y elige **Acciones → Permitir en el dispositivo** (o **Restaurar**).
+  2. Haz clic en la entrada de GlucoWin, comprueba que su archivo viene de la página de versiones de este repositorio (`github.com/marhgilbm/GlucoWin` o `release-assets.githubusercontent.com`) y elige **Acciones → Permitir en el dispositivo** (o **Restaurar**).
   3. Si se eliminó, vuelve a descargarlo y compara su suma de comprobación como se indica arriba antes de abrirlo.
 - **Antivirus (p. ej. ESET)** bloquea la descarga o el archivo: es un falso positivo. Antes de permitir el archivo, comprueba que viene de la [página de versiones](../../releases/latest) de este repositorio. Después tu antivirus puede restaurarlo o añadirle una excepción. Por favor, notifícalo también como falso positivo al fabricante de tu antivirus (la mayoría tiene en su web un formulario para «enviar una muestra» o «falso positivo»). Así ayudas a todos.
 - Si prefieres no fiarte de un `.exe` descargado, **compílalo tú mismo** desde este código: mira [Compilar](#-compilar). Es un solo comando.
 
 ### Actualizar a una versión nueva
 
-**Automático (2.6.3 y posteriores):** la primera vez que GlucoPC se abre cada día, consulta las versiones publicadas de este proyecto en GitHub. Si hay una nueva, te pregunta una sola vez. Pulsa **Sí** y la descarga, la comprueba con la suma SHA-256 publicada, la instala y vuelve a abrirse. Puedes desactivar la comprobación diaria, o comprobar al momento, en **General → Actualizaciones**.
+**Automático (2.6.3 y posteriores):** la primera vez que GlucoWin se abre cada día, consulta las versiones publicadas de este proyecto en GitHub. Si hay una nueva, te pregunta una sola vez. Pulsa **Sí** y la descarga, la comprueba con la suma SHA-256 publicada, la instala y vuelve a abrirse. Puedes desactivar la comprobación diaria, o comprobar al momento, en **General → Actualizaciones**.
 
 **A mano:**
 
-1. Descarga el nuevo `GlucoPC.exe` y ábrelo. No hace falta cerrar GlucoPC antes.
-2. GlucoPC pregunta **«Hay una versión nueva de GlucoPC… ¿Actualizar ahora?»** y muestra la versión instalada y la nueva. Pulsa **Sí**.
+1. Descarga el nuevo `GlucoWin.exe` y ábrelo. No hace falta cerrar GlucoWin antes.
+2. GlucoWin pregunta **«Hay una versión nueva de GlucoWin… ¿Actualizar ahora?»** y muestra la versión instalada y la nueva. Pulsa **Sí**.
 
-GlucoPC cierra la copia abierta, sustituye la versión instalada y abre la nueva. Tu configuración, tus cuentas, tu historial y tu elección de arranque con Windows se conservan. Puedes comprobar la versión en **General → Acerca de**.
+GlucoWin cierra la copia abierta, sustituye la versión instalada y abre la nueva. Tu configuración, tus cuentas, tu historial y tu elección de arranque con Windows se conservan. Puedes comprobar la versión en **General → Acerca de**.
 
-> Si abres un `GlucoPC.exe` de la misma versión que la instalada (o más antigua), no pregunta nada: simplemente abre el GlucoPC instalado. GlucoPC nunca sustituye una versión más nueva por una más antigua.
+> Si abres un `GlucoWin.exe` de la misma versión que la instalada (o más antigua), no pregunta nada: simplemente abre el GlucoWin instalado. GlucoWin nunca sustituye una versión más nueva por una más antigua.
+
+### Si vienes de GlucoPC
+
+Hasta la versión 2.7.0 esta aplicación se llamaba GlucoPC. Si tienes instalado GlucoPC 2.5.1 o posterior, no tienes que hacer nada especial:
+
+- **Actualizaciones automáticas** (GlucoPC 2.6.3 y posteriores): te ofrecen GlucoWin como cualquier otra actualización. Pulsa **Sí**.
+- **A mano:** descarga `GlucoWin.exe`, ábrelo y pulsa **Sí** cuando te ofrezca actualizar.
+
+GlucoWin sustituye entonces a GlucoPC y lo traslada todo por sí mismo:
+
+- tu configuración, tus cuentas, tus alarmas y tu historial de glucosa, de `%APPDATA%\GlucoPC` a `%APPDATA%\GlucoWin`;
+- el programa, de `%LOCALAPPDATA%\Programs\GlucoPC` a `%LOCALAPPDATA%\Programs\GlucoWin`;
+- los accesos directos del menú Inicio y del escritorio, el inicio con Windows (incluida una elección que hicieras en el Administrador de tareas) y la entrada en las aplicaciones instaladas de Windows.
+
+GlucoPC desaparece de tu PC; no hay que volver a configurar nada.
 
 ### Si tenías la versión 2.5 o anterior (instalada con `Instalar.bat`)
 
 Las versiones antiguas usaban un instalador por script y no se pueden cerrar automáticamente:
 
-1. Cierra GlucoPC: clic derecho en su icono junto al reloj de Windows → **Salir**.
-2. Abre el nuevo `GlucoPC.exe`. Cuando pregunte si quieres actualizar, pulsa **Sí**.
+1. Cierra GlucoWin: clic derecho en su icono junto al reloj de Windows → **Salir**.
+2. Abre el nuevo `GlucoWin.exe`. Cuando pregunte si quieres actualizar, pulsa **Sí**.
 
-Sustituye la instalación antigua, borra los archivos del script y añade GlucoPC a las aplicaciones instaladas de Windows. Tu configuración se conserva.
+Sustituye la instalación antigua, borra los archivos del script y añade GlucoWin a las aplicaciones instaladas de Windows. Tu configuración se conserva.
 
 ### Desinstalar
 
-*Configuración de Windows → Aplicaciones → Aplicaciones instaladas → GlucoPC → Desinstalar.* GlucoPC se cierra solo y quita el programa, los accesos directos y el arranque con Windows.
+*Configuración de Windows → Aplicaciones → Aplicaciones instaladas → GlucoWin → Desinstalar.* GlucoWin se cierra solo y quita el programa, los accesos directos y el arranque con Windows.
 
-Tu configuración y tu historial de glucosa se quedan en `%APPDATA%\GlucoPC`, por si lo vuelves a instalar. Borra esa carpeta si quieres eliminarlos también.
+Tu configuración y tu historial de glucosa se quedan en `%APPDATA%\GlucoWin`, por si lo vuelves a instalar. Borra esa carpeta si quieres eliminarlos también.
 
 ### Usarlo sin instalar
 
-Pulsa **No** cuando pregunte y guarda `GlucoPC.exe` donde quieras (por ejemplo, en un USB). La configuración se guarda igualmente en `%APPDATA%\GlucoPC`. Para que arranque con Windows de todos modos, activa **General → Inicio → Iniciar al encender el PC**.
+Pulsa **No** cuando pregunte y guarda `GlucoWin.exe` donde quieras (por ejemplo, en un USB). La configuración se guarda igualmente en `%APPDATA%\GlucoWin`. Para que arranque con Windows de todos modos, activa **General → Inicio → Iniciar al encender el PC**.
 
 ## 🛠 Compilar
 
@@ -286,7 +302,7 @@ build.bat
 
 ## ⚠ Aviso
 
-**GlucoPC no es un dispositivo médico.** No tomes decisiones de tratamiento solo con estos datos. Usa siempre tu medidor o la app oficial de tu sensor. Las APIs de LibreLinkUp, Dexcom y Medtrum no son oficiales y pueden cambiar.
+**GlucoWin no es un dispositivo médico.** No tomes decisiones de tratamiento solo con estos datos. Usa siempre tu medidor o la app oficial de tu sensor. Las APIs de LibreLinkUp, Dexcom y Medtrum no son oficiales y pueden cambiar.
 
 ## 📄 Licencia
 

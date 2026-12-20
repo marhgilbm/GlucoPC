@@ -8,19 +8,29 @@ using Microsoft.Win32;
 
 namespace GlucoPC
 {
-    /// <summary>Per-user install done by GlucoPC.exe itself (no scripts, no administrator rights):
-    /// copy to %LOCALAPPDATA%\Programs\GlucoPC, Start menu and desktop shortcuts, start with Windows,
-    /// and an entry in Windows' installed apps list whose "Uninstall" runs "GlucoPC.exe /uninstall".</summary>
+    /// <summary>Per-user install done by GlucoWin.exe itself (no scripts, no administrator rights):
+    /// copy to %LOCALAPPDATA%\Programs\GlucoWin, Start menu and desktop shortcuts, start with Windows,
+    /// and an entry in Windows' installed apps list whose "Uninstall" runs "GlucoWin.exe /uninstall".</summary>
     static class Installer
     {
-        const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\GlucoPC";
+        const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\GlucoWin";
         /// <summary>Files left in the install folder by the old script installer.</summary>
         static readonly string[] LegacyFiles = { "instalar.ps1", "Desinstalar.bat", "LEEME.md" };
 
-        public static string Dir { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "GlucoPC"); } }
-        public static string Exe { get { return Path.Combine(Dir, "GlucoPC.exe"); } }
-        static string MenuLink { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "GlucoPC.lnk"); } }
-        static string DesktopLink { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "GlucoPC.lnk"); } }
+        public static string Dir { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "GlucoWin"); } }
+        public static string Exe { get { return Path.Combine(Dir, "GlucoWin.exe"); } }
+        static string MenuLink { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "GlucoWin.lnk"); } }
+        static string DesktopLink { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "GlucoWin.lnk"); } }
+
+        // the install of GlucoPC 2.7.0 and older, before the rename: replaced by GlucoWin's and then removed
+        const string OldUninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\GlucoPC";
+        static string OldDir { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "GlucoPC"); } }
+        static string OldExe { get { return Path.Combine(OldDir, "GlucoPC.exe"); } }
+        static string OldMenuLink { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "GlucoPC.lnk"); } }
+        static string OldDesktopLink { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "GlucoPC.lnk"); } }
+
+        /// <summary>The installed copy: GlucoWin's, else GlucoPC's from before the rename, else null.</summary>
+        static string InstalledExe { get { return File.Exists(Exe) ? Exe : File.Exists(OldExe) ? OldExe : null; } }
 
         /// <summary>This copy is the installed one.</summary>
         public static bool RunningInstalled
@@ -39,6 +49,7 @@ namespace GlucoPC
             Directory.CreateDirectory(Dir);
             if (!RunningInstalled) File.Copy(Application.ExecutablePath, Exe, true);
             Register(!update);
+            RemoveOldInstall();
             if (!update) s.StartWithWindows = true;
             s.InstallOffered = true;
             s.Save();
@@ -48,11 +59,11 @@ namespace GlucoPC
         }
 
         /// <summary>Version of the installed copy (0.0.0.0 for versions before 2.5.1, which had no version information).</summary>
-        static Version InstalledVersion()
+        static Version InstalledVersion(string exe)
         {
             try
             {
-                var fv = FileVersionInfo.GetVersionInfo(Exe);
+                var fv = FileVersionInfo.GetVersionInfo(exe);
                 return new Version(fv.FileMajorPart, fv.FileMinorPart, fv.FileBuildPart, fv.FilePrivatePart);
             }
             catch { return new Version(0, 0, 0, 0); }
@@ -64,37 +75,38 @@ namespace GlucoPC
         /// Returns true when this process should exit.</summary>
         /// <summary>Starts the installed copy with its window open on the Dashboard (even if it normally starts as overlay only)
         /// and lets it come to the front.</summary>
-        static void StartInstalled()
+        static void StartInstalled(string exe = null)
         {
-            var p = Process.Start(Exe, "/pagina:0");
+            var p = Process.Start(exe ?? Exe, "/pagina:0");
             try { if (p != null) Native.AllowSetForegroundWindow(p.Id); } catch { }
         }
 
         public static bool HandOver(bool auto)
         {
-            if (RunningInstalled || !File.Exists(Exe)) return false;
+            string installed = InstalledExe; // GlucoPC's install counts too: it is updated to GlucoWin
+            if (RunningInstalled || installed == null) return false;
             var mine = typeof(Program).Assembly.GetName().Version;
-            var inst = InstalledVersion();
+            var inst = InstalledVersion(installed);
             if (mine <= inst)
             {
                 Log.I("Versión instalada " + inst.ToString(3) + " >= " + Program.Version + ": se abre la instalada");
-                StartInstalled();
+                StartInstalled(installed);
                 return true;
             }
 
             var s = AppSettings.Load();
             I18n.Init(s.UiLanguage);
             string from = inst.Major == 0 ? I18n.T("2.5 o anterior") : inst.ToString(3);
-            if (!auto && MessageBox.Show(I18n.T("Hay una versión nueva de GlucoPC.\n\nInstalada: {0}\nNueva: {1}\n\n¿Actualizar ahora? GlucoPC se cerrará y volverá a abrirse. Tu configuración y tu historial se conservan.", from, Program.Version),
-                "GlucoPC", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            if (!auto && MessageBox.Show(I18n.T("Hay una versión nueva de GlucoWin.\n\nInstalada: {0}\nNueva: {1}\n\n¿Actualizar ahora? GlucoWin se cerrará y volverá a abrirse. Tu configuración y tu historial se conservan.", from, Program.Version),
+                "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
             {
                 Log.I("Actualización a " + Program.Version + " rechazada");
                 return false;
             }
             if (!CloseRunning())
             {
-                MessageBox.Show(I18n.T("GlucoPC sigue abierto y no se pudo cerrar.\n\nCiérralo (clic derecho en su icono junto al reloj > Salir) y vuelve a abrir este archivo para actualizar."),
-                    "GlucoPC", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(I18n.T("GlucoWin sigue abierto y no se pudo cerrar.\n\nCiérralo (clic derecho en su icono junto al reloj > Salir) y vuelve a abrir este archivo para actualizar."),
+                    "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return true;
             }
             try
@@ -105,7 +117,7 @@ namespace GlucoPC
             catch (Exception ex)
             {
                 Log.E("Update: " + ex);
-                MessageBox.Show(I18n.T("No se pudo instalar: ") + ex.Message, "GlucoPC", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(I18n.T("No se pudo instalar: ") + ex.Message, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             return true;
         }
@@ -117,20 +129,20 @@ namespace GlucoPC
             foreach (var l in new[] { MenuLink, DesktopLink })
             {
                 if (!createShortcuts && !File.Exists(l)) continue;
-                try { Shortcut.Create(l, Exe, "", "GlucoPC"); }
+                try { Shortcut.Create(l, Exe, "", "GlucoWin"); }
                 catch (Exception ex) { Log.E("Shortcut " + l + ": " + ex.Message); }
             }
             try
             {
                 using (var k = Registry.CurrentUser.CreateSubKey(UninstallKey))
                 {
-                    k.SetValue("DisplayName", "GlucoPC");
+                    k.SetValue("DisplayName", "GlucoWin");
                     k.SetValue("DisplayVersion", Program.Version);
-                    k.SetValue("Publisher", "GlucoPC contributors");
+                    k.SetValue("Publisher", "GlucoWin contributors");
                     k.SetValue("DisplayIcon", Exe + ",0");
                     k.SetValue("InstallLocation", Dir);
                     k.SetValue("UninstallString", "\"" + Exe + "\" /uninstall");
-                    k.SetValue("URLInfoAbout", "https://github.com/Jaam196/GlucoPC");
+                    k.SetValue("URLInfoAbout", "https://github.com/marhgilbm/GlucoWin");
                     k.SetValue("NoModify", 1, RegistryValueKind.DWord);
                     k.SetValue("NoRepair", 1, RegistryValueKind.DWord);
                     k.SetValue("EstimatedSize", (int)(new FileInfo(Exe).Length / 1024), RegistryValueKind.DWord);
@@ -145,6 +157,7 @@ namespace GlucoPC
         public static void Repair()
         {
             if (!RunningInstalled) return;
+            RemoveOldInstall(); // in case the update from GlucoPC could not finish it
             try
             {
                 using (var k = Registry.CurrentUser.OpenSubKey(UninstallKey, false))
@@ -154,26 +167,67 @@ namespace GlucoPC
             catch (Exception ex) { Log.E("Install repair: " + ex.Message); }
         }
 
-        static void DeleteLegacyFiles()
+        static void DeleteLegacyFiles(string dir = null)
         {
             foreach (var f in LegacyFiles)
             {
-                try { string p = Path.Combine(Dir, f); if (File.Exists(p)) File.Delete(p); } catch { }
+                try { string p = Path.Combine(dir ?? Dir, f); if (File.Exists(p)) File.Delete(p); } catch { }
             }
         }
 
-        /// <summary>"GlucoPC.exe /uninstall" (from Windows' installed apps): asks, closes the running copy,
+        /// <summary>After GlucoWin is installed: removes GlucoPC's install from before the rename. Its shortcuts are replaced
+        /// by GlucoWin ones (only those the user kept), its start-up entry by GlucoWin's, and its installed-apps entry,
+        /// program and folder are deleted. Settings and history are moved separately (Paths.MoveOldFolder).
+        /// Does nothing when there is no old install; safe to repeat if something was locked the first time.</summary>
+        static void RemoveOldInstall()
+        {
+            if (!File.Exists(Exe)) return;
+            bool found = false;
+            foreach (var pair in new[] { new[] { OldMenuLink, MenuLink }, new[] { OldDesktopLink, DesktopLink } })
+            {
+                if (!File.Exists(pair[0])) continue;
+                found = true;
+                try
+                {
+                    if (!File.Exists(pair[1])) Shortcut.Create(pair[1], Exe, "", "GlucoWin");
+                    File.Delete(pair[0]);
+                }
+                catch (Exception ex) { Log.E("Replace shortcut " + pair[0] + ": " + ex.Message); }
+            }
+            if (Autostart.HasOld())
+            {
+                found = true;
+                Autostart.Set(true, Exe); // it started with Windows before: GlucoWin does too
+            }
+            try
+            {
+                using (var k = Registry.CurrentUser.OpenSubKey(OldUninstallKey, false))
+                    if (k != null) found = true;
+                Registry.CurrentUser.DeleteSubKeyTree(OldUninstallKey, false);
+            }
+            catch (Exception ex) { Log.E("Remove GlucoPC uninstall entry: " + ex.Message); }
+            try
+            {
+                if (File.Exists(OldExe)) { found = true; File.Delete(OldExe); }
+                DeleteLegacyFiles(OldDir);
+                if (Directory.Exists(OldDir) && Directory.GetFileSystemEntries(OldDir).Length == 0) Directory.Delete(OldDir);
+            }
+            catch (Exception ex) { Log.E("Remove GlucoPC program: " + ex.Message); }
+            if (found) Log.I("Instalación de GlucoPC sustituida por GlucoWin");
+        }
+
+        /// <summary>"GlucoWin.exe /uninstall" (from Windows' installed apps): asks, closes the running copy,
         /// removes everything except the user's settings and history.</summary>
         public static void RunUninstall()
         {
             var s = AppSettings.Load();
             I18n.Init(s.UiLanguage);
-            if (MessageBox.Show(I18n.T("¿Desinstalar GlucoPC?\n\nTu configuración y tu historial se conservan en {0}.", Paths.Dir),
-                "GlucoPC", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            if (MessageBox.Show(I18n.T("¿Desinstalar GlucoWin?\n\nTu configuración y tu historial se conservan en {0}.", Paths.Dir),
+                "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             CloseRunning();
             Uninstall();
             ForgetInstall();
-            MessageBox.Show(I18n.T("GlucoPC se ha desinstalado."), "GlucoPC", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(I18n.T("GlucoWin se ha desinstalado."), "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         /// <summary>Settings and history are kept after uninstalling, but not the install choices: a copy opened
@@ -201,8 +255,10 @@ namespace GlucoPC
                 EventWaitHandle ev;
                 if (EventWaitHandle.TryOpenExisting(Program.ExitSignalName, out ev)) using (ev) ev.Set();
                 int me = Process.GetCurrentProcess().Id;
-                foreach (var p in Process.GetProcessesByName("GlucoPC"))
-                    using (p) if (p.Id != me && !p.WaitForExit(15000)) allClosed = false;
+                // "GlucoPC": a copy from before the rename, and this program when GlucoPC's updater downloaded it as GlucoPC.exe
+                foreach (var name in new[] { "GlucoWin", "GlucoPC" })
+                    foreach (var p in Process.GetProcessesByName(name))
+                        using (p) if (p.Id != me && !p.WaitForExit(15000)) allClosed = false;
             }
             catch (Exception ex) { Log.E("Close running copy: " + ex.Message); }
             return allClosed;
@@ -223,7 +279,7 @@ namespace GlucoPC
                 if (File.Exists(Exe))
                 {
                     // a running program cannot delete itself, but it can be moved: Windows cleans the temp folder later
-                    if (RunningInstalled) File.Move(Exe, Path.Combine(Path.GetTempPath(), "GlucoPC-uninstalled-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".exe"));
+                    if (RunningInstalled) File.Move(Exe, Path.Combine(Path.GetTempPath(), "GlucoWin-uninstalled-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".exe"));
                     else File.Delete(Exe);
                 }
                 if (Directory.Exists(Dir) && Directory.GetFileSystemEntries(Dir).Length == 0) Directory.Delete(Dir);

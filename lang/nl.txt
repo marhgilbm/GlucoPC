@@ -248,7 +248,7 @@
 274|Taal
 275|Automatisch: taal van Windows ({0})
 276|Taal van de app
-277|GlucoPC wordt opnieuw gestart om de wijziging toe te passen.
+277|GlucoWin wordt opnieuw gestart om de wijziging toe te passen.
 278|Opstarten
 279|Bij het starten alleen de overlay openen
 280|Als je het zelf opent, zonder hoofdvenster (bij het opstarten van de pc start het altijd geminimaliseerd).
@@ -335,27 +335,27 @@
 361|Zand
 362|Hoog contrast
 363|Aangepast
-364|GlucoPC blijft actief
+364|GlucoWin blijft actief
 365|Het staat naast de Windows-klok. Rechtsklik op het pictogram om af te sluiten.
 366|Alarmen {0} min uitgesteld.
-367|GlucoPC: geen gegevens
+367|GlucoWin: geen gegevens
 368|Alarm: {0}
-369|Waar GlucoPC je glucosewaarden vandaan haalt.
+369|Waar GlucoWin je glucosewaarden vandaan haalt.
 370|Kan de afbeelding niet openen:
 371|Achtergrondafbeelding
-372|JPG, PNG, BMP of GIF. Wordt gekopieerd naar de map van GlucoPC.
+372|JPG, PNG, BMP of GIF. Wordt gekopieerd naar de map van GlucoWin.
 373|Oorspronkelijk uiterlijk
 374|Donker thema, lettertype Segoe UI, geen achtergrondafbeelding.
-375|GlucoPC start met Windows en toont de overlay.
+375|GlucoWin start met Windows en toont de overlay.
 376|Map voor gegevens en logboeken
 377|Map openen
 378|Alle op deze pc opgeslagen glucosegeschiedenis wissen?
-379|GlucoPC {0} — Windows-versie geïnspireerd op GlucoDataHandler (pachi81).
+379|GlucoWin {0} — Windows-versie geïnspireerd op GlucoDataHandler (pachi81).
 380|Geen medisch hulpmiddel: neem geen behandelbeslissingen alleen op basis van deze gegevens.
-381|GlucoPC-instellingen
-382|Instellingen geïmporteerd. GlucoPC wordt opnieuw gestart.
+381|GlucoWin-instellingen
+382|Instellingen geïmporteerd. GlucoWin wordt opnieuw gestart.
 383|Ongeldig bestand:
-384|GlucoPC kon niet starten:
+384|GlucoWin kon niet starten:
 385|Pulseren
 386|Dubbele slag (hart)
 387|Trillen
@@ -414,7 +414,7 @@
 440|Volg de glucose van meerdere personen tegelijk (familie, kinderen, partner...).
 441|Meerdere personen
 442|Meerdere personen volgen
-443|Uit: GlucoPC toont alleen de persoon uit "Gegevensbron".
+443|Uit: GlucoWin toont alleen de persoon uit "Gegevensbron".
 444|Zet het aan om zoveel personen toe te voegen als je wilt. Iedereen heeft een eigen account of server, geschiedenis en alarmen.
 445|Naam van de hoofdpersoon
 446|Die uit "Gegevensbron". Optioneel.
@@ -435,23 +435,23 @@
 461|Glucose
 462|Alleen voor vertrouwde lokale servers: schakelt de beveiligingscontrole van de verbinding uit.
 463|Let op: met een http://-adres of met 'Ongeldige certificaten accepteren' aan kunnen anderen op je netwerk je API secret en token zien. Gebruik waar mogelijk https://.
-464|GlucoPC op deze pc installeren?\n\nHet wordt naar je programmamap gekopieerd, met snelkoppelingen in het Startmenu en op het bureaublad, en start mee met Windows. Geen beheerdersrechten nodig.\n\nJe kunt dit ook later doen via de instellingen van GlucoPC.
+464|GlucoWin op deze pc installeren?\n\nHet wordt naar je programmamap gekopieerd, met snelkoppelingen in het Startmenu en op het bureaublad, en start mee met Windows. Geen beheerdersrechten nodig.\n\nJe kunt dit ook later doen via de instellingen van GlucoWin.
 465|Installeren op deze pc
-466|Kopieert GlucoPC naar je programmamap, maakt snelkoppelingen en voegt het toe aan de geïnstalleerde apps van Windows.
+466|Kopieert GlucoWin naar je programmamap, maakt snelkoppelingen en voegt het toe aan de geïnstalleerde apps van Windows.
 467|Installeren
-468|GlucoPC is op deze pc geïnstalleerd. Verwijderen: Windows-instellingen > Apps > Geïnstalleerde apps > GlucoPC.
+468|GlucoWin is op deze pc geïnstalleerd. Verwijderen: Windows-instellingen > Apps > Geïnstalleerde apps > GlucoWin.
 469|Installeren mislukt: 
-470|GlucoPC verwijderen?\n\nJe instellingen en geschiedenis blijven bewaard in {0}.
-471|GlucoPC is verwijderd.
-472|GlucoPC openen
+470|GlucoWin verwijderen?\n\nJe instellingen en geschiedenis blijven bewaard in {0}.
+471|GlucoWin is verwijderd.
+472|GlucoWin openen
 473|Importeren...
 474|Exporteren...
 475|Kiezen...
 476|stabiel
 477|hoog
 478|2.5 of ouder
-479|Er is een nieuwe versie van GlucoPC.\n\nGeïnstalleerd: {0}\nNieuw: {1}\n\nNu bijwerken? GlucoPC wordt gesloten en weer geopend. Je instellingen en geschiedenis blijven bewaard.
-480|GlucoPC is nog geopend en kon niet worden gesloten.\n\nSluit het (rechtsklik op het pictogram naast de klok > Afsluiten) en open dit bestand daarna opnieuw om bij te werken.
+479|Er is een nieuwe versie van GlucoWin.\n\nGeïnstalleerd: {0}\nNieuw: {1}\n\nNu bijwerken? GlucoWin wordt gesloten en weer geopend. Je instellingen en geschiedenis blijven bewaard.
+480|GlucoWin is nog geopend en kon niet worden gesloten.\n\nSluit het (rechtsklik op het pictogram naast de klok > Afsluiten) en open dit bestand daarna opnieuw om bij te werken.
 481|Exporteren naar CSV
 482|Exporteert de metingen van de gekozen periode.
 483|Hoofdpersoon
@@ -480,13 +480,13 @@
 506|Menu tonen
 507|Updates
 508|Eén keer per dag naar updates zoeken
-509|De eerste keer dat GlucoPC elke dag opent, kijkt het op GitHub of er een nieuwe versie is en vraagt het je voordat het die installeert.
+509|De eerste keer dat GlucoWin elke dag opent, kijkt het op GitHub of er een nieuwe versie is en vraagt het je voordat het die installeert.
 510|Nu naar updates zoeken
 511|Huidige versie: {0}
 512|Controleren
 513|Kon niet naar updates zoeken: 
 514|Je hebt al de nieuwste versie ({0}).
-515|GlucoPC {0} is beschikbaar (je hebt {1}).\n\nNu downloaden en installeren? GlucoPC sluit en opent opnieuw met de nieuwe versie. Je instellingen en geschiedenis blijven behouden.
+515|GlucoWin {0} is beschikbaar (je hebt {1}).\n\nNu downloaden en installeren? GlucoWin sluit en opent opnieuw met de nieuwe versie. Je instellingen en geschiedenis blijven behouden.
 516|Kon de update niet downloaden: 
 517|Metingen per dag
 518|Kies een datum

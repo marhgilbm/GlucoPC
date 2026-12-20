@@ -722,26 +722,26 @@ namespace GlucoPC
             var ci = CultureInfo.CurrentCulture;
             var table = ReportTable(ci);
             var owner = (IWin32Window)dayCard.FindForm() ?? this;
-            if (table == null) { MessageBox.Show(owner, I18n.T("No hay lecturas para exportar."), "GlucoPC"); return; }
+            if (table == null) { MessageBox.Show(owner, I18n.T("No hay lecturas para exportar."), "GlucoWin"); return; }
             string sep = ci.TextInfo.ListSeparator;
             if (string.IsNullOrEmpty(sep) || sep == ci.NumberFormat.NumberDecimalSeparator) sep = sep == "," || string.IsNullOrEmpty(sep) ? ";" : ",";
             Func<string, string> q = s => s.IndexOfAny((sep + "\"\r\n").ToCharArray()) >= 0 ? "\"" + s.Replace("\"", "\"\"") + "\"" : s;
             var sb = new System.Text.StringBuilder();
             foreach (var row in table) sb.Append(string.Join(sep, row.Select(q))).Append("\r\n");
             string dates = dayStart == dayEnd ? dayStart.ToString("yyyy-MM-dd") : dayStart.ToString("yyyy-MM-dd") + "_" + dayEnd.ToString("yyyy-MM-dd");
-            using (var dlg = new SaveFileDialog { Filter = "CSV (*.csv)|*.csv", FileName = "GlucoPC-" + DayViewTags[DayView] + "-" + dates + ".csv" })
+            using (var dlg = new SaveFileDialog { Filter = "CSV (*.csv)|*.csv", FileName = "GlucoWin-" + DayViewTags[DayView] + "-" + dates + ".csv" })
             {
                 if (dlg.ShowDialog(owner) != DialogResult.OK) return;
                 try
                 {
                     System.IO.File.WriteAllText(dlg.FileName, sb.ToString(), new System.Text.UTF8Encoding(true));
                     Log.I("Informe exportado a CSV: " + DayViewTags[DayView] + ", " + (table.Count - 1) + " filas");
-                    MessageBox.Show(owner, I18n.T("Informe exportado a:\n{0}", dlg.FileName), "GlucoPC");
+                    MessageBox.Show(owner, I18n.T("Informe exportado a:\n{0}", dlg.FileName), "GlucoWin");
                 }
                 catch (Exception ex)
                 {
                     Log.E("Export report CSV: " + ex.Message);
-                    MessageBox.Show(owner, I18n.T("No se pudo exportar: ") + ex.Message, "GlucoPC", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(owner, I18n.T("No se pudo exportar: ") + ex.Message, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
         }

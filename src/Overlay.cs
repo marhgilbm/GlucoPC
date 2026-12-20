@@ -36,7 +36,7 @@ namespace GlucoPC
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.Manual;
             TopMost = true;
-            Text = "GlucoPC Overlay";
+            Text = "GlucoWin Overlay";
             var p = new Point(S.OvX, S.OvY);
             if (!Screen.AllScreens.Any(sc => sc.WorkingArea.Contains(p.X + 5, p.Y + 5))) p = new Point(20, 20);
             Location = p;
@@ -469,7 +469,7 @@ namespace GlucoPC
             var adj = new ToolStripMenuItem(I18n.T("Modo ajuste (ajuste rápido)..."), null, delegate { main.ShowQuick(); });
             adj.Font = new Font(adj.Font, FontStyle.Bold);
             m.Items.Add(adj);
-            m.Items.Add(I18n.T("Abrir GlucoPC"), null, delegate { main.ShowMain(); });
+            m.Items.Add(I18n.T("Abrir GlucoWin"), null, delegate { main.ShowMain(); });
             m.Items.Add(I18n.T("Configuración completa..."), null, delegate { main.ShowSettings(3); });
             m.Items.Add(new ToolStripSeparator());
             var show = new ToolStripMenuItem(I18n.T("Mostrar overlay (Ctrl+Alt+G)"), null, delegate { S.OvEnabled = !S.OvEnabled; main.SettingsChanged(false); });
