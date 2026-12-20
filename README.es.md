@@ -15,7 +15,7 @@
 
 <p align="center">
 <a href="../../releases/latest"><b>⬇ Descargar GlucoWin.exe (Windows)</b></a>
-<br><sub>⚠ Sin firma digital: Windows o tu antivirus pueden avisarte. <a href="#si-windows-o-tu-antivirus-avisan">Qué hacer</a> · 🛡 <a href="https://www.virustotal.com/gui/url/9458578d0d1c4ab3dbaf164343f3fd3efbff83fd19b004cdd8554151fd712bef/detection">Análisis de VirusTotal</a></sub>
+<br><sub>⚠ Sin firma digital: Windows o tu antivirus pueden avisarte. <a href="#si-windows-o-tu-antivirus-avisan">Qué hacer</a> · 🛡 <a href="https://www.virustotal.com/gui/url/af1a1735a70d0236539313e6bc7ff9b2a7f7bb86ca42789c82e227d5c18b704c/detection">Análisis de VirusTotal</a></sub>
 </p>
 
 <p align="center"><img src="docs/demo.gif" width="640" alt="El overlay de GlucoWin: el número de glucosa se anima cuando la glucosa está alta"></p>
@@ -229,7 +229,7 @@ GlucoWin es gratuito y de código abierto, pero el `.exe` **no está firmado dig
 
 Las actualizaciones automáticas hacen esta comprobación por ti: GlucoWin solo instala una actualización cuya suma coincide con la publicada en la versión.
 
-🛡 **Comprobación independiente:** consulta el [análisis de VirusTotal](https://www.virustotal.com/gui/url/9458578d0d1c4ab3dbaf164343f3fd3efbff83fd19b004cdd8554151fd712bef/detection), donde decenas de antivirus revisan la descarga.
+🛡 **Comprobación independiente:** consulta el [análisis de VirusTotal](https://www.virustotal.com/gui/url/af1a1735a70d0236539313e6bc7ff9b2a7f7bb86ca42789c82e227d5c18b704c/detection), donde decenas de antivirus revisan la descarga.
 
 **Después:**
 
