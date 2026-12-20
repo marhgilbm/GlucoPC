@@ -804,7 +804,7 @@ namespace GlucoPC
                 + I18n.T("Versión derivada (fork) de {0}, mantenida por {1}.", "Jaam196/GlucoPC", "Marhgil Macuha (" + DonateEmail + ")") + "\n"
                 + I18n.T("No es un dispositivo médico: no tomes decisiones de tratamiento solo con estos datos."));
             // Donations: the maintainer's PayPal.Me page, with no amount filled in
-            a.Row(I18n.T("Apoyar GlucoWin"), I18n.T("Donación voluntaria por PayPal a {0}. Tú eliges la cantidad.", DonateEmail),
+            a.Row(I18n.T("Apoyar GlucoWin"), null,
                 new FlatBtn(I18n.T("Donar con PayPal"), true, "\uEB51", delegate
                 {
                     try { Process.Start(DonateUrl); }

@@ -542,5 +542,4 @@
 568|Minuten über dem Bereich
 569|Bericht exportiert nach:\n{0}
 570|GlucoWin unterstützen
-571|Freiwillige Spende per PayPal an {0}. Du wählst den Betrag.
 572|Mit PayPal spenden

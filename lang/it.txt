@@ -542,5 +542,4 @@
 568|Minuti sopra l'intervallo
 569|Report esportato in:\n{0}
 570|Sostieni GlucoWin
-571|Donazione facoltativa tramite PayPal a {0}. Scegli tu l'importo.
 572|Dona con PayPal

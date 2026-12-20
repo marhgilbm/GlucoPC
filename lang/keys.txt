@@ -556,5 +556,4 @@
 568|Minutos sobre el rango
 569|Informe exportado a:\n{0}
 570|Apoyar GlucoWin
-571|Donación voluntaria por PayPal a {0}. Tú eliges la cantidad.
 572|Donar con PayPal

@@ -542,5 +542,4 @@
 568|Minutes au-dessus de la plage
 569|Rapport exporté vers :\n{0}
 570|Soutenir GlucoWin
-571|Don facultatif par PayPal à {0}. Vous choisissez le montant.
 572|Faire un don avec PayPal

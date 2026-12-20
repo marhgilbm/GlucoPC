@@ -544,5 +544,4 @@
 568|Minutes above range
 569|Report exported to:\n{0}
 570|Support GlucoWin
-571|Optional donation via PayPal to {0}. You choose the amount.
 572|Donate with PayPal
