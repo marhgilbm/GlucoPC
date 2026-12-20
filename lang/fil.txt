@@ -543,3 +543,6 @@
 567|Mga episode ng taas
 568|Minutong mataas sa saklaw
 569|Na-export ang ulat sa:\n{0}
+570|Suportahan ang GlucoWin
+571|Boluntaryong donasyon sa PayPal kay {0}. Ikaw ang pipili ng halaga.
+572|Mag-donate gamit ang PayPal

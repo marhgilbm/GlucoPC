@@ -541,3 +541,6 @@
 567|Yüksek ataklar
 568|Aralık üstünde dakika
 569|Rapor şuraya aktarıldı:\n{0}
+570|GlucoWin'i destekle
+571|PayPal ile {0} adresine isteğe bağlı bağış. Tutarı siz seçersiniz.
+572|PayPal ile bağış yap

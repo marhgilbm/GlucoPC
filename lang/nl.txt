@@ -541,3 +541,6 @@
 567|Hoge episodes
 568|Minuten boven bereik
 569|Rapport geëxporteerd naar:\n{0}
+570|GlucoWin steunen
+571|Vrijwillige donatie via PayPal aan {0}. Je kiest zelf het bedrag.
+572|Doneren met PayPal

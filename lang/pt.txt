@@ -541,3 +541,6 @@
 567|Episódios altos
 568|Minutos acima do intervalo
 569|Relatório exportado para:\n{0}
+570|Apoiar o GlucoWin
+571|Doação voluntária via PayPal para {0}. Você escolhe o valor.
+572|Doar com PayPal

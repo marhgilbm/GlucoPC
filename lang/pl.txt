@@ -541,3 +541,6 @@
 567|Epizody wysokie
 568|Minuty powyżej zakresu
 569|Raport wyeksportowano do:\n{0}
+570|Wesprzyj GlucoWin
+571|Dobrowolna darowizna przez PayPal na {0}. Kwotę wybierasz sam.
+572|Wesprzyj przez PayPal
