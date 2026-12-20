@@ -142,7 +142,7 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 ### Data and people
 
 - **Data sources**: LibreLinkUp, Dexcom Share, Medtrum EasyFollow, Nightscout (also the Juggluco / xDrip+ web server) and a demo mode. **[Step-by-step setup guide](docs/SOURCES.md)** (also covers Ottai).
-- **History kept as long as you want**: 8 days by default, or any number of days, months or years, or unlimited (*General → Data*).
+- **History kept as long as you want**: unlimited by default, or any number of days (minimum 8), months or years (*General → Data*).
 - **Several people at once** (optional): family, children, partner… each with their own account or server, history and alarms, shown in the Dashboard, the overlay (one line per person) and the tray icon.
 - **See your glucose on an Android phone** (optional): sends glucose and alarms to an old phone turned into a display with [PhoneBox](https://github.com/ersinkoc/phonebox). [How to set it up →](docs/PHONEBOX.md)
 

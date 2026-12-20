@@ -332,7 +332,7 @@ namespace GlucoPC
             TargetMin = 70; TargetMax = 180; ObsoleteMin = 10;
             ColorOk = unchecked((int)0xFF2ECC71); ColorOut = unchecked((int)0xFFF1C40F);
             ColorAlarm = unchecked((int)0xFFFF4D4D); ColorObsolete = unchecked((int)0xFF9E9E9E);
-            ChartHours = 6; StatsHours = 24; DayReport = -1; HistoryKeep = 8; HistoryUnit = "d";
+            ChartHours = 6; StatsHours = 24; DayReport = -1; HistoryKeep = 8; HistoryUnit = "all"; // new installs keep everything; 8 is the number shown if the user picks Days
             PhoneBoxEnabled = false;
 
             OvEnabled = true; OvX = 20; OvY = 20; OvVertical = false; OvScale = 100; OvOpacity = 100; OvBgOpacity = 35;
