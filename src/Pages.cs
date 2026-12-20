@@ -801,7 +801,7 @@ namespace GlucoPC
 
             var a = p.Section(I18n.T("Acerca de"));
             a.Note(I18n.T("GlucoWin {0} — versión para Windows inspirada en GlucoDataHandler (pachi81).", Program.Version) + "\n"
-                + I18n.T("Versión derivada (fork) de {0}, mantenida por {1}.", "Jaam196/GlucoPC", "Marhgil Macuha (marhgil@macuha.com)") + "\n"
+                + I18n.T("Versión derivada (fork) de {0}, mantenida por {1}.", "Jaam196/GlucoPC", "Marhgil Macuha (" + DonateEmail + ")") + "\n"
                 + I18n.T("No es un dispositivo médico: no tomes decisiones de tratamiento solo con estos datos."));
             // Donations: the maintainer's PayPal.Me page, with no amount filled in
             a.Row(I18n.T("Apoyar GlucoWin"), I18n.T("Donación voluntaria por PayPal a {0}. Tú eliges la cantidad.", DonateEmail),
