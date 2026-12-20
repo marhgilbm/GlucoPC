@@ -13,7 +13,8 @@ namespace GlucoPC
     /// <summary>Settings pages shown inside the main window. Every change is saved immediately.</summary>
     class Pages
     {
-        const string DonateEmail = "marhgil@macuha.com"; // PayPal account that receives donations
+        const string DonateEmail = "marhgilca@macuha.com"; // PayPal account that receives donations
+        const string DonateUrl = "https://www.paypal.com/paypalme/marhgilca"; // its PayPal.Me page: the donor types the amount
         readonly MainForm m;
         AppSettings S { get { return m.S; } }
         public bool SourceDirty, DataDirty;
@@ -802,11 +803,11 @@ namespace GlucoPC
             a.Note(I18n.T("GlucoWin {0} — versión para Windows inspirada en GlucoDataHandler (pachi81).", Program.Version) + "\n"
                 + I18n.T("Versión derivada (fork) de {0}, mantenida por {1}.", "Jaam196/GlucoPC", "Marhgil Macuha (marhgil@macuha.com)") + "\n"
                 + I18n.T("No es un dispositivo médico: no tomes decisiones de tratamiento solo con estos datos."));
-            // Donations: PayPal's donate page for the maintainer's address, with no amount filled in
+            // Donations: the maintainer's PayPal.Me page, with no amount filled in
             a.Row(I18n.T("Apoyar GlucoWin"), I18n.T("Donación voluntaria por PayPal a {0}. Tú eliges la cantidad.", DonateEmail),
                 new FlatBtn(I18n.T("Donar con PayPal"), true, "\uEB51", delegate
                 {
-                    try { Process.Start("https://www.paypal.com/donate/?business=" + Uri.EscapeDataString(DonateEmail) + "&item_name=GlucoWin"); }
+                    try { Process.Start(DonateUrl); }
                     catch (Exception ex) { Log.E("Abrir PayPal: " + ex.Message); }
                 }) { Anchor = AnchorStyles.Right });
             return p;
