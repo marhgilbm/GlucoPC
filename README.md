@@ -27,7 +27,7 @@
 - 📡 **Works with your sensor**: FreeStyle Libre (LibreLinkUp), Dexcom Share, Medtrum and Nightscout (also Juggluco and xDrip+).
 - 👨‍👩‍👧 **Follow several people**: each with their own account, history and alarms.
 - 🔄 **Updates itself**: checks once a day and asks before installing a new version.
-- 🔒 **Private**: your data stays on your PC, and passwords are encrypted with your Windows account.
+- 🔒 **Private**: your data stays on your PC. GlucoWin reads your readings from the service you sign in to and saves them only on your computer: it never uploads or shares them anywhere else, and sends no usage data. Passwords are encrypted with your Windows account. [Details](#-privacy-policy)
 - 🌍 **13 languages** and **11 themes**, free and open source.
 
 ---
@@ -336,6 +336,8 @@ This program will not transfer any information to other networked systems unless
 - GitHub (`api.github.com` and `github.com`), once a day, to see whether a newer GlucoWin release exists, and to download it only after the user agrees. The user can turn this off in *General → Updates*. The request carries only GlucoWin's version number, no personal or glucose data.
 
 It sends no analytics or usage data. Settings, encrypted credentials and glucose history stay on the user's PC in `%APPDATA%\GlucoWin`.
+
+**What "your data stays on your PC" means:** GlucoWin downloads your readings from the service you chose (which already has them) and saves them only on your computer. It never uploads, sends or shares those readings with anyone else: not with the GlucoWin developers, not with GitHub, and not with any other company. The only times readings leave GlucoWin are when you choose to: a CSV export saves a file where you pick, and *Send to phone* passes them to PhoneBox running on your own PC. The *Donate with PayPal* button only opens PayPal's page in your browser; GlucoWin sends PayPal nothing.
 
 ## ⚠ Disclaimer
 

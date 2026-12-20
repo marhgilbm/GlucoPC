@@ -28,7 +28,7 @@
 - 📡 **Funciona con tu sensor**: FreeStyle Libre (LibreLinkUp), Dexcom Share, Medtrum y Nightscout (también Juggluco y xDrip+).
 - 👨‍👩‍👧 **Sigue a varias personas**: cada una con su cuenta, su historial y sus alarmas.
 - 🔄 **Se actualiza sola**: comprueba una vez al día y pregunta antes de instalar una versión nueva.
-- 🔒 **Privada**: tus datos se quedan en tu PC y las contraseñas se cifran con tu cuenta de Windows.
+- 🔒 **Privada**: tus datos se quedan en tu PC. GlucoWin lee tus lecturas del servicio en el que inicias sesión y las guarda solo en tu ordenador: nunca las sube ni las comparte con nadie más, y no envía datos de uso. Las contraseñas se cifran con tu cuenta de Windows.
 - 🌍 **13 idiomas** y **11 temas**, gratis y de código abierto.
 
 ---
