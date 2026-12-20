@@ -245,7 +245,7 @@ Automatic updates do this check for you: GlucoWin only installs an update whose 
   2. Click the GlucoWin entry, check that its file came from this repository's Releases page (`github.com/marhgilbm/GlucoWin` or `release-assets.githubusercontent.com`), then choose **Actions → Allow on device** (or **Restore**).
   3. Download it again if it was removed, and compare its checksum as above before opening it.
 - **Antivirus (e.g. ESET)** blocks the download or the file: this is a false positive. Before allowing the file, check that it came from this repository's [Releases page](../../releases/latest). Your antivirus can then restore it or add an exception for it. Please also report it to your antivirus maker as a false positive (most have a "submit a sample" or "false positive" form on their website). That helps everyone.
-- If you'd rather not trust a downloaded `.exe`, **build it yourself** from this source code: see [Build](#-build). It takes one command.
+- If you'd rather not trust a downloaded `.exe`, **build it yourself** from this source code: see [Build](#-build), a few minutes with nothing extra to install.
 
 ### Update to a new version
 
@@ -296,16 +296,36 @@ Click **No** when asked and keep `GlucoWin.exe` wherever you like (for example a
 
 ## 🛠 Build
 
-No Visual Studio needed: it uses the C# compiler that already comes with Windows.
+You can build `GlucoWin.exe` yourself from this source code, for example if you'd rather not run a downloaded `.exe`.
 
-```bat
-build.bat
-```
+**What you need:** Windows 10 or 11. That's all: Windows already includes .NET Framework 4.8 and its C# compiler. No Visual Studio, no other downloads, no administrator rights.
 
-- `src/` code (C# / WinForms) · `lang/` translations (`keys.txt` + one file per language) · `tools/make_icon.ps1` generates the logo.
-- To add a language: copy `lang/en.txt` to `lang/xx.txt`, translate the lines (`number|text`) and add it to the list in `src/I18n.cs`.
+### Step by step
 
-Releases are built by GitHub Actions from this repository's source code ([`.github/workflows/release.yml`](.github/workflows/release.yml)), not on a personal computer.
+1. **Get the source code.** On this project's GitHub page, click the green **Code** button, then **Download ZIP**.
+   (If you use Git, you can run `git clone https://github.com/marhgilbm/GlucoWin.git` instead and skip step 2.)
+2. **Extract the ZIP.** Right-click the downloaded `GlucoWin-main.zip` → **Extract All…** → **Extract**.
+3. **Open the extracted folder** in File Explorer: the `GlucoWin-main` folder that contains `build.bat`.
+4. **Open a Command Prompt in that folder.** Click File Explorer's address bar (where the folder path is shown), type `cmd` and press **Enter**. A black Command Prompt window opens, already in that folder.
+5. **Build it.** In the Command Prompt, type `build.bat` and press **Enter**.
+6. **Wait a few seconds** until it shows `GlucoWin.exe creado correctamente.` ("GlucoWin.exe created successfully"; the build script's messages are in Spanish).
+7. **Done.** `GlucoWin.exe` is now in the same folder. Open it and it works like a downloaded copy: it offers to install itself (see [Install](#install)). Because you built it on your own PC, Windows usually doesn't show the "unknown file" warnings described above.
+
+> Double-clicking `build.bat` also builds it, but its window closes as soon as it finishes, so you can't see whether it worked. Running it from the Command Prompt (steps 4–5) keeps the result on screen.
+
+### If it doesn't work
+
+- **`ERROR al compilar`** ("build error"): the lines above it say which file and line has the problem. With unchanged source code this shouldn't happen; download the ZIP again in case a file was damaged.
+- **`The system cannot find the path specified`** or `csc.exe` not found: .NET Framework 4.8 is missing, which can happen on old Windows 10 installs. Install it from [Microsoft's .NET Framework 4.8 page](https://dotnet.microsoft.com/download/dotnet-framework/net48) and try again.
+- **`'build.bat' is not recognized`**: the Command Prompt isn't in the right folder. Go back to step 3 and make sure the folder you open contains `build.bat`.
+
+### Good to know
+
+- **Updates:** a copy you built yourself still checks this project's releases once a day and offers newer official versions. Turn this off in **General → Updates** if you want to keep running your own build.
+- **Where things are:** `src/` holds the code (C# / WinForms), `lang/` the translations, and `tools/make_icon.ps1` generates the logo and icon.
+- **To add a language:** copy `lang/en.txt` to `lang/xx.txt` (`xx` = the language code), translate the text after the `|` on each line (keep the numbers), add the language to the `Languages` list in `src/I18n.cs`, then build again.
+
+Official releases are built by GitHub Actions from this repository's source code ([`.github/workflows/release.yml`](.github/workflows/release.yml)), not on a personal computer.
 
 ## 🔒 Privacy policy
 

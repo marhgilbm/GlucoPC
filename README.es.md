@@ -240,7 +240,7 @@ Las actualizaciones automáticas hacen esta comprobación por ti: GlucoWin solo 
   2. Haz clic en la entrada de GlucoWin, comprueba que su archivo viene de la página de versiones de este repositorio (`github.com/marhgilbm/GlucoWin` o `release-assets.githubusercontent.com`) y elige **Acciones → Permitir en el dispositivo** (o **Restaurar**).
   3. Si se eliminó, vuelve a descargarlo y compara su suma de comprobación como se indica arriba antes de abrirlo.
 - **Antivirus (p. ej. ESET)** bloquea la descarga o el archivo: es un falso positivo. Antes de permitir el archivo, comprueba que viene de la [página de versiones](../../releases/latest) de este repositorio. Después tu antivirus puede restaurarlo o añadirle una excepción. Por favor, notifícalo también como falso positivo al fabricante de tu antivirus (la mayoría tiene en su web un formulario para «enviar una muestra» o «falso positivo»). Así ayudas a todos.
-- Si prefieres no fiarte de un `.exe` descargado, **compílalo tú mismo** desde este código: mira [Compilar](#-compilar). Es un solo comando.
+- Si prefieres no fiarte de un `.exe` descargado, **compílalo tú mismo** desde este código: mira [Compilar](#-compilar), son unos minutos y no hay que instalar nada.
 
 ### Actualizar a una versión nueva
 
@@ -291,14 +291,36 @@ Pulsa **No** cuando pregunte y guarda `GlucoWin.exe` donde quieras (por ejemplo,
 
 ## 🛠 Compilar
 
-No hace falta Visual Studio: usa el compilador de C# que ya trae Windows.
+Puedes compilar `GlucoWin.exe` tú mismo a partir de este código, por ejemplo si prefieres no ejecutar un `.exe` descargado.
 
-```bat
-build.bat
-```
+**Qué necesitas:** Windows 10 u 11. Nada más: Windows ya incluye .NET Framework 4.8 y su compilador de C#. Sin Visual Studio, sin otras descargas y sin permisos de administrador.
 
-- `src/` código (C# / WinForms) · `lang/` traducciones (`keys.txt` + un archivo por idioma) · `tools/make_icon.ps1` genera el logo.
-- Para añadir un idioma: copia `lang/en.txt` a `lang/xx.txt`, traduce las líneas (`número|texto`) y añádelo a la lista de `src/I18n.cs`.
+### Paso a paso
+
+1. **Descarga el código.** En la página de GitHub de este proyecto, pulsa el botón verde **Code** y luego **Download ZIP**.
+   (Si usas Git, puedes ejecutar `git clone https://github.com/marhgilbm/GlucoWin.git` y saltarte el paso 2.)
+2. **Descomprime el ZIP.** Clic derecho en el `GlucoWin-main.zip` descargado → **Extraer todo…** → **Extraer**.
+3. **Abre la carpeta descomprimida** en el Explorador de archivos: la carpeta `GlucoWin-main` que contiene `build.bat`.
+4. **Abre un Símbolo del sistema en esa carpeta.** Haz clic en la barra de direcciones del Explorador (donde se ve la ruta de la carpeta), escribe `cmd` y pulsa **Intro**. Se abre una ventana negra del Símbolo del sistema, ya situada en esa carpeta.
+5. **Compílalo.** En el Símbolo del sistema, escribe `build.bat` y pulsa **Intro**.
+6. **Espera unos segundos** hasta que aparezca `GlucoWin.exe creado correctamente.`
+7. **Listo.** `GlucoWin.exe` ya está en la misma carpeta. Ábrelo y funciona igual que una copia descargada: te ofrece instalarse (consulta [Instalar](#instalar)). Como lo has compilado en tu propio PC, normalmente Windows no muestra los avisos de "archivo desconocido" descritos más arriba.
+
+> Hacer doble clic en `build.bat` también lo compila, pero su ventana se cierra en cuanto termina y no puedes ver si ha funcionado. Ejecutarlo desde el Símbolo del sistema (pasos 4 y 5) deja el resultado en pantalla.
+
+### Si no funciona
+
+- **`ERROR al compilar`**: las líneas de encima indican qué archivo y qué línea tienen el problema. Con el código sin cambios no debería pasar; vuelve a descargar el ZIP por si algún archivo se dañó.
+- **`El sistema no puede encontrar la ruta especificada`** o no se encuentra `csc.exe`: falta .NET Framework 4.8, algo que puede pasar en instalaciones antiguas de Windows 10. Instálalo desde [la página de .NET Framework 4.8 de Microsoft](https://dotnet.microsoft.com/download/dotnet-framework/net48) y vuelve a intentarlo.
+- **`"build.bat" no se reconoce como un comando interno o externo`**: el Símbolo del sistema no está en la carpeta correcta. Vuelve al paso 3 y asegúrate de que la carpeta que abres contiene `build.bat`.
+
+### Conviene saber
+
+- **Actualizaciones:** una copia compilada por ti también consulta una vez al día las versiones publicadas de este proyecto y te ofrece las versiones oficiales más nuevas. Desactívalo en **General → Actualizaciones** si quieres seguir usando tu propia compilación.
+- **Dónde está cada cosa:** `src/` contiene el código (C# / WinForms), `lang/` las traducciones y `tools/make_icon.ps1` genera el logo y el icono.
+- **Para añadir un idioma:** copia `lang/en.txt` a `lang/xx.txt` (`xx` = el código del idioma), traduce el texto que va después del `|` en cada línea (sin cambiar los números), añade el idioma a la lista `Languages` de `src/I18n.cs` y vuelve a compilar.
+
+Las versiones oficiales las compila GitHub Actions a partir del código de este repositorio ([`.github/workflows/release.yml`](.github/workflows/release.yml)), no un ordenador personal.
 
 ## ⚠ Aviso
 
