@@ -803,13 +803,15 @@ namespace GlucoPC
             a.Note(I18n.T("GlucoWin {0} — versión para Windows inspirada en GlucoDataHandler (pachi81).", Program.Version) + "\n"
                 + I18n.T("Versión derivada (fork) de {0}, mantenida por {1}.", "Jaam196/GlucoPC", "Marhgil Macuha (" + DonateEmail + ")") + "\n"
                 + I18n.T("No es un dispositivo médico: no tomes decisiones de tratamiento solo con estos datos."));
-            // Donations: the maintainer's PayPal.Me page, with no amount filled in
-            a.Row(I18n.T("Apoyar GlucoWin"), null,
-                new FlatBtn(I18n.T("Donar con PayPal"), true, "\uEB51", delegate
-                {
-                    try { Process.Start(DonateUrl); }
-                    catch (Exception ex) { Log.E("Abrir PayPal: " + ex.Message); }
-                }) { Anchor = AnchorStyles.Right });
+            // Donations: the title with the button under it, opening the maintainer's PayPal.Me page (no amount filled in)
+            var donate = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false, BackColor = Color.Transparent };
+            donate.Controls.Add(new Label { Text = I18n.T("Apoyar GlucoWin"), AutoSize = true, ForeColor = Theme.Fg, Font = Theme.Base, Margin = new Padding(0, 0, 0, Theme.S(8)), BackColor = Color.Transparent });
+            donate.Controls.Add(new FlatBtn(I18n.T("Donar con PayPal"), true, "\uEB51", delegate
+            {
+                try { Process.Start(DonateUrl); }
+                catch (Exception ex) { Log.E("Abrir PayPal: " + ex.Message); }
+            }) { Margin = new Padding(0) });
+            a.Full(donate);
             return p;
         }
 
