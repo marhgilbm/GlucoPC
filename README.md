@@ -239,6 +239,10 @@ Automatic updates do this check for you: GlucoPC only installs an update whose c
 
 - **Your browser** (Chrome, Edge and similar) says the file "isn't commonly downloaded": click **Keep**, then **Keep anyway**. See [If your browser blocks the download](#if-your-browser-blocks-the-download), with screenshots.
 - **Windows SmartScreen** ("Windows protected your PC"): click **More info → Run anyway**.
+- **Windows Security (Microsoft Defender)** removes the download as a threat, often named `Trojan:Win32/Wacatac.H!ml`: the "!ml" means a machine-learning guess about a new, unsigned file, not known malware found inside it. It is being reported to Microsoft as a false positive. To allow it:
+  1. Open **Windows Security → Virus & threat protection → Protection history**.
+  2. Click the GlucoPC entry, check that its file came from this repository's Releases page (`github.com/marhgilbm/GlucoPC` or `release-assets.githubusercontent.com`), then choose **Actions → Allow on device** (or **Restore**).
+  3. Download it again if it was removed, and compare its checksum as above before opening it.
 - **Antivirus (e.g. ESET)** blocks the download or the file: this is a false positive. Before allowing the file, check that it came from this repository's [Releases page](../../releases/latest). Your antivirus can then restore it or add an exception for it. Please also report it to your antivirus maker as a false positive (most have a "submit a sample" or "false positive" form on their website). That helps everyone.
 - If you'd rather not trust a downloaded `.exe`, **build it yourself** from this source code: see [Build](#-build). It takes one command.
 

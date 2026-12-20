@@ -234,6 +234,10 @@ Las actualizaciones automáticas hacen esta comprobación por ti: GlucoPC solo i
 
 - **Tu navegador** (Chrome, Edge y similares) dice que el archivo «no se descarga con frecuencia»: pulsa **Conservar** y luego **Conservar de todos modos**. Mira [Si tu navegador bloquea la descarga](#si-tu-navegador-bloquea-la-descarga), con capturas.
 - **Windows SmartScreen** («Windows protegió su PC»): pulsa **Más información → Ejecutar de todas formas**.
+- **Seguridad de Windows (Microsoft Defender)** elimina la descarga como amenaza, a menudo con el nombre `Trojan:Win32/Wacatac.H!ml`: el «!ml» indica una estimación por aprendizaje automático sobre un archivo nuevo y sin firma, no un malware conocido encontrado dentro. Se está comunicando a Microsoft como falso positivo. Para permitirlo:
+  1. Abre **Seguridad de Windows → Protección antivirus y contra amenazas → Historial de protección**.
+  2. Haz clic en la entrada de GlucoPC, comprueba que su archivo viene de la página de versiones de este repositorio (`github.com/marhgilbm/GlucoPC` o `release-assets.githubusercontent.com`) y elige **Acciones → Permitir en el dispositivo** (o **Restaurar**).
+  3. Si se eliminó, vuelve a descargarlo y compara su suma de comprobación como se indica arriba antes de abrirlo.
 - **Antivirus (p. ej. ESET)** bloquea la descarga o el archivo: es un falso positivo. Antes de permitir el archivo, comprueba que viene de la [página de versiones](../../releases/latest) de este repositorio. Después tu antivirus puede restaurarlo o añadirle una excepción. Por favor, notifícalo también como falso positivo al fabricante de tu antivirus (la mayoría tiene en su web un formulario para «enviar una muestra» o «falso positivo»). Así ayudas a todos.
 - Si prefieres no fiarte de un `.exe` descargado, **compílalo tú mismo** desde este código: mira [Compilar](#-compilar). Es un solo comando.
 
