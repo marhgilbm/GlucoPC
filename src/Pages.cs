@@ -882,40 +882,119 @@ namespace GlucoPC
                     catch (FormatException) { throw new Exception(I18n.T("no es una copia ni una exportación de GlucoWin")); }
                     var stores = m.HistoryStores();
                     string mainLabel = I18n.T("Persona principal");
-                    Func<string, Tuple<string, string, DataStore>> byName = n =>
+                    if (p.Rows.Count == 0) throw new Exception(I18n.T("el archivo no tiene lecturas válidas ({0} filas no válidas)", p.Invalid));
+                    // nothing is written until the user has seen and confirmed where every person's readings go (R-05)
+                    var plan = HistoryBackup.Plan(p, stores.Select(x => Tuple.Create(x.Item1, x.Item2)).ToList(), mainLabel);
+                    if (!PreviewRestore(m, plan, RestoreTargets(stores, mainLabel))) { Log.I("Restauración del historial cancelada"); return; }
+                    int skipped, old, added = 0, notSaved = 0, mapped = 0;
+                    var groups = HistoryBackup.Assign(p, plan, DataStore.Cutoff(Gl.Now()), out skipped, out old);
+                    foreach (var g in groups)
                     {
-                        n = (n ?? "").Trim();
-                        if (n == "") return null;
-                        if (string.Equals(n, mainLabel, StringComparison.OrdinalIgnoreCase)) return stores[0];
-                        return stores.FirstOrDefault(x => x.Item2.Trim() != "" && string.Equals(x.Item2.Trim(), n, StringComparison.OrdinalIgnoreCase));
-                    };
-                    var groups = new Dictionary<DataStore, List<GlucoseValue>>();
-                    int unknown = 0, old = 0;
-                    long cut = DataStore.Cutoff(Gl.Now());
-                    foreach (var r in p.Rows)
-                    {
-                        Tuple<string, string, DataStore> st;
-                        if (p.IsBackup) st = stores.FirstOrDefault(x => x.Item1 == r.Id) ?? byName(r.Name);
-                        else st = p.HasPerson ? byName(r.Name) : stores[0];
-                        if (st == null) { unknown++; continue; }
-                        if (cut > 0 && r.V.Time < cut) { old++; continue; }
-                        List<GlucoseValue> l;
-                        if (!groups.TryGetValue(st.Item3, out l)) groups[st.Item3] = l = new List<GlucoseValue>();
-                        l.Add(r.V);
+                        var st = stores[g.Key].Item3;
+                        int a = st.Merge(g.Value);
+                        mapped += g.Value.Count;
+                        // only readings that really reached the disk count as restored
+                        if (st.Saved) added += a; else notSaved += a;
                     }
-                    int added = groups.Sum(g => g.Key.Merge(g.Value));
-                    int already = p.Rows.Count - unknown - old - added;
-                    Log.I("Historial restaurado: " + added + " nuevas, " + already + " ya estaban, " + (p.Invalid + unknown + old) + " omitidas");
+                    int already = mapped - added - notSaved;
+                    Log.I("Historial restaurado: " + added + " nuevas, " + already + " ya estaban, " + notSaved + " sin guardar, "
+                        + skipped + " no restauradas, " + (p.Invalid + old) + " omitidas");
                     m.UpdateAll();
+                    m.RefreshHistoryStatus();
                     string msg = I18n.T("Lecturas restauradas: {0}. Ya estaban: {1}.", added, already);
+                    if (notSaved > 0) msg += "\n" + I18n.T("Lecturas que no se pudieron guardar en el disco: {0}. Mira General > Datos > Estado del historial y vuelve a restaurar cuando se solucione.", notSaved);
+                    if (skipped > 0) msg += "\n" + I18n.T("Lecturas de personas que elegiste no restaurar: {0}.", skipped);
                     if (p.Invalid > 0) msg += "\n" + I18n.T("Filas no válidas omitidas: {0}.", p.Invalid);
-                    if (unknown > 0) msg += "\n" + I18n.T("Lecturas de personas que no están en este PC: {0} (añade a la persona con el mismo nombre y vuelve a restaurar).", unknown);
                     if (old > 0) msg += "\n" + I18n.T("Lecturas más antiguas que el tiempo que guardas el historial: {0}.", old);
-                    MessageBox.Show(m, msg, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(m, msg, "GlucoWin", MessageBoxButtons.OK, notSaved > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
                 }
                 catch (Exception ex) { MessageBox.Show(m, I18n.T("No se pudo restaurar: ") + ex.Message, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
             }
         }
+
+        /// <summary>How this PC's histories are named in the restore preview (same order as HistoryStores); people with
+        /// the same name are numbered so they can be told apart.</summary>
+        internal static List<string> RestoreTargets(List<Tuple<string, string, DataStore>> stores, string mainLabel)
+        {
+            var l = new List<string>();
+            var seen = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < stores.Count; i++)
+            {
+                string n = (stores[i].Item2 ?? "").Trim();
+                string label = i == 0 ? (n != "" ? n + " (" + mainLabel + ")" : mainLabel) : (n != "" ? n : I18n.T("(sin nombre)"));
+                int c;
+                seen[label] = c = (seen.TryGetValue(label, out c) ? c : 0) + 1;
+                l.Add(c > 1 ? label + " (" + c + ")" : label);
+            }
+            return l;
+        }
+
+        /// <summary>Before anything is written: each person in the file, how many readings, and which history they go to.
+        /// People that could not be matched for certain must be chosen or left out; Cancel changes nothing.</summary>
+        internal static bool PreviewRestore(IWin32Window owner, List<HistoryBackup.Source> plan, List<string> targets)
+        {
+            using (var f = new Form { Text = I18n.T("Restaurar historial"), FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false,
+                ShowInTaskbar = false, StartPosition = FormStartPosition.CenterParent, AutoScaleMode = AutoScaleMode.Font, Font = SystemFonts.MessageBoxFont,
+                AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(12) })
+            {
+                var outer = new TableLayoutPanel { ColumnCount = 1, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Fill };
+                outer.Controls.Add(new Label { AutoSize = true, MaximumSize = new Size(560, 0), Margin = new Padding(0, 0, 0, 10),
+                    Text = I18n.T("Elige a quién pertenecen las lecturas de este archivo. No se cambia nada hasta que pulses Restaurar.") });
+                var grid = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Margin = new Padding(0) };
+                grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 310));
+                grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 250));
+                var combos = new List<ComboBox>();
+                var ok = new Button { Text = I18n.T("Restaurar"), AutoSize = true, DialogResult = DialogResult.OK };
+                Action check = () => ok.Enabled = combos.All(c => !(c.SelectedItem is ChooseItem));
+                foreach (var s in plan)
+                {
+                    string who = s.Name == null ? I18n.T("Todas las lecturas del archivo") : (s.Name.Trim() != "" ? s.Name.Trim() : I18n.T("(sin nombre)"));
+                    string text = who + "\n" + I18n.T("{0} lecturas", s.Count);
+                    if (s.NameDiffers) text += "\n" + I18n.T("Mismo ID de persona, pero en este PC se llama \"{0}\".", targets[s.Dest]);
+                    grid.Controls.Add(new Label { AutoSize = true, MaximumSize = new Size(296, 0), Text = text, Margin = new Padding(0, 4, 12, 10),
+                        ForeColor = s.NameDiffers ? Color.FromArgb(0xB0, 0x5A, 0x00) : SystemColors.ControlText });
+                    var cb = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 240, Margin = new Padding(0, 4, 0, 10), Tag = s };
+                    if (s.Dest == HistoryBackup.Choose) cb.Items.Add(new ChooseItem());
+                    cb.Items.Add(I18n.T("No restaurar"));
+                    foreach (var t in targets) cb.Items.Add(t);
+                    cb.SelectedIndex = s.Dest == HistoryBackup.Choose ? 0 : s.Dest + 1 + (cb.Items[0] is ChooseItem ? 1 : 0);
+                    cb.SelectedIndexChanged += delegate { check(); };
+                    combos.Add(cb);
+                    grid.Controls.Add(cb);
+                }
+                // a long list scrolls instead of growing past the screen
+                var scroll = new Panel { AutoScroll = true, Margin = new Padding(0) };
+                scroll.Controls.Add(grid);
+                Action fit = () =>
+                {
+                    var pref = grid.GetPreferredSize(Size.Empty);
+                    scroll.Size = new Size(pref.Width + SystemInformation.VerticalScrollBarWidth + 4, Math.Min(pref.Height + 2, Theme.S(380)));
+                };
+                fit();
+                f.Load += delegate { fit(); }; // again once fonts are scaled for the screen
+                outer.Controls.Add(scroll);
+                var buttons = new FlowLayoutPanel { FlowDirection = FlowDirection.RightToLeft, AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(0, 8, 0, 0) };
+                var cancel = new Button { Text = I18n.T("Cancelar"), AutoSize = true, DialogResult = DialogResult.Cancel };
+                buttons.Controls.Add(cancel);
+                buttons.Controls.Add(ok);
+                outer.Controls.Add(buttons);
+                f.Controls.Add(outer);
+                f.AcceptButton = ok;
+                f.CancelButton = cancel;
+                check();
+                if (f.ShowDialog(owner) != DialogResult.OK) return false;
+                foreach (var cb in combos)
+                {
+                    var s = (HistoryBackup.Source)cb.Tag;
+                    int i = cb.SelectedIndex - (cb.Items[0] is ChooseItem ? 1 : 0); // 0 = not restored, 1.. = histories
+                    s.Dest = i <= 0 ? HistoryBackup.Skip : i - 1;
+                }
+                return plan.All(s => s.Dest != HistoryBackup.Choose);
+            }
+        }
+
+        /// <summary>The "choose" placeholder in the restore preview; Restore stays disabled while one is selected.</summary>
+        sealed class ChooseItem { public override string ToString() { return I18n.T("— Elige —"); } }
 
         void Export()
         {

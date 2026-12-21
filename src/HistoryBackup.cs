@@ -118,6 +118,95 @@ namespace GlucoPC
             return l;
         }
 
+        // ---------- where restored readings go (R-05) ----------
+
+        /// <summary>Destination values besides an index into this PC's histories.</summary>
+        public const int Skip = -1, Choose = -2;
+
+        /// <summary>One person found in a restore file: how many readings, and which history they will go to.</summary>
+        public class Source
+        {
+            public string Id, Name;
+            public int Count;
+            /// <summary>Index into this PC's histories, Skip (not restored) or Choose (the user has to decide).</summary>
+            public int Dest;
+            /// <summary>Matched by the same person ID; NameDiffers when the names do not agree.</summary>
+            public bool ById, NameDiffers;
+            internal string Key { get { return (Id ?? "") + "\n" + (Name ?? ""); } }
+        }
+
+        static string Norm(string s) { return (s ?? "").Trim(); }
+
+        /// <summary>Indexes of this PC's histories whose person has this name (the main person also answers to mainLabel).</summary>
+        public static List<int> NameMatches(IList<Tuple<string, string>> here, string name, string mainLabel)
+        {
+            var l = new List<int>();
+            name = Norm(name);
+            if (name == "") return l;
+            for (int i = 0; i < here.Count; i++)
+                if (string.Equals(Norm(here[i].Item2), name, StringComparison.OrdinalIgnoreCase)
+                    || (i == 0 && string.Equals(Norm(mainLabel), name, StringComparison.OrdinalIgnoreCase)))
+                    l.Add(i);
+            return l;
+        }
+
+        /// <summary>Groups the rows by person and fills in a destination only when it is certain: the same person ID,
+        /// or exactly one history with the same name (or, for a file without people, only one history on this PC).
+        /// Everything else is Choose: the user picks a person or skips it. Nothing is written here.</summary>
+        /// <param name="here">This PC's histories in order (person ID, name); index 0 is the main person ("*").</param>
+        public static List<Source> Plan(Parsed p, IList<Tuple<string, string>> here, string mainLabel)
+        {
+            var list = new List<Source>();
+            var byKey = new Dictionary<string, Source>();
+            foreach (var r in p.Rows)
+            {
+                var s = new Source { Id = r.Id, Name = r.Name };
+                Source have;
+                if (byKey.TryGetValue(s.Key, out have)) { have.Count++; continue; }
+                s.Count = 1;
+                byKey[s.Key] = s;
+                list.Add(s);
+            }
+            foreach (var s in list)
+            {
+                s.Dest = Choose;
+                int id = -1;
+                if (s.Id != null) for (int i = 0; i < here.Count; i++) if (here[i].Item1 == s.Id) { id = i; break; }
+                if (id >= 0)
+                {
+                    s.Dest = id;
+                    s.ById = true;
+                    s.NameDiffers = !NameMatches(new[] { here[id] }, s.Name, id == 0 ? mainLabel : null).Any()
+                        && !(Norm(s.Name) == "" && Norm(here[id].Item2) == "");
+                    continue;
+                }
+                if (!p.HasPerson) { if (here.Count == 1) s.Dest = 0; continue; }
+                var m = NameMatches(here, s.Name, mainLabel);
+                if (m.Count == 1) s.Dest = m[0];
+            }
+            return list;
+        }
+
+        /// <summary>The readings to add to each history, following a plan with every person decided. Readings of people
+        /// left out and readings older than the history keeps (cutoff, 0 = no limit) are only counted.</summary>
+        public static Dictionary<int, List<GlucoseValue>> Assign(Parsed p, List<Source> plan, long cutoff, out int skipped, out int old)
+        {
+            if (plan.Any(s => s.Dest == Choose)) throw new InvalidOperationException("a person in the file has no destination");
+            var dest = plan.ToDictionary(s => s.Key, s => s.Dest);
+            var groups = new Dictionary<int, List<GlucoseValue>>();
+            skipped = old = 0;
+            foreach (var r in p.Rows)
+            {
+                int d;
+                if (!dest.TryGetValue((r.Id ?? "") + "\n" + (r.Name ?? ""), out d) || d < 0) { skipped++; continue; }
+                if (cutoff > 0 && r.V.Time < cutoff) { old++; continue; }
+                List<GlucoseValue> l;
+                if (!groups.TryGetValue(d, out l)) groups[d] = l = new List<GlucoseValue>();
+                l.Add(r.V);
+            }
+            return groups;
+        }
+
         /// <summary>Removes the apostrophe Safe.CsvCell puts before text that looks like a formula.</summary>
         static string Unescape(string s)
         {

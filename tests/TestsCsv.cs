@@ -21,7 +21,8 @@ namespace GlucoPC.Tests
             Eq("Zoë Ñúñez", Safe.CsvCell("Zoë Ñúñez", en, ","), "non-ASCII name untouched");
             Eq("\"Ana, Bee\"", Safe.CsvCell("Ana, Bee", en, ","), "separator quoted");
             Eq("\"Say \"\"hi\"\"\"", Safe.CsvCell("Say \"hi\"", en, ","), "quotes doubled");
-            Eq("\"a\nb\"", Safe.CsvCell("a\nb", en, ","), "line break quoted");
+            Eq("a b", Safe.CsvCell("a\nb", en, ","), "line break inside a cell becomes a space (files are read line by line)");
+            Eq("\"a b;c\"", Safe.CsvCell("a\r\nb;c", en, ";"), "CRLF too, and the separator is still quoted");
             Eq("", Safe.CsvCell(null, en, ","), "null becomes empty");
         }
 

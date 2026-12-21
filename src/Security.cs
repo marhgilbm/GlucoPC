@@ -112,6 +112,8 @@ namespace GlucoPC
         public static string CsvCell(string s, System.Globalization.CultureInfo ci, string sep)
         {
             if (s == null) return "";
+            // GlucoWin reads its files line by line: a line break inside a cell (e.g. in a name) becomes a space
+            s = s.Replace("\r\n", " ").Replace('\r', ' ').Replace('\n', ' ');
             if (CsvRisky(s, ci)) s = "'" + s;
             return s.IndexOfAny((sep + "\"\r\n").ToCharArray()) >= 0 ? "\"" + s.Replace("\"", "\"\"") + "\"" : s;
         }
