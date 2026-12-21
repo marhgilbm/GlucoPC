@@ -449,7 +449,7 @@ namespace GlucoPC
             {
                 if (File.Exists(FilePath))
                 {
-                    string text = File.ReadAllText(FilePath);
+                    string text = File.ReadAllText(Paths.Checked(FilePath)); // never through a link (R-07)
                     var s = Json.De<AppSettings>(text);
                     if (s != null)
                     {
@@ -529,10 +529,8 @@ namespace GlucoPC
             {
                 lock (saveLock)
                 {
-                    string tmp = FilePath + ".tmp";
-                    File.WriteAllText(tmp, Json.Ser(this));
-                    if (File.Exists(FilePath)) File.Delete(FilePath);
-                    File.Move(tmp, FilePath);
+                    // all at once, never through a link: a crash leaves the old settings or the new ones (R-07)
+                    Paths.WriteAtomic(FilePath, new System.Text.UTF8Encoding(false).GetBytes(Json.Ser(this)));
                 }
             }
             catch (Exception ex) { Log.E("Save settings: " + ex.Message); }

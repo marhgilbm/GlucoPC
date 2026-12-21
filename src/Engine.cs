@@ -294,8 +294,8 @@ namespace GlucoPC
 
         static string ToneFile(string type)
         {
-            string f = Paths.Get("tone_" + type + ".wav");
-            if (!File.Exists(f)) File.WriteAllBytes(f, MakeWav(Pattern(type)));
+            string f = Paths.Checked(Paths.Get("tone_" + type + ".wav")); // never a link (R-07)
+            if (!File.Exists(f)) Paths.WriteAtomic(f, MakeWav(Pattern(type)));
             return f;
         }
 

@@ -1015,13 +1015,15 @@ namespace GlucoPC
                     {
                         // an imported file is untrusted: check its size and every value that becomes a server or file name
                         if (new FileInfo(dlg.FileName).Length > 5L * 1024 * 1024) throw new Exception(I18n.T("archivo demasiado grande"));
-                        var test = Json.De<AppSettings>(File.ReadAllText(dlg.FileName));
+                        // read once: exactly the text that is checked here is what gets saved (R-07)
+                        string text = File.ReadAllText(dlg.FileName);
+                        var test = Json.De<AppSettings>(text);
                         if (test == null) throw new Exception(I18n.T("archivo vacío"));
                         var bad = Safe.SettingsProblems(test);
                         if (bad.Count > 0) throw new Exception(I18n.T("valores no válidos: ") + string.Join(", ", bad));
-                        // keep the current settings, so a bad import can be undone by hand
-                        if (File.Exists(AppSettings.FilePath)) File.Copy(AppSettings.FilePath, AppSettings.FilePath + ".bak", true);
-                        File.Copy(dlg.FileName, AppSettings.FilePath, true);
+                        // one atomic swap, never through a link; the current settings are kept as settings.json.bak, so a bad
+                        // import can be undone by hand. A failure leaves the current settings exactly as they were.
+                        Paths.WriteAtomic(AppSettings.FilePath, new System.Text.UTF8Encoding(false).GetBytes(text), AppSettings.FilePath + ".bak");
                         MessageBox.Show(m, I18n.T("Configuración importada. GlucoWin se reiniciará."), "GlucoWin");
                         Program.Restart = true;
                         Program.RestartArgs = "/pagina:6"; // reopen the window on General, even if it normally starts as overlay only

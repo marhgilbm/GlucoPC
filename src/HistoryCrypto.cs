@@ -44,6 +44,7 @@ namespace GlucoPC
                 if (ForceFailure != null) { Problem = ForceFailure; throw new HistoryKeyException("history key unavailable (test)", false); }
                 if (key != null) return key;
                 string f = KeyPath;
+                if (Paths.IsLink(f)) { Problem = "key"; throw new HistoryKeyException("the history key file is a link; it is never followed", false); }
                 if (File.Exists(f))
                 {
                     byte[] k;
@@ -66,12 +67,9 @@ namespace GlucoPC
                 using (var rng = RandomNumberGenerator.Create()) rng.GetBytes(nk);
                 var enc = ProtectedData.Protect(nk, Entropy, DataProtectionScope.CurrentUser);
                 Directory.CreateDirectory(Paths.Dir);
-                using (var fs = new FileStream(f + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
-                {
-                    fs.Write(enc, 0, enc.Length);
-                    fs.Flush(true); // on disk before it is used: a lost key after a power cut would make the history unreadable
-                }
-                File.Move(f + ".tmp", f); // fails if another key appeared meanwhile: then nothing is replaced
+                // on disk before it is used (a lost key after a power cut would make the history unreadable), through a
+                // temporary file with a random name; fails if another key appeared meanwhile: then nothing is replaced
+                Paths.WriteAtomic(f, enc, null, false);
                 key = nk;
                 Log.I("Clave del historial creada");
                 return key;

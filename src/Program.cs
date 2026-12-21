@@ -58,6 +58,7 @@ namespace GlucoPC
                 try
                 {
                     Log.I("GlucoWin iniciado" + (minimized ? " (inicio con Windows)" : ""));
+                    if (Paths.DirIsLink) Log.I("La carpeta de datos es un enlace (junction o enlace simbólico); los archivos dentro nunca se siguen como enlaces");
                     Application.ThreadException += (s, e) => Log.E("UI: " + e.Exception);
                     AppDomain.CurrentDomain.UnhandledException += (s, e) => Log.E("Fatal: " + e.ExceptionObject);
                     using (var g = Graphics.FromHwnd(IntPtr.Zero)) OverlayForm.Dpi = g.DpiX / 96f;

@@ -29,7 +29,13 @@ namespace GlucoPC
             if (!string.IsNullOrEmpty(over)) { Dir = over; Overridden = true; }
             else Dir = !HasFiles(NewDir) && HasFiles(OldDir) ? OldDir : NewDir;
             try { Directory.CreateDirectory(Dir); } catch { }
+            DirIsLink = IsLink(Dir);
+            CleanTemp();
         }
+
+        /// <summary>The data folder itself is a link (junction or symbolic link). Allowed, since people move folders this
+        /// way on purpose, but logged at start-up so it is visible; the files inside are still never links.</summary>
+        public static bool DirIsLink { get; private set; }
 
         static bool HasFiles(string dir)
         {
@@ -38,6 +44,92 @@ namespace GlucoPC
         }
 
         public static string Get(string name) { return Path.Combine(Dir, name); }
+
+        // ---------- safe files in the data folder (R-07) ----------
+
+        /// <summary>The full path of a file directly in the data folder, checked: names that would leave the folder are
+        /// refused, and so is a file that is a link (symbolic link or junction). GlucoWin never reads or writes its data
+        /// through a link. A file that does not exist yet is fine.</summary>
+        public static string Checked(string path)
+        {
+            string dir = Path.GetFullPath(Dir).TrimEnd(Path.DirectorySeparatorChar);
+            string full = Path.GetFullPath(path);
+            if (!string.Equals(Path.GetDirectoryName(full), dir, StringComparison.OrdinalIgnoreCase))
+                throw new IOException("not a file of GlucoWin's data folder: " + Path.GetFileName(full));
+            if (IsLink(full)) throw new IOException("refusing a link in GlucoWin's data folder: " + Path.GetFileName(full));
+            return full;
+        }
+
+        /// <summary>True when the path is a symbolic link or junction (the link itself, never what it points to).</summary>
+        public static bool IsLink(string path)
+        {
+            try { return (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0; }
+            catch (FileNotFoundException) { return false; }
+            catch (DirectoryNotFoundException) { return false; }
+        }
+
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential, Pack = 4)] // BY_HANDLE_FILE_INFORMATION
+        struct FileInfoByHandle
+        {
+            public uint Attributes; public long Created, Accessed, Written;
+            public uint Volume, SizeHigh, SizeLow, Links, IndexHigh, IndexLow;
+        }
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
+        static extern bool GetFileInformationByHandle(Microsoft.Win32.SafeHandles.SafeFileHandle h, out FileInfoByHandle info);
+
+        /// <summary>Refuses to change a file in place when it has other names (hard links): the change would also land
+        /// in the other file. Replacing it as a whole (WriteAtomic) is fine, and gives it its own data again.</summary>
+        public static void RefuseHardLinks(FileStream fs)
+        {
+            FileInfoByHandle i;
+            if (GetFileInformationByHandle(fs.SafeFileHandle, out i) && i.Links > 1)
+                throw new IOException("refusing to change a file with other names (hard links): " + Path.GetFileName(fs.Name));
+        }
+
+        /// <summary>Writes a data file all at once: into a new temporary file with a random name (never an existing file
+        /// or link), on disk before it is swapped in. A crash leaves the old file or the new one, never half of one.
+        /// backup (optional, a data-folder file) keeps the previous file; replace = false refuses an existing file.</summary>
+        public static void WriteAtomic(string path, byte[] data, string backup = null, bool replace = true)
+        {
+            path = Checked(path);
+            if (backup != null) backup = Checked(backup);
+            string tmp = Path.Combine(Path.GetDirectoryName(path), "~" + Path.GetFileName(path) + "." + Guid.NewGuid().ToString("N").Substring(0, 12) + ".tmp");
+            try
+            {
+                using (var fs = new FileStream(tmp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                {
+                    fs.Write(data, 0, data.Length);
+                    fs.Flush(true);
+                }
+                if (File.Exists(path))
+                {
+                    if (!replace) throw new IOException("already exists: " + Path.GetFileName(path));
+                    File.Replace(tmp, path, backup, true);
+                }
+                else File.Move(tmp, path); // also fails if the file appeared meanwhile: nothing is replaced then
+            }
+            catch
+            {
+                try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+                throw;
+            }
+        }
+
+        /// <summary>Removes temporary files left in the data folder by a crash: plain files named like ours, older than
+        /// ten minutes, never links.</summary>
+        public static void CleanTemp()
+        {
+            try
+            {
+                foreach (var f in Directory.GetFiles(Dir, "*.tmp"))
+                {
+                    var fi = new FileInfo(f);
+                    if ((fi.Attributes & FileAttributes.ReparsePoint) != 0 || fi.LastWriteTimeUtc > DateTime.UtcNow.AddMinutes(-10)) continue;
+                    try { fi.Delete(); } catch { }
+                }
+            }
+            catch { }
+        }
 
         /// <summary>Moves GlucoPC's data folder to GlucoWin's (one rename, so all or nothing) and updates the file paths
         /// saved in the settings (background images, alarm sounds). If the move fails, the old folder stays in use.</summary>
@@ -59,14 +151,14 @@ namespace GlucoPC
             try
             {
                 // paths are saved with JSON-escaped backslashes: C:\\Users\\...\\GlucoPC\\fondos\\x.jpg
-                string f = Get("settings.json");
+                string f = Checked(Get("settings.json"));
                 if (!File.Exists(f)) return;
                 string text = File.ReadAllText(f);
                 string from = OldDir.Replace("\\", "\\\\") + "\\\\", to = NewDir.Replace("\\", "\\\\") + "\\\\";
                 if (text.IndexOf(from, StringComparison.OrdinalIgnoreCase) < 0) return;
                 text = System.Text.RegularExpressions.Regex.Replace(text, System.Text.RegularExpressions.Regex.Escape(from),
                     to.Replace("$", "$$"), System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-                File.WriteAllText(f, text);
+                WriteAtomic(f, new UTF8Encoding(false).GetBytes(text));
                 Log.I("Rutas de archivos actualizadas en settings.json");
             }
             catch (Exception ex) { Log.E("Update paths in settings: " + ex.Message); }
@@ -102,10 +194,16 @@ namespace GlucoPC
                 m = Safe.Redact(m, secrets);
                 lock (Lck)
                 {
-                    string f = Paths.Get("log.txt");
+                    // never through a link, and never into a file with other names (R-07)
+                    string f = Paths.Checked(Paths.Get("log.txt")), old = Paths.Checked(f + ".old");
                     var fi = new FileInfo(f);
-                    if (fi.Exists && fi.Length > 1000000) { File.Copy(f, f + ".old", true); File.Delete(f); }
-                    File.AppendAllText(f, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " [" + lvl + "] " + m + Environment.NewLine, Encoding.UTF8);
+                    if (fi.Exists && fi.Length > 1000000) { if (File.Exists(old)) File.Delete(old); File.Move(f, old); }
+                    var line = Encoding.UTF8.GetBytes(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " [" + lvl + "] " + m + Environment.NewLine);
+                    using (var fs = new FileStream(f, FileMode.Append, FileAccess.Write, FileShare.Read))
+                    {
+                        Paths.RefuseHardLinks(fs);
+                        fs.Write(line, 0, line.Length);
+                    }
                 }
             }
             catch { }
@@ -691,22 +789,18 @@ namespace GlucoPC
                     sb.Append(HistoryCrypto.EncryptLine(Encoding.ASCII.GetBytes(PlainText(list, i, Math.Min(4096, list.Count - i))))).Append('\n');
                 text = sb.ToString();
             }
-            var bytes = Encoding.ASCII.GetBytes(text);
-            using (var fs = new FileStream(f + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
-            {
-                fs.Write(bytes, 0, bytes.Length);
-                fs.Flush(true); // on disk before it replaces the old file, so a power cut cannot leave an empty history
-            }
-            if (File.Exists(f)) File.Replace(f + ".tmp", f, null);
-            else File.Move(f + ".tmp", f);
+            // a new temporary file with a random name, on disk before it replaces the old file: a power cut cannot leave
+            // an empty history, and a link planted at a fixed temporary name cannot redirect the write (R-07)
+            Paths.WriteAtomic(f, Encoding.ASCII.GetBytes(text));
         }
 
         static void AppendTo(string f, IList<GlucoseValue> list, bool enc)
         {
             string text = PlainText(list, 0, list.Count);
             if (enc) text = HistoryCrypto.EncryptLine(Encoding.ASCII.GetBytes(text)) + "\n";
-            using (var fs = new FileStream(f, FileMode.Open, FileAccess.ReadWrite))
+            using (var fs = new FileStream(Paths.Checked(f), FileMode.Open, FileAccess.ReadWrite))
             {
+                Paths.RefuseHardLinks(fs); // the next save then rewrites the whole file, which gives it its own data
                 // after a crash the last line may be cut short: start on a new line then
                 if (fs.Length > 0) { fs.Seek(-1, SeekOrigin.End); if (fs.ReadByte() != '\n') text = "\n" + text; }
                 fs.Seek(0, SeekOrigin.End);

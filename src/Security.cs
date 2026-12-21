@@ -169,7 +169,7 @@ namespace GlucoPC
             string full = Path.GetFullPath(Path.Combine(dir, name));
             if (!full.StartsWith(dir, StringComparison.OrdinalIgnoreCase) || full.IndexOf(Path.DirectorySeparatorChar, dir.Length) >= 0)
                 throw new InvalidOperationException("history file outside the data folder");
-            return full;
+            return Paths.Checked(full); // never a link (R-07): the history is then left alone and readings wait in memory
         }
 
         /// <summary>Problems in a settings file that GlucoWin itself never writes (so an imported file with them is refused):
