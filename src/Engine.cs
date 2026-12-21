@@ -318,13 +318,22 @@ namespace GlucoPC
             Stop();
             try
             {
-                if (!string.IsNullOrEmpty(cfg.SoundFile) && File.Exists(cfg.SoundFile))
+                if (!string.IsNullOrEmpty(cfg.SoundFile))
                 {
-                    mciSendString("open \"" + cfg.SoundFile + "\" type mpegvideo alias gpcalarm", null, 0, IntPtr.Zero);
-                    mciOpen = true;
-                    if (mciSendString("play gpcalarm repeat", null, 0, IntPtr.Zero) != 0)
-                        mciSendString("play gpcalarm", null, 0, IntPtr.Zero);
-                    return;
+                    // only a local sound file is handed to Windows' player, never a network path or text that could
+                    // change the player command (GW-11). If it cannot be played, the built-in tone sounds instead: an
+                    // alarm is never silent because of its sound file (D04).
+                    if (!Media.PlayableSound(cfg.SoundFile)) Log.E("Sonido de alarma no disponible: se usa el tono predeterminado");
+                    else if (mciSendString("open \"" + cfg.SoundFile + "\" type mpegvideo alias gpcalarm", null, 0, IntPtr.Zero) != 0)
+                        Log.E("Sonido de alarma no se pudo abrir: se usa el tono predeterminado");
+                    else
+                    {
+                        mciOpen = true;
+                        if (mciSendString("play gpcalarm repeat", null, 0, IntPtr.Zero) == 0 || mciSendString("play gpcalarm", null, 0, IntPtr.Zero) == 0)
+                            return;
+                        Log.E("Sonido de alarma no se pudo reproducir: se usa el tono predeterminado");
+                        mciSendString("close gpcalarm", null, 0, IntPtr.Zero); mciOpen = false;
+                    }
                 }
                 player = new SoundPlayer(ToneFile(cfg.Type));
                 player.PlayLooping();

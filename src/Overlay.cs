@@ -81,7 +81,7 @@ namespace GlucoPC
             {
                 ovImgPath = S.OvBgImage;
                 if (ovImg != null) { ovImg.Dispose(); ovImg = null; }
-                try { if (!string.IsNullOrEmpty(ovImgPath) && System.IO.File.Exists(ovImgPath)) ovImg = Theme.LoadImage(ovImgPath); }
+                try { ovImg = Media.LoadImage(ovImgPath); } // a local picture only, checked (GW-11, B16)
                 catch (Exception ex) { Log.E("Fondo overlay: " + ex.Message); }
             }
             return ovImg;

@@ -192,8 +192,9 @@ namespace GlucoPC
             overlay = new OverlayForm(this);
             tray.ContextMenuStrip = overlay.CreateMenu(true);
 
-            // keep autostart in sync (also repairs it after moving/reinstalling the exe)
-            if (S.StartWithWindows) Autostart.Set(true);
+            // keep autostart in sync (also repairs it after reinstalling). Only the installed copy, or the copy the entry
+            // already starts: a copy opened from Downloads never takes the start-up entry over by itself (F07)
+            if (S.StartWithWindows && (Installer.RunningInstalled || Autostart.PointsAt(Application.ExecutablePath))) Autostart.Set(true);
             Installer.Repair();
 
             Engine.Updated += () => SafeInvoke(UpdateAll);
@@ -679,6 +680,16 @@ namespace GlucoPC
             Func<HistoryState, int> rank = s => s == HistoryState.Holding || s == HistoryState.Failing ? 3 : s == HistoryState.PlainFallback ? 2 : s == HistoryState.Unencrypted ? 1 : 0;
             var worst = all.OrderByDescending(x => rank(x.State)).FirstOrDefault();
             problem = worst != null && worst.Problem;
+            // readings that could not be read stay a visible problem until the user has looked at them (GW-08)
+            if (!problem)
+            {
+                var open = HistoryIntegrity.OpenProblems();
+                if (open.Count > 0)
+                {
+                    problem = true;
+                    return I18n.T("⚠ Faltan lecturas en el historial: parte de un archivo estaba dañado o no se podía leer. Se guardó una copia de recuperación. Revísalo en \"Copias de recuperación\".");
+                }
+            }
             if (worst == null) return DataStore.Encrypt ? I18n.T("Cifrado.") : I18n.T("Sin cifrar (desactivado por ti).");
             long since = all.Where(x => x.UnsavedSince > 0).Select(x => x.UnsavedSince).DefaultIfEmpty(0).Min();
             string when = since > 0 ? DateTimeOffset.FromUnixTimeMilliseconds(since).LocalDateTime.ToString("g") : null;

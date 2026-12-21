@@ -164,6 +164,27 @@ function Get-Modulus([string]$xml) {
     try { $rsa.FromXmlString($xml); return [Convert]::ToBase64String($rsa.ExportParameters($false).Modulus) }
     finally { $rsa.Dispose() }
 }
+# Reads a signed manifest exactly as the app does (Updater.VerifyManifest): strict UTF-8, the header line first, then
+# "key: value" lines, each of the six keys exactly once and nothing else (G06). Throws on anything else.
+function Read-Manifest([byte[]]$bytes) {
+    $text = (New-Object Text.UTF8Encoding($false, $true)).GetString($bytes)
+    $lines = $text -split "`n"
+    if ($lines[0] -cne $Header) { throw "Manifest is not valid (header)." }
+    $m = @{}
+    foreach ($l in ($lines | Select-Object -Skip 1)) {
+        if ($l -eq "") { continue }
+        $i = $l.IndexOf(": ", [StringComparison]::Ordinal)
+        if ($i -le 0) { throw "Manifest is not valid (line)." }
+        $k = $l.Substring(0, $i)
+        if ($m.ContainsKey($k)) { throw "Manifest is not valid (repeated $k)." }
+        $m[$k] = $l.Substring($i + 2)
+    }
+    $need = "repo", "tag", "version", "file", "size", "sha256"
+    if ($m.Count -ne $need.Count -or ($need | Where-Object { -not $m.ContainsKey($_) })) { throw "Manifest is not valid (keys)." }
+    if ($m.sha256 -cnotmatch '^[0-9a-f]{64}$' -or $m.size -notmatch '^\d{1,12}$') { throw "Manifest is not valid (values)." }
+    return $m
+}
+
 function Get-ReleaseFiles([string]$tag, [string]$dir, [string[]]$patterns) {
     New-Item -ItemType Directory -Force $dir | Out-Null
     foreach ($p in $patterns) { gh release download $tag --repo $Repo --pattern $p --dir $dir --clobber | Out-Null; if ($LASTEXITCODE) { throw "Could not download $p from $tag." } }
@@ -251,16 +272,26 @@ if ($Sign) {
     $rsa = Get-PrivateKey
     $work = Join-Path ([IO.Path]::GetTempPath()) ("GlucoWin-sign-" + [guid]::NewGuid().ToString("N"))
     try {
-        Get-ReleaseFiles $Sign $work @("GlucoWin.exe", "GlucoWin.exe.sha256")
+        Get-ReleaseFiles $Sign $work @("GlucoWin.exe", "GlucoWin.exe.sha256", "GlucoPC.exe", "GlucoPC.exe.sha256")
         $exe = Join-Path $work "GlucoWin.exe"
         $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
         $published = ((Get-Content -Raw (Join-Path $work "GlucoWin.exe.sha256")).Trim() -split '\s+')[0].ToLower()
         if ($hash -ne $published) { throw "GlucoWin.exe does not match its published .sha256 ($hash vs $published). Not signing." }
+        # GlucoPC.exe (for GlucoPC 2.7.0 and older, which only check a checksum) must be exactly the same program (G06)
+        $old = Join-Path $work "GlucoPC.exe"
+        $oldHash = (Get-FileHash $old -Algorithm SHA256).Hash.ToLower()
+        $oldPublished = ((Get-Content -Raw (Join-Path $work "GlucoPC.exe.sha256")).Trim() -split '\s+')[0].ToLower()
+        if ($oldHash -ne $hash -or $oldPublished -ne $hash) { throw "GlucoPC.exe or its .sha256 is not the same program as GlucoWin.exe. Not signing." }
         # Built by this repository's release workflow, on GitHub's own machines, from the commit THIS PC has for the tag:
         # a file uploaded by someone else, or built from a commit pushed by someone else, is not signed.
         $root = Split-Path $PSScriptRoot -Parent
         $commit = (git -C $root rev-parse --verify --quiet "$Sign^{commit}")
         if ($LASTEXITCODE -or -not $commit) { throw "Tag $Sign is not in this PC's copy of the repository. Create or fetch it here first and check it is your commit. Not signing." }
+        # only a commit that is on the repository's main branch is signed (G06)
+        git -C $root fetch --quiet --no-tags "https://github.com/$Repo.git" main 2>$null | Out-Null
+        if ($LASTEXITCODE) { throw "Could not fetch main from $Repo to check the tagged commit. Not signing." }
+        git -C $root merge-base --is-ancestor $commit FETCH_HEAD
+        if ($LASTEXITCODE) { throw "The tagged commit $commit is not on main in $Repo. Not signing." }
         gh attestation verify $exe --repo $Repo --signer-workflow "$Repo/.github/workflows/release.yml" --source-digest $commit --source-ref "refs/tags/$Sign" --deny-self-hosted-runners | Out-Host
         if ($LASTEXITCODE) { throw "GlucoWin.exe has no valid build attestation from the release workflow for commit $commit. Not signing." }
         $fv = (Get-Item $exe).VersionInfo.ProductVersion
@@ -287,10 +318,10 @@ if ($Verify) {
         $manifest = [IO.File]::ReadAllBytes((Join-Path $work "GlucoWin.exe.manifest"))
         $sig = [Convert]::FromBase64String((Get-Content -Raw (Join-Path $work "GlucoWin.exe.manifest.sig")).Trim())
         if (-not (Test-Signature $manifest $sig)) { throw "Signature NOT valid." }
-        $m = @{}; ([Text.Encoding]::UTF8.GetString($manifest) -split "`n" | Select-Object -Skip 1) | Where-Object { $_ } | ForEach-Object { $i = $_.IndexOf(": "); $m[$_.Substring(0, $i)] = $_.Substring($i + 2) }
+        $m = Read-Manifest $manifest
         $exe = Join-Path $work "GlucoWin.exe"
         $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
-        if ($m.tag -ne $Verify -or $m.sha256 -ne $hash -or [long]$m.size -ne (Get-Item $exe).Length) { throw "Manifest does NOT match the file or the tag." }
+        if ($m.repo -ne $Repo -or $m.tag -ne $Verify -or $m.version -ne $Verify.Substring(1) -or $m.file -ne "GlucoWin.exe" -or $m.sha256 -ne $hash -or [long]$m.size -ne (Get-Item $exe).Length) { throw "Manifest does NOT match the file or the tag." }
         "OK: $Verify is signed and GlucoWin.exe matches (SHA-256 $hash)."
     }
     finally { Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue }

@@ -178,6 +178,26 @@ namespace GlucoPC
             return l;
         }
 
+        /// <summary>Every history with something missing that the user has not acknowledged yet (GW-08), with how many
+        /// problems each has. Read-only.</summary>
+        public static Dictionary<string, int> OpenProblems()
+        {
+            lock (lk) if (openCache != null && DateTime.UtcNow - openAt < TimeSpan.FromSeconds(30)) return new Dictionary<string, int>(openCache, StringComparer.Ordinal);
+            var stems = new HashSet<string>(StemsWithArchives(), StringComparer.Ordinal);
+            bool corrupt;
+            Doc d;
+            lock (lk) d = Read(out corrupt);
+            if (d != null) foreach (var e in d.Histories) if (e.Events.Any(x => !x.Acknowledged)) stems.Add(e.Stem);
+            var r = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (var s in stems) { int n = Open(s).Count; if (n > 0) r[s] = n; }
+            lock (lk) { openCache = r; openAt = DateTime.UtcNow; }
+            return new Dictionary<string, int>(r, StringComparer.Ordinal);
+        }
+        static Dictionary<string, int> openCache; // under lk; cleared by every change
+        static DateTime openAt;
+        /// <summary>Forget the cached summary (a recovery copy was added or deleted outside the record).</summary>
+        public static void Invalidate() { lock (lk) openCache = null; }
+
         /// <summary>integrity.json exists but cannot be used (every recovery copy then counts as an open problem).</summary>
         public static bool Unreadable { get { bool c; lock (lk) Read(out c); return c; } }
 
@@ -200,6 +220,7 @@ namespace GlucoPC
         {
             lock (lk)
             {
+                openCache = null;
                 try
                 {
                     if (ForceWriteFailure) throw new IOException("integrity write failure (test)");
@@ -406,6 +427,24 @@ namespace GlucoPC
             Forget(stem, forgetAll && archives && r.Complete);
             Log.I("Historial borrado (" + stem + "): " + r.Deleted + " archivos" + (r.Failed + r.Refused > 0 ? ", " + (r.Failed + r.Refused) + " no se pudieron borrar" : "")
                 + (r.ArchivesKept > 0 ? ", " + r.ArchivesKept + " copias de recuperación conservadas" : ""));
+            return r;
+        }
+
+        /// <summary>Deletes only the recovery copies of one history (the user looked at them and does not need them). The
+        /// history itself is never touched. Links are refused, not followed; what could not be deleted is counted.</summary>
+        public static DeleteResult DeleteArchives(string stem)
+        {
+            var r = new DeleteResult();
+            foreach (var n in Archives(stem))
+            {
+                string p;
+                try { p = Paths.Checked(Paths.Get(n)); }
+                catch { r.Refused++; continue; }
+                try { if (File.Exists(p)) { File.Delete(p); if (File.Exists(p)) r.Failed++; else r.Deleted++; } }
+                catch (Exception ex) { r.Failed++; Log.E("Borrar copia de recuperación: no se pudo (" + ex.GetType().Name + ")"); }
+            }
+            Forget(stem, false);
+            Log.I("Copias de recuperación borradas (" + stem + "): " + r.Deleted + (r.Failed + r.Refused > 0 ? ", " + (r.Failed + r.Refused) + " no se pudieron borrar" : ""));
             return r;
         }
     }

@@ -566,9 +566,11 @@ namespace GlucoPC
             public int Conflicts;
             /// <summary>At least one history file exists.</summary>
             public bool AnyFile;
+            /// <summary>Earlier problems recorded for these histories and not yet reviewed (GW-08): readings already missing.</summary>
+            public int KnownGaps;
             public int Count { get { return People.Sum(p => p.Item3.Count); } }
             /// <summary>Everything that exists was read. A copy is only "complete" when this is true.</summary>
-            public bool Complete { get { return Unreadable == 0 && DamagedLines == 0 && MalformedRows == 0; } }
+            public bool Complete { get { return Unreadable == 0 && DamagedLines == 0 && MalformedRows == 0 && KnownGaps == 0; } }
         }
 
         /// <summary>The history files on this PC, for the people in these settings: (stem, ID, name).</summary>
@@ -595,6 +597,8 @@ namespace GlucoPC
             foreach (var f in Files(s))
             {
                 var list = new List<GlucoseValue>();
+                // parts of this history known to be missing since an earlier load (recovery copies not reviewed, GW-08)
+                r.KnownGaps += HistoryIntegrity.Open(f.Item1).Count;
                 foreach (var ext in new[] { ".dat", ".csv" })
                 {
                     string path;
@@ -623,7 +627,7 @@ namespace GlucoPC
                 if (clean.Count > 0) r.People.Add(Tuple.Create(f.Item2, f.Item3, clean));
             }
             Log.I("History export read: " + r.Count + " readings, unreadable files " + r.Unreadable + ", damaged lines " + r.DamagedLines
-                + ", malformed rows " + r.MalformedRows + ", duplicates " + r.Duplicates + ", conflicts " + r.Conflicts);
+                + ", malformed rows " + r.MalformedRows + ", known gaps " + r.KnownGaps + ", duplicates " + r.Duplicates + ", conflicts " + r.Conflicts);
             return r;
         }
     }
@@ -676,6 +680,7 @@ namespace GlucoPC
             if (r.Unreadable > 0) l.Add(I18n.T("archivos ilegibles: {0}", r.Unreadable));
             if (r.DamagedLines > 0) l.Add(I18n.T("bloques dañados: {0}", r.DamagedLines));
             if (r.MalformedRows > 0) l.Add(I18n.T("filas no válidas: {0}", r.MalformedRows));
+            if (r.KnownGaps > 0) l.Add(I18n.T("partes que ya no se pudieron leer antes (copias de recuperación): {0}", r.KnownGaps));
             return string.Join(", ", l);
         }
 

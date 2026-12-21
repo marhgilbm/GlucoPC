@@ -11,6 +11,13 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $m = Get-Content -Raw -Encoding UTF8 (Join-Path $root "legal\manifest.json") | ConvertFrom-Json
 $docs = @($m.documents)
+# every manifest value that goes into a page or a path is a plain value (G08): anything else stops the build
+foreach ($d in $docs) {
+    if ($d.kind -cnotmatch '^(terms|privacy)$' -or $d.version -notmatch '^\d{1,3}\.\d{1,3}$' -or $d.language -cnotmatch '^[a-z]{2}(-[A-Z]{2})?$' -or
+        $d.status -cnotmatch '^(approved|draft)$' -or ($d.status -eq "approved" -and $d.effectiveDate -notmatch '^\d{4}-\d{2}-\d{2}$') -or $d.sha256 -cnotmatch '^[0-9a-f]{64}$') {
+        throw "legal\manifest.json has a value that is not allowed ($($d.kind) $($d.version))"
+    }
+}
 $u = New-Object Text.UTF8Encoding($false)
 $outRoot = if ($Preview) { Join-Path $root "legal-preview" } else { Join-Path $root "docs" }
 

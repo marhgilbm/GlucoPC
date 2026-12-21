@@ -43,24 +43,46 @@ namespace GlucoPC
         /// IOException/UnauthorizedAccessException when writing fails; in every failure the earlier file is unchanged.</summary>
         public static void Write(string target, byte[] data)
         {
-            string full = Check(target);
+            string id;
+            string full = Check(target, out id);
             string dir = Path.GetDirectoryName(full);
             string tmp = Path.Combine(dir, "~" + Path.GetFileName(full) + "." + Guid.NewGuid().ToString("N").Substring(0, 12) + ".tmp");
-            bool existed = File.Exists(full);
+            bool existed = id != null, created = false;
             try
             {
                 using (var fs = new FileStream(tmp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                 {
+                    created = true; // only a file this call made is ever deleted again (GW-10)
                     fs.Write(data, 0, data.Length);
                     fs.Flush(true);
                 }
-                Check(target); // again, as close to the swap as possible
+                // the new file really is where it should be (not redirected into GlucoWin's folders)
+                string realTmp = FinalPath(tmp);
+                if (realTmp == null) throw new ExportRefusedException("unresolved", false);
+                foreach (var own in OwnFolders())
+                    if (Inside(realTmp, own)) throw new ExportRefusedException("own-folder", true);
+                // again, as close to the swap as possible: and still the same file that was checked (GW-10)
+                string id2;
+                Check(target, out id2);
+                if (id2 != id) throw new ExportRefusedException("changed", false);
                 if (existed) File.Replace(tmp, full, null, true); // fails on a file system that cannot swap: the old file stays
                 else File.Move(tmp, full);                        // fails if a file appeared meanwhile: nothing is overwritten
             }
             catch (ExportRefusedException ex) { Log.E("Export refused: " + ex.Reason); throw; }
             catch (Exception ex) { Log.E("Export failed (" + ex.GetType().Name + ")"); throw; }
-            finally { try { if (File.Exists(tmp) && !Paths.IsLink(tmp)) File.Delete(tmp); } catch { } }
+            finally
+            {
+                try
+                {
+                    // a temporary file that may now be the only copy of the user's earlier file is kept (GW-10)
+                    if (created && File.Exists(tmp) && !Paths.IsLink(tmp))
+                    {
+                        if (existed && !File.Exists(full)) Log.E("Export: temporary file kept, the earlier file is missing");
+                        else File.Delete(tmp);
+                    }
+                }
+                catch { }
+            }
         }
 
         /// <summary>Writes text as UTF-8 with a byte order mark (as the exports always were, so spreadsheets read accents).</summary>
@@ -76,8 +98,12 @@ namespace GlucoPC
         }
 
         /// <summary>The canonical full path when the destination is acceptable; throws ExportRefusedException otherwise.</summary>
-        internal static string Check(string target)
+        internal static string Check(string target) { string id; return Check(target, out id); }
+
+        /// <summary>id = which file is there now (null when there is none), to make sure it is still the same at the swap.</summary>
+        internal static string Check(string target, out string id)
         {
+            id = null;
             if (string.IsNullOrWhiteSpace(target)) throw new ExportRefusedException("empty", false);
             if (target.StartsWith(@"\\?\", StringComparison.Ordinal) || target.StartsWith(@"\\.\", StringComparison.Ordinal))
                 throw new ExportRefusedException("device-path", false);
@@ -93,7 +119,9 @@ namespace GlucoPC
             if (string.IsNullOrEmpty(name) || name != name.TrimEnd('.', ' ') || name.StartsWith(" ", StringComparison.Ordinal))
                 throw new ExportRefusedException("name", false);
             string stem = name.Split('.')[0].Trim().ToUpperInvariant();
-            if (new[] { "CON", "PRN", "AUX", "NUL", "CLOCK$" }.Contains(stem) || System.Text.RegularExpressions.Regex.IsMatch(stem, "^(COM|LPT)[0-9]$"))
+            // Windows' device names, including the superscript-digit ports and the console names (GW-10)
+            if (new[] { "CON", "PRN", "AUX", "NUL", "CLOCK$", "CONIN$", "CONOUT$" }.Contains(stem)
+                || System.Text.RegularExpressions.Regex.IsMatch(stem, "^(COM|LPT)[0-9\u00B9\u00B2\u00B3]$"))
                 throw new ExportRefusedException("reserved", false);
 
             string dir = Path.GetDirectoryName(full);
@@ -106,11 +134,18 @@ namespace GlucoPC
                 if (Directory.Exists(full)) throw new ExportRefusedException("is-folder", false);
                 if (IsLinkTag(full)) throw new ExportRefusedException("file-link", false);
                 using (var fs = new FileStream(full, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
-                    if (Paths.HasHardLinks(fs)) throw new ExportRefusedException("hard-link", false);
+                {
+                    uint links;
+                    // when Windows cannot say whether the file has other names, it is not written (GW-10)
+                    if (!Paths.Identity(fs, out id, out links)) throw new ExportRefusedException("unknown-file", false);
+                    if (links > 1) throw new ExportRefusedException("hard-link", false);
+                }
             }
 
-            // where the folder really is (8.3 names, letter case, mapped paths resolved by Windows itself)
-            string real = FinalPath(dir) ?? dir;
+            // where the folder really is (8.3 names, letter case, mapped paths resolved by Windows itself); a folder
+            // whose real place cannot be found is not used (GW-10)
+            string real = FinalPath(dir);
+            if (real == null) throw new ExportRefusedException("unresolved", false);
             foreach (var own in OwnFolders())
                 if (Inside(real, own)) throw new ExportRefusedException("own-folder", true);
             // the running program itself (a portable copy may live in Downloads: only the program file is protected there)
@@ -164,7 +199,9 @@ namespace GlucoPC
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         static extern uint GetFinalPathNameByHandle(SafeFileHandle h, StringBuilder path, uint len, uint flags);
 
-        /// <summary>A symbolic link or junction (mount point). Other reparse points, such as OneDrive's cloud files, are not links.</summary>
+        /// <summary>A symbolic link, junction (mount point) or any other reparse point that points somewhere else (Windows
+        /// marks those as "name surrogates", GW-10). Reparse points that keep the data in place, such as OneDrive's cloud
+        /// files, are not links.</summary>
         static bool IsLinkTag(string path)
         {
             FileAttributes a;
@@ -175,7 +212,13 @@ namespace GlucoPC
             var h = FindFirstFile(path.TrimEnd('\\'), out fd);
             if (h == new IntPtr(-1)) return true; // cannot tell: treat as a link
             FindClose(h);
-            return fd.dwReserved0 == IO_REPARSE_TAG_SYMLINK || fd.dwReserved0 == IO_REPARSE_TAG_MOUNT_POINT;
+            return IsLinkTag(fd.dwReserved0);
+        }
+
+        internal static bool IsLinkTag(uint tag)
+        {
+            const uint NameSurrogate = 0x20000000;
+            return tag == IO_REPARSE_TAG_SYMLINK || tag == IO_REPARSE_TAG_MOUNT_POINT || (tag & NameSurrogate) != 0;
         }
 
         /// <summary>Where a file or folder really is, as Windows resolves it (null when it cannot be opened).</summary>

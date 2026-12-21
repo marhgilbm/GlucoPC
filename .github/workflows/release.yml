@@ -10,12 +10,18 @@ on:
     tags: ['v*']
   workflow_dispatch:
 
+# one release run per tag at a time; a second push of the same tag waits instead of racing (G03)
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: read
 
 jobs:
   build:
     runs-on: windows-latest
+    timeout-minutes: 45
     permissions:
       contents: read
       id-token: write     # for the build provenance attestation below
@@ -24,6 +30,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+          fetch-depth: 0 # the whole history, to check below that the tagged commit is on main
 
       - name: Check the tag
         if: startsWith(github.ref, 'refs/tags/')
@@ -32,6 +39,10 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           if ($env:TAG -notmatch '^v\d{1,4}\.\d{1,4}\.\d{1,4}$') { throw "Tag '$env:TAG' is not a version like v2.9.0" }
+          # only a commit already on main is released (G03): a tag on a side branch or an unreviewed commit is refused
+          git fetch --no-tags origin main:refs/remotes/origin/main
+          git merge-base --is-ancestor $env:GITHUB_SHA refs/remotes/origin/main
+          if ($LASTEXITCODE -ne 0) { throw "The tagged commit $env:GITHUB_SHA is not on main" }
 
       # Production build: tools\check-legal.ps1 stops it unless the built-in Terms and Privacy Policy are
       # owner-approved, dated, free of draft markers and match their published pages. Never a preview build.
@@ -96,6 +107,7 @@ jobs:
     needs: build
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: windows-latest
+    timeout-minutes: 15
     permissions:
       contents: write # only this job can create the (draft) release
     steps:

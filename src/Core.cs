@@ -93,6 +93,18 @@ namespace GlucoPC
             return GetFileInformationByHandle(fs.SafeFileHandle, out i) && i.Links > 1;
         }
 
+        /// <summary>Which file this is (volume and file number) and how many names it has; false when Windows cannot say
+        /// (callers that must be sure then refuse, GW-10).</summary>
+        internal static bool Identity(FileStream fs, out string id, out uint links)
+        {
+            FileInfoByHandle i;
+            id = null; links = 0;
+            if (!GetFileInformationByHandle(fs.SafeFileHandle, out i)) return false;
+            id = i.Volume.ToString("X8") + ":" + i.IndexHigh.ToString("X8") + i.IndexLow.ToString("X8");
+            links = i.Links;
+            return true;
+        }
+
         /// <summary>Writes a data file all at once: into a new temporary file with a random name (never an existing file
         /// or link), on disk before it is swapped in. A crash leaves the old file or the new one, never half of one.
         /// backup (optional, a data-folder file) keeps the previous file; replace = false refuses an existing file.</summary>
@@ -847,6 +859,17 @@ namespace GlucoPC
 
         /// <summary>Deletes a removed person's history files (plain and encrypted) and, when archives, their recovery
         /// copies; call after the person's engine stopped. Only this person's exact file names (GW-09).</summary>
+        /// <summary>A history (plain or encrypted, or a recovery copy of one) is kept on this PC under this file name.</summary>
+        public static bool HistoryExists(string fileName)
+        {
+            try
+            {
+                string stem = Path.GetFileNameWithoutExtension(fileName);
+                return File.Exists(Safe.HistoryPath(stem + ".csv")) || File.Exists(Safe.HistoryPath(stem + ".dat")) || HistoryIntegrity.Archives(stem).Count > 0;
+            }
+            catch { return true; } // cannot tell: treat as taken, so the imported person gets a history of their own
+        }
+
         public static HistoryIntegrity.DeleteResult DeleteFiles(string fileName, bool archives)
         {
             string stem = Path.GetFileNameWithoutExtension(fileName ?? "");

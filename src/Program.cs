@@ -19,12 +19,19 @@ namespace GlucoPC
         public static EventWaitHandle ExitSignal;
         public const string ExitSignalName = "GlucoPC-exit";
 
+        const uint LOAD_LIBRARY_SEARCH_SYSTEM32 = 0x800;
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
+        static extern bool SetDefaultDllDirectories(uint flags);
+
         /// <summary>Version of this program (from src/AssemblyInfo.cs), e.g. "2.5.4".</summary>
         public static string Version { get { return typeof(Program).Assembly.GetName().Version.ToString(3); } }
 
         [STAThread]
         static void Main(string[] args)
         {
+            // before anything else: DLLs that Windows loads for GlucoWin come from System32 only, never from the folder the
+            // program was started from (e.g. Downloads, where a planted DLL could wait) (F10)
+            try { SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32); } catch { }
             Func<string, bool> has = a => args.Any(x => x.Equals(a, StringComparison.OrdinalIgnoreCase));
             try { Native.SetProcessDPIAware(); } catch { }
             Application.EnableVisualStyles();

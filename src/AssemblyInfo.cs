@@ -12,3 +12,5 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyFileVersion("2.10.1.0")]
 [assembly: AssemblyInformationalVersion("2.10.1")]
 [assembly: ComVisible(false)]
+// Windows' own DLLs are only ever loaded from the System32 folder, never from the folder GlucoWin was started from (F10)
+[assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]

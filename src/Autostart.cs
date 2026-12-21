@@ -51,6 +51,31 @@ namespace GlucoPC
             catch (Exception ex) { Log.E("Autostart old shortcut: " + ex.Message); }
         }
 
+        /// <summary>After uninstalling: removes GlucoWin's (and GlucoPC's) entry from Task Manager's start-up choices.</summary>
+        public static void ForgetTaskManagerChoice()
+        {
+            try
+            {
+                using (var k = Registry.CurrentUser.OpenSubKey(ApprovedKey, true))
+                    if (k != null) { k.DeleteValue(Name, false); k.DeleteValue(OldName, false); }
+            }
+            catch (Exception ex) { Log.E("Autostart Task Manager choice: " + ex.Message); }
+        }
+
+        /// <summary>The Run entry starts exactly this program (so keeping it up to date changes nothing else).</summary>
+        public static bool PointsAt(string exe)
+        {
+            try
+            {
+                using (var k = Registry.CurrentUser.OpenSubKey(RunKey, false))
+                {
+                    var v = k == null ? null : k.GetValue(Name) as string;
+                    return v != null && v.StartsWith("\"" + exe + "\"", StringComparison.OrdinalIgnoreCase);
+                }
+            }
+            catch { return false; }
+        }
+
         /// <summary>GlucoPC's Run entry from before the rename is still there.</summary>
         public static bool HasOld()
         {

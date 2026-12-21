@@ -171,7 +171,7 @@ namespace GlucoPC
             {
                 bgPath = s.UiBgImage;
                 if (bgImage != null) { bgImage.Dispose(); bgImage = null; }
-                try { if (!string.IsNullOrEmpty(bgPath) && File.Exists(bgPath)) bgImage = LoadImage(bgPath); }
+                try { bgImage = Media.LoadImage(bgPath); } // a local picture only, checked (GW-11, B16)
                 catch (Exception ex) { Log.E("Fondo: " + ex.Message); }
             }
             Anim.Enabled = s.UiAnimations;

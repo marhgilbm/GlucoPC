@@ -548,17 +548,96 @@ namespace GlucoPC
             using (var dlg = new OpenFileDialog { Filter = I18n.T("Imágenes (*.jpg;*.jpeg;*.png;*.bmp;*.gif)|*.jpg;*.jpeg;*.png;*.bmp;*.gif|Todos|*.*") })
             {
                 if (dlg.ShowDialog(m) != DialogResult.OK) return null;
-                try
-                {
-                    using (Theme.LoadImage(dlg.FileName)) { }
-                    string dir = Path.Combine(Paths.Dir, "fondos");
-                    Directory.CreateDirectory(dir);
-                    string dest = Path.Combine(dir, DateTime.Now.ToString("yyyyMMdd_HHmmss") + Path.GetExtension(dlg.FileName));
-                    File.Copy(dlg.FileName, dest, true);
-                    return dest;
-                }
+                // read once, checked, and exactly the checked bytes saved under a new name (GW-11)
+                try { return Media.ImportImage(dlg.FileName); }
                 catch (Exception ex) { MessageBox.Show(m, I18n.T("No se pudo abrir la imagen: ") + ex.Message, "GlucoWin"); return null; }
             }
+        }
+
+        /// <summary>Whose history a file stem is, in words.</summary>
+        string HistoryOwner(string stem)
+        {
+            if (stem == "history") return string.IsNullOrEmpty(S.MainName) ? I18n.T("Persona principal") : S.MainName;
+            var p = S.People.FirstOrDefault(x => x != null && "history_" + x.Id == stem);
+            return p != null ? (string.IsNullOrEmpty(p.Name) ? I18n.T("Otra persona") : p.Name) : I18n.T("Persona que ya no está en la configuración");
+        }
+
+        static string ProblemReason(string reason)
+        {
+            switch (reason)
+            {
+                case "damaged": return I18n.T("partes del archivo cifrado estaban dañadas");
+                case "unreadable": return I18n.T("el archivo no se podía leer (otra clave o cuenta de Windows)");
+                case "malformed": return I18n.T("filas no válidas en el archivo sin cifrar");
+                case "key-reset": return I18n.T("apartado al empezar con una clave nueva");
+                case "context": return I18n.T("el archivo pertenecía a otra persona");
+                default: return "?";
+            }
+        }
+
+        /// <summary>General > Data > Recovery copies (GW-08, GW-09): what is missing from each history and why. The user
+        /// marks it as reviewed (the copies stay) or deletes the copies (the histories themselves are never touched).</summary>
+        void RecoveryCopies()
+        {
+            var open = HistoryIntegrity.OpenProblems();
+            var stems = new SortedSet<string>(HistoryIntegrity.StemsWithArchives().Concat(open.Keys), StringComparer.Ordinal);
+            if (stems.Count == 0)
+            {
+                MessageBox.Show(m, I18n.T("No hay copias de recuperación: no se ha encontrado ningún historial dañado."), "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            var sb = new System.Text.StringBuilder();
+            foreach (var s in stems)
+            {
+                var all = HistoryIntegrity.All(s);
+                int copies = HistoryIntegrity.Archives(s).Count, waiting = all.Count(x => !x.Acknowledged);
+                sb.Append("• ").Append(HistoryOwner(s)).Append(": ")
+                  .Append(I18n.T("{0} copias de recuperación", copies));
+                if (waiting > 0) sb.Append(", ").Append(I18n.T("{0} sin revisar", waiting));
+                var reasons = all.Select(x => ProblemReason(x.Reason)).Distinct().ToList();
+                if (reasons.Count > 0) sb.Append(" (").Append(string.Join("; ", reasons)).Append(")");
+                sb.Append('\n');
+            }
+            var ans = MessageBox.Show(m, I18n.T("Lecturas que GlucoWin no pudo leer. Las copias de recuperación están en la carpeta de datos de GlucoWin, tal como estaban; las lecturas que se pudieron leer siguen en tu historial.") + "\n\n" + sb
+                + "\n" + I18n.T("Sí: marcar como revisado (las copias se conservan).\nNo: borrar las copias de recuperación (tu historial no se toca).\nCancelar: no cambiar nada."),
+                "GlucoWin", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Information, MessageBoxDefaultButton.Button3);
+            if (ans == DialogResult.Cancel) return;
+            int failed = 0;
+            if (ans == DialogResult.No)
+            {
+                if (MessageBox.Show(m, I18n.T("¿Borrar las copias de recuperación? Las lecturas que contienen y que no se pudieron leer se perderán."), "GlucoWin",
+                        MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+                foreach (var s in stems) { var r = HistoryIntegrity.DeleteArchives(s); failed += r.Failed + r.Refused; }
+            }
+            foreach (var s in stems) if (!HistoryIntegrity.Acknowledge(s)) failed++;
+            m.RefreshHistoryStatus();
+            m.UpdateAll();
+            if (failed > 0)
+                MessageBox.Show(m, I18n.T("{0} archivos del historial no se pudieron borrar y siguen en la carpeta de datos de GlucoWin. Cierra los programas que puedan estar usándolos y vuelve a intentarlo.", failed), "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+
+        /// <summary>The history key cannot be used here: the user chooses to start again with a new one (A03). Nothing is
+        /// deleted: the old key and the encrypted files are set aside as recovery copies, then GlucoWin restarts.</summary>
+        void NewHistoryKey()
+        {
+            if (MessageBox.Show(m, I18n.T("¿Empezar con una clave de cifrado nueva?\n\nTus archivos de historial cifrados actuales no se borran: se apartan como copias de recuperación, por si recuperas la cuenta de Windows o el PC donde se crearon. El historial de este PC empezará de nuevo (las lecturas recientes se volverán a descargar). GlucoWin se reiniciará."),
+                    "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+            try { HistoryCrypto.ResetKey(); }
+            catch (Exception ex)
+            {
+                Log.E("Clave nueva: " + ex.Message);
+                MessageBox.Show(m, I18n.T("No se pudo crear la clave nueva: ") + ex.Message, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            Program.Restart = true;
+            Program.RestartArgs = "/pagina:6";
+            m.BeginInvoke(new Action(m.ExitApp));
+        }
+
+        /// <summary>A picture GlucoWin saved earlier that neither background uses any more is deleted.</summary>
+        void DropImage(string old)
+        {
+            if (!string.IsNullOrEmpty(old) && old != S.UiBgImage && old != S.OvBgImage) Media.DeleteOwned(old, Media.ImageFolder);
         }
 
         public Page Appearance()
@@ -606,11 +685,13 @@ namespace GlucoPC
                 {
                     string path = ImportImage();
                     if (path == null) return;
+                    string old = S.UiBgImage;
                     S.UiBgImage = path;
                     if (S.UiCardAlpha > 90) S.UiCardAlpha = 80;
                     m.ApplyTheme();
+                    DropImage(old);
                 }),
-                new FlatBtn(I18n.T("Quitar"), false, delegate { S.UiBgImage = ""; m.ApplyTheme(); })));
+                new FlatBtn(I18n.T("Quitar"), false, delegate { string old = S.UiBgImage; S.UiBgImage = ""; m.ApplyTheme(); DropImage(old); })));
             int mi = Array.IndexOf(BgModes, S.UiBgMode);
             b.Row(I18n.T("Ajuste de la imagen"), null, Cmb(BgModes.Select((k, i) => new UiItem(k, BgModeNames[i])).ToArray(), mi < 0 ? "cover" : S.UiBgMode, v => { S.UiBgMode = v; m.ApplyTheme(); }));
             var dim = Sl(0, 95, S.UiBgDim, " %", v => { S.UiBgDim = v; Theme.BgDim = v; m.RepaintContent(); });
@@ -625,12 +706,14 @@ namespace GlucoPC
                 {
                     string path = ImportImage();
                     if (path == null) return;
+                    string old = S.OvBgImage;
                     S.OvBgImage = path;
                     if (S.OvBgOpacity < 40) S.OvBgOpacity = 70;
                     ol.Text = Path.GetFileName(path);
                     Changed();
+                    DropImage(old);
                 }),
-                new FlatBtn(I18n.T("Quitar"), false, delegate { S.OvBgImage = ""; ol.Text = I18n.T("Sin imagen"); Changed(); })));
+                new FlatBtn(I18n.T("Quitar"), false, delegate { string old = S.OvBgImage; S.OvBgImage = ""; ol.Text = I18n.T("Sin imagen"); Changed(); DropImage(old); })));
 
             var a = p.Section(I18n.T("Animaciones"));
             a.Row(I18n.T("Animaciones"), I18n.T("Transiciones entre secciones, interruptores, botones y gráficos."), T(S.UiAnimations, v => { S.UiAnimations = v; Theme.Apply(S); S.Save(); }));
@@ -736,9 +819,24 @@ namespace GlucoPC
                 new FlatBtn(I18n.T("Elegir..."), false, delegate
                 {
                     using (var dlg = new OpenFileDialog { Filter = I18n.T("Audio (*.wav;*.mp3;*.wma)|*.wav;*.mp3;*.wma|Todos|*.*") })
-                        if (dlg.ShowDialog(m) == DialogResult.OK) { a.SoundFile = dlg.FileName; upd(); S.Save(); }
+                    {
+                        if (dlg.ShowDialog(m) != DialogResult.OK) return;
+                        string path;
+                        // checked and copied into GlucoWin's folder, so the alarm never depends on a file that can change (GW-11)
+                        try { path = Media.ImportSound(dlg.FileName); }
+                        catch (Exception ex) { MessageBox.Show(m, I18n.T("No se pudo usar el sonido: ") + ex.Message, "GlucoWin"); return; }
+                        string old = a.SoundFile;
+                        a.SoundFile = path; upd(); S.Save();
+                        DropSound(old);
+                    }
                 }),
-                new FlatBtn(I18n.T("Predeterminado"), false, delegate { a.SoundFile = ""; upd(); S.Save(); }));
+                new FlatBtn(I18n.T("Predeterminado"), false, delegate { string old = a.SoundFile; a.SoundFile = ""; upd(); S.Save(); DropSound(old); }));
+        }
+
+        /// <summary>A sound GlucoWin saved earlier that no alarm uses any more is deleted.</summary>
+        void DropSound(string old)
+        {
+            if (!string.IsNullOrEmpty(old) && !S.Alarms.Any(x => x.SoundFile == old)) Media.DeleteOwned(old, Media.SoundFolder);
         }
 
         // ------------------------------------------------------------------ general
@@ -800,7 +898,7 @@ namespace GlucoPC
             d.Row(I18n.T("Copia de la configuración"), I18n.T("Las contraseñas se guardan cifradas con tu usuario de Windows y no sirven en otro PC."),
                 Flow(new FlatBtn(I18n.T("Exportar..."), false, delegate { Export(); }), new FlatBtn(I18n.T("Importar..."), false, delegate { Import(); })));
             d.Row(I18n.T("Carpeta de datos y registros"), I18n.T("El registro (log.txt) ayuda a resolver problemas. Las versiones antiguas podían guardar nombres o mensajes de los servidores: puedes borrarlo cuando quieras."),
-                Flow(new FlatBtn(I18n.T("Abrir carpeta"), false, "\uE838", delegate { Process.Start("explorer.exe", "\"" + Paths.Dir + "\""); }),
+                Flow(new FlatBtn(I18n.T("Abrir carpeta"), false, "\uE838", delegate { Process.Start(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), "\"" + Paths.Dir.TrimEnd('\\') + "\"") /* full path (F10) */; }),
                     new FlatBtn(I18n.T("Borrar registros"), false, "\uE74D", delegate
                     {
                         if (MessageBox.Show(m, I18n.T("¿Borrar el registro de GlucoWin (log.txt y log.txt.old)? Tu configuración y tu historial no se tocan."), "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
@@ -861,6 +959,11 @@ namespace GlucoPC
             m.HistoryStatusLabel = hs;
             m.RefreshHistoryStatus();
             d.Row(I18n.T("Estado del historial"), null, hs);
+            d.Row(I18n.T("Copias de recuperación"), I18n.T("Cuando parte de un historial está dañada o no se puede leer, GlucoWin guarda una copia del archivo tal como estaba y no la borra hasta que tú lo decides."),
+                new FlatBtn(I18n.T("Revisar..."), false, delegate { RecoveryCopies(); }) { Anchor = AnchorStyles.Right });
+            if (HistoryCrypto.Problem == "key")
+                d.Row(I18n.T("Clave de cifrado"), I18n.T("La clave de tu historial no se puede usar en esta cuenta de Windows (por ejemplo, tras restablecer la contraseña de Windows o copiar la carpeta de otro PC)."),
+                    new FlatBtn(I18n.T("Empezar con una clave nueva..."), false, delegate { NewHistoryKey(); }) { Anchor = AnchorStyles.Right });
             d.Row(I18n.T("Copia de seguridad del historial"), I18n.T("Guarda todas las lecturas de todas las personas en un archivo CSV. Restaurar añade las lecturas que falten; no borra ni cambia las que ya hay."),
                 Flow(new FlatBtn(I18n.T("Guardar copia..."), false, "\uE74E", delegate { BackupHistory(); }),
                     new FlatBtn(I18n.T("Restaurar..."), false, "\uE777", delegate { RestoreHistory(); })));
@@ -953,13 +1056,22 @@ namespace GlucoPC
         /// <summary>Saves every person's whole history in one CSV (exact times in UTC), for moving to another PC.</summary>
         void BackupHistory()
         {
-            var stores = m.HistoryStores();
-            // a store whose file could not be read, or had damaged blocks, does not hold all of the history: say so (GW-02)
+            // people not followed right now are only read: a backup never converts, rewrites or moves a history file (GW-10)
+            var stores = m.HistoryStores(true);
+            // a store whose file could not be read, or had damaged blocks, does not hold all of the history: say so (GW-02),
+            // also when that was found at an earlier start and not reviewed yet (GW-08)
             int unread = stores.Count(x => x.Item3.FilesUnread), damaged = stores.Sum(x => x.Item3.DamagedAtLoad), malformed = stores.Sum(x => x.Item3.MalformedAtLoad);
-            bool partial = unread > 0 || damaged > 0 || malformed > 0;
+            int gaps = stores.Sum(x => HistoryIntegrity.Open(x.Item3.StatusName).Count);
+            if (stores.Sum(x => x.Item3.CountBefore(long.MaxValue)) == 0)
+            {
+                // an empty file is not a backup (GW-08)
+                MessageBox.Show(m, I18n.T("No hay lecturas guardadas en este PC: no se ha creado ninguna copia."), "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            bool partial = unread > 0 || damaged > 0 || malformed > 0 || gaps > 0;
             if (partial)
             {
-                var r = new HistoryReader.Result { Unreadable = unread, DamagedLines = damaged, MalformedRows = malformed };
+                var r = new HistoryReader.Result { Unreadable = unread, DamagedLines = damaged, MalformedRows = malformed, KnownGaps = gaps };
                 if (MessageBox.Show(m, I18n.T("Parte del historial no se pudo leer en este PC: {0}. La copia estará INCOMPLETA. Los archivos del historial no se modificarán.\n\n¿Guardar una copia parcial de todos modos?", HistoryExport.Missing(r)),
                     "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
             }
@@ -1118,7 +1230,9 @@ namespace GlucoPC
                     try
                     {
                         S.Save();
-                        SafeExport.Write(dlg.FileName, File.ReadAllBytes(AppSettings.FilePath));
+                        // never sign-in details, sessions or patient IDs in a file meant to be kept or shared (E06)
+                        SafeExport.Write(dlg.FileName, new System.Text.UTF8Encoding(false).GetBytes(SettingsTransfer.ForExport(S)));
+                        MessageBox.Show(m, I18n.T("Configuración guardada. Por seguridad, la copia no incluye usuarios, contraseñas ni pacientes: tendrás que escribirlos otra vez después de importarla."), "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                     catch (ExportRefusedException ex) { MessageBox.Show(m, ex.UserMessage, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
                     catch (Exception ex) { MessageBox.Show(m, I18n.T("No se pudo guardar: ") + ex.Message, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
@@ -1136,13 +1250,21 @@ namespace GlucoPC
                         if (new FileInfo(dlg.FileName).Length > 5L * 1024 * 1024) throw new Exception(I18n.T("archivo demasiado grande"));
                         // read once: exactly the text that is checked here is what gets saved (R-07)
                         string text = File.ReadAllText(dlg.FileName);
-                        var test = Json.De<AppSettings>(text);
-                        if (test == null) throw new Exception(I18n.T("archivo vacío"));
-                        var bad = Safe.SettingsProblems(test);
-                        if (bad.Count > 0) throw new Exception(I18n.T("valores no válidos: ") + string.Join(", ", bad));
-                        // one atomic swap, never through a link; the current settings are kept as settings.json.bak, so a bad
-                        // import can be undone by hand. A failure leaves the current settings exactly as they were.
-                        Paths.WriteAtomic(AppSettings.FilePath, new System.Text.UTF8Encoding(false).GetBytes(text), AppSettings.FilePath + ".bak");
+                        var plan = SettingsTransfer.Prepare(text, S, f => DataStore.HistoryExists(f));
+                        string msg = "";
+                        if (plan.Sensitive.Count > 0)
+                            msg += I18n.T("Esta configuración hace GlucoWin menos privado:") + "\n• " + string.Join("\n• ", plan.Sensitive) + "\n\n";
+                        if (plan.Dropped.Count > 0)
+                            msg += I18n.T("Por seguridad, esto no se importa (puedes volver a elegirlo después):") + "\n• " + string.Join("\n• ", plan.Dropped.Distinct()) + "\n\n";
+                        if (plan.NewIds > 0)
+                            msg += I18n.T("{0} personas empiezan un historial nuevo, porque en este PC ya hay un historial con su identificador.", plan.NewIds) + "\n\n";
+                        if (msg != "" && MessageBox.Show(m, msg + I18n.T("¿Importar la configuración?"), "GlucoWin", MessageBoxButtons.YesNo,
+                                plan.Sensitive.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+                            return;
+                        // exactly the checked and corrected settings are saved, not the file's own text (B15), in one atomic
+                        // swap, never through a link; the current settings are kept as settings.json.bak, so a bad import can
+                        // be undone by hand. A failure leaves the current settings exactly as they were.
+                        Paths.WriteAtomic(AppSettings.FilePath, new System.Text.UTF8Encoding(false).GetBytes(Json.Ser(plan.Settings)), AppSettings.FilePath + ".bak");
                         MessageBox.Show(m, I18n.T("Configuración importada. GlucoWin se reiniciará."), "GlucoWin");
                         Program.Restart = true;
                         Program.RestartArgs = "/pagina:6"; // reopen the window on General, even if it normally starts as overlay only
