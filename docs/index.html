@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GlucoWin: your glucose, always on screen</title>
+<meta name="description" content="GlucoWin is a free, open-source Windows app that keeps your glucose on screen. Works with FreeStyle Libre, Dexcom, Medtrum and Nightscout.">
+<meta property="og:title" content="GlucoWin: your glucose, always on screen">
+<meta property="og:description" content="Free, open-source Windows app: a small always-on-top overlay with your glucose, alarms, and a full Dashboard with reports.">
+<meta property="og:image" content="https://marhgilbm.github.io/GlucoWin/panel.png">
+<meta property="og:url" content="https://marhgilbm.github.io/GlucoWin/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="logo.png">
+<script>
+  // Light or dark: the visitor's saved choice, otherwise their system setting (set before the page draws, so it doesn't flash)
+  (function () {
+    var saved = null; try { saved = localStorage.getItem("theme"); } catch (e) {}
+    var light = saved ? saved === "light" : window.matchMedia("(prefers-color-scheme: light)").matches;
+    if (light) document.documentElement.setAttribute("data-theme", "light");
+  })();
+  function toggleTheme() {
+    var light = document.documentElement.getAttribute("data-theme") !== "light";
+    if (light) document.documentElement.setAttribute("data-theme", "light"); else document.documentElement.removeAttribute("data-theme");
+    try { localStorage.setItem("theme", light ? "light" : "dark"); } catch (e) {}
+  }
+</script>
+<style>
+  :root {
+    --bg: #0d121c; --bg2: #121a28; --card: #18212f; --border: #263244;
+    --text: #e8edf4; --dim: #9aa8bb; --green: #22c55e; --cyan: #06b6d4; --blue: #4f8cff;
+    --amber: #f5b400; --radius: 14px;
+    --nav: rgba(13, 18, 28, .85); --glow: rgba(20, 184, 140, .22); --shadow-lg: 0 30px 80px rgba(0, 0, 0, .55); --shadow: 0 16px 40px rgba(0, 0, 0, .45);
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --bg: #f5f7fb; --bg2: #eaf0f6; --card: #ffffff; --border: #d5deea;
+    --text: #0f1a2b; --dim: #4b5b72; --green: #15924a; --cyan: #0b7f99; --blue: #2f6fe0;
+    --amber: #a85d00;
+    --nav: rgba(245, 247, 251, .88); --glow: rgba(20, 184, 140, .16); --shadow-lg: 0 24px 60px rgba(15, 26, 43, .22); --shadow: 0 12px 30px rgba(15, 26, 43, .16);
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 17px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  img { max-width: 100%; display: block; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  /* top bar */
+  nav { position: sticky; top: 0; z-index: 10; background: var(--nav); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+  nav .wrap { display: flex; align-items: center; gap: 28px; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 600; font-size: 20px; }
+  .brand img { width: 34px; height: 34px; }
+  nav .links { margin-left: auto; display: flex; gap: 22px; font-size: 15px; }
+  nav .links a { color: var(--dim); }
+  nav .links a:hover { color: var(--text); text-decoration: none; }
+  .theme-btn { margin-left: 8px; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); display: grid; place-items: center; cursor: pointer; padding: 0; }
+  .theme-btn:hover { border-color: var(--green); }
+  .theme-btn svg { width: 19px; height: 19px; }
+  .theme-btn .sun { display: none; }
+  :root[data-theme="light"] .theme-btn .sun { display: block; }
+  :root[data-theme="light"] .theme-btn .moon { display: none; }
+  :root[data-theme="light"] .btn-primary { color: #ffffff; }
+  :root[data-theme="light"] .step::before { color: #ffffff; }
+
+  /* buttons */
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; border-radius: 12px; font-weight: 600; font-size: 17px; border: 1px solid transparent; transition: transform .15s, box-shadow .15s; }
+  .btn:hover { text-decoration: none; transform: translateY(-1px); }
+  .btn-primary { color: #04130b; background: linear-gradient(135deg, var(--green), var(--cyan)); box-shadow: 0 8px 28px rgba(34, 197, 94, .28); }
+  .btn-primary:hover { box-shadow: 0 10px 34px rgba(34, 197, 94, .4); }
+  .btn-ghost { color: var(--text); border-color: var(--border); background: var(--card); }
+  .btn svg { width: 20px; height: 20px; }
+
+  /* hero */
+  .hero { position: relative; overflow: hidden; padding: 80px 0 64px; }
+  .hero::before { content: ""; position: absolute; inset: -200px -10% auto; height: 620px; background: radial-gradient(closest-side, var(--glow), transparent); pointer-events: none; }
+  .hero .wrap { position: relative; display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; }
+  .eyebrow { display: inline-block; font-size: 14px; color: var(--green); border: 1px solid rgba(34, 197, 94, .4); padding: 4px 12px; border-radius: 99px; margin-bottom: 18px; }
+  h1 { font-size: 54px; line-height: 1.08; margin: 0 0 18px; letter-spacing: -.5px; }
+  h1 .grad { background: linear-gradient(135deg, var(--green), var(--cyan)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { font-size: 20px; color: var(--dim); margin: 0 0 30px; max-width: 34em; }
+  .cta { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .note { margin-top: 16px; font-size: 14px; color: var(--dim); }
+  .hero-img { border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow-lg); }
+
+  section { padding: 72px 0; }
+  section.alt { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  h2 { font-size: 36px; margin: 0 0 10px; letter-spacing: -.3px; }
+  .sub { color: var(--dim); margin: 0 0 40px; font-size: 18px; max-width: 46em; }
+
+  /* features */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+  .card .ico { font-size: 28px; line-height: 1; margin-bottom: 12px; }
+  .card h3 { margin: 0 0 6px; font-size: 19px; }
+  .card p { margin: 0; color: var(--dim); font-size: 16px; }
+
+  /* screenshots */
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .shot { margin: 0; }
+  .shot img { border-radius: 12px; border: 1px solid var(--border); box-shadow: var(--shadow); }
+  .shot figcaption { color: var(--dim); font-size: 15px; margin-top: 10px; }
+  .shot.wide { grid-column: 1 / -1; }
+
+  /* reports list */
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .chip { padding: 7px 14px; border-radius: 99px; background: var(--card); border: 1px solid var(--border); font-size: 15px; }
+
+  /* reports */
+  .reports { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .report-img { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 16px; }
+  .report h3 { margin: 0 0 8px; font-size: 19px; }
+  .report p { margin: 0 0 10px; color: var(--dim); font-size: 15.5px; }
+  .report p.use { margin: 0; padding-top: 10px; border-top: 1px solid var(--border); color: var(--text); }
+  .report p.use b { color: var(--green); }
+  .report-note { margin: 22px 0 0; color: var(--dim); font-size: 15px; }
+
+  /* steps */
+  .steps { counter-reset: s; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .step { position: relative; padding-top: 56px; }
+  .step::before { counter-increment: s; content: counter(s); position: absolute; top: 20px; left: 24px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #04130b; background: linear-gradient(135deg, var(--green), var(--cyan)); }
+  .warn { margin-top: 22px; background: rgba(245, 180, 0, .08); border: 1px solid rgba(245, 180, 0, .35); border-radius: var(--radius); padding: 18px 22px; color: var(--text); font-size: 16px; }
+  .warn b { color: var(--amber); }
+
+  /* help */
+  .faq { max-width: 880px; }
+  .faq-group { font-size: 15px; text-transform: uppercase; letter-spacing: .08em; color: var(--green); margin: 34px 0 12px; }
+  .faq-group:first-child { margin-top: 0; }
+  details { background: var(--card); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; }
+  details[open] { border-color: rgba(34, 197, 94, .45); }
+  summary { cursor: pointer; list-style: none; padding: 16px 52px 16px 20px; font-weight: 600; position: relative; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-size: 22px; font-weight: 400; color: var(--dim); }
+  details[open] summary::after { content: "−"; color: var(--green); }
+  details > p, details > ul { margin: 0 20px 14px; color: var(--dim); font-size: 16px; }
+  details > ul { padding-left: 20px; }
+  details li { margin-bottom: 6px; }
+  details b { color: var(--text); }
+  code { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; font-size: 14px; color: var(--text); }
+
+  /* privacy */
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+  ul.ticks { list-style: none; padding: 0; margin: 0; }
+  ul.ticks li { position: relative; padding-left: 30px; margin: 0 0 12px; color: var(--dim); }
+  ul.ticks li::before { content: "✓"; position: absolute; left: 0; color: var(--green); font-weight: 700; }
+  ul.ticks li b { color: var(--text); }
+
+  /* footer */
+  footer { padding: 48px 0 56px; color: var(--dim); font-size: 15px; }
+  footer .wrap { display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; }
+  footer .links { display: flex; flex-wrap: wrap; gap: 10px 22px; justify-content: flex-end; align-content: start; }
+  .medical { border-left: 3px solid var(--amber); padding-left: 14px; color: var(--text); }
+
+  @media (max-width: 900px) {
+    .hero .wrap, .two, footer .wrap { grid-template-columns: 1fr; }
+    .grid, .steps, .reports { grid-template-columns: 1fr 1fr; }
+    h1 { font-size: 42px; }
+    nav .links { display: none; }
+    .theme-btn { margin-left: auto; }
+    footer .links { justify-content: flex-start; }
+  }
+  @media (max-width: 600px) {
+    .grid, .steps, .shots, .reports { grid-template-columns: 1fr; }
+    h1 { font-size: 36px; }
+    section { padding: 56px 0; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="logo.png" alt="">GlucoWin</a>
+    <div class="links">
+      <a href="#features">Features</a>
+      <a href="#reports">Reports</a>
+      <a href="#screenshots">Screenshots</a>
+      <a href="#install">Install</a>
+      <a href="#help">Help</a>
+      <a href="#privacy">Privacy</a>
+      <a href="https://github.com/marhgilbm/GlucoWin">GitHub</a>
+    </div>
+    <button class="theme-btn" type="button" onclick="toggleTheme()" aria-label="Switch between light and dark mode" title="Light / dark mode">
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">Free · Open source · For Windows 10 and 11</span>
+      <h1>Your glucose,<br><span class="grad">always on screen.</span></h1>
+      <p class="lead">GlucoWin shows your continuous glucose monitor readings in a small overlay on top of games, videos and work, with alarms you'll notice and a full Dashboard of charts and reports.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/marhgilbm/GlucoWin/releases/latest/download/GlucoWin.exe">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
+          Download GlucoWin
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/marhgilbm/GlucoWin/releases/latest">Release notes</a>
+      </div>
+      <p class="note">Windows 10 or 11 · No administrator rights needed · <a href="#install">Windows may warn you, here's why</a></p>
+    </div>
+    <img class="hero-img" src="demo.gif" alt="The GlucoWin overlay on screen: the glucose number animates when glucose is high">
+  </div>
+</header>
+
+<section id="features">
+  <div class="wrap">
+    <h2>Everything you need, right on your PC</h2>
+    <p class="sub">No need to pick up your phone. GlucoWin reads the same data as your sensor's app and keeps it in view while you work or play.</p>
+    <div class="grid">
+      <div class="card"><div class="ico">🩸</div><h3>Always on screen</h3><p>A small overlay with your glucose, trend arrow and time, on top of everything. Choose its size, colours, fonts and position.</p></div>
+      <div class="card"><div class="ico">🔔</div><h3>Alarms you'll notice</h3><p>Lows, highs, fast changes and missing data, with sound, eye-catching overlay animations, or both. Quiet hours included.</p></div>
+      <div class="card"><div class="ico">📊</div><h3>A full Dashboard</h3><p>History up to a year or more, time in range, GMI and variability, with the exact numbers when you hover.</p></div>
+      <div class="card"><div class="ico">📡</div><h3>Works with your sensor</h3><p>FreeStyle Libre (LibreLinkUp), Dexcom Share, Medtrum and Nightscout, which also covers Juggluco and xDrip+.</p></div>
+      <div class="card"><div class="ico">👨‍👩‍👧</div><h3>Follow several people</h3><p>Family, children or a partner, each with their own account, history and alarms, side by side.</p></div>
+      <div class="card"><div class="ico">🔄</div><h3>Updates itself</h3><p>Checks once a day and asks before installing a new version. Your settings and history are always kept.</p></div>
+    </div>
+
+  </div>
+</section>
+
+<section id="reports" class="alt">
+  <div class="wrap">
+    <h2>Reports that show your patterns</h2>
+    <p class="sub">Each report has its own dates: pick a single day or any range. Hover a chart for the exact numbers, enlarge it to full size, or export the data behind it to CSV.</p>
+    <div class="reports">
+      <div class="card report">
+        <img class="report-img" src="reports/report-agp.png" width="380" height="394" alt="Glucose profile (AGP) report: median line with shaded bands over 24 hours" loading="lazy">
+        <h3>Glucose profile (AGP)</h3>
+        <p>Your typical day: all the readings in the range laid over 24 hours. The line is the middle value (median) at each time; the bands show where most readings fell.</p>
+        <p class="use"><b>What you can learn:</b> the times of day when your glucose is steady and the times it varies a lot from day to day. It's the standard summary diabetes clinics use, so it's a good one to bring to appointments.</p>
+      </div>
+      <div class="card report">
+        <img class="report-img" src="reports/report-gmi.png" width="380" height="394" alt="GMI by day report: a line of daily GMI values" loading="lazy">
+        <h3>GMI by day</h3>
+        <p>Each day's GMI (Glucose Management Indicator): an estimate of your A1C, worked out from the average of the 14 days up to that day.</p>
+        <p class="use"><b>What you can learn:</b> whether your overall control is improving or slipping between lab tests. Days with too little sensor data are left out, so the trend stays honest.</p>
+      </div>
+      <div class="card report">
+        <img class="report-img" src="reports/report-lows-highs.png" width="380" height="394" alt="Lows and highs by day report: red and yellow bars counting episodes per day" loading="lazy">
+        <h3>Lows and highs by day</h3>
+        <p>For each day, how many times you went below or above your target range for at least 15 minutes in a row, and for how long in total.</p>
+        <p class="use"><b>What you can learn:</b> <i>how often</i> lows and highs happen, not just how much time they took. Spot days with repeated lows or long highs, and think back to what was different (exercise, meals, illness, stress).</p>
+      </div>
+      <div class="card report">
+        <img class="report-img" src="reports/report-range-by-hour.png" width="380" height="394" alt="In range by hour of day report: a stacked bar for each hour" loading="lazy">
+        <h3>In range by hour of day</h3>
+        <p>For each hour of the day, the share of readings below, within and above your target range, over the dates you pick.</p>
+        <p class="use"><b>What you can learn:</b> <i>when</i> problems tend to happen, for example lows overnight or highs after breakfast, so you know which part of the day to look at.</p>
+      </div>
+      <div class="card report">
+        <img class="report-img" src="reports/report-weekday.png" width="380" height="394" alt="By day of the week report: a stacked bar for each weekday" loading="lazy">
+        <h3>By day of the week</h3>
+        <p>The same below / in range / above split for each weekday, with the average and number of readings.</p>
+        <p class="use"><b>What you can learn:</b> how your weekly routine affects your glucose, such as weekends running higher than workdays, or a particular day that's often harder.</p>
+      </div>
+      <div class="card report">
+        <img class="report-img" src="reports/report-hour-average.png" width="380" height="394" alt="Average by hour of day report: a bar for each hour" loading="lazy">
+        <h3>Average by hour of day</h3>
+        <p>Your average glucose for each hour of the day across the dates you pick.</p>
+        <p class="use"><b>What you can learn:</b> a quick, simple picture of when you usually run high or low. Pair it with the glucose profile (AGP) to see how much each hour varies.</p>
+      </div>
+      <div class="card report">
+        <img class="report-img" src="reports/report-daily-range.png" width="380" height="394" alt="Daily range report: a bar from lowest to highest reading for each day" loading="lazy">
+        <h3>Daily range</h3>
+        <p>For each day, a bar from the lowest to the highest reading, with a mark at the average.</p>
+        <p class="use"><b>What you can learn:</b> how big the swings were each day. A day can have a good average and still hide a big high and a big low; this shows it.</p>
+      </div>
+      <div class="card report">
+        <img class="report-img" src="reports/report-distribution.png" width="380" height="394" alt="Distribution report: a histogram of glucose values" loading="lazy">
+        <h3>Distribution</h3>
+        <p>How the readings in the range spread across glucose values, with your target range shaded.</p>
+        <p class="use"><b>What you can learn:</b> the overall shape of your glucose at a glance: whether most readings sit in range, or there's a long tail of highs or a cluster of lows.</p>
+      </div>
+      <div class="card report">
+        <img class="report-img" src="reports/report-readings-day.png" width="380" height="394" alt="Readings by day report: every reading of one day" loading="lazy">
+        <h3>Readings by day / by date range</h3>
+        <p>Every single reading for one day or between two dates, with no averaging.</p>
+        <p class="use"><b>What you can learn:</b> exactly what happened around a specific event, such as a meal, a workout, a night out or a sick day, so you can see how your body responded.</p>
+      </div>
+    </div>
+    <p class="report-note">Reports show patterns to talk over with your diabetes care team. Don't change your treatment based on a report alone.</p>
+  </div>
+</section>
+
+<section id="screenshots">
+  <div class="wrap">
+    <h2>See it in action</h2>
+    <p class="sub">Screenshots with demo data. GlucoWin comes in 13 languages and 11 themes.</p>
+    <div class="shots">
+      <figure class="shot wide"><img src="panel.png" alt="GlucoWin Dashboard with the current reading, statistics, history chart and reports" loading="lazy"><figcaption>The Dashboard: current reading, statistics, history and reports.</figcaption></figure>
+      <figure class="shot"><img src="personas.png" alt="Dashboard following several people" loading="lazy"><figcaption>Follow several people at once.</figcaption></figure>
+      <figure class="shot"><img src="tema-mecha.png" alt="GlucoWin with the Neon Mecha theme" loading="lazy"><figcaption>Themes, like Neon Mecha.</figcaption></figure>
+      <figure class="shot"><img src="overlay.png" alt="Overlay settings page" loading="lazy"><figcaption>Make the overlay yours.</figcaption></figure>
+      <figure class="shot"><img src="apariencia.png" alt="Appearance settings page" loading="lazy"><figcaption>Colours, fonts and backgrounds.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="install" class="alt">
+  <div class="wrap">
+    <h2>Install in three steps</h2>
+    <p class="sub">No administrator rights and nothing else to install.</p>
+    <div class="steps">
+      <div class="card step"><h3>Download</h3><p><a href="https://github.com/marhgilbm/GlucoWin/releases/latest/download/GlucoWin.exe">Download GlucoWin.exe</a> from the official Releases page.</p></div>
+      <div class="card step"><h3>Open it</h3><p>Double-click the file. When it asks <i>"Install GlucoWin on this PC?"</i>, click <b>Yes</b>.</p></div>
+      <div class="card step"><h3>Sign in</h3><p>Choose your data source and sign in. The <a href="https://github.com/marhgilbm/GlucoWin/blob/main/docs/SOURCES.md">setup guide</a> walks you through each one.</p></div>
+    </div>
+    <div class="warn"><b>⚠ Windows or your browser may warn you.</b> GlucoWin is a free personal project and isn't code-signed, so Windows doesn't recognise the publisher yet. Download it only from the official Releases page, then follow the <a href="https://github.com/marhgilbm/GlucoWin#if-windows-or-your-antivirus-warns-you">step-by-step guide</a> to keep it and run it. You can also check the <a href="https://www.virustotal.com/gui/url/af1a1735a70d0236539313e6bc7ff9b2a7f7bb86ca42789c82e227d5c18b704c/detection">VirusTotal scan</a> or <a href="https://github.com/marhgilbm/GlucoWin#-build">build it yourself</a> from the source code.</div>
+  </div>
+</section>
+
+<section id="help">
+  <div class="wrap">
+    <h2>Help and troubleshooting</h2>
+    <p class="sub">Answers to the most common questions. Click a question to open it.</p>
+
+    <div class="faq">
+      <h3 class="faq-group">Downloading and installing</h3>
+      <details>
+        <summary>My browser or Windows says the file is dangerous or blocks it</summary>
+        <p>GlucoWin isn't code-signed yet, because a certificate costs money every year and this is a free project. New, unsigned apps often get a warning until enough people have downloaded them.</p>
+        <ul>
+          <li><b>Chrome or Edge</b> ("isn't commonly downloaded"): in the downloads list, click <b>⋯ → Keep</b>, then <b>Keep anyway</b>.</li>
+          <li><b>Windows SmartScreen</b> ("Windows protected your PC"): click <b>More info → Run anyway</b>.</li>
+          <li><b>Windows Security or another antivirus</b> removed it: open its protection history and choose <b>Allow</b>.</li>
+        </ul>
+        <p>Only do this for the file from the official <a href="https://github.com/marhgilbm/GlucoWin/releases/latest">Releases page</a>. The <a href="https://github.com/marhgilbm/GlucoWin#if-windows-or-your-antivirus-warns-you">full guide</a> has screenshots and shows how to check the file's checksum first.</p>
+      </details>
+      <details>
+        <summary>Do I have to install it?</summary>
+        <p><b>No, installing is optional.</b> GlucoWin works either way. When you first open it, it asks <i>"Install GlucoWin on this PC?"</i>:</p>
+        <ul>
+          <li><b>Yes (recommended):</b> it adds Start menu and desktop shortcuts, starts with Windows, and appears in Windows' installed apps so you can uninstall it like any other app.</li>
+          <li><b>No:</b> it just runs from the downloaded file. Keep <code>GlucoWin.exe</code> somewhere you'll find it and open it from there each time.</li>
+        </ul>
+        <p>You can change your mind later: <b>General → Startup → Install on this PC</b>. <a href="https://github.com/marhgilbm/GlucoWin#use-it-without-installing">More about using it without installing</a></p>
+      </details>
+      <details>
+        <summary>How do I update or uninstall it?</summary>
+        <p><b>Update:</b> GlucoWin checks once a day and asks before updating. To check right away: <b>General → Updates → Check</b>.</p>
+        <p><b>Uninstall:</b> <i>Windows Settings → Apps → Installed apps → GlucoWin → Uninstall</i>. Your settings and history are kept in <code>%APPDATA%\GlucoWin</code> in case you reinstall; delete that folder to remove them too.</p>
+      </details>
+
+      <h3 class="faq-group">Connecting your sensor</h3>
+      <details>
+        <summary>"Wrong user or password", or it won't sign in</summary>
+        <ul>
+          <li>Check the email and password by signing in to your sensor's phone app with them.</li>
+          <li><b>Dexcom:</b> use the <b>sensor wearer's</b> account, not a Dexcom Follow account, and pick the <b>Server</b> for the account's country.</li>
+          <li><b>Medtrum:</b> pick the <b>Server</b> for the account's region.</li>
+        </ul>
+        <p>The <a href="https://github.com/marhgilbm/GlucoWin/blob/main/docs/SOURCES.md">setup guide</a> walks through each source step by step.</p>
+      </details>
+      <details>
+        <summary>It says Connected, but no new readings arrive</summary>
+        <ul>
+          <li><b>The sensor wearer's phone must be online</b> for new readings to reach the cloud.</li>
+          <li><b>Dexcom:</b> Share must be on in the Dexcom app, and at least one follower must have accepted the invitation.</li>
+          <li><b>LibreLinkUp:</b> open the LibreLinkUp app once; if it asks you to accept new terms, accept them (or turn on <b>Accept terms automatically</b> in GlucoWin).</li>
+          <li><b>Several people on one account:</b> click <b>Search</b> next to <b>Patient</b> and choose the right person.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>Juggluco, xDrip+ or Nightscout doesn't connect</summary>
+        <ul>
+          <li><b>Juggluco or xDrip+:</b> the PC and the phone must be on the same Wi-Fi, with the right IP address and port (<code>17580</code>). In Juggluco, <b>Local only</b> must be off.</li>
+          <li><b>Nightscout:</b> open your Nightscout address in a browser on the PC to check the site works. If you use a token, it needs the <b>readable</b> role.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>Does GlucoWin work with Ottai?</summary>
+        <p>Not directly: Ottai doesn't offer a service other apps can read from. The <a href="https://github.com/marhgilbm/GlucoWin/blob/main/docs/SOURCES.md#ottai">setup guide</a> explains the ways around it.</p>
+      </details>
+
+      <h3 class="faq-group">The overlay and alarms</h3>
+      <details>
+        <summary>I can't see the overlay</summary>
+        <ul>
+          <li>Press <b>Ctrl + Alt + G</b> to show or hide it, or check <b>Overlay → Show overlay</b>.</li>
+          <li>If it's off-screen (for example after unplugging a monitor), click <b>Adjust mode</b> at the bottom left of the GlucoWin window and drag it back.</li>
+          <li><b>Games:</b> no app can draw on top of a game in <i>exclusive</i> full-screen mode. Set the game to <b>borderless</b> or <b>windowed full-screen</b> and the overlay appears.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>I can't move the overlay, or I can't click what's behind it</summary>
+        <ul>
+          <li><b>Can't drag it:</b> the position is locked. Press <b>Ctrl + Alt + L</b> to unlock it.</li>
+          <li><b>Clicks go through it, or don't:</b> press <b>Ctrl + Alt + T</b> to switch click-through on or off.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>Alarms don't make a sound</summary>
+        <ul>
+          <li>Check that <b>Alarms → Alarms enabled</b> is on, and that the alarm you expect is turned on.</li>
+          <li>If <b>Notification mode (no sound)</b> is on, all alarms are only visual.</li>
+          <li>During the <b>Quiet period</b> you set, alarms stay silent (except "Very low", if you chose that).</li>
+          <li>Check Windows' volume and that the sound isn't muted for GlucoWin. Use <b>Test</b> next to an alarm to try it.</li>
+        </ul>
+      </details>
+
+      <h3 class="faq-group">Still stuck?</h3>
+      <details>
+        <summary>How to get help</summary>
+        <p>Open <b>General → Data → Open folder</b> and look at <code>log.txt</code>: it describes each connection attempt and never contains your password or glucose values. Then <a href="https://github.com/marhgilbm/GlucoWin/issues">open an Issue on GitHub</a> describing your data source and the problem. <b>Never include your password or other personal data.</b></p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="privacy" class="alt">
+  <div class="wrap two">
+    <div>
+      <h2>Your data stays on your PC</h2>
+      <p class="sub" style="margin-bottom:0">GlucoWin reads your readings from the service you sign in to and saves them only on your computer. It never uploads or shares them anywhere else.</p>
+    </div>
+    <ul class="ticks">
+      <li><b>No accounts, no cloud of our own.</b> Readings come straight from the service you chose and are stored only in your Windows user folder.</li>
+      <li><b>Never shared.</b> Not with the GlucoWin developers, not with GitHub, not with any other company.</li>
+      <li><b>No usage data.</b> No analytics, no tracking.</li>
+      <li><b>Passwords encrypted</b> with your own Windows account.</li>
+      <li><b>Open source.</b> Anyone can read the code on <a href="https://github.com/marhgilbm/GlucoWin">GitHub</a>. <a href="https://github.com/marhgilbm/GlucoWin#-privacy-policy">Privacy policy</a></li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="#"><img src="logo.png" alt="">GlucoWin</a>
+      <p class="medical"><b>Not a medical device.</b> Do not make treatment decisions based only on GlucoWin. Always use your meter or your sensor's official app.</p>
+      <p>GlucoWin is a fork of <a href="https://github.com/Jaam196/GlucoPC">GlucoPC</a> by Jaam196, maintained by Marhgil Macuha. Released under the MIT License. FreeStyle Libre, Dexcom, Medtrum and Nightscout are trademarks of their owners; GlucoWin is not affiliated with them.</p>
+    </div>
+    <div class="links">
+      <a href="https://github.com/marhgilbm/GlucoWin/releases/latest">Download</a>
+      <a href="https://github.com/marhgilbm/GlucoWin">GitHub</a>
+      <a href="https://github.com/marhgilbm/GlucoWin/issues">Report a problem</a>
+      <a href="https://github.com/marhgilbm/GlucoWin/blob/main/README.es.md">Español</a>
+      <a href="https://www.paypal.com/paypalme/marhgilca">♡ Donate with PayPal</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
