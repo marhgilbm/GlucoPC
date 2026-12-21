@@ -406,6 +406,14 @@ namespace GlucoPC.Tests
             Eq(0, run("-Preview"), "a preview build accepts them");
         }
 
+        // a checkout on another PC (GitHub's Windows machines) must give the same bytes, or the hashes stop matching
+        static void Test_Terms_LegalFilesKeepTheirBytesInGit()
+        {
+            var rules = File.ReadAllLines(".gitattributes").Select(l => Regex.Replace(l.Trim(), @"\s+", " ")).ToList();
+            foreach (var rule in new[] { "legal/** -text", "docs/terms/** -text", "docs/privacy/** -text" })
+                Ok(rules.Contains(rule), ".gitattributes keeps line endings unchanged: " + rule);
+        }
+
         static void Test_Terms_PublicBetaLabelIsDisplayOnly()
         {
             Eq("v2.9.0 • " + Beta.Label, Beta.VersionLabel("2.9.0"), "the update prompt names the release status");
