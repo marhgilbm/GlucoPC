@@ -694,3 +694,72 @@
 707|Guardar una copia SIN CIFRAR del historial
 708|Esta carpeta no se puede usar para exportar: es la carpeta de datos o del programa de GlucoWin. Elige otra carpeta.
 709|Este lugar no se puede usar de forma segura (un enlace, un nombre especial o una carpeta no válida). Elige otra carpeta.
+710|El servidor tarda demasiado en responder.
+711|La fuente devolvió un valor sin hora de medición: no se muestra.
+712|Próximo intento en {0} min.
+713|La copia del programa no coincide con el original.
+714|¿Borrar también tu configuración, tus contraseñas guardadas y tu historial de glucosa de este PC?\n\nNo: se conservan, por si vuelves a instalar GlucoWin.\nSí: se borran y no se pueden recuperar.
+715|GlucoWin se ha desinstalado y sus datos se han borrado de este PC.
+716|GlucoWin se ha desinstalado, pero {0} elementos no se pudieron quitar (puede que GlucoWin siguiera abierto). Vuelve a intentarlo después de reiniciar el PC.
+717|partes que ya no se pudieron leer antes (copias de recuperación): {0}
+718|⚠ Faltan lecturas en el historial: parte de un archivo estaba dañado o no se podía leer. Se guardó una copia de recuperación. Revísalo en \"Copias de recuperación\".
+719|¿Borrar todo el historial de glucosa guardado en este PC ({0} personas)?\n\nLas lecturas ya medidas no se volverán a descargar; las nuevas se guardarán a partir de ahora. Las copias que hayas exportado y las copias de seguridad de Windows o de la nube no se borran.
+720|También hay {0} copias de recuperación de historial dañado o ilegible.\n\nSí: borrar el historial y las copias de recuperación.\nNo: borrar el historial y conservar las copias.\nCancelar: no borrar nada.
+721|{0} archivos del historial no se pudieron borrar y siguen en la carpeta de datos de GlucoWin. Cierra los programas que puedan estar usándolos y vuelve a intentarlo.
+722|Historial borrado.
+723|La carpeta de GlucoWin no es segura (es un enlace).
+724|Solo se pueden usar archivos de este PC (no de una carpeta de red).
+725|El archivo es demasiado grande.
+726|El archivo cambió mientras se leía.
+727|No es una imagen JPG, PNG, BMP o GIF.
+728|La imagen es demasiado grande (máximo {0} × {0} píxeles).
+729|La imagen tiene demasiados fotogramas.
+730|No es un sonido WAV, MP3 o WMA.
+731|Has cambiado la cuenta o el servicio de la persona principal. Hay {0} lecturas guardadas de la cuenta anterior.\n\nSí: borrarlas de este PC, para no mezclarlas con las de la cuenta nueva (si es otra persona).\nNo: conservarlas (si es la misma persona, por ejemplo con otro email).
+732|Cancelar: no aplicar los cambios todavía.
+733|Desactivado: GlucoWin solo muestra a la persona de \"Fuente de datos\".
+734|La de \"Fuente de datos\". Opcional.
+735|\"Usar la cuenta de la persona principal\" sirve si sigues a varias personas con la misma cuenta: después pulsa \"Buscar\" y elige el paciente.
+736|Otra persona
+737|Persona que ya no está en la configuración
+738|partes del archivo cifrado estaban dañadas
+739|el archivo no se podía leer (otra clave o cuenta de Windows)
+740|filas no válidas en el archivo sin cifrar
+741|apartado al empezar con una clave nueva
+742|el archivo pertenecía a otra persona
+743|No hay copias de recuperación: no se ha encontrado ningún historial dañado.
+744|{0} copias de recuperación
+745|{0} sin revisar
+746|Lecturas que GlucoWin no pudo leer. Las copias de recuperación están en la carpeta de datos de GlucoWin, tal como estaban; las lecturas que se pudieron leer siguen en tu historial.
+747|Sí: marcar como revisado (las copias se conservan).\nNo: borrar las copias de recuperación (tu historial no se toca).\nCancelar: no cambiar nada.
+748|¿Borrar las copias de recuperación? Las lecturas que contienen y que no se pudieron leer se perderán.
+749|¿Empezar con una clave de cifrado nueva?\n\nTus archivos de historial cifrados actuales no se borran: se apartan como copias de recuperación, por si recuperas la cuenta de Windows o el PC donde se crearon. El historial de este PC empezará de nuevo (las lecturas recientes se volverán a descargar). GlucoWin se reiniciará.
+750|No se pudo crear la clave nueva: 
+751|No se pudo usar el sonido: 
+752|Windows intenta que GlucoWin no aparezca en Teams, Zoom, Discord, grabaciones ni capturas de pantalla, para que nadie vea tu glucosa sin querer. Algunos programas de captura pueden mostrarlo igualmente. Desactívalo si quieres mostrarla, por ejemplo en un directo.
+753|Windows no lo admite en este PC.
+754|Copias de recuperación
+755|Cuando parte de un historial está dañada o no se puede leer, GlucoWin guarda una copia del archivo tal como estaba y no la borra hasta que tú lo decides.
+756|Revisar...
+757|Clave de cifrado
+758|La clave de tu historial no se puede usar en esta cuenta de Windows (por ejemplo, tras restablecer la contraseña de Windows o copiar la carpeta de otro PC).
+759|Empezar con una clave nueva...
+760|No hay lecturas guardadas en este PC: no se ha creado ninguna copia.
+761|Configuración guardada. Por seguridad, la copia no incluye usuarios, contraseñas ni pacientes: tendrás que escribirlos otra vez después de importarla.
+762|Esta configuración hace GlucoWin menos privado:
+763|Por seguridad, esto no se importa (puedes volver a elegirlo después):
+764|{0} personas empiezan un historial nuevo, porque en este PC ya hay un historial con su identificador.
+765|¿Importar la configuración?
+766|Guardar una copia SIN CIFRAR del informe
+767|Aceptar términos y privacidad de LibreLinkUp por mí
+768|Aceptar certificados no válidos de Nightscout
+769|Usuarios y contraseñas guardados en otro PC o cuenta de Windows
+770|Sonido de alarma
+771|El historial de glucosa se guardará sin cifrar.
+772|GlucoWin se verá al compartir la pantalla o en grabaciones.
+773|Las lecturas se enviarán a PhoneBox.
+774|GlucoWin arrancará con Windows.
+775|Esta cuenta sigue a varios pacientes: elige uno en Fuente de datos (Buscar).
+776|El paciente elegido ya no aparece en esta cuenta: elígelo otra vez en Fuente de datos (Buscar).
+777|Dexcom: respuesta no válida.
+778|GlucoWin ya está abierto en otra sesión de Windows de esta cuenta (por ejemplo, por escritorio remoto). Ciérralo allí primero.

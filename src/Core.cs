@@ -46,6 +46,34 @@ namespace GlucoPC
 
         public static string Get(string name) { return Path.Combine(Dir, name); }
 
+        /// <summary>Holds the data folder for this copy of GlucoWin (A10, F08). The single-instance lock only covers one
+        /// Windows session, so the same account signed in twice (for example on the console and by remote desktop) could
+        /// otherwise run two copies on the same history files. Returns false only when another copy holds the folder
+        /// (after waiting up to waitMs, e.g. for a copy that is closing). When the lock cannot be made for any other reason,
+        /// returns true without a lock (lck null): GlucoWin still starts, as before.</summary>
+        internal static bool LockData(int waitMs, out FileStream lck)
+        {
+            lck = null;
+            var until = DateTime.UtcNow.AddMilliseconds(waitMs);
+            while (true)
+            {
+                try
+                {
+                    string p = Checked(Get("instance.lock")); // never a link (R-07)
+                    lck = new FileStream(p, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.None);
+                    return true;
+                }
+                catch (IOException ex)
+                {
+                    int code = ex.HResult & 0xFFFF;
+                    if (code != 32 && code != 33) { Log.E("Bloqueo de la carpeta de datos no disponible (" + ex.GetType().Name + ")"); return true; }
+                    if (DateTime.UtcNow >= until) return false; // sharing or lock violation: another copy has it
+                    System.Threading.Thread.Sleep(250);
+                }
+                catch (Exception ex) { Log.E("Bloqueo de la carpeta de datos no disponible (" + ex.GetType().Name + ")"); return true; }
+            }
+        }
+
         // ---------- safe files in the data folder (R-07) ----------
 
         /// <summary>The full path of a file directly in the data folder, checked: names that would leave the folder are

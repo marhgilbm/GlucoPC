@@ -399,6 +399,24 @@ namespace GlucoPC.Tests
             Eq(1, plan.NewIds, "one new ID");
         }
 
+        // ---------- A10 / F08: one copy per data folder, also across Windows sessions ----------
+
+        static void Test_H4_A10_OneCopyPerDataFolder()
+        {
+            FileStream first, second;
+            Ok(Paths.LockData(0, out first) && first != null, "the first copy holds the data folder");
+            try
+            {
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                Ok(!Paths.LockData(600, out second) && second == null, "a second copy is refused while the first one runs");
+                Ok(sw.ElapsedMilliseconds >= 500, "after waiting a little, for a copy that is closing");
+            }
+            finally { first.Dispose(); }
+            Ok(Paths.LockData(0, out second) && second != null, "once the first copy has closed, the next one starts");
+            second.Dispose();
+            Ok(File.Exists(Path.Combine(Paths.Dir, "instance.lock")), "the lock is a file in the data folder");
+        }
+
         // ---------- F04 / F05: installing and updating ----------
 
         static void Test_H4_F05_OnlyTheUpdaterCopyAutoUpdates()

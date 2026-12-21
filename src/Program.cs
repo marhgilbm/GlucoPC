@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Windows.Forms;
@@ -62,6 +63,21 @@ namespace GlucoPC
                 ExitSignal = new EventWaitHandle(false, EventResetMode.AutoReset, ExitSignalName);
                 // GlucoPC and GlucoWin share this lock, so no other copy is using the data folder now
                 Paths.MoveOldFolder();
+                // the lock above covers this Windows session only: the same account signed in elsewhere (e.g. remote desktop)
+                // must not run a second copy on the same files (A10, F08)
+                FileStream dataLock;
+                if (!Paths.LockData(5000, out dataLock))
+                {
+                    Log.I("Otra copia de GlucoWin usa la carpeta de datos (otra sesión de Windows de esta cuenta)");
+                    if (!minimized)
+                    {
+                        I18n.Init("");
+                        MessageBox.Show(I18n.T("GlucoWin ya está abierto en otra sesión de Windows de esta cuenta (por ejemplo, por escritorio remoto). Ciérralo allí primero."),
+                            "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    return;
+                }
+                using (dataLock)
                 try
                 {
                     Log.I("GlucoWin iniciado" + (minimized ? " (inicio con Windows)" : ""));
