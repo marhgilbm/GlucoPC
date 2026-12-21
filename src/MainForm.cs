@@ -100,6 +100,7 @@ namespace GlucoPC
         {
             S = s;
             DataStore.Cutoff = S.HistoryCutoff; // history kept as long as the settings say (all people)
+            DataStore.Encrypt = S.EncryptHistory; // before any history is loaded: existing plain history is converted on load
             allowShow = !(startHidden || s.StartMinimized);
             Engine = new Engine(S);
             Alarms = new AlarmManager(S);
@@ -239,6 +240,7 @@ namespace GlucoPC
             UpdateMechaTimer();
             RebuildPeople();
             Engine.Start();
+            ConvertIdleHistories();
             UpdateAll();
             var pa = Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("/pagina:"));
             if (pa != null) BeginInvoke(new Action(() => { ShowMain(); Navigate(int.Parse(pa.Substring(8))); }));
@@ -246,7 +248,7 @@ namespace GlucoPC
             else if (string.IsNullOrEmpty(S.Source)) BeginInvoke(new Action(() => { ShowMain(); Navigate(1); }));
             // daily update check, a little after start so the network is up after a PC boot
             var upd = new System.Windows.Forms.Timer { Interval = 15000 };
-            upd.Tick += delegate { upd.Stop(); upd.Dispose(); Updater.CheckDaily(this, S); };
+            upd.Tick += delegate { upd.Stop(); upd.Dispose(); EncryptNotice(); Updater.CheckDaily(this, S); };
             upd.Start();
         }
 
@@ -565,6 +567,45 @@ namespace GlucoPC
             UpdateAll();
         }
 
+        /// <summary>Once, after existing history was converted to encrypted at start-up.</summary>
+        void EncryptNotice()
+        {
+            if (!DataStore.ConvertedToEncrypted || S.HistoryEncryptNoticeShown) return;
+            S.HistoryEncryptNoticeShown = true;
+            S.Save();
+            Updater.Show(this, I18n.T("Tu historial de glucosa ahora se guarda cifrado en este PC, con tu cuenta de Windows.\n\nPara pasarlo a otro ordenador, usa General > Datos > Copia de seguridad del historial."), MessageBoxIcon.Information);
+        }
+
+        /// <summary>Every history kept: the main one (ID "*") and each person's, running or not (multi-person off),
+        /// with the person's ID and name.</summary>
+        internal List<Tuple<string, string, DataStore>> HistoryStores()
+        {
+            var l = new List<Tuple<string, string, DataStore>> { Tuple.Create("*", S.MainName ?? "", Engine.Store) };
+            var running = people.ToArray();
+            foreach (var p in S.People.ToArray())
+            {
+                var pr = running.FirstOrDefault(x => x.P.Id == p.Id);
+                var st = pr != null ? pr.Engine.Store : null;
+                if (st == null) { st = new DataStore { FileName = p.HistoryFile }; st.Load(); }
+                l.Add(Tuple.Create(p.Id, p.Name ?? "", st));
+            }
+            return l;
+        }
+
+        /// <summary>History files of people not followed right now are kept in the same form (encrypted or not) as the rest.</summary>
+        void ConvertIdleHistories()
+        {
+            var running = new HashSet<string>(people.Select(x => x.P.Id));
+            var idle = S.People.Where(p => !running.Contains(p.Id)).Select(p => p.HistoryFile).ToList();
+            if (idle.Count == 0) return;
+            System.Threading.ThreadPool.QueueUserWorkItem(delegate
+            {
+                foreach (var f in idle)
+                    try { new DataStore { FileName = f }.Load(); }
+                    catch (Exception ex) { Log.E("Historial de persona: " + ex.Message); }
+            });
+        }
+
         /// <summary>Copies changed display/alarm settings to the other people.</summary>
         void SyncPeople() { foreach (var pr in people) pr.Sync(S); }
 
@@ -622,7 +663,7 @@ namespace GlucoPC
         void RevealChart() { chartReveal = 0; Anim.Run("chart", 750, p => { chartReveal = (float)p; if (chartCard != null && !chartCard.IsDisposed) chartCard.Invalidate(); }, null); }
         void RevealStats() { statsReveal = 0; Anim.Run("stats", 700, p => { statsReveal = (float)p; if (statsCard != null && !statsCard.IsDisposed) statsCard.Invalidate(); }, null); }
 
-        void UpdateAll()
+        internal void UpdateAll()
         {
             AnimateValue(false);
             overlay.Render();

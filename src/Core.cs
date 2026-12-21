@@ -504,6 +504,10 @@ namespace GlucoPC
             lock (lck) { vals.Clear(); appended = 0; rewrite = true; }
             Current = null;
             Save();
+            // the history may also be in the other form (plain and encrypted): clearing means both
+            lock (flk)
+                try { string other = UseDat ? CsvFile : DatFile; if (File.Exists(other)) File.Delete(other); }
+                catch (Exception ex) { Log.E("Clear history: " + ex.Message); }
         }
 
         public List<GlucoseValue> Range(long from, long to)
@@ -549,25 +553,120 @@ namespace GlucoPC
             }
         }
 
+        // ---------- files: plain history*.csv or encrypted history*.dat ----------
+
+        /// <summary>Keep the history encrypted (history*.dat) instead of plain text; set from the settings at start-up.</summary>
+        public static volatile bool Encrypt = true;
+        /// <summary>Set when plain history was converted to an encrypted file this run (for the one-time notice).</summary>
+        public static volatile bool ConvertedToEncrypted;
+        // file access (engine threads and the window), one lock per history file: stores are re-created when the people change
+        static readonly Dictionary<string, object> fileLocks = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+        object flk { get { lock (fileLocks) { object o; if (!fileLocks.TryGetValue(Stem, out o)) fileLocks[Stem] = o = new object(); return o; } } }
+        bool datBroken; // the encrypted file could not be read this run for another reason: never written to, plain is used
+
+        string Stem { get { return Path.GetFileNameWithoutExtension(FileName); } }
+        string CsvFile { get { return Safe.HistoryPath(Stem + ".csv"); } }
+        string DatFile { get { return Safe.HistoryPath(Stem + ".dat"); } }
+        /// <summary>Encrypted, unless that is off or cannot be used on this PC: then plain text, so no reading is lost.</summary>
+        bool UseDat { get { return Encrypt && !datBroken && HistoryCrypto.Available(); } }
+
+        /// <summary>Deletes a person's history files (plain and encrypted).</summary>
+        public static void DeleteFiles(string fileName)
+        {
+            string stem = Path.GetFileNameWithoutExtension(fileName ?? "");
+            foreach (var ext in new[] { ".csv", ".dat" })
+                try { var f = Safe.HistoryPath(stem + ext); if (File.Exists(f)) File.Delete(f); } catch { }
+        }
+
+        /// <summary>Reads "time;mg/dL" lines.</summary>
+        internal static void ParsePlain(string text, List<GlucoseValue> list)
+        {
+            foreach (var line in text.Split('\n'))
+            {
+                var p = line.TrimEnd('\r').Split(';');
+                long t; int m;
+                if (p.Length >= 2 && long.TryParse(p[0], out t) && int.TryParse(p[1], out m)) list.Add(new GlucoseValue(t, m));
+            }
+        }
+
+        static string PlainText(IList<GlucoseValue> list, int from, int count)
+        {
+            var sb = new StringBuilder();
+            for (int i = from; i < from + count; i++) sb.Append(list[i].Time).Append(';').Append(list[i].Mgdl).Append('\n');
+            return sb.ToString();
+        }
+
+        /// <summary>Writes the whole file to a temporary file first, then puts it in place in one step.</summary>
+        static void WriteAll(string f, IList<GlucoseValue> list, bool enc)
+        {
+            string text;
+            if (!enc) text = PlainText(list, 0, list.Count);
+            else
+            {
+                var sb = new StringBuilder(HistoryCrypto.HeaderLine()).Append('\n');
+                for (int i = 0; i < list.Count; i += 4096)
+                    sb.Append(HistoryCrypto.EncryptLine(Encoding.ASCII.GetBytes(PlainText(list, i, Math.Min(4096, list.Count - i))))).Append('\n');
+                text = sb.ToString();
+            }
+            File.WriteAllText(f + ".tmp", text, Encoding.ASCII);
+            if (File.Exists(f)) File.Replace(f + ".tmp", f, null);
+            else File.Move(f + ".tmp", f);
+        }
+
+        static void AppendTo(string f, IList<GlucoseValue> list, bool enc)
+        {
+            string text = PlainText(list, 0, list.Count);
+            if (enc) text = HistoryCrypto.EncryptLine(Encoding.ASCII.GetBytes(text)) + "\n";
+            using (var fs = new FileStream(f, FileMode.Open, FileAccess.ReadWrite))
+            {
+                // after a crash the last line may be cut short: start on a new line then
+                if (fs.Length > 0) { fs.Seek(-1, SeekOrigin.End); if (fs.ReadByte() != '\n') text = "\n" + text; }
+                fs.Seek(0, SeekOrigin.End);
+                var b = Encoding.ASCII.GetBytes(text);
+                fs.Write(b, 0, b.Length);
+            }
+        }
+
+        static bool Same(List<GlucoseValue> a, List<GlucoseValue> b)
+        {
+            if (a.Count != b.Count) return false;
+            for (int i = 0; i < a.Count; i++) if (a[i].Time != b[i].Time || a[i].Mgdl != b[i].Mgdl) return false;
+            return true;
+        }
+
         public void Load()
         {
             try
             {
-                string f = Safe.HistoryPath(FileName);
-                if (!File.Exists(f)) return;
                 var list = new List<GlucoseValue>();
-                foreach (var line in File.ReadAllLines(f))
+                bool hasCsv, hasDat;
+                int damaged = 0;
+                lock (flk)
                 {
-                    var p = line.Split(';');
-                    long t; int m;
-                    if (p.Length >= 2 && long.TryParse(p[0], out t) && int.TryParse(p[1], out m)) list.Add(new GlucoseValue(t, m));
+                    string dat = DatFile, csv = CsvFile;
+                    hasDat = File.Exists(dat);
+                    if (hasDat)
+                    {
+                        try { damaged = HistoryCrypto.ReadFile(dat, list); }
+                        catch (HistoryKeyException ex)
+                        {
+                            // cannot be opened here (another Windows account or PC, or its key is gone): set aside, never overwritten
+                            string aside = dat + ".unreadable-" + DateTime.Now.ToString("yyyyMMdd-HHmmss");
+                            try { File.Move(dat, aside); Log.E("Historial cifrado ilegible en este PC (" + ex.Message + "): guardado aparte como " + Path.GetFileName(aside)); }
+                            catch (Exception mx) { datBroken = true; Log.E("Historial cifrado ilegible y no se pudo apartar: " + mx.Message); }
+                            hasDat = File.Exists(dat);
+                        }
+                        catch (Exception ex) { datBroken = true; Log.E("No se pudo leer el historial cifrado: " + ex.Message); }
+                    }
+                    hasCsv = File.Exists(csv);
+                    if (hasCsv) ParsePlain(File.ReadAllText(csv), list);
                 }
                 Add(list.OrderBy(v => v.Time));
                 lock (lck)
                 {
                     // what was read is on disk already; lines dropped (expired or duplicates) count towards a clean-up rewrite
                     appended = 0;
-                    rewrite = false;
+                    rewrite = damaged > 0;
                     pruned = Math.Max(0, list.Count - vals.Count);
                     if (pruned > Math.Max(500, vals.Count / 10)) rewrite = true;
                     if (vals.Count > 0)
@@ -578,13 +677,72 @@ namespace GlucoPC
                         Current = r;
                     }
                 }
+                if (damaged > 0) Log.E("Historial: " + damaged + " bloques dañados omitidos");
                 if (Current != null)
                 {
                     Current.Delta = Delta(Current.Time, Current.Mgdl, true);
                     if (!float.IsNaN(Current.Delta)) Current.Rate = Current.Delta / 5f;
                 }
+                // in the other form than the settings say, or in both (an older version wrote plain text): convert
+                if (!datBroken && (hasCsv && hasDat || hasCsv && Encrypt || hasDat && !Encrypt)) Convert();
             }
             catch (Exception ex) { Log.E("Load history: " + ex.Message); }
+        }
+
+        /// <summary>Stores the whole history in the form the settings say: writes it, reads it back and compares every
+        /// reading, and only then deletes the other file. On any problem nothing is deleted (tried again at the next start).</summary>
+        public bool Convert()
+        {
+            lock (flk)
+            {
+                List<GlucoseValue> snap;
+                lock (lck) { snap = new List<GlucoseValue>(vals); appended = 0; rewrite = false; pruned = 0; }
+                bool toDat = UseDat;
+                string target = toDat ? DatFile : CsvFile, other = toDat ? CsvFile : DatFile;
+                try
+                {
+                    WriteAll(target, snap, toDat);
+                    var back = new List<GlucoseValue>();
+                    int bad = 0;
+                    if (toDat) bad = HistoryCrypto.ReadFile(target, back); else ParsePlain(File.ReadAllText(target), back);
+                    if (bad != 0 || !Same(snap, back)) throw new Exception("the written file does not match");
+                    bool hadOther = File.Exists(other);
+                    if (hadOther && !(toDat == false && datBroken)) File.Delete(other);
+                    if (hadOther)
+                    {
+                        Log.I(toDat ? "Historial cifrado (" + snap.Count + " lecturas)" : "Historial guardado sin cifrar (" + snap.Count + " lecturas)");
+                        if (toDat) ConvertedToEncrypted = true;
+                    }
+                    return true;
+                }
+                catch (Exception ex)
+                {
+                    lock (lck) rewrite = true;
+                    Log.E("No se pudo convertir el historial (se reintentará): " + ex.Message);
+                    return false;
+                }
+            }
+        }
+
+        /// <summary>Adds readings (from a restored backup). Returns how many were new.</summary>
+        public int Merge(IEnumerable<GlucoseValue> list)
+        {
+            int added;
+            lock (lck)
+            {
+                int before = vals.Count;
+                foreach (var v in list.OrderBy(x => x.Time))
+                    if (Gl.Valid(v.Mgdl) && v.Time > 0) Insert(v);
+                added = vals.Count - before;
+                Prune();
+                if (added > 0)
+                {
+                    var r = vals.Count > 0 ? vals[vals.Count - 1] : null;
+                    if (r != null && (Current == null || r.Time > Current.Time)) Current = new Reading { Time = r.Time, Mgdl = r.Mgdl, Source = "historial", Delta = float.NaN };
+                }
+            }
+            Save();
+            return added;
         }
 
         /// <summary>Writes new readings to the file: appends them when they are all newer than what is on disk, otherwise rewrites the file.</summary>
@@ -592,39 +750,28 @@ namespace GlucoPC
         {
             try
             {
-                string f = Safe.HistoryPath(FileName);
-                string text;
-                bool full;
-                lock (lck)
+                lock (flk)
                 {
-                    full = rewrite || appended > vals.Count || !File.Exists(f);
-                    if (!full && appended == 0) return;
-                    var sb = new StringBuilder();
-                    for (int i = full ? 0 : vals.Count - appended; i < vals.Count; i++) sb.Append(vals[i].Time).Append(';').Append(vals[i].Mgdl).Append('\n');
-                    text = sb.ToString();
-                    appended = 0;
-                    rewrite = false;
-                    if (full) pruned = 0;
-                }
-                try
-                {
-                    if (full)
+                    bool toDat = UseDat;
+                    string f = toDat ? DatFile : CsvFile;
+                    List<GlucoseValue> part;
+                    bool full;
+                    lock (lck)
                     {
-                        File.WriteAllText(f + ".tmp", text);
-                        if (File.Exists(f)) File.Delete(f);
-                        File.Move(f + ".tmp", f);
+                        full = rewrite || appended > vals.Count || !File.Exists(f);
+                        if (!full && appended == 0) return;
+                        part = full ? new List<GlucoseValue>(vals) : vals.GetRange(vals.Count - appended, appended);
+                        appended = 0;
+                        rewrite = false;
+                        if (full) pruned = 0;
                     }
-                    else
-                        using (var fs = new FileStream(f, FileMode.Open, FileAccess.ReadWrite))
-                        {
-                            // after a crash the last line may be cut short: start on a new line then
-                            if (fs.Length > 0) { fs.Seek(-1, SeekOrigin.End); if (fs.ReadByte() != '\n') text = "\n" + text; }
-                            fs.Seek(0, SeekOrigin.End);
-                            var b = Encoding.ASCII.GetBytes(text);
-                            fs.Write(b, 0, b.Length);
-                        }
+                    try
+                    {
+                        if (full) WriteAll(f, part, toDat);
+                        else AppendTo(f, part, toDat);
+                    }
+                    catch { lock (lck) rewrite = true; throw; } // the file may be incomplete: write it whole next time
                 }
-                catch { lock (lck) rewrite = true; throw; } // the file may be incomplete: write it whole next time
             }
             catch (Exception ex) { Log.E("Save history: " + ex.Message); }
         }

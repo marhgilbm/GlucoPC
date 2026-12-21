@@ -349,8 +349,8 @@ namespace GlucoPC
                     {
                         if (MessageBox.Show(m, I18n.T("¿Quitar a {0}? Se borra su configuración y su historial en este PC.", title), "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
                         S.People.Remove(pc);
-                        try { var f = Safe.HistoryPath(pc.HistoryFile); if (System.IO.File.Exists(f)) System.IO.File.Delete(f); } catch { }
                         ApplyPeople();
+                        DataStore.DeleteFiles(pc.HistoryFile); // after its engine stopped, plain and encrypted
                     })));
                 act.Note(I18n.T("\"Usar la cuenta de la persona principal\" sirve si sigues a varias personas con la misma cuenta: después pulsa \"Buscar\" y elige el paciente."));
                 show();
@@ -800,6 +800,23 @@ namespace GlucoPC
             keepU.Width = Theme.S(140);
             d.Row(I18n.T("Guardar el historial"), I18n.T("Las lecturas más antiguas se borran de este PC. Mínimo 8 días."), Flow(keepN, keepU));
 
+            d.Row(I18n.T("Cifrar el historial en este PC"), I18n.T("Tus lecturas se guardan cifradas con tu cuenta de Windows y solo se pueden leer en este PC. Para pasarlas a otro ordenador, usa la copia de seguridad del historial."),
+                T(S.EncryptHistory, v =>
+                {
+                    S.EncryptHistory = v;
+                    S.Save();
+                    DataStore.Encrypt = v;
+                    int failed = 0;
+                    Cursor.Current = Cursors.WaitCursor;
+                    foreach (var st in m.HistoryStores()) if (!st.Item3.Convert()) failed++;
+                    Cursor.Current = Cursors.Default;
+                    if (failed > 0)
+                        MessageBox.Show(m, I18n.T("No se pudo cambiar el historial de {0} personas. Se reintentará al abrir GlucoWin; tus lecturas se conservan.", failed), "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }));
+            d.Row(I18n.T("Copia de seguridad del historial"), I18n.T("Guarda todas las lecturas de todas las personas en un archivo CSV. Restaurar añade las lecturas que falten; no borra ni cambia las que ya hay."),
+                Flow(new FlatBtn(I18n.T("Guardar copia..."), false, "\uE74E", delegate { BackupHistory(); }),
+                    new FlatBtn(I18n.T("Restaurar..."), false, "\uE777", delegate { RestoreHistory(); })));
+
             d.Row(I18n.T("Historial de glucosa"), null, new FlatBtn(I18n.T("Borrar historial"), false, delegate
             {
                 if (MessageBox.Show(m, I18n.T("¿Borrar todo el historial de glucosa guardado en este PC?"), "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
@@ -820,6 +837,73 @@ namespace GlucoPC
             }) { Margin = new Padding(0) });
             a.Full(donate);
             return p;
+        }
+
+        /// <summary>Saves every person's whole history in one CSV (exact times in UTC), for moving to another PC.</summary>
+        void BackupHistory()
+        {
+            using (var dlg = new SaveFileDialog { Filter = I18n.T("Historial") + " (*.csv)|*.csv", FileName = "GlucoWin-backup-" + DateTime.Now.ToString("yyyy-MM-dd") + ".csv" })
+            {
+                if (dlg.ShowDialog(m) != DialogResult.OK) return;
+                try
+                {
+                    var sets = m.HistoryStores().Select(x => Tuple.Create(x.Item1, x.Item2, x.Item3.Range(0, long.MaxValue))).ToList();
+                    File.WriteAllText(dlg.FileName, HistoryBackup.Build(sets), new System.Text.UTF8Encoding(true));
+                    Log.I("Copia del historial guardada: " + sets.Sum(x => x.Item3.Count) + " lecturas");
+                    MessageBox.Show(m, I18n.T("Copia guardada: {0} lecturas.", sets.Sum(x => x.Item3.Count)) + "\n\n"
+                        + I18n.T("El archivo no está cifrado: guárdalo en un lugar seguro."), "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex) { MessageBox.Show(m, I18n.T("No se pudo guardar la copia: ") + ex.Message, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            }
+        }
+
+        /// <summary>Adds the readings of a backup (or of a GlucoWin CSV export) to the history. Never changes or deletes readings.</summary>
+        void RestoreHistory()
+        {
+            using (var dlg = new OpenFileDialog { Filter = I18n.T("Historial") + " (*.csv)|*.csv" })
+            {
+                if (dlg.ShowDialog(m) != DialogResult.OK) return;
+                try
+                {
+                    if (new FileInfo(dlg.FileName).Length > HistoryBackup.MaxBytes) throw new Exception(I18n.T("el archivo es demasiado grande"));
+                    HistoryBackup.Parsed p;
+                    try { p = HistoryBackup.Parse(File.ReadAllText(dlg.FileName)); }
+                    catch (FormatException) { throw new Exception(I18n.T("no es una copia ni una exportación de GlucoWin")); }
+                    var stores = m.HistoryStores();
+                    string mainLabel = I18n.T("Persona principal");
+                    Func<string, Tuple<string, string, DataStore>> byName = n =>
+                    {
+                        n = (n ?? "").Trim();
+                        if (n == "") return null;
+                        if (string.Equals(n, mainLabel, StringComparison.OrdinalIgnoreCase)) return stores[0];
+                        return stores.FirstOrDefault(x => x.Item2.Trim() != "" && string.Equals(x.Item2.Trim(), n, StringComparison.OrdinalIgnoreCase));
+                    };
+                    var groups = new Dictionary<DataStore, List<GlucoseValue>>();
+                    int unknown = 0, old = 0;
+                    long cut = DataStore.Cutoff(Gl.Now());
+                    foreach (var r in p.Rows)
+                    {
+                        Tuple<string, string, DataStore> st;
+                        if (p.IsBackup) st = stores.FirstOrDefault(x => x.Item1 == r.Id) ?? byName(r.Name);
+                        else st = p.HasPerson ? byName(r.Name) : stores[0];
+                        if (st == null) { unknown++; continue; }
+                        if (cut > 0 && r.V.Time < cut) { old++; continue; }
+                        List<GlucoseValue> l;
+                        if (!groups.TryGetValue(st.Item3, out l)) groups[st.Item3] = l = new List<GlucoseValue>();
+                        l.Add(r.V);
+                    }
+                    int added = groups.Sum(g => g.Key.Merge(g.Value));
+                    int already = p.Rows.Count - unknown - old - added;
+                    Log.I("Historial restaurado: " + added + " nuevas, " + already + " ya estaban, " + (p.Invalid + unknown + old) + " omitidas");
+                    m.UpdateAll();
+                    string msg = I18n.T("Lecturas restauradas: {0}. Ya estaban: {1}.", added, already);
+                    if (p.Invalid > 0) msg += "\n" + I18n.T("Filas no válidas omitidas: {0}.", p.Invalid);
+                    if (unknown > 0) msg += "\n" + I18n.T("Lecturas de personas que no están en este PC: {0} (añade a la persona con el mismo nombre y vuelve a restaurar).", unknown);
+                    if (old > 0) msg += "\n" + I18n.T("Lecturas más antiguas que el tiempo que guardas el historial: {0}.", old);
+                    MessageBox.Show(m, msg, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex) { MessageBox.Show(m, I18n.T("No se pudo restaurar: ") + ex.Message, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            }
         }
 
         void Export()

@@ -195,6 +195,11 @@ namespace GlucoPC
         /// <summary>How long the glucose history is kept: HistoryKeep days, months or years (HistoryUnit "d", "m", "y"), or "all" = unlimited.</summary>
         public int HistoryKeep { get; set; }
         public string HistoryUnit { get; set; }
+        /// <summary>Glucose history kept encrypted on this PC (history*.dat, key protected with the Windows account). On by default,
+        /// also for settings saved before it existed (they get converted automatically at start-up).</summary>
+        public bool EncryptHistory { get; set; }
+        /// <summary>The one-time notice after converting existing history to encrypted was shown.</summary>
+        public bool HistoryEncryptNoticeShown { get; set; }
 
         // ---- PhoneBox (phone desk panel) ----
         public bool PhoneBoxEnabled { get; set; }
@@ -332,7 +337,7 @@ namespace GlucoPC
             TargetMin = 70; TargetMax = 180; ObsoleteMin = 10;
             ColorOk = unchecked((int)0xFF2ECC71); ColorOut = unchecked((int)0xFFF1C40F);
             ColorAlarm = unchecked((int)0xFFFF4D4D); ColorObsolete = unchecked((int)0xFF9E9E9E);
-            ChartHours = 6; StatsHours = 24; DayReport = -1; HistoryKeep = 8; HistoryUnit = "all"; // new installs keep everything; 8 is the number shown if the user picks Days
+            ChartHours = 6; StatsHours = 24; DayReport = -1; HistoryKeep = 8; HistoryUnit = "all"; EncryptHistory = true; // new installs keep everything; 8 is the number shown if the user picks Days
             PhoneBoxEnabled = false;
 
             OvEnabled = true; OvX = 20; OvY = 20; OvVertical = false; OvScale = 100; OvOpacity = 100; OvBgOpacity = 35;

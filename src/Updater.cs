@@ -364,7 +364,7 @@ namespace GlucoPC
             }
         }
 
-        static void Show(Form owner, string text, MessageBoxIcon icon)
+        internal static void Show(Form owner, string text, MessageBoxIcon icon)
         {
             using (var top = new Form { TopMost = true, ShowInTaskbar = false, StartPosition = FormStartPosition.CenterScreen, Size = new System.Drawing.Size(1, 1), Opacity = 0 })
             {
