@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Text;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -638,6 +639,7 @@ namespace GlucoPC
         {
             var p = new Page(I18n.T("Alarmas"), I18n.T("Avisos con sonido, ventana emergente y parpadeo del overlay."));
             var g = p.Section(I18n.T("General"));
+            g.Note(I18n.T("Las alarmas de GlucoWin son complementarias: pueden llegar tarde o no sonar (conexión, sonido, suspensión o configuración de Windows). Mantén activadas las alarmas de tu app o receptor oficial, también por la noche."));
             g.Row(I18n.T("Alarmas activadas"), null, T(S.AlarmsEnabled, v => { S.AlarmsEnabled = v; S.Save(); }));
             g.Row(I18n.T("Modo notificación (sin sonido)"), I18n.T("Ajuste general: cambia TODAS las alarmas a solo animación (el overlay parpadea y el número se mueve). Sin sonido ni ventanas."), T(S.AlarmSilent, v => { S.AlarmSilent = v; S.Save(); m.RebuildPages(); }));
             g.Row(I18n.T("Periodo inactivo"), I18n.T("Sin alarmas durante este horario."), T(S.InactiveEnabled, v => { S.InactiveEnabled = v; S.Save(); }));
@@ -847,7 +849,73 @@ namespace GlucoPC
                 catch (Exception ex) { Log.E("Abrir PayPal: " + ex.Message); }
             }) { Margin = new Padding(0) });
             a.Full(donate);
+            AboutAnchor = a;
+
+            if (Beta.PublicBeta)
+            {
+                // About > Public Beta: readable offline, by keyboard and screen reader (LEG-10)
+                var b = p.Section(Beta.Label);
+                b.Note(Beta.Notice + "\n\n" + "GlucoWin " + Beta.VersionLabel(Program.Version) + "\n"
+                    + I18n.T("Límites conocidos: los servicios de glucosa pueden cambiar o bloquear su conexión sin aviso; las lecturas dependen de tu conexión, de tu PC y de esos servicios; las alarmas dependen del sonido y de la configuración de Windows. Los informes son estimaciones, no resultados de laboratorio.") + "\n"
+                    + I18n.T("La ayuda se da en la medida de lo posible, en el tiempo libre del mantenedor, sin plazos de respuesta ni servicio de emergencias.") + "\n"
+                    + I18n.T("Al informar de un problema, no incluyas contraseñas, datos personales, lecturas de glucosa ni capturas con información de salud."));
+                var bb = new FlowLayoutPanel { AutoSize = true, WrapContents = true, BackColor = Color.Transparent };
+                bb.Controls.Add(new FlatBtn(I18n.T("Problemas conocidos"), false, "\uE946", delegate { Open(Beta.KnownIssuesUrl); }));
+                bb.Controls.Add(new FlatBtn(I18n.T("Enviar comentarios"), false, "\uED15", delegate { Open(Beta.FeedbackUrl); }));
+                b.Full(bb);
+                BetaAnchor = b;
+            }
+
+            // About > Terms and privacy (LEG-04, LEG-06): the built-in documents work offline
+            var legal = p.Section(I18n.T("Términos y privacidad"));
+            var acc = TermsRecord.For(Legal.Terms);
+            DateTime when;
+            string accepted = acc != null && DateTime.TryParse(acc.AcceptedAtUtc, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal, out when)
+                ? I18n.T("Aceptaste la versión {0} de los Términos ({1}) el {2}.", acc.AgreementVersion, Legal.Terms.LanguageName, when.ToLocalTime().ToString("f"))
+                : I18n.T("No hay una aceptación registrada de estos Términos en este PC.");
+            legal.Note(accepted + "\n" + I18n.T("El registro de tu aceptación se guarda solo en este PC, en la carpeta de datos de GlucoWin. No se envía a nadie, no forma parte de las copias ni de la configuración exportada, y no identifica quién aceptó."));
+            var lb = new FlowLayoutPanel { AutoSize = true, WrapContents = true, BackColor = Color.Transparent };
+            lb.Controls.Add(new FlatBtn(I18n.T("Ver los Términos"), false, "\uE8A5", delegate { LegalViewer.Open(m, Legal.Terms); }));
+            lb.Controls.Add(new FlatBtn(I18n.T("Ver la Política de privacidad"), false, "\uE72E", delegate { LegalViewer.Open(m, Legal.Privacy); }));
+            if (acc != null)
+                lb.Controls.Add(new FlatBtn(I18n.T("Guardar el comprobante de aceptación..."), false, "\uE74E", delegate { SaveReceipt(); }));
+            lb.Controls.Add(new FlatBtn(I18n.T("Informar de un problema de seguridad"), false, "\uE72E", delegate { Open("https://github.com/marhgilbm/GlucoWin/security/advisories/new"); }));
+            legal.Full(lb);
+            if (acc != null)
+            {
+                var del = new FlatBtn(I18n.T("Borrar el registro de aceptación..."), false, "\uE74D", delegate { DeleteAcceptance(); });
+                legal.Row(I18n.T("Registro de aceptación"), I18n.T("Al borrarlo, GlucoWin te pedirá aceptar los Términos la próxima vez que se inicie. Tu historial y tu configuración no cambian."), del);
+            }
             return p;
+        }
+
+        /// <summary>Where About and Public Beta start on the General page (to scroll there from the badge and tray menu).</summary>
+        internal Control AboutAnchor, BetaAnchor;
+
+        static void Open(string url)
+        {
+            try { Process.Start(url); } catch (Exception ex) { Log.E("Open link: " + ex.GetType().Name); }
+        }
+
+        /// <summary>Saves the acceptance receipt where the user chooses: evidence fields only, no health data.</summary>
+        void SaveReceipt()
+        {
+            var a = TermsRecord.For(Legal.Terms);
+            if (a == null) return;
+            using (var dlg = new SaveFileDialog { Filter = I18n.T("Texto") + " (*.txt)|*.txt", FileName = "GlucoWin-terms-receipt.txt" })
+            {
+                if (dlg.ShowDialog(m) != DialogResult.OK) return;
+                try { File.WriteAllText(dlg.FileName, TermsRecord.Receipt(a), new System.Text.UTF8Encoding(true)); }
+                catch (Exception ex) { MessageBox.Show(m, I18n.T("No se pudo guardar: ") + ex.Message, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            }
+        }
+
+        void DeleteAcceptance()
+        {
+            if (MessageBox.Show(m, I18n.T("¿Borrar el registro de tu aceptación de los Términos en este PC?\n\nGlucoWin seguirá funcionando ahora, y te pedirá aceptar los Términos la próxima vez que se inicie. Tu historial y tu configuración no cambian."),
+                "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+            try { TermsRecord.Delete(); }
+            catch (Exception ex) { MessageBox.Show(m, I18n.T("No se pudo borrar: ") + ex.Message, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
 
         /// <summary>Saves every person's whole history in one CSV (exact times in UTC), for moving to another PC.</summary>

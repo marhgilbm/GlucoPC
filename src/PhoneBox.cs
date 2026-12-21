@@ -83,6 +83,7 @@ namespace GlucoPC
         internal static bool Send(string baseUrl, string path, string json)
         {
             if (!PathAllowed(path)) { Log.E("PhoneBox: unexpected API path refused"); return false; }
+            Net.Count();
             try
             {
                 var req = (HttpWebRequest)WebRequest.Create(baseUrl + path);

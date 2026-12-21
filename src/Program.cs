@@ -66,6 +66,9 @@ namespace GlucoPC
                     var settings = AppSettings.Load();
                     Log.Secrets = settings.SecretValues; // never write the user's own secrets or names to the log
                     I18n.Init(settings.UiLanguage);
+                    Theme.Apply(settings);
+                    // the Terms come first: nothing that signs in, reads glucose, alarms or connects starts before they are accepted
+                    if (!TermsGate.Run(settings, minimized)) return;
                     // installed now: the installed copy starts below, after the lock is closed
                     if (minimized || !OfferInstall(settings))
                     {

@@ -33,8 +33,12 @@ jobs:
         run: |
           if ($env:TAG -notmatch '^v\d{1,4}\.\d{1,4}\.\d{1,4}$') { throw "Tag '$env:TAG' is not a version like v2.9.0" }
 
+      # Production build: tools\check-legal.ps1 stops it unless the built-in Terms and Privacy Policy are
+      # owner-approved, dated, free of draft markers and match their published pages. Never a preview build.
       - name: Build GlucoWin.exe
         shell: cmd
+        env:
+          GLUCOWIN_LEGAL_PREVIEW: ""
         run: build.bat
 
       - name: Show and check version

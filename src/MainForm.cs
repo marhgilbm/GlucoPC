@@ -145,7 +145,10 @@ namespace GlucoPC
                 else
                 using (var f = Theme.Semi(15f))
                     TextRenderer.DrawText(e.Graphics, "GlucoWin", f, new Point(Theme.S(62), Theme.S(22)), Theme.Fg);
+                PaintBetaBadge(e.Graphics);
             };
+            logo.MouseClick += (o, e) => { if (betaBadge.Contains(e.Location)) ShowAbout(true); };
+            logo.MouseMove += (o, e) => logo.Cursor = betaBadge.Contains(e.Location) ? Cursors.Hand : Cursors.Default;
             // icon, text, page index (the "People" page is number 7 but shown after "Data source")
             string[][] nav = {
                 new[] { "\uE80F", I18n.T("Panel"), "0" }, new[] { "\uE753", I18n.T("Fuente de datos"), "1" }, new[] { "\uE716", I18n.T("Personas"), "7" },
@@ -178,6 +181,7 @@ namespace GlucoPC
             Controls.Add(content);
             Controls.Add(side);
             PlaceSide();
+            AddBetaBanner();
 
             // ---- tray + overlay
             tray = new NotifyIcon { Icon = Draw.AppIcon, Text = "GlucoWin", Visible = true };
@@ -472,6 +476,79 @@ namespace GlucoPC
         }
 
         public void ShowSettings(int page) { ShowMain(); Navigate(page); }
+
+        // ---- Public Beta (LEG-10)
+        Rectangle betaBadge;
+        Panel betaBanner;
+
+        /// <summary>The Public Beta notice (this revision) was not dismissed yet on this Windows account.</summary>
+        public bool BetaNoticePending { get { return Beta.PublicBeta && S.PublicBetaNoticeSeen < Beta.NoticeRevision; } }
+
+        /// <summary>A small neutral text badge under the name (never in glucose-status colours); opens About > Public Beta.</summary>
+        void PaintBetaBadge(Graphics g)
+        {
+            betaBadge = Rectangle.Empty;
+            if (!Beta.PublicBeta) return;
+            using (var f = Theme.F(7.5f, FontStyle.Bold))
+            {
+                string t = Beta.Label.ToUpperInvariant();
+                var sz = TextRenderer.MeasureText(t, f);
+                int x = Theme.S(64), y = Theme.S(52);
+                if (Theme.Mecha)
+                {
+                    // the Mecha header is full: next to the name
+                    using (var nf = Theme.Named("Bahnschrift SemiBold Condensed", 17f) ?? Theme.Semi(15f))
+                        x = Theme.S(62) + TextRenderer.MeasureText("GLUCOWIN", nf).Width + Theme.S(2);
+                    y = Theme.S(20);
+                }
+                betaBadge = new Rectangle(x, y, sz.Width + Theme.S(6), sz.Height + Theme.S(2));
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                using (var p = Theme.Round(betaBadge, Theme.S(4)))
+                using (var b = new SolidBrush(Theme.Input))
+                using (var pen = new Pen(Theme.Border))
+                {
+                    g.FillPath(b, p);
+                    g.DrawPath(pen, p);
+                }
+                TextRenderer.DrawText(g, t, f, betaBadge, Theme.Dim, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            }
+        }
+
+        /// <summary>Opens General > About, at its Public Beta part when beta is true.</summary>
+        public void ShowAbout(bool beta)
+        {
+            ShowSettings(6);
+            var page = pages[6] as ScrollableControl;
+            var anchor = beta ? (pg.BetaAnchor ?? pg.AboutAnchor) : pg.AboutAnchor;
+            if (page != null && anchor != null)
+                BeginInvoke((Action)delegate { try { page.ScrollControlIntoView(anchor); } catch { } });
+        }
+
+        /// <summary>For people who accepted the Terms but have not seen this revision of the notice: a strip across the top
+        /// of the window (never over readings, alarms or warnings), until "Got it". Opening the tray or a balloon is not
+        /// counted as seeing it.</summary>
+        void AddBetaBanner()
+        {
+            if (!BetaNoticePending) return;
+            betaBanner = new Panel { Dock = DockStyle.Top, BackColor = Theme.Card, Padding = new Padding(Theme.S(14), Theme.S(8), Theme.S(14), Theme.S(8)), AutoSize = true, AccessibleName = Beta.Label };
+            var row = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, WrapContents = true, BackColor = Theme.Card };
+            var text = new Label { Text = Beta.Notice, AutoSize = true, ForeColor = Theme.Fg, Font = Theme.Base, MaximumSize = new Size(Theme.S(760), 0), Margin = new Padding(0, Theme.S(4), Theme.S(12), Theme.S(4)) };
+            var more = new LinkLabel { Text = I18n.T("Más información"), AutoSize = true, LinkColor = Theme.Accent, ActiveLinkColor = Theme.Accent, VisitedLinkColor = Theme.Accent, Margin = new Padding(0, Theme.S(8), Theme.S(12), 0) };
+            more.LinkClicked += delegate { ShowAbout(true); };
+            var ok = TermsDialog.Btn(I18n.T("Entendido"), true);
+            ok.Click += delegate
+            {
+                S.PublicBetaNoticeSeen = Beta.NoticeRevision;
+                try { S.Save(); } catch (Exception ex) { Log.E("Public Beta notice: " + ex.GetType().Name); }
+                Controls.Remove(betaBanner);
+                betaBanner.Dispose();
+                betaBanner = null;
+            };
+            row.Controls.Add(text); row.Controls.Add(more); row.Controls.Add(ok);
+            betaBanner.Controls.Add(row);
+            Controls.Add(betaBanner);
+            Resize += delegate { if (betaBanner != null) text.MaximumSize = new Size(Math.Max(Theme.S(200), ClientSize.Width - Theme.S(320)), 0); };
+        }
 
         public void ShowQuick(bool nearTray)
         {

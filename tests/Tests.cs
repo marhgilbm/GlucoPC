@@ -13,6 +13,7 @@ namespace GlucoPC.Tests
         static int pass, fail;
         static readonly List<Action> All = new List<Action>();
 
+        [STAThread]
         static int Main()
         {
             string dir = Path.Combine(Path.GetTempPath(), "GlucoWin-tests-" + Guid.NewGuid().ToString("N").Substring(0, 8));

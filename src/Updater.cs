@@ -135,11 +135,11 @@ namespace GlucoPC
             {
                 // newer but not signed: never installed automatically
                 Log.I("Actualización " + rel.Tag + " sin firma: solo se avisa");
-                if (Ask(owner, I18n.T("GlucoWin {0} está disponible, pero esta versión no está firmada, así que no se instalará automáticamente.\n\n¿Abrir la página de descarga para actualizar a mano?", rel.Version.ToString(3))) == DialogResult.Yes)
+                if (Ask(owner, I18n.T("GlucoWin {0} está disponible, pero esta versión no está firmada, así que no se instalará automáticamente.\n\n¿Abrir la página de descarga para actualizar a mano?", Beta.VersionLabel(rel.Version.ToString(3)))) == DialogResult.Yes)
                     OpenReleasePage(rel.Tag);
                 return;
             }
-            if (Ask(owner, I18n.T("GlucoWin {0} está disponible (tienes la {1}).\n\n¿Descargarla e instalarla ahora? GlucoWin se cerrará y volverá a abrirse con la versión nueva. Tu configuración y tu historial se conservan.", rel.Version.ToString(3), Program.Version)) != DialogResult.Yes)
+            if (Ask(owner, I18n.T("GlucoWin {0} está disponible (tienes la {1}).\n\n¿Descargarla e instalarla ahora? GlucoWin se cerrará y volverá a abrirse con la versión nueva. Tu configuración y tu historial se conservan.", Beta.VersionLabel(rel.Version.ToString(3)), Program.Version)) != DialogResult.Yes)
             {
                 Log.I("Actualización a " + rel.Tag + " rechazada");
                 return;
@@ -292,6 +292,7 @@ namespace GlucoPC
             for (int hop = 0; hop <= 5; hop++)
             {
                 if (!DownloadAllowed(cur)) throw new Exception("update download from an unexpected server was blocked");
+                Net.Count();
                 var req = (HttpWebRequest)WebRequest.Create(cur);
                 req.AllowAutoRedirect = false;
                 req.UserAgent = "GlucoWin/" + Program.Version;

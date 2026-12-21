@@ -311,6 +311,8 @@ namespace GlucoPC
         public bool StartWithWindows { get; set; }
         /// <summary>The "install on this PC?" question was already asked (asked only once).</summary>
         public bool InstallOffered { get; set; }
+        /// <summary>Revision of the Public Beta notice the user has seen and dismissed (0 = none). Not consent to anything.</summary>
+        public int PublicBetaNoticeSeen { get; set; }
         public bool StartMinimized { get; set; }
         /// <summary>Sidebar folded to icons only.</summary>
         public bool SideCollapsed { get; set; }

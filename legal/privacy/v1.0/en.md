@@ -1,0 +1,94 @@
+# GlucoWin — Privacy Policy
+
+**DRAFT FOR LEGAL REVIEW — NOT YET IN EFFECT**
+
+**Version:** 1.0 (draft)  
+**Effective date:** [Insert date when adopted]  
+**Project maintainer:** Marhgil Macuha, Alberta, Canada  
+**Official project:** https://github.com/marhgilbm/GlucoWin  
+**Website:** https://glucowin.macuha.com/  
+**Contact:** [Insert dedicated legal/privacy contact before publication]
+
+This Privacy Policy explains what information the official GlucoWin desktop application (the “App”) handles, where it is kept, when it leaves your computer and the choices you have. It describes the App as it currently works. It is separate from the GlucoWin Terms and Conditions; accepting those Terms is not consent to anything this policy does not describe.
+
+## 1. Summary
+
+- The Maintainer does not run a server for GlucoWin and does not receive your glucose readings, account credentials, settings or acceptance records.
+- The App downloads your readings from the glucose data service you choose and keeps them on your own computer.
+- The App sends no analytics, advertising or usage data.
+- Information leaves your computer only through the connections described in section 4, or when you choose to export, back up, share or send it.
+
+## 2. Information the App keeps on your computer
+
+All of the following is stored in your Windows user profile, in the folder `%APPDATA%\GlucoWin` (or a folder you choose for a portable setup):
+
+1. **Settings,** including the names you give to the people you follow, display, alarm and integration choices.
+2. **Data source credentials** (usernames, passwords, tokens and server addresses), encrypted with your Windows account (Windows DPAPI). They can only be decrypted by the same Windows account on the same computer.
+3. **Glucose history** for each person you follow (time and glucose value of each reading). By default it is encrypted with a key protected by your Windows account. Encryption can be turned off in *General → Data*. If encryption cannot be used, the App does not silently switch to plain text: it shows a warning and asks you first.
+4. **A diagnostic log** (`log.txt`). It is designed not to contain glucose values, passwords or tokens, and it removes the names and e-mail addresses you entered. It is rotated automatically and you can delete it in *General → Data*.
+5. **A record of your acceptance of the Terms** (`legal-agreements.json`), described in section 5.
+
+## 3. Information you choose to share
+
+- **CSV exports and history backups** are saved where you choose. They are **not encrypted**. Protect them and any copies.
+- **Restoring a backup** shows each person in the file and where their readings will go before anything is written.
+- **Send to phone (PhoneBox),** if you turn it on, passes readings, names and alarm information to the PhoneBox program on the same computer (`127.0.0.1`). PhoneBox then delivers them to your phone under its own terms and privacy practices.
+- **Screenshots, screen sharing and recordings** can show your readings. By default the App asks Windows to keep its windows out of screen sharing and screenshots. This is best effort and cannot be guaranteed.
+- **Support requests and problem reports** you send contain whatever you include. Do not post passwords, tokens, glucose readings or other health information in public issue trackers.
+
+## 4. Network connections
+
+The App connects only to:
+
+1. **The glucose data service you choose and sign in to** (LibreLinkUp/LibreView, Dexcom Share, Medtrum EasyFollow/EasyView, Nightscout or a compatible local server), to read glucose data from your account. Your credentials are sent only to that service. These services operate under their own terms and privacy policies.
+2. **PhoneBox on the same computer,** only if you turn on *Send to phone*.
+3. **GitHub** (`api.github.com`, `github.com` and GitHub's download servers), about once a day, to check whether a newer release exists, and to download it only after you agree. The request carries the App's version number and no personal or glucose data. Like any website, GitHub can see your computer's IP address. You can turn this off in *General → Updates*.
+
+The *Donate with PayPal* button opens PayPal's website in your browser; the App sends PayPal nothing. Any donation is handled by PayPal under its own terms and privacy policy.
+
+## 5. Terms acceptance record
+
+When you accept the Terms, the App saves a small record on your computer in `legal-agreements.json`. For each acceptance it contains only:
+
+- the Terms version, language, effective date and a SHA-256 fingerprint of the exact text you accepted;
+- the date and time of acceptance (UTC, from your computer's clock);
+- the App version;
+- that you checked both acceptance boxes, and how (in the App).
+
+It does not contain your name, e-mail address, account details, passwords, IP address, computer name, Windows account identifier or glucose readings. It is never sent anywhere. It is not included in settings exports or history backups, and acceptance cannot be imported from another computer or Windows account.
+
+The record is controlled by you and can be changed or deleted. It cannot prove who accepted the Terms or guarantee enforceability. You can view or export a receipt of it in *General → About*. If you delete it, the App asks you to accept the Terms again before it starts monitoring; your settings and history are not affected.
+
+## 6. Retention and deletion
+
+- **Glucose history** is kept for the period you choose in *General → Data → Keep history for* (unlimited by default) and can be cleared there.
+- **The log** is rotated automatically and can be deleted in *General → Data*.
+- **The acceptance record** keeps your current acceptance and up to [owner to confirm: 50] earlier acceptance events, until you delete it.
+- **Uninstalling** the App removes the program and its shortcuts. You can also delete the `%APPDATA%\GlucoWin` folder to remove settings, credentials, history, the log and the acceptance record.
+
+## 7. Security
+
+The App uses Windows account encryption for credentials and, by default, for history; HTTPS for internet services; refuses data files that are links; and verifies signed update manifests before installing updates. No protection is complete: malicious software running under your Windows account, someone using your unlocked computer, or unencrypted exports can expose your information. To report a security issue privately, see https://github.com/marhgilbm/GlucoWin/blob/main/SECURITY.md.
+
+## 8. Other people's information
+
+Only add another person, or connect another person's account, when you have their permission or legal authority to do so.
+
+## 9. Children
+
+The App does not ask for age, date of birth or identity documents. A parent or guardian who follows a child's readings is responsible for doing so lawfully and for protecting that information on their computer.
+
+## 10. Your rights
+
+Because the Maintainer does not receive the information described in sections 2 and 5, you can access, correct, export or delete it yourself on your computer. If you have a privacy question or complaint, or believe the Maintainer holds personal information about you (for example from a support request or donation), contact the Maintainer at the address below. Nothing in this policy limits your rights under applicable privacy laws.
+
+## 11. Changes to this policy
+
+Material changes will be announced in the App or on the official website, and the version and effective date above will change. Earlier versions remain available on the official website.
+
+## 12. Contact
+
+**Maintainer:** Marhgil Macuha  
+**Jurisdiction:** Alberta, Canada  
+**Privacy contact:** [Insert dedicated contact before publication]  
+**Security reports:** https://github.com/marhgilbm/GlucoWin/blob/main/SECURITY.md

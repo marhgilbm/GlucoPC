@@ -284,6 +284,15 @@ namespace GlucoPC
         public bool Ok { get { return Code >= 200 && Code < 300; } }
     }
 
+    /// <summary>Counts every outgoing connection attempt (providers, PhoneBox, updates). Used by the tests to show that
+    /// nothing connects before the Terms are accepted; nothing is recorded about where or what.</summary>
+    static class Net
+    {
+        static int attempts;
+        public static int Attempts { get { return System.Threading.Volatile.Read(ref attempts); } }
+        public static void Count() { System.Threading.Interlocked.Increment(ref attempts); }
+    }
+
     static class Http
     {
         static Http()
@@ -354,6 +363,7 @@ namespace GlucoPC
         static HttpWebResponse Send(string method, Uri url, Dictionary<string, string> headers, string body, CookieContainer cookies, bool trustAll)
         {
             {
+                Net.Count();
                 var req = (HttpWebRequest)WebRequest.Create(url);
                 req.AllowAutoRedirect = false;
                 req.Method = method;

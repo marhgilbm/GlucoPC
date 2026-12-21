@@ -472,6 +472,7 @@ namespace GlucoPC
             m.Items.Add(adj);
             m.Items.Add(I18n.T("Abrir GlucoWin"), null, delegate { main.ShowMain(); });
             m.Items.Add(I18n.T("Configuración completa..."), null, delegate { main.ShowSettings(3); });
+            if (Beta.PublicBeta) m.Items.Add((main.BetaNoticePending ? "\u25CF " : "") + Beta.Label + "...", null, delegate { main.ShowAbout(true); });
             m.Items.Add(new ToolStripSeparator());
             var show = new ToolStripMenuItem(I18n.T("Mostrar overlay (Ctrl+Alt+G)"), null, delegate { S.OvEnabled = !S.OvEnabled; main.SettingsChanged(false); });
             m.Items.Add(show);
