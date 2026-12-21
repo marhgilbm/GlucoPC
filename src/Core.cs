@@ -29,7 +29,8 @@ namespace GlucoPC
             if (!string.IsNullOrEmpty(over)) { Dir = over; Overridden = true; }
             else Dir = !HasFiles(NewDir) && HasFiles(OldDir) ? OldDir : NewDir;
             try { Directory.CreateDirectory(Dir); } catch { }
-            DirIsLink = IsLink(Dir);
+            // never stops start-up: an offline network folder or a malformed GLUCOWIN_DATA fails later, file by file
+            try { DirIsLink = IsLink(Dir); } catch { }
             CleanTemp();
         }
 
@@ -81,9 +82,15 @@ namespace GlucoPC
         /// in the other file. Replacing it as a whole (WriteAtomic) is fine, and gives it its own data again.</summary>
         public static void RefuseHardLinks(FileStream fs)
         {
-            FileInfoByHandle i;
-            if (GetFileInformationByHandle(fs.SafeFileHandle, out i) && i.Links > 1)
+            if (HasHardLinks(fs))
                 throw new IOException("refusing to change a file with other names (hard links): " + Path.GetFileName(fs.Name));
+        }
+
+        /// <summary>The open file has other names (hard links).</summary>
+        public static bool HasHardLinks(FileStream fs)
+        {
+            FileInfoByHandle i;
+            return GetFileInformationByHandle(fs.SafeFileHandle, out i) && i.Links > 1;
         }
 
         /// <summary>Writes a data file all at once: into a new temporary file with a random name (never an existing file
@@ -110,7 +117,8 @@ namespace GlucoPC
             }
             catch
             {
-                try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+                // if a failed swap left no file at the path, the temporary file is the only copy on disk: keep it
+                try { if (File.Exists(path) && File.Exists(tmp)) File.Delete(tmp); } catch { }
                 throw;
             }
         }
@@ -199,10 +207,15 @@ namespace GlucoPC
                     var fi = new FileInfo(f);
                     if (fi.Exists && fi.Length > 1000000) { if (File.Exists(old)) File.Delete(old); File.Move(f, old); }
                     var line = Encoding.UTF8.GetBytes(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " [" + lvl + "] " + m + Environment.NewLine);
+                    bool linked;
                     using (var fs = new FileStream(f, FileMode.Append, FileAccess.Write, FileShare.Read))
+                        if (!(linked = Paths.HasHardLinks(fs))) fs.Write(line, 0, line.Length);
+                    if (linked)
                     {
-                        Paths.RefuseHardLinks(fs);
-                        fs.Write(line, 0, line.Length);
+                        // the log has other names: move it aside like a full log, and go on in a new file of its own
+                        if (File.Exists(old)) File.Delete(old);
+                        File.Move(f, old);
+                        using (var fs = new FileStream(f, FileMode.CreateNew, FileAccess.Write, FileShare.Read)) fs.Write(line, 0, line.Length);
                     }
                 }
             }
@@ -605,8 +618,8 @@ namespace GlucoPC
             Current = null;
             lock (flk)
             {
-                foreach (var f in new[] { CsvFile, DatFile })
-                    try { if (File.Exists(f)) File.Delete(f); }
+                foreach (var ext in new[] { ".csv", ".dat" })
+                    try { var f = Safe.HistoryPath(Stem + ext); if (File.Exists(f)) File.Delete(f); }
                     catch (Exception ex) { Log.E("Clear history: " + ex.Message); }
                 datBroken = csvBroken = false;
             }
@@ -744,6 +757,8 @@ namespace GlucoPC
         }
 
         string Stem { get { return Path.GetFileNameWithoutExtension(FileName); } }
+        /// <summary>The name its status is listed under (HistoryStatus.File).</summary>
+        public string StatusName { get { return Stem; } }
         string CsvFile { get { return Safe.HistoryPath(Stem + ".csv"); } }
         string DatFile { get { return Safe.HistoryPath(Stem + ".dat"); } }
         /// <summary>Encryption is on and can be used now.</summary>
@@ -895,7 +910,13 @@ namespace GlucoPC
                 if (hasCsv && hasDat || hasCsv && Encrypt || hasDat && !Encrypt) Convert();
                 else UpdateState();
             }
-            catch (Exception ex) { Log.E("Load history: " + ex.Message); SetState(HistoryState.Failing, "unreadable"); }
+            catch (Exception ex)
+            {
+                // nothing could be checked: both files count as unread, so no save overwrites them until they are read
+                datBroken = csvBroken = true;
+                Log.E("Load history: " + ex.Message);
+                SetState(HistoryState.Failing, "unreadable");
+            }
         }
 
         /// <summary>Status without writing anything (after loading).</summary>
@@ -934,6 +955,7 @@ namespace GlucoPC
         {
             if (Closed) return false;
             lock (flk)
+            try // everything, also finding the files (a link there throws): any failure holds, nothing is lost
             {
                 Recover();
                 string problem = EncryptionProblem();
@@ -944,7 +966,6 @@ namespace GlucoPC
                 lock (lck) { snap = new List<GlucoseValue>(vals); appended = 0; rewrite = false; pruned = 0; }
                 string target = toDat ? DatFile : CsvFile, other = toDat ? CsvFile : DatFile;
                 bool otherUnread = toDat ? csvBroken : datBroken;
-                try
                 {
                     WriteAll(target, snap, toDat);
                     var back = new List<GlucoseValue>();
@@ -963,13 +984,13 @@ namespace GlucoPC
                     else SetState(toDat ? HistoryState.Encrypted : HistoryState.Unencrypted, null);
                     return !otherUnread;
                 }
-                catch (Exception ex)
-                {
-                    lock (lck) rewrite = true; // written again whole next time
-                    Log.E("No se pudo convertir el historial (se reintentará): " + ex.Message);
-                    Hold("write", false);
-                    return false;
-                }
+            }
+            catch (Exception ex)
+            {
+                lock (lck) rewrite = true; // written again whole next time
+                Log.E("No se pudo convertir el historial (se reintentará): " + ex.Message);
+                Hold("write", false);
+                return false;
             }
         }
 

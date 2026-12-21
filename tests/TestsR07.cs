@@ -130,6 +130,8 @@ namespace GlucoPC.Tests
                 long before = new FileInfo(other).Length;
                 Log.I("r07 this line must not reach the other file");
                 Eq(before, new FileInfo(other).Length, "the hard-linked log was not appended to");
+                Ok(File.ReadAllText(log).Contains("r07 this line must not reach the other file"), "the line went to a new log of its own");
+                Ok(File.Exists(log + ".old"), "the linked log was moved aside");
             }
             finally { File.Delete(other); Directory.Delete(Path.GetDirectoryName(other), true); }
             File.Delete(log); // a fresh log for the other tests

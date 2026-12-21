@@ -640,6 +640,22 @@ namespace GlucoPC
                 try { tray.ShowBalloonTip(8000, I18n.T("GlucoWin: historial"), t, ToolTipIcon.Warning); } catch { }
             }
             if (!problem) historyProblemShown = false;
+            RecheckIdleHistories();
+        }
+
+        int idleRecheckAt;
+
+        /// <summary>People not followed right now have no running history that retries, so a problem shown for them
+        /// would stay after it is gone. While the followed histories are fine, check theirs again (at most once a minute).</summary>
+        void RecheckIdleHistories()
+        {
+            var runningFiles = new HashSet<string>(new[] { Engine.Store }.Concat(people.Select(p => p.Engine.Store)).Select(s => s.StatusName), StringComparer.OrdinalIgnoreCase);
+            var all = DataStore.Statuses();
+            if (all.Any(x => x.Problem && runningFiles.Contains(x.File))) return;
+            if (!all.Any(x => x.Problem && !runningFiles.Contains(x.File))) return;
+            if (unchecked(Environment.TickCount - idleRecheckAt) < 60000 && idleRecheckAt != 0) return;
+            idleRecheckAt = Environment.TickCount;
+            ConvertIdleHistories();
         }
 
         /// <summary>Asked once per run, the first time readings wait because encryption cannot be used (R-01).</summary>
