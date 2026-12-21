@@ -1,0 +1,108 @@
+<#
+  Regression tests for tools\release-signing.ps1 (R-06), run by hand:
+      powershell -ExecutionPolicy Bypass -File tests\signing-script-tests.ps1
+
+  Everything happens in a new temporary folder with a THROWAWAY key: APPDATA points there, and the "app" is a fake
+  src\Updater.cs that trusts only that key. The real release key is never read, and the test fails if its file changes.
+  The test copies of the script are unchanged except that the passphrase prompt (Read-Host) answers with a test
+  passphrase.
+#>
+$ErrorActionPreference = "Stop"
+$repo = Split-Path $PSScriptRoot -Parent
+$real = Join-Path $env:APPDATA "GlucoWin-release-signing\release-key.dpapi"
+$realBefore = if (Test-Path $real) { (Get-FileHash $real).Hash + (Get-Item $real).LastWriteTimeUtc.Ticks } else { "none" }
+$root = Join-Path ([IO.Path]::GetTempPath()) ("GlucoWin-signing-test-" + [guid]::NewGuid().ToString("N"))
+$script:pass = 0; $script:fail = 0
+function Check([bool]$ok, [string]$what) { if ($ok) { $script:pass++; "  ok    $what" } else { $script:fail++; "  FAIL  $what" } }
+
+# a test copy of a version of the script, in its own tools folder next to a fake src\Updater.cs
+$mock = @'
+function Read-Host { param([switch]$AsSecureString, [Parameter(Position = 0)]$Prompt)
+    $v = if ("$Prompt" -like "Type it again*") { $env:T_PASS2 } else { $env:T_PASS }
+    ConvertTo-SecureString $v -AsPlainText -Force }
+'@
+function New-Copy([string]$name, [string]$text) {
+    $dir = Join-Path $root "$name\tools"; New-Item -ItemType Directory -Force $dir | Out-Null
+    New-Item -ItemType Directory -Force (Join-Path $root "$name\src") | Out-Null
+    $i = $text.IndexOf('$ErrorActionPreference = "Stop"'); if ($i -lt 0) { throw "unexpected script layout" }
+    $i = $text.IndexOf("`n", $i) + 1
+    [IO.File]::WriteAllText((Join-Path $dir "release-signing.ps1"), $text.Substring(0, $i) + $mock + $text.Substring($i))
+    return Join-Path $dir "release-signing.ps1"
+}
+function Set-Trusted([string]$name, [string]$modulus) {
+    [IO.File]::WriteAllText((Join-Path $root "$name\src\Updater.cs"), "static readonly string[] TrustedKeys = { `"$modulus`" };")
+}
+# runs a copy in a separate PowerShell with its own APPDATA and passphrases; returns its output (errors included)
+function Run([string]$copy, [string]$appdata, [string]$p1, [string]$p2, [string[]]$a) {
+    $env:APPDATA = $appdata; $env:T_PASS = $p1; $env:T_PASS2 = $p2
+    $ErrorActionPreference = "Continue" # the copy's refusals arrive as error text to check, not as our own failure
+    try { return (& powershell -NoProfile -ExecutionPolicy Bypass -File $copy @a 2>&1 | Out-String) }
+    finally { $env:APPDATA = $script:realAppData; $env:T_PASS = $null; $env:T_PASS2 = $null }
+}
+$script:realAppData = $env:APPDATA
+
+try {
+    New-Item -ItemType Directory -Force $root | Out-Null
+    $new = New-Copy "new" (Get-Content -Raw (Join-Path $repo "tools\release-signing.ps1"))
+    $A = Join-Path $root "appdataA"; $B = Join-Path $root "appdataB"; $C = Join-Path $root "appdataC"
+    $P = "correct horse battery staple"
+
+    "Throwaway key and backup with the current script:"
+    $o = Run $new $A $P $P @("-Init"); Check ($o -match "Release key created") "creates a throwaway key"
+    $mod = (Get-Content -Raw (Join-Path $root "new\tools\release-public-key.txt")).Trim()
+    Set-Trusted "new" $mod
+    $bk = Join-Path $root "new.backup"
+    $o = Run $new $A $P $P @("-Backup", $bk); Check ($o -match "Backup written") "writes a backup"
+    $o = Run $new $A $P $P @("-CheckBackup", $bk)
+    Check (($o -match "backup opens: yes") -and ($o -match "built-in public key accepts it") -and ($o -match "on this PC: yes")) "check: opens, accepted, same key"
+
+    "Wrong input is refused:"
+    $o = Run $new $A "wrong passphrase 123" "" @("-CheckBackup", $bk); Check ($o -match "Wrong passphrase") "wrong passphrase"
+    $o = Run $new $A "short" "short" @("-Backup", (Join-Path $root "x.backup")); Check ($o -match "too short") "passphrase under 12 characters"
+    $o = Run $new $A $P "something else entirely" @("-Backup", (Join-Path $root "y.backup")); Check ($o -match "passphrases differ") "two different passphrases"
+    Check (-not (Test-Path (Join-Path $root "x.backup")) -and -not (Test-Path (Join-Path $root "y.backup"))) "no backup file written when refused"
+
+    "Restore:"
+    $o = Run $new $B $P "" @("-Restore", $bk); Check ($o -match "Release key restored") "restores into an empty account"
+    $o = Run $new $B $P "" @("-CheckBackup", $bk); Check ($o -match "on this PC: yes") "restored key is the same key"
+    $o = Run $new $B $P "" @("-Restore", $bk); Check ($o -match "already exists") "never replaces an existing key"
+    Set-Trusted "new" ("A" * 512)
+    $o = Run $new $C $P "" @("-Restore", $bk); Check ($o -match "not the key built into GlucoWin") "refuses a key the app does not trust"
+    Check (-not (Test-Path (Join-Path $C "GlucoWin-release-signing\release-key.dpapi"))) "nothing written when refused"
+    Set-Trusted "new" $mod
+
+    "Backups stay compatible with the previous script (v2.9.0):"
+    $old = git -C $repo show "1c80114:tools/release-signing.ps1" 2>$null | Out-String
+    if (-not $old) { "  BLOCKED  previous version not in this checkout (needs the repository's history)" }
+    else {
+        $oldCopy = New-Copy "old" $old; Set-Trusted "old" $mod
+        $obk = Join-Path $root "old.backup"
+        $o = Run $oldCopy $A $P $P @("-Backup", $obk); Check ($o -match "Backup written") "previous script writes a backup of the same key"
+        $o = Run $new $A $P "" @("-CheckBackup", $obk); Check (($o -match "backup opens: yes") -and ($o -match "on this PC: yes")) "current script opens a previous backup"
+        $o = Run $oldCopy $A $P "" @("-CheckBackup", $bk); Check (($o -match "backup opens: yes") -and ($o -match "on this PC: yes")) "previous script opens a current backup"
+    }
+
+    "Secrets are wiped (functions loaded on their own, Read-Host mocked):"
+    $ast = [Management.Automation.Language.Parser]::ParseFile((Join-Path $repo "tools\release-signing.ps1"), [ref]$null, [ref]$null)
+    foreach ($f in $ast.FindAll({ $args[0] -is [Management.Automation.Language.FunctionDefinitionAst] }, $false)) { . ([scriptblock]::Create($f.Extent.Text)) }
+    function Read-Host { param([switch]$AsSecureString, [Parameter(Position = 0)]$Prompt) ConvertTo-SecureString $P -AsPlainText -Force }
+    $b = Read-Secret "x"
+    Check (($b -is [byte[]]) -and ([Text.Encoding]::UTF8.GetString($b) -eq $P)) "passphrase comes back as UTF-8 bytes, not a string"
+    $salt = [byte[]](1..16)
+    $k = Get-BackupKeys $b $salt
+    $kdf = New-Object Security.Cryptography.Rfc2898DeriveBytes($P, $salt, 600000, [Security.Cryptography.HashAlgorithmName]::SHA256)
+    Check ([Convert]::ToBase64String($k) -eq [Convert]::ToBase64String($kdf.GetBytes(64))) "same backup keys as from the passphrase string before"
+    $kdf.Dispose()
+    Clear-Bytes $b $k
+    Check ((@($b | Where-Object { $_ -ne 0 }).Count -eq 0) -and (@($k | Where-Object { $_ -ne 0 }).Count -eq 0)) "Clear-Bytes wipes the arrays"
+    $src = Get-Content -Raw (Join-Path $repo "tools\release-signing.ps1")
+    Check (($src -match "ZeroFreeBSTR") -and ($src -notmatch "PtrToStringBSTR")) "the unmanaged copy is wiped, and the passphrase never becomes a string"
+}
+finally {
+    $env:APPDATA = $script:realAppData
+    Remove-Item -Recurse -Force $root -ErrorAction SilentlyContinue
+}
+$realAfter = if (Test-Path $real) { (Get-FileHash $real).Hash + (Get-Item $real).LastWriteTimeUtc.Ticks } else { "none" }
+Check ($realBefore -eq $realAfter) "the real release key file was not touched"
+""
+if ($script:fail) { "FAILED: $($script:pass) passed, $($script:fail) failed"; exit 1 } else { "ALL PASSED: $($script:pass) passed"; exit 0 }

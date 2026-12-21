@@ -39,18 +39,28 @@ $PubFile = Join-Path $PSScriptRoot "release-public-key.txt"
 $Entropy = [Text.Encoding]::UTF8.GetBytes("GlucoWin-release-signing-v1")
 $Header = "GlucoWin-update-manifest-v1"
 
+# Secrets are kept in byte arrays that are wiped after use, crypto objects are disposed, and the passphrase never
+# becomes a .NET string (R-06). The key's XML text is the one copy that can't be wiped: .NET strings are immutable.
+function Clear-Bytes { foreach ($b in $args) { if ($b -is [array] -and $b.Length) { [Array]::Clear($b, 0, $b.Length) } } }
+function Close-All { foreach ($o in $args) { if ($o -is [IDisposable]) { $o.Dispose() } } }
+
 function Get-PrivateKey {
     if (-not (Test-Path $KeyFile)) { throw "No release key on this PC ($KeyFile). Run -Init, or -Restore a backup." }
-    $xml = [Text.Encoding]::UTF8.GetString([Security.Cryptography.ProtectedData]::Unprotect([IO.File]::ReadAllBytes($KeyFile), $Entropy, 'CurrentUser'))
-    $rsa = New-Object Security.Cryptography.RSACng
-    $rsa.FromXmlString($xml)
-    return $rsa
+    $plain = $null
+    try {
+        $plain = [Security.Cryptography.ProtectedData]::Unprotect([IO.File]::ReadAllBytes($KeyFile), $Entropy, 'CurrentUser')
+        $rsa = New-Object Security.Cryptography.RSACng
+        $rsa.FromXmlString([Text.Encoding]::UTF8.GetString($plain))
+        return $rsa
+    }
+    finally { Clear-Bytes $plain }
 }
 
 function Save-PrivateKey([string]$xml) {
     New-Item -ItemType Directory -Force $KeyDir | Out-Null
-    $enc = [Security.Cryptography.ProtectedData]::Protect([Text.Encoding]::UTF8.GetBytes($xml), $Entropy, 'CurrentUser')
-    [IO.File]::WriteAllBytes($KeyFile, $enc)
+    $plain = [Text.Encoding]::UTF8.GetBytes($xml)
+    try { [IO.File]::WriteAllBytes($KeyFile, [Security.Cryptography.ProtectedData]::Protect($plain, $Entropy, 'CurrentUser')) }
+    finally { Clear-Bytes $plain }
 }
 
 function Get-PublicKeys {
@@ -63,48 +73,96 @@ function Get-PublicKeys {
 function Test-Signature([byte[]]$manifest, [byte[]]$sig) {
     foreach ($k in Get-PublicKeys) {
         $rsa = New-Object Security.Cryptography.RSACng
-        $p = New-Object Security.Cryptography.RSAParameters
-        $p.Modulus = [Convert]::FromBase64String($k); $p.Exponent = [byte[]](1, 0, 1)
-        $rsa.ImportParameters($p)
-        if ($rsa.VerifyData($manifest, $sig, [Security.Cryptography.HashAlgorithmName]::SHA256, [Security.Cryptography.RSASignaturePadding]::Pss)) { return $true }
+        try {
+            $p = New-Object Security.Cryptography.RSAParameters
+            $p.Modulus = [Convert]::FromBase64String($k); $p.Exponent = [byte[]](1, 0, 1)
+            $rsa.ImportParameters($p)
+            if ($rsa.VerifyData($manifest, $sig, [Security.Cryptography.HashAlgorithmName]::SHA256, [Security.Cryptography.RSASignaturePadding]::Pss)) { return $true }
+        }
+        finally { $rsa.Dispose() }
     }
     return $false
 }
 
-function Get-Passphrase([switch]$Twice) {
-    $a = Read-Host -AsSecureString "Backup passphrase (at least 12 characters)"
-    $pa = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($a))
-    if ($pa.Length -lt 12) { throw "Passphrase too short." }
-    if ($Twice) {
-        $b = Read-Host -AsSecureString "Type it again"
-        $pb = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($b))
-        if ($pa -ne $pb) { throw "The passphrases differ." }
+function Read-Secret([string]$prompt) {
+    # SecureString -> unmanaged BSTR -> char[] -> UTF-8 bytes; the BSTR and the char[] are wiped here, the bytes by the caller.
+    $ss = Read-Host -AsSecureString $prompt
+    $bstr = [IntPtr]::Zero; $chars = $null
+    try {
+        if ($ss.Length -lt 12) { throw "Passphrase too short." }
+        $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($ss)
+        $chars = New-Object char[] $ss.Length
+        [Runtime.InteropServices.Marshal]::Copy($bstr, $chars, 0, $ss.Length)
+        return ,([Text.Encoding]::UTF8.GetBytes($chars))
     }
-    return $pa
+    finally {
+        if ($bstr -ne [IntPtr]::Zero) { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
+        if ($chars) { [Array]::Clear($chars, 0, $chars.Length) }
+        $ss.Dispose()
+    }
 }
 
-function Get-BackupKeys([string]$pass, [byte[]]$salt) {
-    $kdf = New-Object Security.Cryptography.Rfc2898DeriveBytes($pass, $salt, 600000, [Security.Cryptography.HashAlgorithmName]::SHA256)
-    return $kdf.GetBytes(64)  # 32 for AES-256, 32 for HMAC-SHA256
+function Get-Passphrase([switch]$Twice) {
+    # the passphrase as UTF-8 bytes (what PBKDF2 used from the string before, so old backups still open); caller wipes them
+    $a = Read-Secret "Backup passphrase (at least 12 characters)"
+    if ($Twice) {
+        $b = $null
+        try {
+            $b = Read-Secret "Type it again"
+            $same = $a.Length -eq $b.Length
+            for ($i = 0; $same -and $i -lt $a.Length; $i++) { if ($a[$i] -ne $b[$i]) { $same = $false } }
+            if (-not $same) { Clear-Bytes $a; throw "The passphrases differ." }
+        }
+        finally { Clear-Bytes $b }
+    }
+    return ,$a
+}
+
+function Get-BackupKeys([byte[]]$pass, [byte[]]$salt) {
+    $kdf = [Security.Cryptography.Rfc2898DeriveBytes]::new($pass, $salt, 600000, [Security.Cryptography.HashAlgorithmName]::SHA256)
+    try { return ,($kdf.GetBytes(64)) }  # 32 for AES-256, 32 for HMAC-SHA256
+    finally { $kdf.Dispose() }
+}
+
+function Get-Mac([byte[]]$k, [byte[]]$data) {
+    $macKey = [byte[]]$k[32..63]
+    $h = New-Object Security.Cryptography.HMACSHA256(,$macKey)
+    try { return ,($h.ComputeHash($data)) }
+    finally { $h.Dispose(); Clear-Bytes $macKey }
+}
+
+function Invoke-Aes([byte[]]$k, [byte[]]$iv, [byte[]]$data, [switch]$Decrypt) {
+    $encKey = [byte[]]$k[0..31]
+    $aes = [Security.Cryptography.Aes]::Create(); $t = $null
+    try {
+        $aes.Key = $encKey; $aes.IV = $iv
+        $t = if ($Decrypt) { $aes.CreateDecryptor() } else { $aes.CreateEncryptor() }
+        return ,($t.TransformFinalBlock($data, 0, $data.Length))
+    }
+    finally { Close-All $t $aes; Clear-Bytes $encKey }
 }
 
 function Open-Backup([string]$file) {
     if (-not (Test-Path $file)) { throw "Backup file not found: $file" }
     $obj = Get-Content -Raw $file | ConvertFrom-Json
     if ($obj.format -ne "GlucoWin-release-key-backup-v1") { throw "Not a GlucoWin release key backup." }
-    $pass = Get-Passphrase
     $salt = [Convert]::FromBase64String($obj.salt); $iv = [Convert]::FromBase64String($obj.iv); $ct = [Convert]::FromBase64String($obj.data)
-    $k = Get-BackupKeys $pass $salt
-    $mac = (New-Object Security.Cryptography.HMACSHA256(,[byte[]]$k[32..63])).ComputeHash([byte[]]($salt + $iv + $ct))
-    if ([Convert]::ToBase64String($mac) -ne $obj.mac) { throw "Wrong passphrase, or the backup is damaged." }
-    $aes = [Security.Cryptography.Aes]::Create(); $aes.Key = $k[0..31]; $aes.IV = $iv
-    return [Text.Encoding]::UTF8.GetString($aes.CreateDecryptor().TransformFinalBlock($ct, 0, $ct.Length))
+    $pass = $null; $k = $null; $plain = $null
+    try {
+        $pass = Get-Passphrase
+        $k = Get-BackupKeys $pass $salt
+        $mac = Get-Mac $k ([byte[]]($salt + $iv + $ct))
+        if ([Convert]::ToBase64String($mac) -ne $obj.mac) { throw "Wrong passphrase, or the backup is damaged." }
+        $plain = Invoke-Aes $k $iv $ct -Decrypt
+        return [Text.Encoding]::UTF8.GetString($plain)
+    }
+    finally { Clear-Bytes $pass $k $plain }
 }
 
 function Get-Modulus([string]$xml) {
     $rsa = New-Object Security.Cryptography.RSACng
-    $rsa.FromXmlString($xml)
-    return [Convert]::ToBase64String($rsa.ExportParameters($false).Modulus)
+    try { $rsa.FromXmlString($xml); return [Convert]::ToBase64String($rsa.ExportParameters($false).Modulus) }
+    finally { $rsa.Dispose() }
 }
 function Get-ReleaseFiles([string]$tag, [string]$dir, [string[]]$patterns) {
     New-Item -ItemType Directory -Force $dir | Out-Null
@@ -114,8 +172,11 @@ function Get-ReleaseFiles([string]$tag, [string]$dir, [string[]]$patterns) {
 if ($Init) {
     if (Test-Path $KeyFile) { throw "A release key already exists ($KeyFile). Not replacing it." }
     $rsa = New-Object Security.Cryptography.RSACng(3072)
-    Save-PrivateKey $rsa.ToXmlString($true)
-    $pub = [Convert]::ToBase64String($rsa.ExportParameters($false).Modulus)
+    try {
+        Save-PrivateKey $rsa.ToXmlString($true)
+        $pub = [Convert]::ToBase64String($rsa.ExportParameters($false).Modulus)
+    }
+    finally { $rsa.Dispose() }
     [IO.File]::WriteAllText($PubFile, $pub, [Text.Encoding]::ASCII)
     "Release key created and saved (encrypted with this Windows account): $KeyFile"
     "Public key written to $PubFile. Put it in Updater.TrustedKeys (src\Updater.cs)."
@@ -125,7 +186,8 @@ if ($Init) {
 
 if ($PublicKey) {
     $rsa = Get-PrivateKey
-    $pub = [Convert]::ToBase64String($rsa.ExportParameters($false).Modulus)
+    try { $pub = [Convert]::ToBase64String($rsa.ExportParameters($false).Modulus) }
+    finally { $rsa.Dispose() }
     [IO.File]::WriteAllText($PubFile, $pub, [Text.Encoding]::ASCII)
     "Public key written to $PubFile."
     return
@@ -133,14 +195,17 @@ if ($PublicKey) {
 
 if ($Backup) {
     $rsa = Get-PrivateKey
-    $pass = Get-Passphrase -Twice
-    $salt = New-Object byte[] 16; $iv = New-Object byte[] 16
-    $rng = [Security.Cryptography.RandomNumberGenerator]::Create(); $rng.GetBytes($salt); $rng.GetBytes($iv)
-    $k = Get-BackupKeys $pass $salt
-    $aes = [Security.Cryptography.Aes]::Create(); $aes.Key = $k[0..31]; $aes.IV = $iv
-    $plain = [Text.Encoding]::UTF8.GetBytes($rsa.ToXmlString($true))
-    $ct = $aes.CreateEncryptor().TransformFinalBlock($plain, 0, $plain.Length)
-    $mac = (New-Object Security.Cryptography.HMACSHA256(,[byte[]]$k[32..63])).ComputeHash([byte[]]($salt + $iv + $ct))
+    $pass = $null; $k = $null; $plain = $null; $rng = $null
+    try {
+        $pass = Get-Passphrase -Twice
+        $salt = New-Object byte[] 16; $iv = New-Object byte[] 16
+        $rng = [Security.Cryptography.RandomNumberGenerator]::Create(); $rng.GetBytes($salt); $rng.GetBytes($iv)
+        $k = Get-BackupKeys $pass $salt
+        $plain = [Text.Encoding]::UTF8.GetBytes($rsa.ToXmlString($true))
+        $ct = Invoke-Aes $k $iv $plain
+        $mac = Get-Mac $k ([byte[]]($salt + $iv + $ct))
+    }
+    finally { Close-All $rng $rsa; Clear-Bytes $pass $k $plain }
     $obj = [ordered]@{ format = "GlucoWin-release-key-backup-v1"; kdf = "PBKDF2-SHA256-600000"; salt = [Convert]::ToBase64String($salt); iv = [Convert]::ToBase64String($iv); data = [Convert]::ToBase64String($ct); mac = [Convert]::ToBase64String($mac) }
     $obj | ConvertTo-Json | Set-Content -Encoding ascii $Backup
     "Backup written to $Backup. Keep it and the passphrase safe and separate; anyone with both can sign GlucoWin updates."
@@ -153,21 +218,29 @@ if ($CheckBackup) {
     $xml = Open-Backup $CheckBackup
     $pub = Get-Modulus $xml
     $rsa = New-Object Security.Cryptography.RSACng
-    $rsa.FromXmlString($xml)
-    $test = [Text.Encoding]::UTF8.GetBytes("GlucoWin backup check")
-    $sig = $rsa.SignData($test, [Security.Cryptography.HashAlgorithmName]::SHA256, [Security.Cryptography.RSASignaturePadding]::Pss)
+    try {
+        $rsa.FromXmlString($xml)
+        $test = [Text.Encoding]::UTF8.GetBytes("GlucoWin backup check")
+        $sig = $rsa.SignData($test, [Security.Cryptography.HashAlgorithmName]::SHA256, [Security.Cryptography.RSASignaturePadding]::Pss)
+    }
+    finally { $rsa.Dispose(); $xml = $null }
     "Passphrase correct, backup opens: yes"
     "Key in the backup can sign: " + $(if (Test-Signature $test $sig) { "yes, and the app's built-in public key accepts it" } else { "it signs, but the app's built-in public key does NOT accept it" })
     if (Test-Path $KeyFile) {
-        "Same key as the one on this PC: " + $(if ((Get-Modulus (Get-PrivateKey).ToXmlString($true)) -eq $pub) { "yes" } else { "NO" })
+        $here = Get-PrivateKey
+        try { $herePub = [Convert]::ToBase64String($here.ExportParameters($false).Modulus) } finally { $here.Dispose() }
+        "Same key as the one on this PC: " + $(if ($herePub -eq $pub) { "yes" } else { "NO" })
     } else { "No release key on this PC to compare with." }
     return
 }
 if ($Restore) {
     if (Test-Path $KeyFile) { throw "A release key already exists on this PC ($KeyFile). Remove it first if you really want to replace it." }
     $xml = Open-Backup $Restore
-    if (-not ((Get-PublicKeys) -contains (Get-Modulus $xml))) { throw "This backup is not the key built into GlucoWin (src\Updater.cs). Not restoring." }
-    Save-PrivateKey $xml
+    try {
+        if (-not ((Get-PublicKeys) -contains (Get-Modulus $xml))) { throw "This backup is not the key built into GlucoWin (src\Updater.cs). Not restoring." }
+        Save-PrivateKey $xml
+    }
+    finally { $xml = $null }
     "Release key restored to $KeyFile."
     return
 }
@@ -203,7 +276,7 @@ if ($Sign) {
         if ($LASTEXITCODE) { throw "Upload to the release failed." }
         "Signed $Sign`: GlucoWin.exe $size bytes, SHA-256 $hash. Manifest and signature uploaded."
     }
-    finally { Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue }
+    finally { $rsa.Dispose(); Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue }
     return
 }
 
