@@ -543,3 +543,37 @@
 569|Bericht exportiert nach:\n{0}
 570|GlucoWin unterstützen
 572|Mit PayPal spenden
+573|Weiterleitung zu einem anderen Server aus Sicherheitsgründen blockiert.
+574|Zu viele Weiterleitungen.
+575|Serverantwort zu groß.
+576|Dein Glukoseverlauf wird jetzt verschlüsselt auf diesem PC gespeichert, mit deinem Windows-Konto.\n\nUm ihn auf einen anderen Computer zu übertragen, verwende Allgemein > Daten > Sicherung des Verlaufs.
+577|Gilt nur für Server auf diesem PC oder in deinem lokalen Netzwerk (Adressen wie 192.168.1.50): Dort wird die Zertifikatsprüfung abgeschaltet. Gilt nie für Server im Internet.
+578|Das Protokoll (log.txt) hilft bei der Fehlersuche. Ältere Versionen konnten Namen oder Meldungen der Server speichern: Du kannst es jederzeit löschen.
+579|Protokolle löschen
+580|Das Protokoll von GlucoWin löschen (log.txt und log.txt.old)? Deine Einstellungen und dein Verlauf bleiben unverändert.
+581|Protokoll gelöscht.
+582|Protokoll konnte nicht gelöscht werden: 
+583|Verlauf auf diesem PC verschlüsseln
+584|Deine Messwerte werden mit deinem Windows-Konto verschlüsselt gespeichert und können nur auf diesem PC gelesen werden. Um sie auf einen anderen Computer zu übertragen, verwende die Sicherung des Verlaufs.
+585|Der Verlauf von {0} Personen konnte nicht geändert werden. Es wird beim nächsten Öffnen von GlucoWin erneut versucht; deine Messwerte bleiben erhalten.
+586|Sicherung des Verlaufs
+587|Speichert alle Messwerte aller Personen in einer CSV-Datei. Wiederherstellen fügt fehlende Messwerte hinzu; vorhandene werden nie gelöscht oder geändert.
+588|Sicherung speichern...
+589|Wiederherstellen...
+590|Sicherung gespeichert: {0} Messwerte.
+591|Die Datei ist nicht verschlüsselt: Bewahre sie an einem sicheren Ort auf.
+592|Sicherung konnte nicht gespeichert werden: 
+593|die Datei ist zu groß
+594|es ist keine Sicherung und kein Export von GlucoWin
+595|Wiederhergestellte Messwerte: {0}. Bereits vorhanden: {1}.
+596|Ungültige Zeilen übersprungen: {0}.
+597|Messwerte von Personen, die nicht auf diesem PC sind: {0} (füge die Person mit demselben Namen hinzu und stelle erneut wieder her).
+598|Messwerte, die älter sind als die Aufbewahrungsdauer des Verlaufs: {0}.
+599|Wiederherstellen nicht möglich: 
+600|Datei zu groß
+601|ungültige Werte: 
+602|Die Nightscout-URL ist ungültig.
+603|Die Nightscout-URL darf keinen Benutzernamen, kein Passwort, '?' oder '#' enthalten: Gib das Token in sein eigenes Feld ein.
+604|Verwende https:// für Nightscout im Internet. http:// ist nur auf diesem PC oder in deinem lokalen Netzwerk erlaubt (z. B. Juggluco / xDrip+).
+605|Die Einstellungen enthalten einen ungültigen Server: Wähle den Server unter Datenquelle erneut aus.
+606|GlucoWin {0} ist verfügbar, aber diese Version ist nicht signiert und wird daher nicht automatisch installiert.\n\nDie Downloadseite öffnen, um manuell zu aktualisieren?

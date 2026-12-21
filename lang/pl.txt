@@ -543,3 +543,37 @@
 569|Raport wyeksportowano do:\n{0}
 570|Wesprzyj GlucoWin
 572|Wesprzyj przez PayPal
+573|Przekierowanie na inny serwer zablokowane ze względów bezpieczeństwa.
+574|Zbyt wiele przekierowań.
+575|Odpowiedź serwera jest zbyt duża.
+576|Twoja historia glukozy jest teraz zapisywana na tym komputerze w postaci zaszyfrowanej, przy użyciu Twojego konta Windows.\n\nAby przenieść ją na inny komputer, użyj Ogólne > Dane > Kopia zapasowa historii.
+577|Dotyczy tylko serwerów na tym komputerze lub w sieci lokalnej (adresy takie jak 192.168.1.50): wyłącza dla nich sprawdzanie certyfikatu. Nigdy nie dotyczy serwerów w internecie.
+578|Dziennik (log.txt) pomaga rozwiązywać problemy. Starsze wersje mogły zapisywać w nim imiona lub komunikaty serwerów: możesz go usunąć w każdej chwili.
+579|Usuń dzienniki
+580|Usunąć dziennik GlucoWin (log.txt i log.txt.old)? Ustawienia i historia pozostaną nienaruszone.
+581|Dziennik usunięty.
+582|Nie udało się usunąć dziennika: 
+583|Szyfruj historię na tym komputerze
+584|Twoje odczyty są zapisywane w postaci zaszyfrowanej przy użyciu konta Windows i można je odczytać tylko na tym komputerze. Aby przenieść je na inny komputer, użyj kopii zapasowej historii.
+585|Nie udało się zmienić historii {0} osób. Ponowna próba nastąpi przy otwarciu GlucoWin; Twoje odczyty są zachowane.
+586|Kopia zapasowa historii
+587|Zapisuje wszystkie odczyty wszystkich osób w jednym pliku CSV. Przywracanie dodaje brakujące odczyty; nigdy nie usuwa ani nie zmienia istniejących.
+588|Zapisz kopię...
+589|Przywróć...
+590|Kopia zapisana: {0} odczytów.
+591|Plik nie jest zaszyfrowany: przechowuj go w bezpiecznym miejscu.
+592|Nie udało się zapisać kopii: 
+593|plik jest zbyt duży
+594|to nie jest kopia ani eksport GlucoWin
+595|Przywrócone odczyty: {0}. Już istniały: {1}.
+596|Pominięte nieprawidłowe wiersze: {0}.
+597|Odczyty osób, których nie ma na tym komputerze: {0} (dodaj osobę o tym samym imieniu i przywróć ponownie).
+598|Odczyty starsze niż okres przechowywania historii: {0}.
+599|Nie udało się przywrócić: 
+600|plik zbyt duży
+601|nieprawidłowe wartości: 
+602|Adres URL Nightscout jest nieprawidłowy.
+603|Adres URL Nightscout nie może zawierać nazwy użytkownika, hasła, '?' ani '#': wpisz token w osobnym polu.
+604|Używaj https:// dla Nightscout w internecie. http:// jest dozwolone tylko na tym komputerze lub w sieci lokalnej (np. Juggluco / xDrip+).
+605|Ustawienia zawierają nieprawidłowy serwer: wybierz serwer ponownie w Źródło danych.
+606|GlucoWin {0} jest dostępny, ale ta wersja nie jest podpisana, więc nie zostanie zainstalowana automatycznie.\n\nOtworzyć stronę pobierania, aby zaktualizować ręcznie?

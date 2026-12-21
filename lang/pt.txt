@@ -543,3 +543,37 @@
 569|Relatório exportado para:\n{0}
 570|Apoiar o GlucoWin
 572|Doar com PayPal
+573|Redirecionamento para outro servidor bloqueado por segurança.
+574|Redirecionamentos demais.
+575|Resposta do servidor grande demais.
+576|O seu histórico de glicose agora é guardado cifrado neste PC, com a sua conta do Windows.\n\nPara passá-lo para outro computador, use Geral > Dados > Cópia de segurança do histórico.
+577|Só se aplica a servidores neste PC ou na sua rede local (endereços como 192.168.1.50): aí desativa a verificação do certificado. Nunca se aplica a servidores na Internet.
+578|O registo (log.txt) ajuda a resolver problemas. As versões antigas podiam guardar nomes ou mensagens dos servidores: pode apagá-lo quando quiser.
+579|Apagar registos
+580|Apagar o registo do GlucoWin (log.txt e log.txt.old)? As suas definições e o seu histórico não são alterados.
+581|Registo apagado.
+582|Não foi possível apagar o registo: 
+583|Cifrar o histórico neste PC
+584|As suas leituras são guardadas cifradas com a sua conta do Windows e só podem ser lidas neste PC. Para passá-las para outro computador, use a cópia de segurança do histórico.
+585|Não foi possível alterar o histórico de {0} pessoas. Será tentado de novo ao abrir o GlucoWin; as suas leituras são mantidas.
+586|Cópia de segurança do histórico
+587|Guarda todas as leituras de todas as pessoas num ficheiro CSV. Restaurar adiciona as leituras em falta; nunca apaga nem altera as que já existem.
+588|Guardar cópia...
+589|Restaurar...
+590|Cópia guardada: {0} leituras.
+591|O ficheiro não está cifrado: guarde-o num local seguro.
+592|Não foi possível guardar a cópia: 
+593|o ficheiro é grande demais
+594|não é uma cópia nem uma exportação do GlucoWin
+595|Leituras restauradas: {0}. Já existiam: {1}.
+596|Linhas inválidas ignoradas: {0}.
+597|Leituras de pessoas que não estão neste PC: {0} (adicione a pessoa com o mesmo nome e restaure de novo).
+598|Leituras mais antigas do que o tempo que guarda o histórico: {0}.
+599|Não foi possível restaurar: 
+600|ficheiro grande demais
+601|valores inválidos: 
+602|O URL do Nightscout não é válido.
+603|O URL do Nightscout não pode incluir utilizador, palavra-passe, '?' nem '#': escreva o token no seu próprio campo.
+604|Use https:// para o Nightscout na Internet. http:// só é permitido neste PC ou na sua rede local (p. ex. Juggluco / xDrip+).
+605|As definições têm um servidor inválido: escolha o servidor de novo em Fonte de dados.
+606|O GlucoWin {0} está disponível, mas esta versão não está assinada, por isso não será instalada automaticamente.\n\nAbrir a página de transferência para atualizar manualmente?

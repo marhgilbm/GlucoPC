@@ -543,3 +543,37 @@
 569|Rapor şuraya aktarıldı:\n{0}
 570|GlucoWin'i destekle
 572|PayPal ile bağış yap
+573|Başka bir sunucuya yönlendirme güvenlik nedeniyle engellendi.
+574|Çok fazla yönlendirme.
+575|Sunucu yanıtı çok büyük.
+576|Glikoz geçmişiniz artık bu bilgisayarda Windows hesabınızla şifrelenmiş olarak kaydediliyor.\n\nBaşka bir bilgisayara taşımak için Genel > Veriler > Geçmiş yedeği'ni kullanın.
+577|Yalnızca bu bilgisayardaki veya yerel ağınızdaki sunucular için geçerlidir (192.168.1.50 gibi adresler): bunlarda sertifika denetimini kapatır. İnternetteki sunucular için asla geçerli değildir.
+578|Kayıt dosyası (log.txt) sorunları çözmeye yardımcı olur. Eski sürümler sunuculardan gelen adları veya iletileri kaydedebiliyordu: istediğiniz zaman silebilirsiniz.
+579|Kayıtları sil
+580|GlucoWin kaydı (log.txt ve log.txt.old) silinsin mi? Ayarlarınıza ve geçmişinize dokunulmaz.
+581|Kayıt silindi.
+582|Kayıt silinemedi: 
+583|Geçmişi bu bilgisayarda şifrele
+584|Ölçümleriniz Windows hesabınızla şifrelenmiş olarak kaydedilir ve yalnızca bu bilgisayarda okunabilir. Başka bir bilgisayara taşımak için geçmiş yedeğini kullanın.
+585|{0} kişinin geçmişi değiştirilemedi. GlucoWin açıldığında yeniden denenecek; ölçümleriniz korunur.
+586|Geçmiş yedeği
+587|Tüm kişilerin tüm ölçümlerini tek bir CSV dosyasına kaydeder. Geri yükleme eksik ölçümleri ekler; mevcut olanları asla silmez veya değiştirmez.
+588|Yedeği kaydet...
+589|Geri yükle...
+590|Yedek kaydedildi: {0} ölçüm.
+591|Dosya şifreli değil: güvenli bir yerde saklayın.
+592|Yedek kaydedilemedi: 
+593|dosya çok büyük
+594|bu bir GlucoWin yedeği veya dışa aktarımı değil
+595|Geri yüklenen ölçümler: {0}. Zaten vardı: {1}.
+596|Atlanan geçersiz satırlar: {0}.
+597|Bu bilgisayarda olmayan kişilerin ölçümleri: {0} (kişiyi aynı adla ekleyip yeniden geri yükleyin).
+598|Geçmişi sakladığınız süreden eski ölçümler: {0}.
+599|Geri yüklenemedi: 
+600|dosya çok büyük
+601|geçersiz değerler: 
+602|Nightscout URL'si geçerli değil.
+603|Nightscout URL'si kullanıcı adı, parola, '?' veya '#' içeremez: token'ı kendi alanına yazın.
+604|İnternetteki Nightscout için https:// kullanın. http:// yalnızca bu bilgisayarda veya yerel ağınızda kullanılabilir (ör. Juggluco / xDrip+).
+605|Ayarlarda geçersiz bir sunucu var: sunucuyu Veri kaynağı bölümünde yeniden seçin.
+606|GlucoWin {0} kullanılabilir, ancak bu sürüm imzalı değil, bu yüzden otomatik olarak yüklenmeyecek.\n\nElle güncellemek için indirme sayfası açılsın mı?

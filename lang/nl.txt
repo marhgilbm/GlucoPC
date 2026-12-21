@@ -543,3 +543,37 @@
 569|Rapport geëxporteerd naar:\n{0}
 570|GlucoWin steunen
 572|Doneren met PayPal
+573|Doorverwijzing naar een andere server geblokkeerd uit veiligheid.
+574|Te veel doorverwijzingen.
+575|Antwoord van de server te groot.
+576|Je glucosegeschiedenis wordt nu versleuteld op deze pc bewaard, met je Windows-account.\n\nOm hem naar een andere computer te verplaatsen, gebruik je Algemeen > Gegevens > Back-up van de geschiedenis.
+577|Geldt alleen voor servers op deze pc of in je lokale netwerk (adressen zoals 192.168.1.50): daar wordt de certificaatcontrole uitgeschakeld. Geldt nooit voor servers op internet.
+578|Het logboek (log.txt) helpt bij het oplossen van problemen. Oudere versies konden namen of berichten van de servers opslaan: je kunt het altijd wissen.
+579|Logboeken wissen
+580|Het logboek van GlucoWin wissen (log.txt en log.txt.old)? Je instellingen en geschiedenis blijven ongewijzigd.
+581|Logboek gewist.
+582|Kan het logboek niet wissen: 
+583|Geschiedenis op deze pc versleutelen
+584|Je metingen worden versleuteld opgeslagen met je Windows-account en kunnen alleen op deze pc worden gelezen. Om ze naar een andere computer te verplaatsen, gebruik je de back-up van de geschiedenis.
+585|De geschiedenis van {0} personen kon niet worden gewijzigd. Het wordt opnieuw geprobeerd wanneer GlucoWin opent; je metingen blijven bewaard.
+586|Back-up van de geschiedenis
+587|Bewaart alle metingen van alle personen in één CSV-bestand. Herstellen voegt de ontbrekende metingen toe; bestaande worden nooit gewist of gewijzigd.
+588|Back-up opslaan...
+589|Herstellen...
+590|Back-up opgeslagen: {0} metingen.
+591|Het bestand is niet versleuteld: bewaar het op een veilige plek.
+592|Kan de back-up niet opslaan: 
+593|het bestand is te groot
+594|het is geen back-up of export van GlucoWin
+595|Herstelde metingen: {0}. Al aanwezig: {1}.
+596|Ongeldige regels overgeslagen: {0}.
+597|Metingen van personen die niet op deze pc staan: {0} (voeg de persoon met dezelfde naam toe en herstel opnieuw).
+598|Metingen ouder dan hoelang je de geschiedenis bewaart: {0}.
+599|Kan niet herstellen: 
+600|bestand te groot
+601|ongeldige waarden: 
+602|De Nightscout-URL is ongeldig.
+603|De Nightscout-URL mag geen gebruikersnaam, wachtwoord, '?' of '#' bevatten: typ het token in zijn eigen veld.
+604|Gebruik https:// voor Nightscout op internet. http:// is alleen toegestaan op deze pc of in je lokale netwerk (bijv. Juggluco / xDrip+).
+605|De instellingen bevatten een ongeldige server: kies de server opnieuw bij Gegevensbron.
+606|GlucoWin {0} is beschikbaar, maar deze versie is niet ondertekend en wordt daarom niet automatisch geïnstalleerd.\n\nDe downloadpagina openen om handmatig bij te werken?

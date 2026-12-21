@@ -545,3 +545,37 @@
 569|Report exported to:\n{0}
 570|Support GlucoWin
 572|Donate with PayPal
+573|Redirect to another server blocked for security.
+574|Too many redirects.
+575|Server response too large.
+576|Your glucose history is now saved encrypted on this PC, with your Windows account.\n\nTo move it to another computer, use General > Data > History backup.
+577|Only applies to servers on this PC or your local network (addresses like 192.168.1.50): there it turns off the certificate check. It never applies to servers on the internet.
+578|The log (log.txt) helps solve problems. Older versions could save names or messages from the servers: you can delete it whenever you like.
+579|Delete logs
+580|Delete GlucoWin's log (log.txt and log.txt.old)? Your settings and history are not touched.
+581|Log deleted.
+582|Could not delete the log: 
+583|Encrypt history on this PC
+584|Your readings are saved encrypted with your Windows account and can only be read on this PC. To move them to another computer, use the history backup.
+585|Could not change the history of {0} people. It will be tried again when GlucoWin opens; your readings are kept.
+586|History backup
+587|Saves every reading of every person in one CSV file. Restore adds the readings that are missing; it never deletes or changes the ones already there.
+588|Save backup...
+589|Restore...
+590|Backup saved: {0} readings.
+591|The file is not encrypted: keep it somewhere safe.
+592|Could not save the backup: 
+593|the file is too large
+594|it is not a GlucoWin backup or export
+595|Readings restored: {0}. Already there: {1}.
+596|Invalid rows skipped: {0}.
+597|Readings of people not on this PC: {0} (add the person with the same name and restore again).
+598|Readings older than how long you keep history: {0}.
+599|Could not restore: 
+600|file too large
+601|invalid values: 
+602|The Nightscout URL is not valid.
+603|The Nightscout URL cannot include a user name, password, '?' or '#': type the token in its own field.
+604|Use https:// for Nightscout on the internet. http:// is only allowed on this PC or your local network (e.g. Juggluco / xDrip+).
+605|The settings contain an invalid server: choose the server again in Data source.
+606|GlucoWin {0} is available, but this version is not signed, so it will not be installed automatically.\n\nOpen the download page to update by hand?

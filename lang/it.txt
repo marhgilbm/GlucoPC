@@ -543,3 +543,37 @@
 569|Report esportato in:\n{0}
 570|Sostieni GlucoWin
 572|Dona con PayPal
+573|Reindirizzamento a un altro server bloccato per sicurezza.
+574|Troppi reindirizzamenti.
+575|Risposta del server troppo grande.
+576|La cronologia della glicemia ora è salvata cifrata su questo PC, con il tuo account Windows.\n\nPer spostarla su un altro computer, usa Generale > Dati > Backup della cronologia.
+577|Vale solo per server su questo PC o nella tua rete locale (indirizzi come 192.168.1.50): lì disattiva il controllo del certificato. Non vale mai per server su Internet.
+578|Il registro (log.txt) aiuta a risolvere i problemi. Le versioni precedenti potevano salvare nomi o messaggi dei server: puoi cancellarlo quando vuoi.
+579|Cancella registri
+580|Cancellare il registro di GlucoWin (log.txt e log.txt.old)? Le impostazioni e la cronologia non vengono toccate.
+581|Registro cancellato.
+582|Impossibile cancellare il registro: 
+583|Cifra la cronologia su questo PC
+584|Le tue letture sono salvate cifrate con il tuo account Windows e si possono leggere solo su questo PC. Per spostarle su un altro computer, usa il backup della cronologia.
+585|Impossibile modificare la cronologia di {0} persone. Si riproverà all'apertura di GlucoWin; le tue letture sono conservate.
+586|Backup della cronologia
+587|Salva tutte le letture di tutte le persone in un file CSV. Il ripristino aggiunge le letture mancanti; non cancella né modifica mai quelle già presenti.
+588|Salva backup...
+589|Ripristina...
+590|Backup salvato: {0} letture.
+591|Il file non è cifrato: conservalo in un posto sicuro.
+592|Impossibile salvare il backup: 
+593|il file è troppo grande
+594|non è un backup né un'esportazione di GlucoWin
+595|Letture ripristinate: {0}. Già presenti: {1}.
+596|Righe non valide saltate: {0}.
+597|Letture di persone non presenti su questo PC: {0} (aggiungi la persona con lo stesso nome e ripristina di nuovo).
+598|Letture più vecchie del periodo di conservazione della cronologia: {0}.
+599|Impossibile ripristinare: 
+600|file troppo grande
+601|valori non validi: 
+602|L'URL di Nightscout non è valido.
+603|L'URL di Nightscout non può contenere utente, password, '?' o '#': scrivi il token nel suo campo.
+604|Usa https:// per Nightscout su Internet. http:// è consentito solo su questo PC o nella tua rete locale (es. Juggluco / xDrip+).
+605|Le impostazioni contengono un server non valido: scegli di nuovo il server in Fonte dati.
+606|GlucoWin {0} è disponibile, ma questa versione non è firmata, quindi non verrà installata automaticamente.\n\nAprire la pagina di download per aggiornare a mano?

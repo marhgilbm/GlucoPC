@@ -543,3 +543,37 @@
 569|Rapport exporté vers :\n{0}
 570|Soutenir GlucoWin
 572|Faire un don avec PayPal
+573|Redirection vers un autre serveur bloquée par sécurité.
+574|Trop de redirections.
+575|Réponse du serveur trop volumineuse.
+576|Votre historique de glycémie est désormais enregistré chiffré sur ce PC, avec votre compte Windows.\n\nPour le transférer sur un autre ordinateur, utilisez Général > Données > Sauvegarde de l'historique.
+577|S'applique uniquement aux serveurs sur ce PC ou sur votre réseau local (adresses comme 192.168.1.50) : la vérification du certificat y est désactivée. Ne s'applique jamais aux serveurs sur Internet.
+578|Le journal (log.txt) aide à résoudre les problèmes. Les anciennes versions pouvaient y enregistrer des noms ou des messages des serveurs : vous pouvez l'effacer quand vous voulez.
+579|Effacer les journaux
+580|Effacer le journal de GlucoWin (log.txt et log.txt.old) ? Vos réglages et votre historique ne sont pas touchés.
+581|Journal effacé.
+582|Impossible d'effacer le journal : 
+583|Chiffrer l'historique sur ce PC
+584|Vos mesures sont enregistrées chiffrées avec votre compte Windows et ne peuvent être lues que sur ce PC. Pour les transférer sur un autre ordinateur, utilisez la sauvegarde de l'historique.
+585|Impossible de modifier l'historique de {0} personnes. Ce sera réessayé à l'ouverture de GlucoWin ; vos mesures sont conservées.
+586|Sauvegarde de l'historique
+587|Enregistre toutes les mesures de toutes les personnes dans un fichier CSV. La restauration ajoute les mesures manquantes ; elle n'efface ni ne modifie jamais celles déjà présentes.
+588|Enregistrer la sauvegarde...
+589|Restaurer...
+590|Sauvegarde enregistrée : {0} mesures.
+591|Le fichier n'est pas chiffré : conservez-le en lieu sûr.
+592|Impossible d'enregistrer la sauvegarde : 
+593|le fichier est trop volumineux
+594|ce n'est ni une sauvegarde ni un export de GlucoWin
+595|Mesures restaurées : {0}. Déjà présentes : {1}.
+596|Lignes non valides ignorées : {0}.
+597|Mesures de personnes absentes de ce PC : {0} (ajoutez la personne avec le même nom et restaurez à nouveau).
+598|Mesures plus anciennes que la durée de conservation de l'historique : {0}.
+599|Impossible de restaurer : 
+600|fichier trop volumineux
+601|valeurs non valides : 
+602|L'URL Nightscout n'est pas valide.
+603|L'URL Nightscout ne peut pas contenir d'utilisateur, de mot de passe, de '?' ni de '#' : saisissez le jeton dans son propre champ.
+604|Utilisez https:// pour Nightscout sur Internet. http:// n'est autorisé que sur ce PC ou sur votre réseau local (p. ex. Juggluco / xDrip+).
+605|Les réglages contiennent un serveur non valide : choisissez de nouveau le serveur dans Source de données.
+606|GlucoWin {0} est disponible, mais cette version n'est pas signée : elle ne sera donc pas installée automatiquement.\n\nOuvrir la page de téléchargement pour mettre à jour manuellement ?
