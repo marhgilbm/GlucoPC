@@ -474,7 +474,7 @@ namespace GlucoPC
             Alarms.SnoozeUntil = Gl.Now() + minutes * 60000L;
             foreach (var pr in people) pr.Alarms.SnoozeUntil = Alarms.SnoozeUntil;
             if (alarmForm != null && !alarmForm.IsDisposed) alarmForm.Close();
-            if (visualAlarm != null) { visualAlarm = null; AlarmDone(); }
+            if (Fallback.Alarm != null) { Fallback.End(); AlarmDone(); }
             tray.ShowBalloonTip(3000, "GlucoWin", I18n.T("Alarmas pospuestas {0} min.", minutes), ToolTipIcon.Info);
             UpdateAll();
         }
@@ -621,7 +621,7 @@ namespace GlucoPC
             }
             else if (overlay.Visible) overlay.Hide();
             // D04-c: the overlay was turned off during a visual-only alarm: show it in the alarm window instead
-            if (visualAlarm != null && !OverlayShowing) ShowVisualFallback();
+            Fallback.Update();
             Engine.Recalc();
             SyncPeople();
             foreach (var pr in people) pr.Engine.Recalc();
@@ -1626,7 +1626,10 @@ namespace GlucoPC
                 {
                     float ry = rf.Y + i * Theme.S(24);
                     if (i > 0) g.DrawLine(line, rf.X, ry, rf.Right, ry);
-                    float uw = TextW(rows[i][2], Theme.Small), vw = TextW(rows[i][1], fv);
+                    // "Insufficient data" in place of the GMI: small and dim, so long translations fit beside the label
+                    bool quiet = i == 1 && !st.GmiOk;
+                    var vf = quiet ? Theme.Small : fv;
+                    float uw = TextW(rows[i][2], Theme.Small), vw = TextW(rows[i][1], vf);
                     Txt(g, rows[i][0], Theme.Small, Theme.Dim, rf.X, ry + Theme.S(5));
                     // info icon after the name; hovering the name or the icon explains the figure
                     var ic = new RectangleF(rf.X + TextW(rows[i][0], Theme.Small) + Theme.S(5), ry + Theme.S(5), Theme.S(14), Theme.S(14));
@@ -1635,7 +1638,7 @@ namespace GlucoPC
                         TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
                     statsInfo.Add(Tuple.Create(new RectangleF(rf.X, ry, ic.Right + Theme.S(4) - rf.X, Theme.S(24)), rows[i][0], StatsInfoText[i]));
                     Txt(g, rows[i][2], Theme.Small, Theme.Dim, rf.Right - uw, ry + Theme.S(5));
-                    Txt(g, rows[i][1], fv, Theme.Fg, rf.Right - uw - Theme.S(6) - vw, ry + Theme.S(3));
+                    Txt(g, rows[i][1], vf, quiet ? Theme.Dim : Theme.Fg, rf.Right - uw - (quiet ? 0 : Theme.S(6)) - vw, ry + Theme.S(quiet ? 5 : 3));
                 }
             if (statsReveal >= 1) PaintStatsHover(g, st);
         }
@@ -2456,7 +2459,7 @@ namespace GlucoPC
             // end the previous alarm first (closing it resets the overlay state)
             if (alarmForm != null && !alarmForm.IsDisposed) { alarmForm.Close(); alarmForm.Dispose(); }
             AlarmDone();
-            visualAlarm = null;
+            Fallback.End();
             visualMgr = who != null ? who.Alarms : Alarms;
             if (mode != "sound")
             {
@@ -2465,13 +2468,10 @@ namespace GlucoPC
             }
             if (mode == "visual")
             {
-                // animation only: keeps going while the alarm condition lasts
-                visualAlarm = type;
-                visualReading = r;
-                visualName = name;
+                // animation only: keeps going while the alarm condition lasts. D04-c: with the overlay off the
+                // animation can't be seen, so the alarm window stands in for it (no sound)
                 overlay.Render();
-                // D04-c: with the overlay off, the animation can't be seen: show the alarm window instead (no sound)
-                if (NeedsVisualFallback(mode, OverlayShowing)) ShowVisualFallback();
+                Fallback.Start(type, r, name);
                 return;
             }
             AlarmSound.Play(cfg);
@@ -2482,10 +2482,26 @@ namespace GlucoPC
             else alarmForm.StartSilent(AlarmDone);
         }
 
-        string visualAlarm;
         AlarmManager visualMgr;
-        Reading visualReading;
-        string visualName;
+        VisualAlarmFallback fallback;
+
+        /// <summary>The visual-only alarm in progress and its stand-in window (D04-c).</summary>
+        VisualAlarmFallback Fallback
+        {
+            get
+            {
+                return fallback ?? (fallback = new VisualAlarmFallback(
+                    () => OverlayShowing,
+                    (type, r, name) =>
+                    {
+                        Log.I("Aviso " + type + ": ventana, porque el overlay está oculto");
+                        return new AlarmForm(S, Snooze, type, r, S.Alarm(type), name,
+                            I18n.T("Esta ventana aparece porque el overlay está oculto y esta alarma solo se muestra con una animación."));
+                    },
+                    w => w.Show(),
+                    AlarmDone));
+            }
+        }
 
         /// <summary>How an alarm is given: "visual", "sound" or "both". The general silent setting overrides every
         /// alarm; otherwise each alarm has its own mode.</summary>
@@ -2494,29 +2510,14 @@ namespace GlucoPC
             return s.AlarmSilent ? "visual" : (string.IsNullOrEmpty(cfg.Mode) ? "both" : cfg.Mode);
         }
 
-        /// <summary>D04-c: a visual-only alarm normally shows only as the overlay's animation, so when the overlay is off
-        /// it needs another way to be seen. Alarms with sound already show a notification and their window.</summary>
-        internal static bool NeedsVisualFallback(string mode, bool overlayShowing) { return mode == "visual" && !overlayShowing; }
-
         bool OverlayShowing { get { return S.OvEnabled && overlay != null && overlay.Visible; } }
 
-        /// <summary>Opens the alarm window for the visual-only alarm in progress, silently and whatever the popup
-        /// setting, saying why it appears. Closing it ends that alarm, like closing any alarm window.</summary>
-        void ShowVisualFallback()
-        {
-            if (visualAlarm == null || visualReading == null || (alarmForm != null && !alarmForm.IsDisposed)) return;
-            Log.I("Aviso " + visualAlarm + ": ventana, porque el overlay está oculto");
-            alarmForm = new AlarmForm(S, Snooze, visualAlarm, visualReading, S.Alarm(visualAlarm), visualName,
-                I18n.T("Esta ventana aparece porque el overlay está oculto y esta alarma solo se muestra con una animación."));
-            alarmForm.FormClosed += delegate { visualAlarm = null; AlarmDone(); };
-            alarmForm.Show();
-        }
-
-        /// <summary>Stops an animation-only alarm once its condition is over.</summary>
+        /// <summary>Stops an animation-only alarm once its condition is over, closing its stand-in window too.</summary>
         void CheckVisualEnd()
         {
             var mgr = visualMgr ?? Alarms;
-            if (visualAlarm != null && !mgr.Active.Contains(visualAlarm)) { visualAlarm = null; AlarmDone(); }
+            string a = Fallback.Alarm;
+            if (a != null && !mgr.Active.Contains(a)) { Fallback.End(); AlarmDone(); }
         }
 
         void AlarmDone()

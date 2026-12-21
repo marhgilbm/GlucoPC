@@ -1345,12 +1345,16 @@ namespace GlucoPC
         public const int GmiMinDays = 14;
         public const double GmiMinCoverage = 0.7;
 
-        /// <summary>True when the readings cover the window [from, to] well enough for a GMI: the window is at least
-        /// GmiMinDays long and at least GmiMinCoverage of its 15-minute periods have a reading. Repeated or out-of-order
-        /// readings count once per period; readings outside the window are ignored.</summary>
+        /// <summary>The latest start a window ending at <paramref name="to"/> may have and still count as GmiMinDays long:
+        /// local midnight GmiMinDays - 1 days before to's day, so 13 full days plus today so far, like the GMI by day report.</summary>
+        public static long GmiLatestStart(long to) { return Gl.FromDate(Gl.Local(to).Date.AddDays(-(GmiMinDays - 1))); }
+
+        /// <summary>True when the readings cover the window [from, to] well enough for a GMI: the window reaches back at
+        /// least to GmiLatestStart(to) and at least GmiMinCoverage of its 15-minute periods have a reading. Repeated or
+        /// out-of-order readings count once per period; readings outside the window are ignored.</summary>
         public static bool GmiSufficient(IEnumerable<GlucoseValue> v, long from, long to)
         {
-            if (v == null || from <= 0 || to <= from || to - from < GmiMinDays * 86400000L) return false;
+            if (v == null || from <= 0 || to <= from || from > GmiLatestStart(to)) return false;
             var periods = new HashSet<long>();
             foreach (var x in v) if (x.Time >= from && x.Time <= to && Gl.Valid(x.Mgdl)) periods.Add(x.Time / 900000);
             long possible = to / 900000 - from / 900000 + 1;

@@ -35,7 +35,12 @@ namespace GlucoPC.Tests
             Ok(mf.Contains("dayStart.AddDays(-13)") && mf.Contains("sl >= 0.7 * possible"), "the GMI by day report still uses 14 days and 70 %, so the two rules agree");
 
             Ok(Stats.GmiSufficient(Every5Min(from, H5Now), from, H5Now), "14 full days: the GMI is shown");
-            Ok(!Stats.GmiSufficient(Every5Min(H5Now - 13 * Day, H5Now), H5Now - 13 * Day, H5Now), "13 full days: not enough (Insufficient data)");
+            // the shortest window is the GMI by day report's: 13 full calendar days plus today so far
+            long edge = Stats.GmiLatestStart(H5Now);
+            Eq(Gl.FromDate(Gl.Local(H5Now).Date.AddDays(-13)), edge, "the shortest window starts at midnight 13 days before today");
+            Ok(Stats.GmiSufficient(Every5Min(edge, H5Now), edge, H5Now), "13 full days plus today so far, fully covered: shown, as in the GMI by day report");
+            Ok(!Stats.GmiSufficient(Every5Min(edge + 900000, H5Now), edge + 900000, H5Now), "starting 15 minutes later: Insufficient data");
+            Ok(!Stats.GmiSufficient(Every5Min(H5Now - 12 * Day, H5Now), H5Now - 12 * Day, H5Now), "12 full days: not enough (Insufficient data)");
             Ok(!Stats.GmiSufficient(Every5Min(H5Now - 7 * Day, H5Now), H5Now - 7 * Day, H5Now), "the 7-day range never shows a GMI");
             // coverage: 10 of 14 days (71 %) is enough, 9.5 of 14 days (68 %) is not
             Ok(Stats.GmiSufficient(Every5Min(H5Now - 10 * Day, H5Now), from, H5Now), "readings in 71 % of the window: shown");
@@ -97,10 +102,47 @@ namespace GlucoPC.Tests
             Eq("visual", MainForm.AlarmMode(s, cfg), "the general silent setting makes every alarm visual only");
             s.AlarmSilent = false; cfg.Mode = saved;
 
-            Ok(MainForm.NeedsVisualFallback("visual", false), "visual only with the overlay off: the alarm window is shown");
-            Ok(!MainForm.NeedsVisualFallback("visual", true), "visual only with the overlay on: the overlay's animation is enough");
-            Ok(!MainForm.NeedsVisualFallback("both", false), "with sound, the usual notification and window are shown anyway");
-            Ok(!MainForm.NeedsVisualFallback("sound", false), "sound-only alarms are unchanged");
+            // the real fallback logic, with a pretend overlay and windows that are created but never put on screen
+            bool overlayOn = false;
+            int made = 0, userClosed = 0;
+            Form last = null;
+            var rd = new Reading { Time = Gl.Now(), Mgdl = 62, Rate = -1 };
+            var fb = new VisualAlarmFallback(() => overlayOn,
+                (t, rr, n) => { made++; last = new Form { Text = t + "|" + rr.Mgdl + "|" + n }; return last; },
+                w => { var h = w.Handle; },
+                () => userClosed++);
+            fb.Start(AlarmTypes.Low, rd, "Ana");
+            Eq(1, made, "overlay off: a visual-only alarm opens the window");
+            Ok(fb.WindowOpen && last.Text == AlarmTypes.Low + "|62|Ana", "for that alarm, reading and person");
+            fb.Update(); fb.Update();
+            Eq(1, made, "never a second window for the same alarm (settings changes call Update)");
+            var w1 = last;
+            fb.End();
+            Ok(!fb.WindowOpen && w1.IsDisposed && fb.Alarm == null, "when the alarm condition ends, its window closes (like the animation stops)");
+            Eq(0, userClosed, "an alarm ending by itself is not counted as the user's close");
+            fb.End();
+            Ok(!fb.WindowOpen, "ending twice is harmless");
+
+            overlayOn = true;
+            fb.Start(AlarmTypes.High, rd, null);
+            Eq(1, made, "overlay on: no window, the animation shows the alarm");
+            Eq(AlarmTypes.High, fb.Alarm, "the alarm is still in progress");
+            overlayOn = false;
+            fb.Update();
+            Eq(2, made, "turning the overlay off during the alarm opens the window");
+            last.Close();
+            Eq(1, userClosed, "closing the window yourself ends the alarm, once");
+            Ok(fb.Alarm == null && !fb.WindowOpen, "and forgets it");
+            fb.Update();
+            Eq(2, made, "a dismissed alarm doesn't come back when settings change");
+
+            fb.Start(AlarmTypes.Low, rd, null);
+            var w3 = last;
+            fb.Start(AlarmTypes.VeryLow, rd, null);
+            Eq(4, made, "a new alarm opens its own window");
+            Ok(w3.IsDisposed && fb.WindowOpen && fb.Alarm == AlarmTypes.VeryLow, "and replaces the earlier one");
+            Eq(1, userClosed, "replacing a window is not counted as the user's close");
+            fb.End();
 
             // the window that is shown: the alarm, the reading and why it appears; snoozing still works
             int snoozed = 0;
@@ -121,10 +163,12 @@ namespace GlucoPC.Tests
 
             string mf = File.ReadAllText(@"src\MainForm.cs");
             int visual = mf.IndexOf("if (mode == \"visual\")", StringComparison.Ordinal);
-            int fallback = mf.IndexOf("if (NeedsVisualFallback(mode, OverlayShowing)) ShowVisualFallback();", StringComparison.Ordinal);
+            int fallback = mf.IndexOf("Fallback.Start(type, r, name);", StringComparison.Ordinal);
             int sound = mf.IndexOf("AlarmSound.Play(cfg);", StringComparison.Ordinal);
-            Ok(visual > 0 && fallback > visual && fallback < sound, "a visual-only alarm checks the overlay before returning, without playing a sound");
-            Ok(mf.Contains("if (visualAlarm != null && !OverlayShowing) ShowVisualFallback();"), "turning the overlay off during a visual alarm shows the window");
+            Ok(visual > 0 && fallback > visual && fallback < sound, "a visual-only alarm starts the fallback before returning, without playing a sound");
+            Ok(mf.Contains("            Fallback.Update();\r\n") || mf.Contains("            Fallback.Update();\n"), "settings changes (turning the overlay off) update the fallback");
+            Ok(mf.Contains("if (a != null && !mgr.Active.Contains(a)) { Fallback.End(); AlarmDone(); }"), "the window closes when the alarm condition ends");
+            Ok(mf.Contains("if (Fallback.Alarm != null) { Fallback.End(); AlarmDone(); }"), "snoozing ends the visual alarm and its window");
             Ok(mf.Contains("bool OverlayShowing { get { return S.OvEnabled && overlay != null && overlay.Visible; } }"), "the overlay counts as showing only when it is on and visible");
         }
 

@@ -209,14 +209,25 @@ A separate reviewer read the whole change without the author's conclusions, and 
 | R4 | Medium-low | Removing a person while that person's history was being converted could deadlock the UI (lock order). | `DeleteFiles` no longer holds the shared lock while waiting for the file lock. | Review only (timing-dependent) |
 | R5 | Low | Importing settings gave a renamed person a new ID, detaching their history. | A person already in the current settings keeps their ID. | `Test_H4_B04_ImportNeverTakesAnotherHistory` |
 
+Second independent review, of the owner-decision commit `5cdb9af` (D04-c, D05, G09, GW-12, GW-13). No high-severity findings; the four below were fixed:
+
+| # | Severity | Finding | Fix | Regression test |
+|---|---|---|---|---|
+| R6 | Medium-low | The visual alarm's stand-in window stayed open after the alarm condition ended, unlike the overlay animation it replaces. | The visual-alarm state moved to `VisualAlarmFallback` (src/VisualAlarm.cs); `CheckVisualEnd` closes the window when the alarm ends; closing it by code is not counted as the user's close. | `Test_H5_D04c_VisualAlarmFallback` (fails if the window isn't closed) |
+| R7 | Low | The Statistics GMI needed a full 14 × 24 h window, the GMI by day report 13 calendar days plus today: the same data could show a GMI in one and not the other. | `Stats.GmiLatestStart`: the card uses the report's shortest window. | `Test_H5_D05_GmiNeedsEnoughData` edge cases (fail with the 14 × 24 h rule) |
+| R8 | Low | The D04-c tests checked source text, so they would pass with a broken fallback. | The tests drive `VisualAlarmFallback` itself: opening, no second window, overlay turned off mid-alarm, user close, replacement, end. | Mutations (window not closed; second window allowed) both fail the tests |
+| R9 | Low (plausible) | "Insufficient data" in the large value font could overlap the GMI label in long translations. | Drawn in the card's small, dimmed text. | Visual only; not run in the app |
+
+Not changed: keys 380 and 522 (the old wording) stay in the language files unused, which is harmless.
+
 ## 7. Test results
 
 Recorded on the owner's PC, Windows 11 Pro (build 26300), .NET Framework 4.8:
 
-- C# suite: **ALL PASSED: 1199 passed, 0 failed**, 147 test methods; 1 BLOCKED (file symbolic link needs Developer Mode; covered in CI).
+- C# suite: **ALL PASSED: 1216 passed, 0 failed**, 147 test methods; 1 BLOCKED (file symbolic link needs Developer Mode; covered in CI).
 - PowerShell signing-script suite: **ALL PASSED: 35 passed**.
 - Baseline at `c75af70` for comparison: 840 passed (117 methods); 23 passed.
 
-Mutation checks for the owner-decision items: with the GMI rule forced to "enough", 5 checks fail; with the alarm fallback removed, 1 check fails. Both pass with the code as committed.
+Mutation checks for the owner-decision items: GMI rule forced to "enough": 5 checks fail; the earlier 14 × 24 h window: 1 fails; the stand-in window not closed when the alarm ends: 2 fail; a second window allowed: 3 fail. All pass with the code as committed.
 
 CI runs: added when the branch is pushed.
