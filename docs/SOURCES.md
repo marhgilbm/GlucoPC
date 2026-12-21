@@ -103,13 +103,13 @@ Use this if your glucose already goes to a Nightscout site (from xDrip+, Juggluc
 ### In GlucoWin
 
 1. **Source**: *Nightscout / Juggluco / xDrip+*.
-2. **URL**: your Nightscout address, for example `https://mysite.example.com`. Always use `https://` for a site on the internet.
+2. **URL**: your Nightscout address, for example `https://mysite.example.com`. Sites on the internet must use `https://`: GlucoWin only accepts `http://` for this PC or your home network. Don't put the token or a password in the URL (no `?token=`); use the fields below.
 3. Give GlucoWin permission to read, in one of two ways:
    - **API secret**: your Nightscout API secret (the one set when the site was created). GlucoWin never sends it as plain text, only as the hash Nightscout expects.
    - **Access token** (safer, read-only): in Nightscout, open **Admin tools**, add a subject with the **readable** role, and copy its token into **Access token**. Leave **API secret** empty.
    - If your site is public (readable without a password), you can leave both empty.
 4. **Read IOB and COB**: leave on to also show insulin and carbs on board, if your Nightscout has them.
-5. **Accept invalid certificates**: leave **off** for a normal Nightscout site.
+5. **Accept invalid certificates**: leave **off** for a normal Nightscout site. It only ever applies to servers on this PC or your home network, never to sites on the internet.
 6. Click **Save and connect**.
 
 ---

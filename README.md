@@ -28,7 +28,7 @@
 - 📡 **Works with your sensor**: FreeStyle Libre (LibreLinkUp), Dexcom Share, Medtrum and Nightscout (also Juggluco and xDrip+).
 - 👨‍👩‍👧 **Follow several people**: each with their own account, history and alarms.
 - 🔄 **Updates itself**: checks once a day and asks before installing a new version.
-- 🔒 **Private**: your data stays on your PC. GlucoWin reads your readings from the service you sign in to and saves them only on your computer: it never uploads or shares them anywhere else, and sends no usage data. Passwords are encrypted with your Windows account. [Details](#-privacy-policy)
+- 🔒 **Private**: your data stays on your PC. GlucoWin reads your readings from the service you sign in to and saves them only on your computer: it never uploads or shares them anywhere else, and sends no usage data. Passwords and your glucose history are encrypted with your Windows account. [Details](#-privacy-policy)
 - 🌍 **13 languages** and **11 themes**, free and open source.
 
 ---
@@ -94,7 +94,7 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 | 🏷️ **New name and logo** | GlucoPC is now GlucoWin, with its own logo, so it isn't mistaken for the original. An installed GlucoPC moves over by itself, with all its settings and history ([Coming from GlucoPC](#coming-from-glucopc)). |
 | 📦 **Built-in installer** | Installs into your user folder and appears in Windows' installed apps; no scripts that antivirus tools flag. |
 | 🔄 **Automatic updates** | A daily check that asks first, then downloads, verifies and installs the new version by itself, and reopens on the Dashboard. |
-| 🔒 **Security fixes** | Usernames and tokens encrypted too, safer Nightscout defaults and no glucose values in log files. |
+| 🔒 **Security** | Signed automatic updates, encrypted glucose history with backup and restore, encrypted usernames and tokens, safer Nightscout and server checks, and no glucose values, passwords or names in log files. |
 | 📖 **[Data source setup guide](docs/SOURCES.md)** | Step-by-step setup for every supported service, including Ottai via Nightscout. |
 
 **Languages**
@@ -220,7 +220,7 @@ The file is then saved to your Downloads folder.
 
 ### If Windows or your antivirus warns you
 
-GlucoWin is free and open source, but the `.exe` is **not digitally signed**: a code-signing certificate costs money every year, and GlucoWin is a free personal project. Windows and some antivirus programs treat unsigned programs as unknown, so they may warn you or block the file. This is a false positive.
+GlucoWin is free and open source, but the `.exe` is **not digitally signed**: a code-signing certificate costs money every year, and GlucoWin is a free personal project. Windows and some antivirus programs treat unsigned programs as unknown, so they may warn you or block the file. Such a warning is usually about the missing signature, not about something found in GlucoWin's code, but don't just assume that: check the file first.
 
 **Before you allow it, make sure the file is genuine:**
 
@@ -233,24 +233,26 @@ GlucoWin is free and open source, but the `.exe` is **not digitally signed**: a 
 
    The long code it shows must match the release's checksum (upper or lower case doesn't matter). If it doesn't match, delete the file and don't run it.
 
-Automatic updates do this check for you: GlucoWin only installs an update whose checksum matches the one published with the release.
+   A matching checksum proves the file wasn't damaged or swapped on the way to you. It doesn't prove who made it: the checksum comes from the same release page as the file.
 
-🛡 **Independent check:** see the [VirusTotal scan](https://www.virustotal.com/gui/url/af1a1735a70d0236539313e6bc7ff9b2a7f7bb86ca42789c82e227d5c18b704c/detection), where dozens of antivirus engines check the download.
+Automatic updates go further: GlucoWin only installs an update automatically when it carries a **signature made with the maintainer's release key**. The matching public key is built into GlucoWin, and the private key is kept off GitHub, so even someone who took over this GitHub repository couldn't push an update. The signature covers the version, file size and SHA-256 checksum, and GlucoWin checks all three. A newer release without a valid signature is only announced, with a link to download it by hand.
+
+🛡 **Independent check:** see the [VirusTotal scan](https://www.virustotal.com/gui/url/af1a1735a70d0236539313e6bc7ff9b2a7f7bb86ca42789c82e227d5c18b704c/detection), where dozens of antivirus engines checked what the download link served at the time of the scan. A new release is a new file, so check the scan's date. You can also scan the file you downloaded yourself at [virustotal.com](https://www.virustotal.com).
 
 **Then:**
 
 - **Your browser** (Chrome, Edge and similar) says the file "isn't commonly downloaded": click **Keep**, then **Keep anyway**. See [If your browser blocks the download](#if-your-browser-blocks-the-download), with screenshots.
 - **Windows SmartScreen** ("Windows protected your PC"): click **More info → Run anyway**.
-- **Windows Security (Microsoft Defender)** removes the download as a threat, often named `Trojan:Win32/Wacatac.H!ml`: the "!ml" means a machine-learning guess about a new, unsigned file, not known malware found inside it. It is being reported to Microsoft as a false positive. To allow it:
+- **Windows Security (Microsoft Defender)** removes the download as a threat, often named `Trojan:Win32/Wacatac.H!ml`: the "!ml" means a machine-learning guess about a new, unsigned file, not known malware found inside it. It has been reported to Microsoft for review. To allow it:
   1. Open **Windows Security → Virus & threat protection → Protection history**.
   2. Click the GlucoWin entry, check that its file came from this repository's Releases page (`github.com/marhgilbm/GlucoWin` or `release-assets.githubusercontent.com`), then choose **Actions → Allow on device** (or **Restore**).
   3. Download it again if it was removed, and compare its checksum as above before opening it.
-- **Antivirus (e.g. ESET)** blocks the download or the file: this is a false positive. Before allowing the file, check that it came from this repository's [Releases page](../../releases/latest). Your antivirus can then restore it or add an exception for it. Please also report it to your antivirus maker as a false positive (most have a "submit a sample" or "false positive" form on their website). That helps everyone.
+- **Antivirus (e.g. ESET)** blocks the download or the file: usually because the file is new and unsigned. Before allowing the file, check that it came from this repository's [Releases page](../../releases/latest). Your antivirus can then restore it or add an exception for it. Please also report it to your antivirus maker as a false positive (most have a "submit a sample" or "false positive" form on their website). That helps everyone.
 - If you'd rather not trust a downloaded `.exe`, **build it yourself** from this source code: see [Build](#-build), a few minutes with nothing extra to install.
 
 ### Update to a new version
 
-**Automatic (every GlucoWin version, and GlucoPC 2.6.3 and later):** the first time GlucoWin opens each day, it checks this project's GitHub releases. If there is a new version, it asks you once. Click **Yes** and it downloads the update, checks it against the published SHA-256 checksum, installs it and reopens. You can turn the daily check off, or check right away, in **General → Updates**.
+**Automatic (every GlucoWin version, and GlucoPC 2.6.3 and later):** the first time GlucoWin opens each day, it checks this project's GitHub releases. If there is a new version, it asks you once. Click **Yes** and it downloads the update, checks its signature, size and SHA-256 checksum, installs it and reopens. You can turn the daily check off, or check right away, in **General → Updates**.
 
 **By hand:**
 
@@ -343,11 +345,20 @@ This program will not transfer any information to other networked systems unless
 
 - the glucose data service the user chooses and signs in to (LibreLinkUp, Dexcom Share, Medtrum EasyFollow or Nightscout), to read the user's own glucose data;
 - PhoneBox on the same PC (`127.0.0.1`), only if the user turns on *Send to phone*;
-- GitHub (`api.github.com` and `github.com`), once a day, to see whether a newer GlucoWin release exists, and to download it only after the user agrees. The user can turn this off in *General → Updates*. The request carries only GlucoWin's version number, no personal or glucose data.
+- GitHub (`api.github.com`, `github.com` and GitHub's download servers), once a day, to see whether a newer GlucoWin release exists, and to download it only after the user agrees. The user can turn this off in *General → Updates*. The request carries only GlucoWin's version number, no personal or glucose data; like any website, GitHub sees the PC's IP address.
 
-It sends no analytics or usage data. Settings, encrypted credentials and glucose history stay on the user's PC in `%APPDATA%\GlucoWin`.
+It sends no analytics or usage data. Settings, encrypted credentials and glucose history stay on the user's PC in `%APPDATA%\GlucoWin`. The glucose history is encrypted with the user's Windows account (this can be turned off in *General → Data*), so it can only be read on that PC by that account.
 
-**What "your data stays on your PC" means:** GlucoWin downloads your readings from the service you chose (which already has them) and saves them only on your computer. It never uploads, sends or shares those readings with anyone else: not with the GlucoWin developers, not with GitHub, and not with any other company. The only times readings leave GlucoWin are when you choose to: a CSV export saves a file where you pick, and *Send to phone* passes them to PhoneBox running on your own PC. The *Donate with PayPal* button only opens PayPal's page in your browser; GlucoWin sends PayPal nothing.
+**What "your data stays on your PC" means:** GlucoWin downloads your readings from the service you chose (which already has them) and saves them only on your computer. It never uploads, sends or shares those readings with anyone else: not with the GlucoWin developers, not with GitHub, and not with any other company. The only times readings leave GlucoWin are when you choose to:
+
+- a **CSV export** or a **history backup** (*General → Data → Save backup…*) saves a file where you pick. These files are **not encrypted**, so keep them somewhere safe;
+- **Send to phone** passes them to PhoneBox running on your own PC.
+
+The log file (`log.txt` in the same folder) helps solve problems. It never contains glucose values, passwords or tokens, and names and e-mail addresses are removed from it; you can delete it in *General → Data*. The *Donate with PayPal* button only opens PayPal's page in your browser; GlucoWin sends PayPal nothing.
+
+## 🛡 Reporting a security problem
+
+Please don't open a public issue for a security problem. Report it privately on GitHub instead: **Security** tab → **Report a vulnerability**. See [SECURITY.md](SECURITY.md).
 
 ## ⚠ Disclaimer
 
