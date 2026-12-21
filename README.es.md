@@ -3,8 +3,8 @@
 <h1 align="center">GlucoWin</h1>
 <p align="center"><a href="README.md">English</a> · <b>Español</b></p>
 
-<p align="center"><b>Tu glucosa siempre a la vista en el PC con Windows.</b>
-</p>
+<p align="center"><b>Tu glucosa siempre a la vista en el PC con Windows.</b></p>
+<p align="center">🌐 <a href="https://marhgilbm.github.io/GlucoWin/"><b>Sitio web: marhgilbm.github.io/GlucoWin</b></a> (en inglés)</p>
 
 > [!NOTE]
 > **GlucoWin es un fork de [Jaam196/GlucoPC](https://github.com/Jaam196/GlucoPC)**, el GlucoPC original creado por Jaam196. Todo el mérito de la aplicación original es de ese proyecto. Este fork también se llamaba GlucoPC hasta la versión 2.8.0, cuando pasó a llamarse GlucoWin para que no se confunda con el original (consulta [Si vienes de GlucoPC](#si-vienes-de-glucopc)).
