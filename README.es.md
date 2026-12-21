@@ -3,7 +3,7 @@
 <h1 align="center">GlucoWin</h1>
 <p align="center"><a href="README.md">English</a> · <b>Español</b></p>
 
-<p align="center"><b>Tu glucosa siempre a la vista en el PC con Windows, como un contador de FPS.</b>
+<p align="center"><b>Tu glucosa siempre a la vista en el PC con Windows.</b>
 </p>
 
 > [!NOTE]

@@ -1,6 +1,6 @@
 # GlucoWin
 
-Muestra tu glucosa en el PC con Windows, encima de todo, como un contador de FPS.
+Muestra tu glucosa en el PC con Windows, encima de todo.
 
 1. Abre **GlucoWin.exe**. La primera vez te pregunta si quieres instalarlo: crea los accesos directos y hace que GlucoWin arranque con Windows. No hace falta ser administrador.
    - Si dices que no, lo usas desde donde está. Puedes instalarlo más tarde desde su configuración.

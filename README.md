@@ -3,7 +3,7 @@
 <h1 align="center">GlucoWin</h1>
 <p align="center"><b>English</b> · <a href="README.es.md">Español</a></p>
 
-<p align="center"><b>Your glucose always on screen on your Windows PC, like an FPS counter.</b></p>
+<p align="center"><b>Your glucose always on screen on your Windows PC.</b></p>
 
 > [!NOTE]
 > **GlucoWin is a fork of [Jaam196/GlucoPC](https://github.com/Jaam196/GlucoPC)**, the original GlucoPC created by Jaam196. All credit for the original app goes to that project. This fork was called GlucoPC too until version 2.8.0, when it was renamed GlucoWin so it isn’t mistaken for the original (see [Coming from GlucoPC](#coming-from-glucopc)).
