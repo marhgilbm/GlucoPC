@@ -90,6 +90,27 @@ namespace GlucoPC
             return uri.GetLeftPart(UriPartial.Path).TrimEnd('/');
         }
 
+        // ---------- CSV export (SEC-07) ----------
+
+        /// <summary>One CSV cell for a spreadsheet: text that a spreadsheet would run as a formula (starting with = + - @,
+        /// a tab or a line break, also after leading spaces or control characters) gets a leading apostrophe so it stays
+        /// plain text; numbers, including negative ones, are left as they are. Then the usual quoting for the separator,
+        /// quotes and line breaks.</summary>
+        public static string CsvCell(string s, System.Globalization.CultureInfo ci, string sep)
+        {
+            if (s == null) return "";
+            string t = s.TrimStart();
+            while (t.Length > 0 && char.IsControl(t[0]) && t[0] != '\t' && t[0] != '\r' && t[0] != '\n') t = t.Substring(1).TrimStart();
+            bool risky = s.Length > 0 && (s[0] == '\t' || s[0] == '\r' || s[0] == '\n')
+                || (t.Length > 0 && (t[0] == '=' || t[0] == '+' || t[0] == '-' || t[0] == '@'));
+            double num;
+            if (risky && (double.TryParse(s, System.Globalization.NumberStyles.Float, ci, out num)
+                || double.TryParse(s, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out num)))
+                risky = false;
+            if (risky) s = "'" + s;
+            return s.IndexOfAny((sep + "\"\r\n").ToCharArray()) >= 0 ? "\"" + s.Replace("\"", "\"\"") + "\"" : s;
+        }
+
         // ---------- log redaction (SEC-05) ----------
 
         static readonly Regex[] RedactRx =

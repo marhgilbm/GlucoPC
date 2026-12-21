@@ -885,7 +885,7 @@ namespace GlucoPC
         {
             string sep = ci.TextInfo.ListSeparator;
             if (string.IsNullOrEmpty(sep) || sep == ci.NumberFormat.NumberDecimalSeparator) sep = sep == "," || string.IsNullOrEmpty(sep) ? ";" : ",";
-            Func<string, string> q = s => s.IndexOfAny((sep + "\"\r\n").ToCharArray()) >= 0 ? "\"" + s.Replace("\"", "\"\"") + "\"" : s;
+            Func<string, string> q = s => Safe.CsvCell(s, ci, sep); // quoted, and text that looks like a formula stays text
             var inv = System.Globalization.CultureInfo.InvariantCulture;
             var sb = new System.Text.StringBuilder();
             sb.Append(q(I18n.T("Fecha y hora")));

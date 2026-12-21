@@ -725,7 +725,7 @@ namespace GlucoPC
             if (table == null) { MessageBox.Show(owner, I18n.T("No hay lecturas para exportar."), "GlucoWin"); return; }
             string sep = ci.TextInfo.ListSeparator;
             if (string.IsNullOrEmpty(sep) || sep == ci.NumberFormat.NumberDecimalSeparator) sep = sep == "," || string.IsNullOrEmpty(sep) ? ";" : ",";
-            Func<string, string> q = s => s.IndexOfAny((sep + "\"\r\n").ToCharArray()) >= 0 ? "\"" + s.Replace("\"", "\"\"") + "\"" : s;
+            Func<string, string> q = s => Safe.CsvCell(s, ci, sep); // quoted, and text that looks like a formula stays text
             var sb = new System.Text.StringBuilder();
             foreach (var row in table) sb.Append(string.Join(sep, row.Select(q))).Append("\r\n");
             string dates = dayStart == dayEnd ? dayStart.ToString("yyyy-MM-dd") : dayStart.ToString("yyyy-MM-dd") + "_" + dayEnd.ToString("yyyy-MM-dd");
