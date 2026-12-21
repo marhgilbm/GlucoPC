@@ -10,3 +10,6 @@ tests/bin/
 # release signing key material must never be committed
 *.dpapi
 *release-key*.backup
+
+# legal pages built from draft documents for review (never published)
+legal-preview/

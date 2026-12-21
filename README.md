@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/logo.png" width="128" alt="GlucoWin"></p>
 
-<h1 align="center">GlucoWin</h1>
+<h1 align="center">GlucoWin <sup>Public Beta</sup></h1>
 <p align="center"><b>English</b> · <a href="README.es.md">Español</a></p>
 
 <p align="center"><b>Your glucose always on screen on your Windows PC.</b></p>
@@ -13,12 +13,28 @@
 >
 > The downloads on this page are this fork's own builds. For the original version, see [the original project's releases](https://github.com/Jaam196/GlucoPC/releases).
 
+> [!WARNING]
+> **GlucoWin is in Public Beta.** Readings can be delayed or missing, and alerts may fail. Keep using your official CGM app or receiver. Do not rely on GlucoWin for treatment decisions or emergency alerts.
+
 <p align="center">
-<a href="../../releases/latest"><b>⬇ Download GlucoWin.exe (Windows)</b></a>
+<a href="../../releases/latest"><b>⬇ Download GlucoWin (Public Beta)</b></a>
+<br><sub><a href="#-public-beta-known-limitations">Known limitations</a> · <a href="https://glucowin.macuha.com/terms/">Terms and Conditions</a> · <a href="https://glucowin.macuha.com/privacy/">Privacy Policy</a> · <a href="../../issues">Support and feedback</a></sub>
 <br><sub>⚠ Not code-signed: Windows or your antivirus may warn you. <a href="#if-windows-or-your-antivirus-warns-you">What to do</a> · 🛡 <a href="https://www.virustotal.com/gui/url/b34567a58f4ab26c4aa994625100162ab79c1a64e43e8d0f8cec22647c177821/detection">VirusTotal URL scan</a></sub>
 </p>
 
 <p align="center"><img src="docs/demo.gif" width="640" alt="GlucoWin overlay: the glucose number animates when glucose is high"></p>
+
+## 🧪 Public Beta: known limitations
+
+GlucoWin is still in development and is maintained in the maintainer's spare time.
+
+- **Readings can be late or missing.** They depend on your internet connection, your PC, and the glucose services, which can change or block their connection without notice.
+- **Alerts can fail.** They depend on Windows sound, notification, sleep and power settings. Keep your official app's or receiver's alarms on, especially at night.
+- **Reports are estimates,** not laboratory results.
+- **Support is best effort,** with no response times and no emergency service. In an emergency, contact your local emergency services.
+- **Before using it,** GlucoWin asks you to read and accept its [Terms and Conditions](https://glucowin.macuha.com/terms/) (see also the [Privacy Policy](https://glucowin.macuha.com/privacy/)). Nothing starts until you accept.
+
+Report problems and ideas in [Issues](../../issues). Please leave out passwords, personal details, glucose readings and screenshots with health information. For security issues, use [private reporting](SECURITY.md).
 
 ## ⭐ Highlights
 

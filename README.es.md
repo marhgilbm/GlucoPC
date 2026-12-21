@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/logo.png" width="128" alt="GlucoWin"></p>
 
-<h1 align="center">GlucoWin</h1>
+<h1 align="center">GlucoWin <sup>Beta pública</sup></h1>
 <p align="center"><a href="README.md">English</a> · <b>Español</b></p>
 
 <p align="center"><b>Tu glucosa siempre a la vista en el PC con Windows.</b></p>
@@ -13,12 +13,28 @@
 >
 > Las descargas de esta página son las versiones propias de este fork. Para la versión original, consulta [las versiones del proyecto original](https://github.com/Jaam196/GlucoPC/releases).
 
+> [!WARNING]
+> **GlucoWin está en beta pública.** Las lecturas pueden llegar tarde o faltar, y las alertas pueden fallar. Sigue usando la app oficial de tu MCG o tu receptor. No dependas de GlucoWin para decisiones de tratamiento ni para alertas de emergencia.
+
 <p align="center">
-<a href="../../releases/latest"><b>⬇ Descargar GlucoWin.exe (Windows)</b></a>
+<a href="../../releases/latest"><b>⬇ Descargar GlucoWin (beta pública)</b></a>
+<br><sub><a href="#-beta-pública-límites-conocidos">Límites conocidos</a> · <a href="https://glucowin.macuha.com/terms/">Términos y condiciones (en inglés)</a> · <a href="https://glucowin.macuha.com/privacy/">Política de privacidad (en inglés)</a> · <a href="../../issues">Ayuda y comentarios</a></sub>
 <br><sub>⚠ Sin firma digital: Windows o tu antivirus pueden avisarte. <a href="#si-windows-o-tu-antivirus-avisan">Qué hacer</a> · 🛡 <a href="https://www.virustotal.com/gui/url/b34567a58f4ab26c4aa994625100162ab79c1a64e43e8d0f8cec22647c177821/detection">Análisis de URL en VirusTotal</a></sub>
 </p>
 
 <p align="center"><img src="docs/demo.gif" width="640" alt="El overlay de GlucoWin: el número de glucosa se anima cuando la glucosa está alta"></p>
+
+## 🧪 Beta pública: límites conocidos
+
+GlucoWin aún está en desarrollo y se mantiene en el tiempo libre del mantenedor.
+
+- **Las lecturas pueden llegar tarde o faltar.** Dependen de tu conexión, de tu PC y de los servicios de glucosa, que pueden cambiar o bloquear su conexión sin aviso.
+- **Las alertas pueden fallar.** Dependen del sonido, las notificaciones, la suspensión y la energía de Windows. Mantén activadas las alarmas de tu app oficial o tu receptor, sobre todo de noche.
+- **Los informes son estimaciones,** no resultados de laboratorio.
+- **La ayuda se da en la medida de lo posible,** sin plazos de respuesta ni servicio de emergencias. En una emergencia, llama a los servicios de emergencia de tu zona.
+- **Antes de usarlo,** GlucoWin te pide leer y aceptar sus [Términos y condiciones](https://glucowin.macuha.com/terms/) (en inglés; ver también la [Política de privacidad](https://glucowin.macuha.com/privacy/)). No se inicia nada hasta que aceptas.
+
+Informa de problemas e ideas en [Issues](../../issues). No incluyas contraseñas, datos personales, lecturas de glucosa ni capturas con información de salud. Para problemas de seguridad, usa el [aviso privado](SECURITY.md).
 
 ## ⭐ Lo más destacado
 

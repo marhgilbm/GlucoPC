@@ -1,6 +1,10 @@
-# GlucoWin
+# GlucoWin (beta pública)
 
 Muestra tu glucosa en el PC con Windows, encima de todo.
+
+**GlucoWin está en beta pública.** Las lecturas pueden llegar tarde o faltar, y las alertas pueden fallar. Sigue usando la app oficial de tu MCG o tu receptor. No dependas de GlucoWin para decisiones de tratamiento ni para alertas de emergencia.
+
+Al abrirlo por primera vez, GlucoWin te pide leer y aceptar sus Términos y condiciones (https://glucowin.macuha.com/terms/, en inglés). No se inicia nada hasta que aceptas. Política de privacidad: https://glucowin.macuha.com/privacy/
 
 1. Abre **GlucoWin.exe**. La primera vez te pregunta si quieres instalarlo: crea los accesos directos y hace que GlucoWin arranque con Windows. No hace falta ser administrador.
    - Si dices que no, lo usas desde donde está. Puedes instalarlo más tarde desde su configuración.

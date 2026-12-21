@@ -615,3 +615,57 @@
 640|Don't restore
 641|Cancel
 642|— Choose —
+643|This copy of GlucoWin is damaged: its built-in Terms and Conditions could not be verified.\n\nDownload GlucoWin again from the official page.
+644|Public Beta
+645|GlucoWin is in Public Beta. Readings can be delayed or missing, and alerts may fail. Keep using your official CGM app or receiver. Do not rely on GlucoWin for treatment decisions or emergency alerts.
+646|GlucoWin is not showing readings or alarms. Keep using your official glucose monitoring device and its app, with its alarms.
+647|Learn more
+648|Got it
+649|GlucoWin's alarms are supplementary: they can be late or not sound at all (connection, sound, sleep or Windows settings). Keep your official app's or receiver's alarms on, at night too.
+650|Known limitations: glucose services can change or block their connection without notice; readings depend on your connection, your PC and those services; alarms depend on Windows sound and settings. Reports are estimates, not laboratory results.
+651|Support is best effort, in the maintainer's spare time, with no response times and no emergency service.
+652|When reporting a problem, leave out passwords, personal details, glucose readings and screenshots with health information.
+653|Known issues
+654|Send feedback
+655|Terms and privacy
+656|You accepted version {0} of the Terms ({1}) on {2}.
+657|No acceptance of these Terms is recorded on this PC.
+658|The record of your acceptance is kept only on this PC, in GlucoWin's data folder. It is not sent to anyone, is not part of backups or exported settings, and does not identify who accepted.
+659|View the Terms
+660|View the Privacy Policy
+661|Save acceptance receipt...
+662|Report a security issue
+663|Delete the acceptance record...
+664|Acceptance record
+665|If you delete it, GlucoWin asks you to accept the Terms the next time it starts. Your history and settings don't change.
+666|Could not save:
+667|Delete the record of your acceptance of the Terms on this PC?\n\nGlucoWin keeps working now, and asks you to accept the Terms the next time it starts. Your history and settings don't change.
+668|Could not delete:
+669|GlucoWin: Terms and Conditions
+670|Welcome to GlucoWin
+671|The Terms and Conditions have changed. Read the new version and accept it to keep using GlucoWin. Your earlier acceptance is kept as it was.
+672|The record of your earlier acceptance on this PC could not be read, so the Terms need to be accepted again. The record is kept aside; your settings and history don't change.
+673|PREVIEW BUILD: these Terms are a draft with no effect and have not been published. Not for distribution.
+674|Important medical safety notice
+675|GlucoWin is intended as a supplementary glucose display only. Readings and alerts may be inaccurate, delayed, missing or unavailable. Do not rely on GlucoWin for medical decisions, emergency monitoring or as your sole glucose monitor or alarm. Always use your official glucose monitoring device/application and follow your healthcare professional's guidance.
+676|draft, no effective date
+677|GlucoWin Terms and Conditions
+678|Version {0}
+679|Effective date: {0}
+680|Language: {0}
+681|The Terms are only available in the language shown; there is no reviewed translation.
+682|Read the Privacy Policy
+683|Published version of these Terms
+684|Privacy Policy on the website
+685|Full text of the Terms and Conditions
+686|I have read and agree to the GlucoWin Terms and Conditions.
+687|I understand that GlucoWin is supplementary only and must never be my sole glucose monitor or alarm.
+688|Agree && Continue
+689|Decline && Exit
+690|Save a copy of my history...
+691|Your acceptance could not be saved on this PC, so GlucoWin can't start. Check that there is free space and that GlucoWin's data folder can be written to, then try again, or choose Decline & Exit.
+692|Some history files could not be read on this PC (for example, because they were encrypted with another Windows account). They were not changed.
+693|GlucoWin Privacy Policy
+694|This document could not be verified.
+695|Close
+696|Open the published version

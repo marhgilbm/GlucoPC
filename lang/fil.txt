@@ -615,3 +615,57 @@
 640|Huwag i-restore
 641|Kanselahin
 642|— Pumili —
+643|Sira ang kopyang ito ng GlucoWin: hindi ma-verify ang mga nakapaloob na Tuntunin at Kundisyon nito.\n\nI-download muli ang GlucoWin mula sa opisyal na pahina.
+644|Public Beta
+645|Nasa Public Beta ang GlucoWin. Maaaring maantala o mawala ang mga reading, at maaaring pumalya ang mga alerto. Patuloy na gamitin ang opisyal na app ng iyong CGM o ang iyong receiver. Huwag umasa sa GlucoWin para sa mga desisyon sa paggamot o sa mga alertong pang-emergency.
+646|Hindi nagpapakita ng reading o alarma ang GlucoWin. Patuloy na gamitin ang iyong opisyal na device para sa glucose at ang app nito, kasama ang mga alarma nito.
+647|Alamin pa
+648|Sige
+649|Pandagdag lamang ang mga alarma ng GlucoWin: maaaring maantala o hindi tumunog (koneksyon, tunog, sleep o mga setting ng Windows). Panatilihing naka-on ang mga alarma ng iyong opisyal na app o receiver, pati sa gabi.
+650|Mga kilalang limitasyon: maaaring baguhin o harangin ng mga serbisyo ng glucose ang kanilang koneksyon nang walang abiso; nakadepende ang mga reading sa iyong koneksyon, sa iyong PC at sa mga serbisyong iyon; nakadepende ang mga alarma sa tunog at mga setting ng Windows. Mga tantiya ang mga ulat, hindi resulta ng laboratoryo.
+651|Ibinibigay ang suporta hangga't kaya, sa libreng oras ng maintainer, walang takdang oras ng pagtugon at walang serbisyong pang-emergency.
+652|Kapag nag-uulat ng problema, huwag isama ang mga password, personal na detalye, reading ng glucose at mga screenshot na may impormasyong pangkalusugan.
+653|Mga kilalang isyu
+654|Magpadala ng feedback
+655|Mga tuntunin at privacy
+656|Tinanggap mo ang bersyon {0} ng Mga Tuntunin ({1}) noong {2}.
+657|Walang nakatalang pagtanggap sa Mga Tuntuning ito sa PC na ito.
+658|Ang talaan ng iyong pagtanggap ay itinatago lamang sa PC na ito, sa data folder ng GlucoWin. Hindi ito ipinapadala kaninuman, hindi kasama sa mga backup o sa mga in-export na setting, at hindi nito tinutukoy kung sino ang tumanggap.
+659|Tingnan ang Mga Tuntunin
+660|Tingnan ang Patakaran sa Privacy
+661|I-save ang resibo ng pagtanggap...
+662|Mag-ulat ng isyu sa seguridad
+663|Burahin ang talaan ng pagtanggap...
+664|Talaan ng pagtanggap
+665|Kapag binura mo ito, hihilingin ng GlucoWin na tanggapin mo ang Mga Tuntunin sa susunod na pagbukas nito. Hindi magbabago ang iyong history at mga setting.
+666|Hindi ma-save:
+667|Burahin ang talaan ng iyong pagtanggap sa Mga Tuntunin sa PC na ito?\n\nPatuloy na gagana ngayon ang GlucoWin, at hihilingin nitong tanggapin mo ang Mga Tuntunin sa susunod na pagbukas nito. Hindi magbabago ang iyong history at mga setting.
+668|Hindi mabura:
+669|GlucoWin: Mga Tuntunin at Kundisyon
+670|Maligayang pagdating sa GlucoWin
+671|Nagbago ang Mga Tuntunin at Kundisyon. Basahin ang bagong bersyon at tanggapin ito para patuloy na magamit ang GlucoWin. Nananatili ang dati mong pagtanggap gaya ng dati.
+672|Hindi mabasa ang talaan ng dati mong pagtanggap sa PC na ito, kaya kailangang tanggapin muli ang Mga Tuntunin. Itinabi ang talaan; hindi magbabago ang iyong mga setting at history.
+673|PREVIEW NA BERSYON: draft lamang ang Mga Tuntuning ito, walang bisa at hindi pa nailalathala. Hindi para ipamahagi.
+674|Mahalagang paalala sa kaligtasang medikal
+675|Ang GlucoWin ay para lamang sa pandagdag na pagpapakita ng glucose. Maaaring hindi tumpak, maantala, mawala o hindi available ang mga reading at alerto. Huwag umasa sa GlucoWin para sa mga desisyong medikal, sa pagbabantay sa emergency, o bilang nag-iisa mong monitor o alarma ng glucose. Palaging gamitin ang iyong opisyal na device o app para sa glucose at sundin ang payo ng iyong healthcare professional.
+676|draft, walang petsa ng bisa
+677|Mga Tuntunin at Kundisyon ng GlucoWin
+678|Bersyon {0}
+679|May bisa mula: {0}
+680|Wika: {0}
+681|Available lamang ang Mga Tuntunin sa wikang nakasaad; walang nasuring salin.
+682|Basahin ang Patakaran sa Privacy
+683|Nailathalang bersyon ng Mga Tuntuning ito
+684|Patakaran sa Privacy sa website
+685|Buong teksto ng Mga Tuntunin at Kundisyon
+686|Nabasa ko at sumasang-ayon ako sa Mga Tuntunin at Kundisyon ng GlucoWin.
+687|Nauunawaan kong pandagdag lamang ang GlucoWin at hindi ito dapat maging nag-iisa kong monitor o alarma ng glucose.
+688|Sumang-ayon at magpatuloy
+689|Tumanggi at lumabas
+690|Mag-save ng kopya ng aking history...
+691|Hindi ma-save sa PC na ito ang iyong pagtanggap, kaya hindi makapagsimula ang GlucoWin. Tiyaking may bakanteng espasyo at nasusulatan ang data folder ng GlucoWin, saka subukang muli, o piliin ang Tumanggi at lumabas.
+692|Hindi mabasa sa PC na ito ang ilang file ng history (halimbawa, dahil na-encrypt ang mga ito gamit ang ibang Windows account). Hindi binago ang mga ito.
+693|Patakaran sa Privacy ng GlucoWin
+694|Hindi ma-verify ang dokumentong ito.
+695|Isara
+696|Buksan ang nailathalang bersyon

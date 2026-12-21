@@ -613,3 +613,57 @@
 640|Nicht wiederherstellen
 641|Abbrechen
 642|— Auswählen —
+643|Diese GlucoWin-Kopie ist beschädigt: Ihre eingebauten Nutzungsbedingungen konnten nicht überprüft werden.\n\nLade GlucoWin erneut von der offiziellen Seite herunter.
+644|Öffentliche Beta
+645|GlucoWin ist in der öffentlichen Beta. Werte können verspätet sein oder fehlen, und Alarme können ausfallen. Nutze weiterhin die offizielle App deines CGM oder dein Empfangsgerät. Verlass dich bei Behandlungsentscheidungen oder Notfallalarmen nicht auf GlucoWin.
+646|GlucoWin zeigt keine Werte und keine Alarme an. Nutze weiterhin dein offizielles Glukosemessgerät und dessen App, mit deren Alarmen.
+647|Mehr erfahren
+648|Verstanden
+649|Die Alarme von GlucoWin sind nur ergänzend: Sie können verspätet kommen oder gar nicht ertönen (Verbindung, Ton, Energiesparmodus oder Windows-Einstellungen). Lass die Alarme deiner offiziellen App oder deines Empfangsgeräts eingeschaltet, auch nachts.
+650|Bekannte Einschränkungen: Glukosedienste können ihre Verbindung ohne Vorwarnung ändern oder sperren; die Werte hängen von deiner Verbindung, deinem PC und diesen Diensten ab; Alarme hängen vom Ton und den Windows-Einstellungen ab. Berichte sind Schätzungen, keine Laborergebnisse.
+651|Hilfe gibt es nach Möglichkeit, in der Freizeit des Maintainers, ohne Antwortzeiten und ohne Notfalldienst.
+652|Wenn du ein Problem meldest, lass Passwörter, persönliche Daten, Glukosewerte und Screenshots mit Gesundheitsdaten weg.
+653|Bekannte Probleme
+654|Feedback senden
+655|Bedingungen und Datenschutz
+656|Du hast Version {0} der Nutzungsbedingungen ({1}) am {2} akzeptiert.
+657|Auf diesem PC ist keine Annahme dieser Nutzungsbedingungen gespeichert.
+658|Die Aufzeichnung deiner Annahme wird nur auf diesem PC gespeichert, im Datenordner von GlucoWin. Sie wird an niemanden gesendet, ist nicht Teil von Sicherungen oder exportierten Einstellungen und zeigt nicht, wer akzeptiert hat.
+659|Nutzungsbedingungen anzeigen
+660|Datenschutzerklärung anzeigen
+661|Annahmebestätigung speichern...
+662|Sicherheitsproblem melden
+663|Annahme-Aufzeichnung löschen...
+664|Annahme-Aufzeichnung
+665|Wenn du sie löschst, fragt GlucoWin beim nächsten Start erneut nach den Nutzungsbedingungen. Dein Verlauf und deine Einstellungen ändern sich nicht.
+666|Konnte nicht gespeichert werden:
+667|Die Aufzeichnung deiner Annahme der Nutzungsbedingungen auf diesem PC löschen?\n\nGlucoWin läuft jetzt weiter und fragt beim nächsten Start erneut nach den Nutzungsbedingungen. Dein Verlauf und deine Einstellungen ändern sich nicht.
+668|Konnte nicht gelöscht werden:
+669|GlucoWin: Nutzungsbedingungen
+670|Willkommen bei GlucoWin
+671|Die Nutzungsbedingungen haben sich geändert. Lies die neue Version und akzeptiere sie, um GlucoWin weiter zu nutzen. Deine frühere Annahme bleibt unverändert gespeichert.
+672|Die Aufzeichnung deiner früheren Annahme auf diesem PC konnte nicht gelesen werden, daher müssen die Nutzungsbedingungen erneut akzeptiert werden. Die Aufzeichnung wird beiseitegelegt; deine Einstellungen und dein Verlauf ändern sich nicht.
+673|VORSCHAUVERSION: Diese Nutzungsbedingungen sind ein unwirksamer Entwurf und wurden nicht veröffentlicht. Nicht zur Weitergabe.
+674|Wichtiger medizinischer Sicherheitshinweis
+675|GlucoWin ist nur als ergänzende Glukoseanzeige gedacht. Werte und Alarme können ungenau, verspätet, fehlend oder nicht verfügbar sein. Verlass dich nicht auf GlucoWin für medizinische Entscheidungen, für die Überwachung in Notfällen oder als einziges Glukosemessgerät oder einzigen Alarm. Nutze immer dein offizielles Glukosemessgerät bzw. dessen App und folge den Anweisungen deines medizinischen Fachpersonals.
+676|Entwurf, kein Gültigkeitsdatum
+677|Nutzungsbedingungen von GlucoWin
+678|Version {0}
+679|Gültig ab: {0}
+680|Sprache: {0}
+681|Die Nutzungsbedingungen gibt es nur in der angegebenen Sprache; es gibt keine geprüfte Übersetzung.
+682|Datenschutzerklärung lesen
+683|Veröffentlichte Version dieser Nutzungsbedingungen
+684|Datenschutzerklärung auf der Website
+685|Vollständiger Text der Nutzungsbedingungen
+686|Ich habe die Nutzungsbedingungen von GlucoWin gelesen und stimme ihnen zu.
+687|Ich verstehe, dass GlucoWin nur ergänzend ist und niemals mein einziges Glukosemessgerät oder mein einziger Alarm sein darf.
+688|Zustimmen && fortfahren
+689|Ablehnen && beenden
+690|Eine Kopie meines Verlaufs speichern...
+691|Deine Annahme konnte auf diesem PC nicht gespeichert werden, daher kann GlucoWin nicht starten. Prüfe, ob genug Speicherplatz frei ist und ob in den Datenordner von GlucoWin geschrieben werden kann, und versuche es erneut, oder wähle Ablehnen & beenden.
+692|Einige Verlaufsdateien konnten auf diesem PC nicht gelesen werden (zum Beispiel, weil sie mit einem anderen Windows-Konto verschlüsselt wurden). Sie wurden nicht verändert.
+693|Datenschutzerklärung von GlucoWin
+694|Dieses Dokument konnte nicht überprüft werden.
+695|Schließen
+696|Veröffentlichte Version öffnen

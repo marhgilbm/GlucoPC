@@ -613,3 +613,57 @@
 640|Non ripristinare
 641|Annulla
 642|— Scegli —
+643|Questa copia di GlucoWin è danneggiata: non è stato possibile verificare i Termini e condizioni incorporati.\n\nScarica di nuovo GlucoWin dalla pagina ufficiale.
+644|Beta pubblica
+645|GlucoWin è in beta pubblica. Le letture possono arrivare in ritardo o mancare, e gli avvisi possono non funzionare. Continua a usare l'app ufficiale del tuo CGM o il tuo ricevitore. Non affidarti a GlucoWin per decisioni di trattamento né per gli avvisi di emergenza.
+646|GlucoWin non sta mostrando letture né allarmi. Continua a usare il tuo dispositivo ufficiale per il glucosio e la sua app, con i suoi allarmi.
+647|Ulteriori informazioni
+648|Ho capito
+649|Gli allarmi di GlucoWin sono complementari: possono arrivare in ritardo o non suonare (connessione, audio, sospensione o impostazioni di Windows). Tieni attivi gli allarmi della tua app ufficiale o del ricevitore, anche di notte.
+650|Limiti noti: i servizi del glucosio possono cambiare o bloccare la loro connessione senza preavviso; le letture dipendono dalla tua connessione, dal tuo PC e da quei servizi; gli allarmi dipendono dall'audio e dalle impostazioni di Windows. I report sono stime, non risultati di laboratorio.
+651|L'assistenza è fornita nei limiti del possibile, nel tempo libero del manutentore, senza tempi di risposta né servizio di emergenza.
+652|Quando segnali un problema, non includere password, dati personali, letture del glucosio né schermate con informazioni sanitarie.
+653|Problemi noti
+654|Invia un commento
+655|Termini e privacy
+656|Hai accettato la versione {0} dei Termini ({1}) il {2}.
+657|Su questo PC non è registrata nessuna accettazione di questi Termini.
+658|La registrazione della tua accettazione è conservata solo su questo PC, nella cartella dati di GlucoWin. Non viene inviata a nessuno, non fa parte dei backup né delle impostazioni esportate e non identifica chi ha accettato.
+659|Visualizza i Termini
+660|Visualizza l'Informativa sulla privacy
+661|Salva la ricevuta di accettazione...
+662|Segnala un problema di sicurezza
+663|Elimina la registrazione di accettazione...
+664|Registrazione di accettazione
+665|Se la elimini, GlucoWin ti chiederà di accettare i Termini al prossimo avvio. La cronologia e le impostazioni non cambiano.
+666|Impossibile salvare:
+667|Eliminare la registrazione della tua accettazione dei Termini su questo PC?\n\nGlucoWin continua a funzionare ora e ti chiederà di accettare i Termini al prossimo avvio. La cronologia e le impostazioni non cambiano.
+668|Impossibile eliminare:
+669|GlucoWin: Termini e condizioni
+670|Benvenuto in GlucoWin
+671|I Termini e condizioni sono cambiati. Leggi la nuova versione e accettala per continuare a usare GlucoWin. La tua accettazione precedente resta com'era.
+672|Non è stato possibile leggere la registrazione della tua accettazione precedente su questo PC, quindi i Termini vanno accettati di nuovo. La registrazione viene messa da parte; le impostazioni e la cronologia non cambiano.
+673|VERSIONE DI PROVA: questi Termini sono una bozza senza validità e non sono stati pubblicati. Non destinata alla distribuzione.
+674|Avviso importante di sicurezza medica
+675|GlucoWin è inteso solo come visualizzazione complementare del glucosio. Letture e avvisi possono essere imprecisi, in ritardo, mancanti o non disponibili. Non affidarti a GlucoWin per decisioni mediche, per il monitoraggio di emergenza né come unico monitor o allarme del glucosio. Usa sempre il tuo dispositivo o la tua app ufficiale per il glucosio e segui le indicazioni del tuo professionista sanitario.
+676|bozza, senza data di entrata in vigore
+677|Termini e condizioni di GlucoWin
+678|Versione {0}
+679|In vigore dal: {0}
+680|Lingua: {0}
+681|I Termini sono disponibili solo nella lingua indicata; non esiste una traduzione verificata.
+682|Leggi l'Informativa sulla privacy
+683|Versione pubblicata di questi Termini
+684|Informativa sulla privacy sul sito web
+685|Testo completo dei Termini e condizioni
+686|Ho letto e accetto i Termini e condizioni di GlucoWin.
+687|Capisco che GlucoWin è solo complementare e non deve mai essere il mio unico monitor né il mio unico allarme del glucosio.
+688|Accetta e continua
+689|Rifiuta ed esci
+690|Salva una copia della mia cronologia...
+691|Non è stato possibile salvare la tua accettazione su questo PC, quindi GlucoWin non può avviarsi. Controlla che ci sia spazio libero e che nella cartella dati di GlucoWin si possa scrivere, poi riprova, oppure scegli Rifiuta ed esci.
+692|Alcuni file della cronologia non si sono potuti leggere su questo PC (per esempio, perché sono stati cifrati con un altro account Windows). Non sono stati modificati.
+693|Informativa sulla privacy di GlucoWin
+694|Non è stato possibile verificare questo documento.
+695|Chiudi
+696|Apri la versione pubblicata

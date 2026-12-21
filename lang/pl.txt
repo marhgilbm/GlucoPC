@@ -613,3 +613,57 @@
 640|Nie przywracaj
 641|Anuluj
 642|— Wybierz —
+643|Ta kopia GlucoWin jest uszkodzona: nie udało się zweryfikować wbudowanego Regulaminu.\n\nPobierz GlucoWin ponownie z oficjalnej strony.
+644|Publiczna beta
+645|GlucoWin jest w publicznej becie. Odczyty mogą się spóźniać lub nie docierać, a alerty mogą zawieść. Nadal korzystaj z oficjalnej aplikacji swojego CGM lub odbiornika. Nie polegaj na GlucoWin przy decyzjach o leczeniu ani w przypadku alertów alarmowych.
+646|GlucoWin nie pokazuje odczytów ani alarmów. Nadal korzystaj z oficjalnego urządzenia do pomiaru glukozy i jego aplikacji, z ich alarmami.
+647|Więcej informacji
+648|Rozumiem
+649|Alarmy GlucoWin są tylko uzupełniające: mogą się spóźnić lub w ogóle nie zadziałać (połączenie, dźwięk, uśpienie lub ustawienia Windows). Nie wyłączaj alarmów oficjalnej aplikacji lub odbiornika, także w nocy.
+650|Znane ograniczenia: usługi glukozy mogą bez uprzedzenia zmienić lub zablokować połączenie; odczyty zależą od Twojego połączenia, komputera i tych usług; alarmy zależą od dźwięku i ustawień Windows. Raporty są szacunkami, a nie wynikami laboratoryjnymi.
+651|Pomoc jest udzielana w miarę możliwości, w wolnym czasie opiekuna projektu, bez terminów odpowiedzi i bez obsługi nagłych przypadków.
+652|Zgłaszając problem, nie podawaj haseł, danych osobowych, odczytów glukozy ani zrzutów ekranu z informacjami o zdrowiu.
+653|Znane problemy
+654|Wyślij opinię
+655|Regulamin i prywatność
+656|Zaakceptowałeś wersję {0} Regulaminu ({1}) dnia {2}.
+657|Na tym komputerze nie zapisano akceptacji tego Regulaminu.
+658|Zapis Twojej akceptacji jest przechowywany tylko na tym komputerze, w folderze danych GlucoWin. Nie jest nikomu wysyłany, nie wchodzi w skład kopii zapasowych ani eksportowanych ustawień i nie wskazuje, kto zaakceptował.
+659|Pokaż Regulamin
+660|Pokaż Politykę prywatności
+661|Zapisz potwierdzenie akceptacji...
+662|Zgłoś problem z bezpieczeństwem
+663|Usuń zapis akceptacji...
+664|Zapis akceptacji
+665|Jeśli go usuniesz, GlucoWin poprosi o akceptację Regulaminu przy następnym uruchomieniu. Historia i ustawienia się nie zmienią.
+666|Nie udało się zapisać:
+667|Usunąć zapis Twojej akceptacji Regulaminu na tym komputerze?\n\nGlucoWin będzie teraz dalej działać i poprosi o akceptację Regulaminu przy następnym uruchomieniu. Historia i ustawienia się nie zmienią.
+668|Nie udało się usunąć:
+669|GlucoWin: Regulamin
+670|Witaj w GlucoWin
+671|Regulamin się zmienił. Przeczytaj nową wersję i zaakceptuj ją, aby dalej korzystać z GlucoWin. Twoja wcześniejsza akceptacja zostaje zachowana bez zmian.
+672|Nie udało się odczytać zapisu Twojej wcześniejszej akceptacji na tym komputerze, więc Regulamin trzeba zaakceptować ponownie. Zapis zostaje odłożony na bok; ustawienia i historia się nie zmienią.
+673|WERSJA TESTOWA: ten Regulamin to nieobowiązujący szkic i nie został opublikowany. Nie do dystrybucji.
+674|Ważna informacja o bezpieczeństwie medycznym
+675|GlucoWin służy wyłącznie do uzupełniającego wyświetlania glukozy. Odczyty i alerty mogą być niedokładne, opóźnione, brakujące lub niedostępne. Nie polegaj na GlucoWin przy decyzjach medycznych, w monitorowaniu stanów nagłych ani jako jedynym monitorze lub alarmie glukozy. Zawsze korzystaj z oficjalnego urządzenia lub aplikacji do pomiaru glukozy i stosuj się do zaleceń swojego lekarza.
+676|szkic, bez daty wejścia w życie
+677|Regulamin GlucoWin
+678|Wersja {0}
+679|Obowiązuje od: {0}
+680|Język: {0}
+681|Regulamin jest dostępny tylko we wskazanym języku; nie ma sprawdzonego tłumaczenia.
+682|Przeczytaj Politykę prywatności
+683|Opublikowana wersja tego Regulaminu
+684|Polityka prywatności na stronie internetowej
+685|Pełny tekst Regulaminu
+686|Przeczytałem(-am) i akceptuję Regulamin GlucoWin.
+687|Rozumiem, że GlucoWin jest tylko uzupełnieniem i nigdy nie może być moim jedynym monitorem ani jedynym alarmem glukozy.
+688|Akceptuję i kontynuuję
+689|Odrzuć i zakończ
+690|Zapisz kopię mojej historii...
+691|Nie udało się zapisać Twojej akceptacji na tym komputerze, więc GlucoWin nie może się uruchomić. Sprawdź, czy jest wolne miejsce i czy można zapisywać w folderze danych GlucoWin, i spróbuj ponownie albo wybierz Odrzuć i zakończ.
+692|Niektórych plików historii nie udało się odczytać na tym komputerze (na przykład dlatego, że zostały zaszyfrowane innym kontem Windows). Nie zostały zmienione.
+693|Polityka prywatności GlucoWin
+694|Nie udało się zweryfikować tego dokumentu.
+695|Zamknij
+696|Otwórz opublikowaną wersję

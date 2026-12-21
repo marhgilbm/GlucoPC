@@ -613,3 +613,57 @@
 640|Geri yükleme
 641|İptal
 642|— Seçin —
+643|Bu GlucoWin kopyası bozuk: yerleşik Kullanım Koşulları doğrulanamadı.\n\nGlucoWin'i resmi sayfadan yeniden indirin.
+644|Genel Beta
+645|GlucoWin genel beta aşamasındadır. Ölçümler gecikebilir veya eksik olabilir ve uyarılar çalışmayabilir. CGM cihazınızın resmi uygulamasını veya alıcınızı kullanmaya devam edin. Tedavi kararları veya acil durum uyarıları için GlucoWin'e güvenmeyin.
+646|GlucoWin ölçüm ve alarm göstermiyor. Resmi glikoz ölçüm cihazınızı ve uygulamasını, alarmlarıyla birlikte kullanmaya devam edin.
+647|Daha fazla bilgi
+648|Anladım
+649|GlucoWin alarmları yalnızca tamamlayıcıdır: gecikebilir veya hiç çalmayabilir (bağlantı, ses, uyku modu veya Windows ayarları). Resmi uygulamanızın veya alıcınızın alarmlarını, geceleri de açık tutun.
+650|Bilinen sınırlamalar: glikoz hizmetleri bağlantılarını haber vermeden değiştirebilir veya engelleyebilir; ölçümler bağlantınıza, bilgisayarınıza ve bu hizmetlere bağlıdır; alarmlar Windows ses ve ayarlarına bağlıdır. Raporlar tahmindir, laboratuvar sonucu değildir.
+651|Destek, bakımcının boş zamanında ve olabildiğince verilir; yanıt süresi ve acil durum hizmeti yoktur.
+652|Bir sorun bildirirken parolaları, kişisel bilgileri, glikoz ölçümlerini ve sağlık bilgisi içeren ekran görüntülerini eklemeyin.
+653|Bilinen sorunlar
+654|Geri bildirim gönder
+655|Koşullar ve gizlilik
+656|Koşulların {0} sürümünü ({1}) {2} tarihinde kabul ettiniz.
+657|Bu bilgisayarda bu Koşulların kabulüne ait bir kayıt yok.
+658|Kabulünüzün kaydı yalnızca bu bilgisayarda, GlucoWin veri klasöründe tutulur. Kimseye gönderilmez, yedeklerin veya dışa aktarılan ayarların parçası değildir ve kimin kabul ettiğini göstermez.
+659|Koşulları görüntüle
+660|Gizlilik Politikasını görüntüle
+661|Kabul makbuzunu kaydet...
+662|Güvenlik sorunu bildir
+663|Kabul kaydını sil...
+664|Kabul kaydı
+665|Silerseniz GlucoWin bir sonraki açılışta Koşulları yeniden kabul etmenizi ister. Geçmişiniz ve ayarlarınız değişmez.
+666|Kaydedilemedi:
+667|Bu bilgisayardaki Koşulları kabul kaydınız silinsin mi?\n\nGlucoWin şimdi çalışmaya devam eder ve bir sonraki açılışta Koşulları kabul etmenizi ister. Geçmişiniz ve ayarlarınız değişmez.
+668|Silinemedi:
+669|GlucoWin: Kullanım Koşulları
+670|GlucoWin'e hoş geldiniz
+671|Kullanım Koşulları değişti. GlucoWin'i kullanmaya devam etmek için yeni sürümü okuyup kabul edin. Önceki kabulünüz olduğu gibi saklanır.
+672|Bu bilgisayardaki önceki kabulünüzün kaydı okunamadı, bu yüzden Koşulların yeniden kabul edilmesi gerekiyor. Kayıt ayrı olarak saklanır; ayarlarınız ve geçmişiniz değişmez.
+673|DENEME SÜRÜMÜ: bu Koşullar geçerliliği olmayan bir taslaktır ve yayımlanmamıştır. Dağıtım için değildir.
+674|Önemli tıbbi güvenlik uyarısı
+675|GlucoWin yalnızca tamamlayıcı bir glikoz ekranı olarak tasarlanmıştır. Ölçümler ve uyarılar hatalı, gecikmeli, eksik veya kullanılamaz olabilir. Tıbbi kararlar, acil durum izlemesi için veya tek glikoz monitörünüz ya da alarmınız olarak GlucoWin'e güvenmeyin. Her zaman resmi glikoz ölçüm cihazınızı veya uygulamanızı kullanın ve sağlık uzmanınızın talimatlarına uyun.
+676|taslak, yürürlük tarihi yok
+677|GlucoWin Kullanım Koşulları
+678|Sürüm {0}
+679|Yürürlük tarihi: {0}
+680|Dil: {0}
+681|Koşullar yalnızca belirtilen dilde mevcuttur; incelenmiş bir çevirisi yoktur.
+682|Gizlilik Politikasını oku
+683|Bu Koşulların yayımlanmış sürümü
+684|Web sitesindeki Gizlilik Politikası
+685|Kullanım Koşullarının tam metni
+686|GlucoWin Kullanım Koşullarını okudum ve kabul ediyorum.
+687|GlucoWin'in yalnızca tamamlayıcı olduğunu ve asla tek glikoz monitörüm veya tek alarmım olmaması gerektiğini anlıyorum.
+688|Kabul et ve devam et
+689|Reddet ve çık
+690|Geçmişimin bir kopyasını kaydet...
+691|Kabulünüz bu bilgisayara kaydedilemedi, bu yüzden GlucoWin başlatılamıyor. Boş alan olduğunu ve GlucoWin veri klasörüne yazılabildiğini kontrol edip yeniden deneyin ya da Reddet ve çık seçeneğini seçin.
+692|Bazı geçmiş dosyaları bu bilgisayarda okunamadı (örneğin başka bir Windows hesabıyla şifrelendikleri için). Değiştirilmediler.
+693|GlucoWin Gizlilik Politikası
+694|Bu belge doğrulanamadı.
+695|Kapat
+696|Yayımlanmış sürümü aç

@@ -613,3 +613,57 @@
 640|Niet herstellen
 641|Annuleren
 642|— Kiezen —
+643|Deze kopie van GlucoWin is beschadigd: de ingebouwde Gebruiksvoorwaarden konden niet worden gecontroleerd.\n\nDownload GlucoWin opnieuw van de officiële pagina.
+644|Openbare bèta
+645|GlucoWin is in openbare bèta. Metingen kunnen te laat komen of ontbreken, en meldingen kunnen uitblijven. Blijf de officiële app van je CGM of je ontvanger gebruiken. Vertrouw voor behandelbeslissingen of noodmeldingen niet op GlucoWin.
+646|GlucoWin toont geen metingen en geen alarmen. Blijf je officiële glucosemeter en de app ervan gebruiken, met de alarmen ervan.
+647|Meer informatie
+648|Begrepen
+649|De alarmen van GlucoWin zijn aanvullend: ze kunnen te laat komen of niet afgaan (verbinding, geluid, slaapstand of Windows-instellingen). Laat de alarmen van je officiële app of ontvanger aan staan, ook 's nachts.
+650|Bekende beperkingen: glucosediensten kunnen hun verbinding zonder waarschuwing wijzigen of blokkeren; metingen hangen af van je verbinding, je pc en die diensten; alarmen hangen af van het geluid en de instellingen van Windows. Rapporten zijn schattingen, geen laboratoriumuitslagen.
+651|Hulp wordt naar beste vermogen gegeven, in de vrije tijd van de beheerder, zonder reactietijden en zonder noodservice.
+652|Laat bij het melden van een probleem wachtwoorden, persoonsgegevens, glucosewaarden en schermafbeeldingen met gezondheidsinformatie weg.
+653|Bekende problemen
+654|Feedback sturen
+655|Voorwaarden en privacy
+656|Je hebt versie {0} van de Voorwaarden ({1}) geaccepteerd op {2}.
+657|Op deze pc is geen acceptatie van deze Voorwaarden vastgelegd.
+658|De vastlegging van je acceptatie wordt alleen op deze pc bewaard, in de gegevensmap van GlucoWin. Ze wordt naar niemand verstuurd, maakt geen deel uit van back-ups of geëxporteerde instellingen en toont niet wie heeft geaccepteerd.
+659|Voorwaarden bekijken
+660|Privacybeleid bekijken
+661|Acceptatiebewijs opslaan...
+662|Beveiligingsprobleem melden
+663|Acceptatievastlegging verwijderen...
+664|Acceptatievastlegging
+665|Als je ze verwijdert, vraagt GlucoWin je bij de volgende start opnieuw de Voorwaarden te accepteren. Je geschiedenis en instellingen veranderen niet.
+666|Kon niet opslaan:
+667|De vastlegging van je acceptatie van de Voorwaarden op deze pc verwijderen?\n\nGlucoWin blijft nu gewoon werken en vraagt je bij de volgende start opnieuw de Voorwaarden te accepteren. Je geschiedenis en instellingen veranderen niet.
+668|Kon niet verwijderen:
+669|GlucoWin: Gebruiksvoorwaarden
+670|Welkom bij GlucoWin
+671|De Gebruiksvoorwaarden zijn gewijzigd. Lees de nieuwe versie en accepteer die om GlucoWin te blijven gebruiken. Je eerdere acceptatie blijft bewaard zoals ze was.
+672|De vastlegging van je eerdere acceptatie op deze pc kon niet worden gelezen, dus de Voorwaarden moeten opnieuw worden geaccepteerd. De vastlegging wordt apart bewaard; je instellingen en geschiedenis veranderen niet.
+673|TESTVERSIE: deze Voorwaarden zijn een ongeldig concept en zijn niet gepubliceerd. Niet bedoeld voor verspreiding.
+674|Belangrijke medische veiligheidsmelding
+675|GlucoWin is alleen bedoeld als aanvullende weergave van glucose. Metingen en meldingen kunnen onnauwkeurig, vertraagd, ontbrekend of niet beschikbaar zijn. Vertrouw niet op GlucoWin voor medische beslissingen, voor bewaking in noodsituaties of als je enige glucosemeter of enige alarm. Gebruik altijd je officiële glucosemeter of app en volg de aanwijzingen van je zorgverlener.
+676|concept, geen ingangsdatum
+677|Gebruiksvoorwaarden van GlucoWin
+678|Versie {0}
+679|Van kracht sinds: {0}
+680|Taal: {0}
+681|De Voorwaarden zijn alleen beschikbaar in de getoonde taal; er is geen gecontroleerde vertaling.
+682|Privacybeleid lezen
+683|Gepubliceerde versie van deze Voorwaarden
+684|Privacybeleid op de website
+685|Volledige tekst van de Gebruiksvoorwaarden
+686|Ik heb de Gebruiksvoorwaarden van GlucoWin gelezen en ga ermee akkoord.
+687|Ik begrijp dat GlucoWin alleen aanvullend is en nooit mijn enige glucosemeter of mijn enige alarm mag zijn.
+688|Akkoord en doorgaan
+689|Weigeren en afsluiten
+690|Een kopie van mijn geschiedenis opslaan...
+691|Je acceptatie kon niet op deze pc worden opgeslagen, dus GlucoWin kan niet starten. Controleer of er vrije ruimte is en of er in de gegevensmap van GlucoWin geschreven kan worden en probeer het opnieuw, of kies Weigeren en afsluiten.
+692|Sommige geschiedenisbestanden konden op deze pc niet worden gelezen (bijvoorbeeld omdat ze met een ander Windows-account zijn versleuteld). Ze zijn niet gewijzigd.
+693|Privacybeleid van GlucoWin
+694|Dit document kon niet worden gecontroleerd.
+695|Sluiten
+696|Gepubliceerde versie openen
