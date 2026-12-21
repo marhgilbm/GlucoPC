@@ -1,6 +1,8 @@
 # Builds GlucoWin.exe from this repository's source on GitHub's Windows machines.
-# Pushing a tag such as v2.8.0 builds it and attaches it to a draft release, to check and publish by hand.
+# Pushing a tag such as v2.9.0 builds it and attaches it to a draft release, to check, sign and publish by hand:
+# the maintainer signs the draft on their own PC (tools\release-signing.ps1 -Sign v2.9.0); the signing key is never on GitHub.
 # "Run workflow" (Actions tab) builds without a release, for testing.
+# Actions are pinned to exact commits (verified releases); update them deliberately.
 name: Build release
 
 on:
@@ -9,24 +11,43 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
     runs-on: windows-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Check the tag
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          if ($env:TAG -notmatch '^v\d{1,4}\.\d{1,4}\.\d{1,4}$') { throw "Tag '$env:TAG' is not a version like v2.9.0" }
 
       - name: Build GlucoWin.exe
         shell: cmd
         run: build.bat
 
-      - name: Show version
+      - name: Show and check version
         shell: pwsh
-        run: (Get-Item GlucoWin.exe).VersionInfo | Format-List ProductName, ProductVersion, FileVersion, LegalCopyright
+        env:
+          TAG: ${{ github.ref_name }}
+          IS_TAG: ${{ startsWith(github.ref, 'refs/tags/') }}
+        run: |
+          $v = (Get-Item GlucoWin.exe).VersionInfo
+          $v | Format-List ProductName, ProductVersion, FileVersion, LegalCopyright
+          if ($env:IS_TAG -eq 'true' -and "v$($v.ProductVersion)" -ne $env:TAG) { throw "GlucoWin.exe is version $($v.ProductVersion) but the tag is $env:TAG" }
 
       # GlucoPC 2.7.0 and older (before the rename) only update from a file named GlucoPC.exe:
       # the same program is published under that name too, so they can update themselves to GlucoWin.
+      # The .sha256 files are kept for versions before signed updates (2.8.2 and older).
       - name: Checksums
         shell: pwsh
         run: |
@@ -36,17 +57,33 @@ jobs:
           "$h  GlucoPC.exe" | Out-File -Encoding ascii -NoNewline GlucoPC.exe.sha256
           "SHA-256: $h"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: GlucoWin
           path: |
             GlucoWin.exe
             GlucoWin.exe.sha256
+            GlucoPC.exe
+            GlucoPC.exe.sha256
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: windows-latest
+    permissions:
+      contents: write # only this job can create the (draft) release
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: GlucoWin
 
       - name: Draft release with the build
-        if: startsWith(github.ref, 'refs/tags/')
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
         run: |
-          gh release create "${{ github.ref_name }}" GlucoWin.exe GlucoWin.exe.sha256 GlucoPC.exe GlucoPC.exe.sha256 --draft --title "GlucoWin ${{ github.ref_name }}" --notes "Not code-signed: see https://github.com/marhgilbm/GlucoWin#if-windows-or-your-antivirus-warns-you. Built by GitHub Actions from commit ${{ github.sha }}. Add the release notes, check the file, then publish."
+          if ($env:TAG -notmatch '^v\d{1,4}\.\d{1,4}\.\d{1,4}$') { throw "Bad tag" }
+          gh release create $env:TAG GlucoWin.exe GlucoWin.exe.sha256 GlucoPC.exe GlucoPC.exe.sha256 --draft --title "GlucoWin $env:TAG" --notes "Not code-signed by a certificate authority: see https://github.com/marhgilbm/GlucoWin#if-windows-or-your-antivirus-warns-you. Built by GitHub Actions from commit $env:SHA. Sign it (tools\release-signing.ps1 -Sign $env:TAG), add the release notes, check the files, then publish."
