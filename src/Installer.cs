@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
@@ -308,8 +309,11 @@ namespace GlucoPC
                     + (purge ? "\n\n" + Paths.Dir : ""), "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
 
-        /// <summary>Deletes GlucoWin's data folder (settings, history, keys, log, pictures and sounds), never following a link
-        /// out of it. Returns how many items could not be deleted.</summary>
+        /// <summary>Deletes GlucoWin's own files from its data folder (settings, history and its recovery copies, keys, the
+        /// log, the acceptance record, pictures and sounds), and the folder itself when nothing else is left. Only names
+        /// GlucoWin creates are deleted: when the data folder is shared with other files (GLUCOWIN_DATA), those stay.
+        /// Never follows a link, and refuses while another copy of GlucoWin uses the folder (for example in another
+        /// Windows session). Returns how many of GlucoWin's items could not be deleted.</summary>
         internal static int PurgeData()
         {
             int failed = 0;
@@ -318,32 +322,53 @@ namespace GlucoPC
                 string dir = Paths.Dir;
                 if (!Directory.Exists(dir)) return 0;
                 if (Paths.DirIsLink) { Log.E("Datos no borrados: la carpeta de datos es un enlace"); return 1; }
-                failed += DeleteTree(new DirectoryInfo(dir));
+                FileStream held;
+                if (!Paths.LockData(0, out held)) { Log.E("Datos no borrados: otra copia de GlucoWin usa la carpeta"); return 1; }
+                using (held)
+                {
+                    foreach (var e in new DirectoryInfo(dir).GetFileSystemInfos())
+                    {
+                        bool own = e is DirectoryInfo ? OwnDirs.Contains(e.Name, StringComparer.OrdinalIgnoreCase) : OwnFile.IsMatch(e.Name);
+                        if (!own || e.Name.Equals("instance.lock", StringComparison.OrdinalIgnoreCase)) continue;
+                        failed += DeleteItem(e);
+                    }
+                }
+                try { File.Delete(Path.Combine(dir, "instance.lock")); } catch { failed++; }
+                if (failed == 0 && Directory.GetFileSystemEntries(dir).Length == 0) try { Directory.Delete(dir, false); } catch { }
             }
             catch { failed++; }
             return failed;
         }
 
-        static int DeleteTree(DirectoryInfo d)
+        /// <summary>The names of the files GlucoWin writes in its data folder (and its recovery and set-aside copies).</summary>
+        static readonly System.Text.RegularExpressions.Regex OwnFile = new System.Text.RegularExpressions.Regex(
+            @"\A(settings\.json(\.bak)?|history(_[A-Za-z0-9-]{1,64})?\.(csv|dat)(\.[A-Za-z0-9-]+)*|history\.key(\.[A-Za-z0-9-]+)*"
+            + @"|integrity\.json(\.bak)?|legal-agreements[A-Za-z0-9._-]*|log\.txt(\.old)?|instance\.lock|~[^\\/]+\.[0-9a-f]{12}\.tmp)\z",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        static readonly string[] OwnDirs = { Media.ImageFolder, Media.SoundFolder };
+
+        /// <summary>Deletes one item; a link is removed itself, never what it points to; a folder only with its own contents.</summary>
+        static int DeleteItem(FileSystemInfo e)
         {
-            int failed = 0;
-            foreach (var e in d.GetFileSystemInfos())
+            try
             {
-                try
+                if ((e.Attributes & FileAttributes.ReparsePoint) != 0)
                 {
-                    if ((e.Attributes & FileAttributes.ReparsePoint) != 0)
-                    {
-                        // a link: only the link itself is removed, never what it points to
-                        if (e is DirectoryInfo) Directory.Delete(e.FullName, false); else File.Delete(e.FullName);
-                        continue;
-                    }
-                    if (e is DirectoryInfo) failed += DeleteTree((DirectoryInfo)e);
-                    else { e.Attributes = FileAttributes.Normal; e.Delete(); }
+                    if (e is DirectoryInfo) Directory.Delete(e.FullName, false); else File.Delete(e.FullName);
+                    return 0;
                 }
-                catch { failed++; }
+                if (e is DirectoryInfo)
+                {
+                    int failed = 0;
+                    foreach (var c in ((DirectoryInfo)e).GetFileSystemInfos()) failed += DeleteItem(c);
+                    if (failed == 0) ((DirectoryInfo)e).Delete(false);
+                    return failed;
+                }
+                e.Attributes = FileAttributes.Normal;
+                e.Delete();
+                return 0;
             }
-            if (failed == 0) try { d.Delete(false); } catch { failed++; }
-            return failed;
+            catch { return 1; }
         }
 
         /// <summary>Settings and history are kept after uninstalling, but not the install choices: a copy opened

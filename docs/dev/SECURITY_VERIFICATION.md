@@ -187,7 +187,7 @@ flowchart LR
 | G01 | Verified | Search of every tracked file for private keys and token patterns: none | |
 | G02 | Verified (review) | .NET Framework only; actions pinned by SHA | |
 | G03 | Fixed | `release.yml`: tag must be on `main`, one run per tag, time limits; `tests.yml` time limit | Takes effect on the next tag. |
-| G04 | Fixed | Runner fails if fewer than 140 methods / 1000 checks ran | |
+| G04 | Fixed | Runner fails if fewer than 142 methods / 1000 checks ran | |
 | G05 | Verified | `signing-script-tests.ps1` (pinned fixture by hash, throwaway keys, sentinel APPDATA) | |
 | G06 | Fixed | `-Sign` checks GlucoPC.exe is the same file and the commit is on `main`; strict manifest reader; 12 new signing-script checks | |
 | G07 | Verified | Owner's key: DPAPI on the owner's PC + passphrase-protected backups (checked with `-CheckBackup`) | |
@@ -197,11 +197,23 @@ flowchart LR
 | G11 | Owner | VirusTotal links are supplied by the owner after each release | |
 | G12 | Owner | 2FA on (owner); a tag protection ruleset is optional | |
 
-## 6. Test results
+## 6. Independent review of this change
+
+A separate reviewer read the whole change without the author's conclusions, and ran the code with synthetic data. All five findings were fixed in this cycle:
+
+| # | Severity | Finding | Fix | Regression test |
+|---|---|---|---|---|
+| R1 | High (confirmed) | The new "not before a deletion / not a day in the future" limits were also applied when loading stored history: with the PC clock more than a day behind, the next save erased the history. | Limits apply to new downloads only; a load takes in every valid stored reading. | `Test_H4_Review_ClockBehindKeepsHistory` (fails on the earlier code: 713 of 1000 loaded) |
+| R2 | High (confirmed) | A backup restored after "Delete history" was lost at the next restart. | Same fix. | `Test_H4_Review_RestoreAfterDeleteSurvivesRestart` (fails on the earlier code: 0 of 1000 after restart) |
+| R3 | Medium | Uninstall's "delete my data" removed everything in the data folder, also other files when `GLUCOWIN_DATA` points at a shared folder, and also while a copy ran in another Windows session. | Only GlucoWin's own file names and folders are deleted; refused while another copy holds the data folder. | `Test_H4_F09_PurgeNeverFollowsLinks` |
+| R4 | Medium-low | Removing a person while that person's history was being converted could deadlock the UI (lock order). | `DeleteFiles` no longer holds the shared lock while waiting for the file lock. | Review only (timing-dependent) |
+| R5 | Low | Importing settings gave a renamed person a new ID, detaching their history. | A person already in the current settings keeps their ID. | `Test_H4_B04_ImportNeverTakesAnotherHistory` |
+
+## 7. Test results
 
 Recorded on the owner's PC, Windows 11 Pro (build 26300), .NET Framework 4.8:
 
-- C# suite: **ALL PASSED: 1020 passed, 0 failed**, 140 test methods; 1 BLOCKED (file symbolic link needs Developer Mode; covered in CI).
+- C# suite: **ALL PASSED: 1034 passed, 0 failed**, 142 test methods; 1 BLOCKED (file symbolic link needs Developer Mode; covered in CI).
 - PowerShell signing-script suite: **ALL PASSED: 35 passed**.
 - Baseline at `c75af70` for comparison: 840 passed (117 methods); 23 passed.
 

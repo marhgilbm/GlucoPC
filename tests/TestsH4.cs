@@ -150,6 +150,43 @@ namespace GlucoPC.Tests
             HistoryIntegrity.DeleteHistory("history_h4keep2", true, true);
         }
 
+        // ---------- review findings: stored readings are never dropped at load ----------
+
+        static void Test_H4_Review_ClockBehindKeepsHistory()
+        {
+            DataStore.Encrypt = true;
+            var s = Store("h4clock");
+            long ahead = Gl.Now() + 2L * 24 * 3600000; // the PC clock is two days behind these readings
+            var l = new List<GlucoseValue>();
+            for (int i = 0; i < 1000; i++) l.Add(new GlucoseValue(ahead - (1000 - i) * 300000L, 90 + i % 80));
+            s.Merge(l); s.Save();
+            Eq(1000, Vals(LoadNew("h4clock")).Count, "readings stored with a later clock are all loaded");
+            var again = LoadNew("h4clock");
+            long t0 = Gl.Now() - 150000; // new readings, between the stored ones
+            again.Add(new[] { new GlucoseValue(t0, 101), new GlucoseValue(t0 - 300000, 102), new GlucoseValue(t0 - 600000, 103) }); again.Save();
+            Eq(1003, Vals(LoadNew("h4clock")).Count, "and a save with the clock behind never erases them");
+            HistoryIntegrity.DeleteHistory("history_h4clock", true, true);
+        }
+
+        static void Test_H4_Review_RestoreAfterDeleteSurvivesRestart()
+        {
+            DataStore.Encrypt = true;
+            var s = Store("h4restore");
+            var old = Synth(1000, 50);
+            s.Add(old); s.Save();
+            s.Clear(true, true); // the user deletes the history
+            s.Merge(old); s.Save(); // ... and then restores a backup on purpose
+            Eq(1000, Vals(s).Count, "the restore is taken in");
+            var after = LoadNew("h4restore");
+            Eq(1000, Vals(after).Count, "after a restart the restored readings are still there");
+            long t1 = Gl.Now() + 60000; // readings measured after the deletion
+            after.Add(new[] { new GlucoseValue(t1, 120), new GlucoseValue(t1 + 300000, 125) }); after.Save();
+            Eq(1002, Vals(LoadNew("h4restore")).Count, "and the next save keeps them");
+            after.Add(Synth(5, 2000)); // a download of readings from before the deletion
+            Eq(1002, Vals(after).Count, "while old readings from a download are still kept out");
+            HistoryIntegrity.DeleteHistory("history_h4restore", true, true);
+        }
+
         // ---------- GW-08: recovery copies, known gaps, review and deletion ----------
 
         static void Test_H4_GW08_OpenProblemsAndReview()
@@ -423,6 +460,11 @@ namespace GlucoPC.Tests
             Ok(p[1].Id != "h4other", "a person whose ID belongs to another history on this PC gets a new one");
             Eq("h4free", p[2].Id, "an unused ID is kept");
             Eq(1, plan.NewIds, "one new ID");
+
+            var renamed = new AppSettings { People = new List<PersonConfig> { new PersonConfig { Id = "h4same", Name = "Renamed since" } } };
+            var plan2 = SettingsTransfer.Prepare(Json.Ser(renamed), cur, x => taken.Contains(x));
+            Eq("h4same", plan2.Settings.People[0].Id, "a person already in these settings keeps their history, also when renamed");
+            Eq(0, plan2.NewIds, "no new ID then");
         }
 
         // ---------- A10 / F08: one copy per data folder, also across Windows sessions ----------
@@ -487,9 +529,10 @@ namespace GlucoPC.Tests
             Directory.CreateDirectory(Path.Combine(data, "fondos"));
             Directory.CreateDirectory(outside);
             File.WriteAllText(Path.Combine(data, "settings.json"), "{}");
+            File.WriteAllText(Path.Combine(data, "history_h4p.dat.damaged-20261201-101010"), "x");
             File.WriteAllText(Path.Combine(data, "fondos", "x.png"), "x");
             File.WriteAllText(Path.Combine(outside, "keep.txt"), "must survive");
-            bool linked = Junction(Path.Combine(data, "link"), outside);
+            bool linked = Junction(Path.Combine(data, "fondos", "link"), outside);
             try
             {
                 dirProp.GetSetMethod(true).Invoke(null, new object[] { data });
@@ -497,10 +540,24 @@ namespace GlucoPC.Tests
                 Eq(1, Installer.PurgeData(), "a data folder that is itself a link is not emptied");
                 Ok(File.Exists(Path.Combine(data, "settings.json")), "nothing deleted then");
                 linkProp.GetSetMethod(true).Invoke(null, new object[] { false });
-                Eq(0, Installer.PurgeData(), "the data folder is removed");
-                Ok(!Directory.Exists(data), "completely");
+                FileStream other;
+                Ok(Paths.LockData(0, out other) && other != null, "(another copy holds the data folder)");
+                try { Eq(1, Installer.PurgeData(), "nothing is deleted while another copy of GlucoWin uses the folder"); }
+                finally { other.Dispose(); }
+                Ok(File.Exists(Path.Combine(data, "settings.json")), "everything is still there");
+                Eq(0, Installer.PurgeData(), "GlucoWin's data is removed");
+                Ok(!Directory.Exists(data), "and the folder too, when nothing else is in it");
                 Ok(File.Exists(Path.Combine(outside, "keep.txt")), linked ? "a link inside it is removed, never what it points to" : "files elsewhere are untouched");
                 if (!linked) Console.WriteLine("BLOCKED  junction could not be created (mklink /J)");
+
+                Directory.CreateDirectory(data);
+                File.WriteAllText(Path.Combine(data, "settings.json"), "{}");
+                File.WriteAllText(Path.Combine(data, "log.txt"), "x");
+                File.WriteAllText(Path.Combine(data, "my-own-notes.docx"), "someone else's file");
+                Directory.CreateDirectory(Path.Combine(data, "Photos"));
+                Eq(0, Installer.PurgeData(), "in a folder shared with other files (GLUCOWIN_DATA) ...");
+                Ok(!File.Exists(Path.Combine(data, "settings.json")) && !File.Exists(Path.Combine(data, "log.txt")), "... GlucoWin's files are removed");
+                Ok(File.Exists(Path.Combine(data, "my-own-notes.docx")) && Directory.Exists(Path.Combine(data, "Photos")), "... and nothing else is touched");
             }
             finally
             {

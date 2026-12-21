@@ -902,7 +902,10 @@ namespace GlucoPC
         {
             string stem = Path.GetFileNameWithoutExtension(fileName ?? "");
             HistoryIntegrity.DeleteResult r;
-            lock (fileLocks) { object o; if (!fileLocks.TryGetValue(stem, out o)) fileLocks[stem] = o = new object(); lock (o) r = HistoryIntegrity.DeleteHistory(stem, archives, true); }
+            object o;
+            // the same lock order as Save (the file lock, then the dictionary only briefly): never one inside the other here
+            lock (fileLocks) { if (!fileLocks.TryGetValue(stem, out o)) fileLocks[stem] = o = new object(); }
+            lock (o) r = HistoryIntegrity.DeleteHistory(stem, archives, true);
             lock (statuses) statuses.Remove(stem);
             var h = StateChanged; if (h != null) try { h(); } catch { }
             return r;
@@ -1085,7 +1088,14 @@ namespace GlucoPC
                     hasCsv = File.Exists(CsvFile);
                     if (hasCsv) ReadCsv(list);
                 }
-                Add(list.OrderBy(v => v.Time));
+                // readings already on disk are all taken in: the "deleted before" and "too far in the future" limits apply
+                // to new downloads only (Add), never to what is stored. A clock that is behind, or a backup restored after a
+                // deletion, must never make a load drop stored readings and the next save erase them.
+                lock (lck)
+                {
+                    foreach (var v in list.OrderBy(x => x.Time)) if (Gl.Valid(v.Mgdl) && v.Time > 0) Insert(v);
+                    Prune();
+                }
                 lock (lck)
                 {
                     // what was read is on disk already; lines dropped (expired or duplicates) count towards a clean-up rewrite

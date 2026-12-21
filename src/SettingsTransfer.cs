@@ -84,7 +84,8 @@ namespace GlucoPC
                         a.SoundFile = "";
                     }
 
-            var currentIds = new HashSet<string>((current.People ?? new List<PersonConfig>()).Where(p => p != null).Select(p => p.Id + "\n" + (p.Name ?? "")), StringComparer.Ordinal);
+            // a person already in these settings keeps their ID (and history), also when renamed: that history is theirs
+            var currentIds = new HashSet<string>((current.People ?? new List<PersonConfig>()).Where(p => p != null && !string.IsNullOrEmpty(p.Id)).Select(p => p.Id), StringComparer.Ordinal);
             if (s.People != null)
                 foreach (var p in s.People)
                 {
@@ -99,8 +100,8 @@ namespace GlucoPC
                         p.MedUserEnc = ""; p.MedPassEnc = ""; p.NsSecretEnc = ""; p.NsTokenEnc = "";
                     }
                     // a history on this PC that belongs to someone else (not this same person in the current settings) is
-                    // never attached to an imported person (B04): the imported person starts a history of their own
-                    if (string.IsNullOrEmpty(p.Id) || (!currentIds.Contains(p.Id + "\n" + (p.Name ?? "")) && historyExists(p.HistoryFile)))
+                    // never attached to an imported person who is not in these settings (B04): that person starts a history of their own
+                    if (string.IsNullOrEmpty(p.Id) || (!currentIds.Contains(p.Id) && historyExists(p.HistoryFile)))
                     {
                         p.Id = PersonConfig.NewId();
                         plan.NewIds++;
