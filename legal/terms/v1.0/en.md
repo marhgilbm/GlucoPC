@@ -3,11 +3,11 @@
 **DRAFT FOR LEGAL REVIEW — NOT YET IN EFFECT**
 
 **Version:** 1.0 (draft)  
-**Effective date:** [Insert date when adopted]  
+**Effective date:** 2026-12-21  
 **Project maintainer:** Marhgil Macuha, Alberta, Canada  
 **Official project:** https://github.com/marhgilbm/GlucoWin  
 **Website:** https://glucowin.macuha.com/  
-**Contact:** [Insert dedicated legal/privacy contact before publication]
+**Contact:** marhgilca@macuha.com
 
 ## IMPORTANT SAFETY AND LEGAL NOTICE
 
@@ -98,7 +98,7 @@ Update checks and connections to third-party services necessarily exchange netwo
 
 Only provide another person's health information when you have lawful permission to do so. Do not upload passwords, tokens, personal health information or unredacted logs to public issue trackers.
 
-Please review the separate GlucoWin Privacy Policy at **[insert final privacy policy URL]**, which explains information handling, applicable privacy rights and how to contact the Maintainer. Acceptance of these Terms does not constitute blanket consent to all future collection or disclosure of personal information. Separate consent will be obtained where required by law.
+Please review the separate GlucoWin Privacy Policy at **https://glucowin.macuha.com/privacy/**, which explains information handling, applicable privacy rights and how to contact the Maintainer. Acceptance of these Terms does not constitute blanket consent to all future collection or disclosure of personal information. Separate consent will be obtained where required by law.
 
 Nothing in these Terms waives your rights under applicable privacy or data protection laws.
 
@@ -210,7 +210,7 @@ A failure to enforce a provision on one occasion is not necessarily a waiver of 
 **Jurisdiction:** Alberta, Canada  
 **Official repository:** https://github.com/marhgilbm/GlucoWin  
 **Official website:** https://glucowin.macuha.com/  
-**Legal/privacy contact:** [Insert dedicated contact before publication]  
+**Legal/privacy contact:** marhgilca@macuha.com  
 
 For suspected security vulnerabilities, use the private reporting method described in the project's SECURITY.md: https://github.com/marhgilbm/GlucoWin/blob/main/SECURITY.md. Do not include real passwords, access tokens or private medical information in public reports.
 

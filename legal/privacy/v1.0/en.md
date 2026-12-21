@@ -3,11 +3,11 @@
 **DRAFT FOR LEGAL REVIEW — NOT YET IN EFFECT**
 
 **Version:** 1.0 (draft)  
-**Effective date:** [Insert date when adopted]  
+**Effective date:** 2026-12-21  
 **Project maintainer:** Marhgil Macuha, Alberta, Canada  
 **Official project:** https://github.com/marhgilbm/GlucoWin  
 **Website:** https://glucowin.macuha.com/  
-**Contact:** [Insert dedicated legal/privacy contact before publication]
+**Contact:** marhgilca@macuha.com
 
 This Privacy Policy explains what information the official GlucoWin desktop application (the “App”) handles, where it is kept, when it leaves your computer and the choices you have. It describes the App as it currently works. It is separate from the GlucoWin Terms and Conditions; accepting those Terms is not consent to anything this policy does not describe.
 
@@ -63,7 +63,7 @@ The record is controlled by you and can be changed or deleted. It cannot prove w
 
 - **Glucose history** is kept for the period you choose in *General → Data → Keep history for* (unlimited by default) and can be cleared there.
 - **The log** is rotated automatically and can be deleted in *General → Data*.
-- **The acceptance record** keeps your current acceptance and up to [owner to confirm: 50] earlier acceptance events, until you delete it.
+- **The acceptance record** keeps up to your 50 most recent acceptance events, until you delete it.
 - **Uninstalling** the App removes the program and its shortcuts. You can also delete the `%APPDATA%\GlucoWin` folder to remove settings, credentials, history, the log and the acceptance record.
 
 ## 7. Security
@@ -90,5 +90,5 @@ Material changes will be announced in the App or on the official website, and th
 
 **Maintainer:** Marhgil Macuha  
 **Jurisdiction:** Alberta, Canada  
-**Privacy contact:** [Insert dedicated contact before publication]  
+**Privacy contact:** marhgilca@macuha.com  
 **Security reports:** https://github.com/marhgilbm/GlucoWin/blob/main/SECURITY.md
