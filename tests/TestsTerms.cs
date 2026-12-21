@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -411,6 +412,56 @@ namespace GlucoPC.Tests
             Ok(Regex.IsMatch(Program.Version, @"^\d+\.\d+\.\d+$"), "the program version stays numeric");
             Eq(new Version(2, 9, 0), Updater.TagVersion("v2.9.0"), "update comparison ignores the label");
             Ok(Beta.Notice.Length > 40, "the short notice exists");
+        }
+
+        // the dialog as shown: the Terms keep their headings and bold text, and the safety notice fits inside its border
+        static void Test_Terms_DialogShowsFormattingAndWholeNotice()
+        {
+            CleanLegal();
+            string lang = I18n.Lang;
+            try
+            {
+                I18n.Init("es"); // the longest safety notice among the tested languages
+                var d = TermsDoc("1.0", "# Terms heading\n\n**Bold line**\n\n## 1. Section\n\nPlain text.\n");
+                var s = DialogSettings();
+                using (var dlg = new TermsDialog(d, d, TermsGate.Result.FirstAcceptance, s, false))
+                {
+                    dlg.StartPosition = FormStartPosition.Manual;
+                    dlg.Location = new Point(-30000, -30000); // off screen
+                    dlg.ShowInTaskbar = false;
+                    dlg.Show();
+                    Application.DoEvents();
+                    var boxes = Descendants(dlg).OfType<RichTextBox>().ToList();
+                    Eq(1, boxes.Count, "one text box for the Terms");
+                    var rtb = boxes[0];
+                    rtb.Select(0, 4);
+                    Ok(rtb.SelectionFont != null && rtb.SelectionFont.Bold, "the main heading is bold");
+                    Ok(rtb.SelectionFont != null && rtb.SelectionFont.Size > rtb.Font.Size, "the main heading is larger than the text");
+                    int b = rtb.Text.IndexOf("Bold line"), p = rtb.Text.IndexOf("Plain text");
+                    rtb.Select(b, 4);
+                    Ok(rtb.SelectionFont != null && rtb.SelectionFont.Bold, "**bold** text is bold");
+                    rtb.Select(p, 4);
+                    Ok(rtb.SelectionFont != null && !rtb.SelectionFont.Bold, "plain text stays plain");
+
+                    string notice = I18n.T("GlucoWin es solo una pantalla complementaria de glucosa. Las lecturas y las alertas pueden ser inexactas, llegar tarde, faltar o no estar disponibles. No dependas de GlucoWin para decisiones médicas, para vigilancia de emergencias ni como tu único monitor o alarma de glucosa. Usa siempre tu dispositivo de glucosa oficial y su app, y sigue las indicaciones de tu profesional de la salud.");
+                    foreach (int width in new[] { 820, 640, 1100 })
+                    {
+                        dlg.Width = Theme.S(width);
+                        Application.DoEvents();
+                        var label = Descendants(dlg).OfType<Label>().FirstOrDefault(l => l.Text == notice);
+                        Ok(label != null, "the safety notice is shown");
+                        if (label == null) break;
+                        Ok(label.Right <= label.Parent.ClientSize.Width, "the safety notice fits its panel at width " + width + " (" + label.Right + " <= " + label.Parent.ClientSize.Width + ")");
+                    }
+                    dlg.Close();
+                }
+            }
+            finally { I18n.Init(lang); }
+        }
+
+        static IEnumerable<Control> Descendants(Control c)
+        {
+            foreach (Control k in c.Controls) { yield return k; foreach (var g in Descendants(k)) yield return g; }
         }
     }
 }

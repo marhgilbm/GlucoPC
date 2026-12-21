@@ -16,6 +16,8 @@ namespace GlucoPC
         readonly LegalDoc terms, privacy;
         readonly AppSettings s;
         public readonly CheckBox AgreeBox, SafetyBox;
+        readonly TableLayoutPanel safetyText;
+        readonly Panel safetyPanel;
         public readonly Button AgreeButton, DeclineButton;
         public readonly Button ExportButton;
         readonly Timer signals;
@@ -55,6 +57,7 @@ namespace GlucoPC
             var safety = new Panel { Dock = DockStyle.Fill, AutoSize = true, BackColor = Theme.Card, Padding = new Padding(Theme.S(14), Theme.S(10), Theme.S(14), Theme.S(10)), Margin = new Padding(0, Theme.S(8), 0, Theme.S(8)) };
             safety.Paint += (o, e) => { using (var p = new Pen(Theme.Accent, Theme.S(2))) e.Graphics.DrawRectangle(p, 1, 1, safety.Width - 3, safety.Height - 3); };
             var st = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 1, BackColor = Theme.Card };
+            safetyText = st; safetyPanel = safety;
             st.Controls.Add(Lbl(I18n.T("Aviso importante de seguridad médica"), Theme.Bold, Theme.Fg));
             st.Controls.Add(Lbl(I18n.T("GlucoWin es solo una pantalla complementaria de glucosa. Las lecturas y las alertas pueden ser inexactas, llegar tarde, faltar o no estar disponibles. No dependas de GlucoWin para decisiones médicas, para vigilancia de emergencias ni como tu único monitor o alarma de glucosa. Usa siempre tu dispositivo de glucosa oficial y su app, y sigue las indicaciones de tu profesional de la salud."), Theme.Base, Theme.Fg));
             safety.Controls.Add(st);
@@ -75,7 +78,8 @@ namespace GlucoPC
 
             var text = new RichTextBox
             {
-                Dock = DockStyle.Fill, ReadOnly = true, BorderStyle = BorderStyle.FixedSingle, BackColor = Theme.Input, ForeColor = Theme.Fg,
+                // an explicit font: inheriting the dialog's font later would reset the headings and bold text to plain
+                Font = Theme.Base, Dock = DockStyle.Fill, ReadOnly = true, BorderStyle = BorderStyle.FixedSingle, BackColor = Theme.Input, ForeColor = Theme.Fg,
                 ScrollBars = RichTextBoxScrollBars.Vertical, DetectUrls = false, TabStop = true, ShortcutsEnabled = true,
                 AccessibleName = I18n.T("Texto completo de los Términos y condiciones"), MinimumSize = new Size(0, Theme.S(160))
             };
@@ -200,6 +204,10 @@ namespace GlucoPC
             }
             foreach (Control c in Controls.OfType<TableLayoutPanel>().SelectMany(x => x.Controls.OfType<Label>()))
                 c.MaximumSize = new Size(w, 0);
+            // the safety notice sits inside a bordered panel: wrap it to the panel's inside width
+            if (safetyText != null)
+                foreach (Control c in safetyText.Controls.OfType<Label>())
+                    c.MaximumSize = new Size(Math.Max(Theme.S(150), w - safetyPanel.Padding.Horizontal - Theme.S(8)), 0);
         }
 
         static Label Lbl(string text, Font f, Color fg)
@@ -310,7 +318,7 @@ namespace GlucoPC
                 Text = title + "  ·  " + I18n.T("Versión {0}", d.Version) + "  ·  " + I18n.T("En vigor desde: {0}", date) + "  ·  " + I18n.T("Idioma: {0}", d.LanguageName)
                     + (d.Valid ? "" : "\n" + I18n.T("No se pudo verificar este documento.")) + "\nSHA-256: " + (d.Sha256 ?? "")
             };
-            var box = new RichTextBox { Dock = DockStyle.Fill, ReadOnly = true, BorderStyle = BorderStyle.FixedSingle, BackColor = Theme.Input, ForeColor = Theme.Fg, DetectUrls = false, AccessibleName = title };
+            var box = new RichTextBox { Font = Theme.Base, Dock = DockStyle.Fill, ReadOnly = true, BorderStyle = BorderStyle.FixedSingle, BackColor = Theme.Input, ForeColor = Theme.Fg, DetectUrls = false, AccessibleName = title };
             if (d.Valid) TermsDialog.Render(box, d.Text);
             var close = TermsDialog.Btn(I18n.T("Cerrar"), true);
             close.Click += delegate { Close(); };
