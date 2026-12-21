@@ -586,3 +586,30 @@
 613|GlucoWin Teams, Zoom, Discord, kayıtlar veya ekran görüntülerinde görünmez; böylece kimse glikozunuzu yanlışlıkla görmez. Göstermek isterseniz, örneğin canlı yayında, bunu kapatın.
 614|LibreLinkUp, Dexcom ve Medtrum PC için resmi bir bağlantı sunmuyor: GlucoWin, uygulamalarının bağlantısını kullanır ve bu bağlantı haber verilmeden değiştirilebilir veya engellenebilir. GlucoWin'i tek alarmınız olarak kullanmayın.
 615|Dexcom yalnızca ana hesapla girişe izin verir, bu yüzden GlucoWin'in bu hesabın şifresine ihtiyacı vardır (bu PC'de şifreli olarak saklanır). Vermek istemiyorsanız Nightscout kullanın.
+616|anahtar bu Windows hesabıyla açılamıyor
+617|anahtar oluşturulamadı veya kullanılamadı
+618|bir geçmiş dosyası okunamıyor
+619|diske yazılamadı
+620|Şifreli.
+621|Şifresiz (sizin tarafınızdan kapatıldı).
+622|⚠ Şifreleme çalışmıyor: {0}. {1} tarihinden beri gelen yeni ölçümler yalnızca bellekte ve GlucoWin'i kapatırsanız ya da bilgisayar kapanırsa kaybolacak. Şifreli dosyalarınız korunuyor.
+623|⚠ Şifreleme çalışmıyor: {0}. Şifreli dosyalarınız korunuyor; yeni ölçümler çalışana kadar bellekte bekleyecek.
+624|⚠ Şifreleme çalışmıyor: {0}. Yeni ölçümler, izin verdiğiniz gibi şifrelenmeden kaydediliyor ve yeniden çalıştığında şifrelenecek.
+625|⚠ Geçmişle ilgili sorun: {0}. {1} tarihinden beri gelen yeni ölçümler bellekte bekliyor; her dakika yeniden deneniyor.
+626|⚠ Geçmişle ilgili sorun: {0}. Dosyaya dokunulmuyor; her dakika yeniden deneniyor.
+627|GlucoWin: geçmiş
+628|GlucoWin şu anda geçmişinizi şifreli olarak kaydedemiyor: {0}.\n\nŞifreli dosyalarınıza dokunulmadı ve alarmlar çalışmaya devam ediyor.\n\nSorun çözülene kadar yeni ölçümler şifrelenmeden kaydedilsin mi?\n\nEvet: şifrelenmemiş bir dosyaya kaydedilir ve yeniden çalışır çalışmaz şifrelenir.\nHayır: yalnızca GlucoWin açıkken bellekte kalır; kapatırsanız ya da bilgisayar kapanırsa kaybolur.\n\nDurumu Genel > Veriler bölümünde görebilirsiniz.
+629|Bazı yeni ölçümler kaydedilemedi ve yalnızca bellekte. GlucoWin'i şimdi kapatırsanız kaybolacaklar.\n\nYine de kapatılsın mı?
+630|Geçmiş durumu
+631|dosyada geçerli ölçüm yok ({0} geçersiz satır)
+632|Diske kaydedilemeyen ölçümler: {0}. Genel > Veriler > Geçmiş durumu bölümüne bakın ve sorun çözülünce yeniden geri yükleyin.
+633|Geri yüklememeyi seçtiğiniz kişilerin ölçümleri: {0}.
+634|(adsız)
+635|Geçmişi geri yükle
+636|Bu dosyadaki ölçümlerin kime ait olduğunu seçin. Geri yükle'ye tıklayana kadar hiçbir şey değişmez.
+637|Geri yükle
+638|Dosyadaki tüm ölçümler
+639|Aynı kişi kimliği, ancak bu bilgisayardaki adı \"{0}\".
+640|Geri yükleme
+641|İptal
+642|— Seçin —

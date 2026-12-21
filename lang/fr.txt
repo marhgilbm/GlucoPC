@@ -586,3 +586,30 @@
 613|GlucoWin n'apparaît pas dans Teams, Zoom, Discord, les enregistrements ni les captures d'écran, pour que personne ne voie votre glycémie par accident. Désactivez-le si vous voulez la montrer, par exemple en direct.
 614|LibreLinkUp, Dexcom et Medtrum n'offrent pas de connexion officielle pour PC : GlucoWin utilise celle de leurs apps, qu'ils peuvent modifier ou bloquer sans prévenir. N'utilisez pas GlucoWin comme seule alarme.
 615|Dexcom n'autorise la connexion qu'avec le compte principal : GlucoWin a donc besoin de son mot de passe (enregistré chiffré sur ce PC). Si vous préférez ne pas le donner, utilisez Nightscout.
+616|la clé ne peut pas être ouverte avec ce compte Windows
+617|la clé n'a pas pu être créée ou utilisée
+618|un fichier de l'historique ne peut pas être lu
+619|impossible d'écrire sur le disque
+620|Chiffré.
+621|Non chiffré (désactivé par vous).
+622|⚠ Le chiffrement ne fonctionne pas : {0}. Les nouvelles mesures depuis {1} sont uniquement en mémoire et seront perdues si vous fermez GlucoWin ou si le PC s'éteint. Vos fichiers chiffrés sont conservés.
+623|⚠ Le chiffrement ne fonctionne pas : {0}. Vos fichiers chiffrés sont conservés ; les nouvelles mesures attendront en mémoire jusqu'à ce qu'il fonctionne.
+624|⚠ Le chiffrement ne fonctionne pas : {0}. Les nouvelles mesures sont enregistrées sans chiffrement, comme vous l'avez permis, et seront chiffrées dès qu'il fonctionnera à nouveau.
+625|⚠ Problème avec l'historique : {0}. Les nouvelles mesures depuis {1} attendent en mémoire ; nouvel essai chaque minute.
+626|⚠ Problème avec l'historique : {0}. Le fichier n'est pas modifié ; nouvel essai chaque minute.
+627|GlucoWin : historique
+628|GlucoWin ne peut pas enregistrer votre historique chiffré pour le moment : {0}.\n\nVos fichiers chiffrés n'ont pas été modifiés et les alarmes continuent de fonctionner.\n\nEnregistrer les nouvelles mesures sans chiffrement jusqu'à ce que le problème soit résolu ?\n\nOui : elles sont enregistrées dans un fichier non chiffré et chiffrées dès que cela fonctionne à nouveau.\nNon : elles restent uniquement en mémoire tant que GlucoWin est ouvert ; si vous le fermez ou si le PC s'éteint, elles sont perdues.\n\nVous pouvez voir l'état dans Général > Données.
+629|Certaines nouvelles mesures n'ont pas pu être enregistrées et sont uniquement en mémoire. Si vous fermez GlucoWin maintenant, elles seront perdues.\n\nFermer quand même ?
+630|État de l'historique
+631|le fichier ne contient aucune mesure valide ({0} lignes non valides)
+632|Mesures qui n'ont pas pu être enregistrées sur le disque : {0}. Consultez Général > Données > État de l'historique et restaurez à nouveau une fois le problème résolu.
+633|Mesures des personnes que vous avez choisi de ne pas restaurer : {0}.
+634|(sans nom)
+635|Restaurer l'historique
+636|Choisissez à qui appartiennent les mesures de ce fichier. Rien n'est modifié tant que vous n'avez pas cliqué sur Restaurer.
+637|Restaurer
+638|Toutes les mesures du fichier
+639|Même identifiant de personne, mais sur ce PC elle s'appelle \"{0}\".
+640|Ne pas restaurer
+641|Annuler
+642|— Choisir —

@@ -586,3 +586,30 @@
 613|GlucoWin erscheint nicht in Teams, Zoom, Discord, Aufnahmen oder Screenshots, damit niemand versehentlich deinen Zucker sieht. Schalte es aus, wenn du ihn zeigen möchtest, z. B. in einem Livestream.
 614|LibreLinkUp, Dexcom und Medtrum bieten keine offizielle Verbindung für PCs: GlucoWin nutzt die ihrer Apps, die sie ohne Vorwarnung ändern oder sperren können. Nutze GlucoWin nicht als einzigen Alarm.
 615|Dexcom erlaubt die Anmeldung nur mit dem Hauptkonto, daher braucht GlucoWin dessen Passwort (verschlüsselt auf diesem PC gespeichert). Wenn du es nicht angeben möchtest, nutze Nightscout.
+616|der Schlüssel lässt sich mit diesem Windows-Konto nicht öffnen
+617|der Schlüssel konnte nicht erstellt oder verwendet werden
+618|eine Verlaufsdatei kann nicht gelesen werden
+619|konnte nicht auf den Datenträger schreiben
+620|Verschlüsselt.
+621|Nicht verschlüsselt (von dir ausgeschaltet).
+622|⚠ Die Verschlüsselung funktioniert nicht: {0}. Neue Messwerte seit {1} sind nur im Speicher und gehen verloren, wenn du GlucoWin schließt oder der PC ausgeht. Deine verschlüsselten Dateien bleiben erhalten.
+623|⚠ Die Verschlüsselung funktioniert nicht: {0}. Deine verschlüsselten Dateien bleiben erhalten; neue Messwerte warten im Speicher, bis sie wieder funktioniert.
+624|⚠ Die Verschlüsselung funktioniert nicht: {0}. Neue Messwerte werden, wie von dir erlaubt, unverschlüsselt gespeichert und verschlüsselt, sobald sie wieder funktioniert.
+625|⚠ Problem mit dem Verlauf: {0}. Neue Messwerte seit {1} warten im Speicher; es wird jede Minute erneut versucht.
+626|⚠ Problem mit dem Verlauf: {0}. Die Datei bleibt unverändert; es wird jede Minute erneut versucht.
+627|GlucoWin: Verlauf
+628|GlucoWin kann deinen Verlauf gerade nicht verschlüsselt speichern: {0}.\n\nDeine verschlüsselten Dateien wurden nicht angerührt, und die Alarme funktionieren weiter.\n\nNeue Messwerte unverschlüsselt speichern, bis das Problem behoben ist?\n\nJa: Sie werden in einer unverschlüsselten Datei gespeichert und verschlüsselt, sobald es wieder funktioniert.\nNein: Sie bleiben nur im Speicher, solange GlucoWin geöffnet ist; wenn du es schließt oder der PC ausgeht, gehen sie verloren.\n\nDen Status siehst du unter Allgemein > Daten.
+629|Einige neue Messwerte konnten nicht gespeichert werden und sind nur im Speicher. Wenn du GlucoWin jetzt schließt, gehen sie verloren.\n\nTrotzdem schließen?
+630|Status des Verlaufs
+631|die Datei enthält keine gültigen Messwerte ({0} ungültige Zeilen)
+632|Messwerte, die nicht auf dem Datenträger gespeichert werden konnten: {0}. Sieh unter Allgemein > Daten > Status des Verlaufs nach und stelle erneut wieder her, sobald es behoben ist.
+633|Messwerte von Personen, die du nicht wiederherstellen wolltest: {0}.
+634|(ohne Namen)
+635|Verlauf wiederherstellen
+636|Wähle, wem die Messwerte in dieser Datei gehören. Nichts wird geändert, bis du auf Wiederherstellen klickst.
+637|Wiederherstellen
+638|Alle Messwerte der Datei
+639|Gleiche Personen-ID, aber auf diesem PC heißt die Person \"{0}\".
+640|Nicht wiederherstellen
+641|Abbrechen
+642|— Auswählen —

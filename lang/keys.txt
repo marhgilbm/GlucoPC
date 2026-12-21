@@ -600,3 +600,30 @@
 613|GlucoWin no aparece en Teams, Zoom, Discord, grabaciones ni capturas de pantalla, para que nadie vea tu glucosa sin querer. Desactívalo si quieres mostrarla, por ejemplo en un directo.
 614|LibreLinkUp, Dexcom y Medtrum no ofrecen una conexión oficial para PC: GlucoWin usa la de sus apps, que pueden cambiarla o bloquearla sin aviso. No uses GlucoWin como tu única alarma.
 615|Dexcom solo permite entrar con la cuenta principal, así que GlucoWin necesita su contraseña (se guarda cifrada en este PC). Si prefieres no darla, usa Nightscout.
+616|la clave no se puede abrir con esta cuenta de Windows
+617|no se pudo crear o usar la clave
+618|un archivo del historial no se puede leer
+619|no se pudo escribir en el disco
+620|Cifrado.
+621|Sin cifrar (desactivado por ti).
+622|⚠ El cifrado no funciona: {0}. Las lecturas nuevas desde {1} solo están en memoria y se perderán si cierras GlucoWin o se apaga el PC. Tus archivos cifrados se conservan.
+623|⚠ El cifrado no funciona: {0}. Tus archivos cifrados se conservan; las lecturas nuevas esperarán en memoria hasta que funcione.
+624|⚠ El cifrado no funciona: {0}. Las lecturas nuevas se guardan sin cifrar, como permitiste, y se cifrarán cuando vuelva a funcionar.
+625|⚠ Problema con el historial: {0}. Las lecturas nuevas desde {1} esperan en memoria; se reintenta cada minuto.
+626|⚠ Problema con el historial: {0}. El archivo no se toca; se reintenta cada minuto.
+627|GlucoWin: historial
+628|GlucoWin no puede guardar tu historial cifrado ahora mismo: {0}.\n\nTus archivos cifrados no se han tocado y las alarmas siguen funcionando.\n\n¿Guardar las lecturas nuevas sin cifrar hasta que se solucione?\n\nSí: se guardan en un archivo sin cifrar y se cifran en cuanto vuelva a funcionar.\nNo: se quedan solo en memoria mientras GlucoWin esté abierto; si lo cierras o se apaga el PC, se pierden.\n\nPuedes ver el estado en General > Datos.
+629|Algunas lecturas nuevas no se han podido guardar y solo están en memoria. Si cierras GlucoWin ahora, se perderán.\n\n¿Cerrar de todos modos?
+630|Estado del historial
+631|el archivo no tiene lecturas válidas ({0} filas no válidas)
+632|Lecturas que no se pudieron guardar en el disco: {0}. Mira General > Datos > Estado del historial y vuelve a restaurar cuando se solucione.
+633|Lecturas de personas que elegiste no restaurar: {0}.
+634|(sin nombre)
+635|Restaurar historial
+636|Elige a quién pertenecen las lecturas de este archivo. No se cambia nada hasta que pulses Restaurar.
+637|Restaurar
+638|Todas las lecturas del archivo
+639|Mismo ID de persona, pero en este PC se llama \"{0}\".
+640|No restaurar
+641|Cancelar
+642|— Elige —

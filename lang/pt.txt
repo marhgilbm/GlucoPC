@@ -586,3 +586,30 @@
 613|O GlucoWin não aparece no Teams, Zoom, Discord, gravações nem capturas de ecrã, para que ninguém veja a sua glicose sem querer. Desative se a quiser mostrar, por exemplo num direto.
 614|O LibreLinkUp, a Dexcom e a Medtrum não oferecem uma ligação oficial para PC: o GlucoWin usa a das apps deles, que podem alterá-la ou bloqueá-la sem aviso. Não use o GlucoWin como único alarme.
 615|A Dexcom só permite entrar com a conta principal, por isso o GlucoWin precisa da sua palavra-passe (guardada cifrada neste PC). Se preferir não a dar, use o Nightscout.
+616|a chave não pode ser aberta com esta conta do Windows
+617|não foi possível criar ou usar a chave
+618|um ficheiro do histórico não pode ser lido
+619|não foi possível gravar no disco
+620|Cifrado.
+621|Sem cifrar (desativado por si).
+622|⚠ A cifragem não está a funcionar: {0}. As novas leituras desde {1} estão só na memória e perdem-se se fechar o GlucoWin ou o PC se desligar. Os seus ficheiros cifrados são mantidos.
+623|⚠ A cifragem não está a funcionar: {0}. Os seus ficheiros cifrados são mantidos; as novas leituras ficam à espera na memória até voltar a funcionar.
+624|⚠ A cifragem não está a funcionar: {0}. As novas leituras estão a ser guardadas sem cifrar, como permitiu, e serão cifradas quando voltar a funcionar.
+625|⚠ Problema com o histórico: {0}. As novas leituras desde {1} esperam na memória; tenta-se de novo a cada minuto.
+626|⚠ Problema com o histórico: {0}. O ficheiro não é alterado; tenta-se de novo a cada minuto.
+627|GlucoWin: histórico
+628|O GlucoWin não consegue guardar o seu histórico cifrado neste momento: {0}.\n\nOs seus ficheiros cifrados não foram alterados e os alarmes continuam a funcionar.\n\nGuardar as novas leituras sem cifrar até isto ser resolvido?\n\nSim: são guardadas num ficheiro sem cifrar e cifradas assim que voltar a funcionar.\nNão: ficam só na memória enquanto o GlucoWin estiver aberto; se o fechar ou o PC se desligar, perdem-se.\n\nPode ver o estado em Geral > Dados.
+629|Algumas leituras novas não puderam ser guardadas e estão só na memória. Se fechar o GlucoWin agora, perdem-se.\n\nFechar mesmo assim?
+630|Estado do histórico
+631|o ficheiro não tem leituras válidas ({0} linhas inválidas)
+632|Leituras que não puderam ser guardadas no disco: {0}. Veja Geral > Dados > Estado do histórico e restaure de novo quando estiver resolvido.
+633|Leituras de pessoas que escolheu não restaurar: {0}.
+634|(sem nome)
+635|Restaurar o histórico
+636|Escolha a quem pertencem as leituras deste ficheiro. Nada é alterado até clicar em Restaurar.
+637|Restaurar
+638|Todas as leituras do ficheiro
+639|Mesmo ID de pessoa, mas neste PC chama-se \"{0}\".
+640|Não restaurar
+641|Cancelar
+642|— Escolha —

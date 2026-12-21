@@ -586,3 +586,30 @@
 613|GlucoWin nie pojawia się w Teams, Zoom, Discord, nagraniach ani zrzutach ekranu, więc nikt przypadkiem nie zobaczy Twojej glukozy. Wyłącz, jeśli chcesz ją pokazać, np. na transmisji na żywo.
 614|LibreLinkUp, Dexcom i Medtrum nie oferują oficjalnego połączenia dla komputerów: GlucoWin korzysta z połączenia ich aplikacji, które mogą je bez ostrzeżenia zmienić lub zablokować. Nie używaj GlucoWin jako jedynego alarmu.
 615|Dexcom pozwala logować się tylko kontem głównym, więc GlucoWin potrzebuje jego hasła (zapisanego w postaci zaszyfrowanej na tym komputerze). Jeśli wolisz go nie podawać, użyj Nightscout.
+616|klucza nie można otworzyć na tym koncie Windows
+617|nie udało się utworzyć ani użyć klucza
+618|nie można odczytać pliku historii
+619|nie udało się zapisać na dysku
+620|Zaszyfrowana.
+621|Niezaszyfrowana (wyłączone przez Ciebie).
+622|⚠ Szyfrowanie nie działa: {0}. Nowe odczyty od {1} są tylko w pamięci i zostaną utracone, jeśli zamkniesz GlucoWin lub komputer się wyłączy. Twoje zaszyfrowane pliki są zachowane.
+623|⚠ Szyfrowanie nie działa: {0}. Twoje zaszyfrowane pliki są zachowane; nowe odczyty poczekają w pamięci, aż zacznie działać.
+624|⚠ Szyfrowanie nie działa: {0}. Nowe odczyty są zapisywane bez szyfrowania, tak jak pozwolono, i zostaną zaszyfrowane, gdy znów zacznie działać.
+625|⚠ Problem z historią: {0}. Nowe odczyty od {1} czekają w pamięci; ponowna próba co minutę.
+626|⚠ Problem z historią: {0}. Plik pozostaje nienaruszony; ponowna próba co minutę.
+627|GlucoWin: historia
+628|GlucoWin nie może teraz zapisać Twojej historii w postaci zaszyfrowanej: {0}.\n\nTwoje zaszyfrowane pliki nie zostały zmienione, a alarmy nadal działają.\n\nZapisywać nowe odczyty bez szyfrowania, dopóki problem nie zostanie rozwiązany?\n\nTak: są zapisywane w niezaszyfrowanym pliku i szyfrowane, gdy tylko znów zacznie działać.\nNie: pozostają tylko w pamięci, dopóki GlucoWin jest otwarty; jeśli go zamkniesz lub komputer się wyłączy, zostaną utracone.\n\nStan możesz sprawdzić w Ogólne > Dane.
+629|Niektórych nowych odczytów nie udało się zapisać i są tylko w pamięci. Jeśli zamkniesz teraz GlucoWin, zostaną utracone.\n\nZamknąć mimo to?
+630|Stan historii
+631|plik nie zawiera prawidłowych odczytów (nieprawidłowe wiersze: {0})
+632|Odczyty, których nie udało się zapisać na dysku: {0}. Sprawdź Ogólne > Dane > Stan historii i przywróć ponownie po rozwiązaniu problemu.
+633|Odczyty osób, których nie chcesz przywracać: {0}.
+634|(bez nazwy)
+635|Przywróć historię
+636|Wybierz, do kogo należą odczyty z tego pliku. Nic się nie zmieni, dopóki nie klikniesz Przywróć.
+637|Przywróć
+638|Wszystkie odczyty z pliku
+639|Ten sam identyfikator osoby, ale na tym komputerze nazywa się \"{0}\".
+640|Nie przywracaj
+641|Anuluj
+642|— Wybierz —

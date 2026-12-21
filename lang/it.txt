@@ -586,3 +586,30 @@
 613|GlucoWin non compare in Teams, Zoom, Discord, registrazioni o screenshot, così nessuno vede la tua glicemia per sbaglio. Disattivalo se vuoi mostrarla, ad esempio in una diretta.
 614|LibreLinkUp, Dexcom e Medtrum non offrono una connessione ufficiale per PC: GlucoWin usa quella delle loro app, che possono cambiarla o bloccarla senza preavviso. Non usare GlucoWin come unico allarme.
 615|Dexcom consente l'accesso solo con l'account principale, quindi GlucoWin ha bisogno della sua password (salvata cifrata su questo PC). Se preferisci non fornirla, usa Nightscout.
+616|la chiave non può essere aperta con questo account Windows
+617|non è stato possibile creare o usare la chiave
+618|un file della cronologia non può essere letto
+619|impossibile scrivere sul disco
+620|Cifrata.
+621|Non cifrata (disattivata da te).
+622|⚠ La cifratura non funziona: {0}. Le nuove letture da {1} sono solo in memoria e andranno perse se chiudi GlucoWin o il PC si spegne. I tuoi file cifrati vengono conservati.
+623|⚠ La cifratura non funziona: {0}. I tuoi file cifrati vengono conservati; le nuove letture attenderanno in memoria finché non funzionerà.
+624|⚠ La cifratura non funziona: {0}. Le nuove letture vengono salvate senza cifratura, come hai permesso, e saranno cifrate quando tornerà a funzionare.
+625|⚠ Problema con la cronologia: {0}. Le nuove letture da {1} attendono in memoria; nuovo tentativo ogni minuto.
+626|⚠ Problema con la cronologia: {0}. Il file non viene toccato; nuovo tentativo ogni minuto.
+627|GlucoWin: cronologia
+628|GlucoWin non può salvare la tua cronologia cifrata in questo momento: {0}.\n\nI tuoi file cifrati non sono stati toccati e gli allarmi continuano a funzionare.\n\nSalvare le nuove letture senza cifratura finché il problema non è risolto?\n\nSì: vengono salvate in un file non cifrato e cifrate appena torna a funzionare.\nNo: restano solo in memoria finché GlucoWin è aperto; se lo chiudi o il PC si spegne, vanno perse.\n\nPuoi vedere lo stato in Generale > Dati.
+629|Alcune nuove letture non sono state salvate e sono solo in memoria. Se chiudi GlucoWin ora, andranno perse.\n\nChiudere comunque?
+630|Stato della cronologia
+631|il file non contiene letture valide ({0} righe non valide)
+632|Letture che non è stato possibile salvare sul disco: {0}. Controlla Generale > Dati > Stato della cronologia e ripristina di nuovo quando il problema è risolto.
+633|Letture delle persone che hai scelto di non ripristinare: {0}.
+634|(senza nome)
+635|Ripristina la cronologia
+636|Scegli a chi appartengono le letture di questo file. Non cambia nulla finché non premi Ripristina.
+637|Ripristina
+638|Tutte le letture del file
+639|Stesso ID persona, ma su questo PC si chiama \"{0}\".
+640|Non ripristinare
+641|Annulla
+642|— Scegli —

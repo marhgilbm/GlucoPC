@@ -588,3 +588,30 @@
 613|GlucoWin doesn't appear in Teams, Zoom, Discord, recordings or screenshots, so nobody sees your glucose by accident. Turn it off if you want to show it, for example on a live stream.
 614|LibreLinkUp, Dexcom and Medtrum offer no official connection for PCs: GlucoWin uses the one their apps use, which they can change or block without notice. Don't use GlucoWin as your only alarm.
 615|Dexcom only allows signing in with the main account, so GlucoWin needs its password (stored encrypted on this PC). If you'd rather not give it, use Nightscout.
+616|the key can't be opened with this Windows account
+617|the key couldn't be created or used
+618|a history file can't be read
+619|couldn't write to the disk
+620|Encrypted.
+621|Not encrypted (turned off by you).
+622|⚠ Encryption isn't working: {0}. New readings since {1} are only in memory and will be lost if you close GlucoWin or the PC shuts down. Your encrypted files are kept.
+623|⚠ Encryption isn't working: {0}. Your encrypted files are kept; new readings will wait in memory until it works.
+624|⚠ Encryption isn't working: {0}. New readings are being saved unencrypted, as you allowed, and will be encrypted when it works again.
+625|⚠ History problem: {0}. New readings since {1} are waiting in memory; retrying every minute.
+626|⚠ History problem: {0}. The file is left untouched; retrying every minute.
+627|GlucoWin: history
+628|GlucoWin can't save your history encrypted right now: {0}.\n\nYour encrypted files haven't been touched, and alarms keep working.\n\nSave new readings unencrypted until this is fixed?\n\nYes: they're saved in an unencrypted file and encrypted as soon as it works again.\nNo: they stay in memory only while GlucoWin is open; if you close it or the PC shuts down, they're lost.\n\nYou can see the status in General > Data.
+629|Some new readings couldn't be saved and are only in memory. If you close GlucoWin now, they'll be lost.\n\nClose anyway?
+630|History status
+631|the file has no valid readings ({0} invalid rows)
+632|Readings that couldn't be saved to disk: {0}. Check General > Data > History status and restore again once it's fixed.
+633|Readings of people you chose not to restore: {0}.
+634|(no name)
+635|Restore history
+636|Choose whose readings these are. Nothing changes until you click Restore.
+637|Restore
+638|All readings in the file
+639|Same person ID, but on this PC the name is \"{0}\".
+640|Don't restore
+641|Cancel
+642|— Choose —

@@ -588,3 +588,30 @@
 613|Hindi lumalabas ang GlucoWin sa Teams, Zoom, Discord, mga recording o screenshot, para walang makakita ng iyong glucose nang hindi sinasadya. I-off ito kung gusto mong ipakita, halimbawa sa live stream.
 614|Walang opisyal na koneksyon para sa PC ang LibreLinkUp, Dexcom at Medtrum: ginagamit ng GlucoWin ang koneksyon ng kanilang mga app, na puwede nilang baguhin o i-block nang walang abiso. Huwag gamitin ang GlucoWin bilang nag-iisa mong alarm.
 615|Pinapayagan lang ng Dexcom ang pag-sign in gamit ang pangunahing account, kaya kailangan ng GlucoWin ang password nito (naka-save nang naka-encrypt sa PC na ito). Kung ayaw mo itong ibigay, gamitin ang Nightscout.
+616|hindi mabuksan ang key gamit ang Windows account na ito
+617|hindi nagawa o nagamit ang key
+618|hindi mabasa ang isang file ng history
+619|hindi makasulat sa disk
+620|Naka-encrypt.
+621|Hindi naka-encrypt (pinatay mo).
+622|⚠ Hindi gumagana ang encryption: {0}. Ang mga bagong reading mula {1} ay nasa memory lang at mawawala kapag isinara mo ang GlucoWin o namatay ang PC. Nananatili ang iyong mga naka-encrypt na file.
+623|⚠ Hindi gumagana ang encryption: {0}. Nananatili ang iyong mga naka-encrypt na file; maghihintay sa memory ang mga bagong reading hanggang gumana ito.
+624|⚠ Hindi gumagana ang encryption: {0}. Sine-save nang hindi naka-encrypt ang mga bagong reading, gaya ng pinayagan mo, at ie-encrypt kapag gumana na ulit ito.
+625|⚠ Problema sa history: {0}. Naghihintay sa memory ang mga bagong reading mula {1}; sinusubukan ulit bawat minuto.
+626|⚠ Problema sa history: {0}. Hindi ginagalaw ang file; sinusubukan ulit bawat minuto.
+627|GlucoWin: history
+628|Hindi ma-save ng GlucoWin ang iyong history nang naka-encrypt sa ngayon: {0}.\n\nHindi ginalaw ang iyong mga naka-encrypt na file, at patuloy na gumagana ang mga alarma.\n\nI-save ang mga bagong reading nang hindi naka-encrypt hanggang maayos ito?\n\nOo: sine-save ang mga ito sa file na hindi naka-encrypt at ie-encrypt kapag gumana na ulit.\nHindi: nasa memory lang ang mga ito habang bukas ang GlucoWin; kapag isinara mo ito o namatay ang PC, mawawala ang mga ito.\n\nMakikita mo ang status sa Pangkalahatan > Data.
+629|May ilang bagong reading na hindi na-save at nasa memory lang. Kapag isinara mo ang GlucoWin ngayon, mawawala ang mga ito.\n\nIsara pa rin?
+630|Status ng history
+631|walang valid na reading ang file ({0} na hindi valid na row)
+632|Mga reading na hindi na-save sa disk: {0}. Tingnan ang Pangkalahatan > Data > Status ng history at mag-restore ulit kapag naayos na.
+633|Mga reading ng mga taong pinili mong hindi i-restore: {0}.
+634|(walang pangalan)
+635|I-restore ang history
+636|Piliin kung kanino ang mga reading sa file na ito. Walang magbabago hanggang i-click mo ang I-restore.
+637|I-restore
+638|Lahat ng reading sa file
+639|Parehong person ID, pero \"{0}\" ang pangalan sa PC na ito.
+640|Huwag i-restore
+641|Kanselahin
+642|— Pumili —
