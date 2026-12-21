@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GlucoWin Privacy Policy (version 1.0)</title>
+<link rel="canonical" href="https://glucowin.macuha.com/privacy/v1.0/">
+<link rel="icon" type="image/png" href="../../logo.png">
+<script>
+  (function () {
+    var saved = null; try { saved = localStorage.getItem("theme"); } catch (e) {}
+    var light = saved ? saved === "light" : window.matchMedia("(prefers-color-scheme: light)").matches;
+    if (light) document.documentElement.setAttribute("data-theme", "light");
+  })();
+</script>
+<style>
+  :root { --bg: #0d121c; --card: #18212f; --border: #263244; --text: #e8edf4; --dim: #9aa8bb; --cyan: #06b6d4; color-scheme: dark; }
+  :root[data-theme="light"] { --bg: #f5f7fb; --card: #ffffff; --border: #d5deea; --text: #0f1a2b; --dim: #4b5b72; --cyan: #0b7f99; color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.65 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+  a { color: var(--cyan); } code { font-size: .92em; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 22px; }
+  nav { border-bottom: 1px solid var(--border); }
+  nav .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; min-height: 60px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 600; font-size: 19px; text-decoration: none; }
+  .brand img { width: 30px; height: 30px; }
+  .beta { font-size: 12px; font-weight: 700; letter-spacing: .04em; border: 1px solid var(--border); color: var(--dim); border-radius: 6px; padding: 1px 7px; }
+  nav .links { margin-left: auto; display: flex; flex-wrap: wrap; gap: 16px; font-size: 15px; }
+  .meta { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; margin: 26px 0; font-size: 15px; color: var(--dim); }
+  .meta b { color: var(--text); }
+  .meta .hash { font-family: Consolas, monospace; font-size: 13px; word-break: break-all; }
+  .draft { background: #962828; color: #fff; font-weight: 700; padding: 10px 16px; border-radius: 10px; margin-top: 22px; }
+  details { margin: 0 0 24px; } summary { cursor: pointer; font-weight: 600; }
+  h1 { font-size: 32px; line-height: 1.25; margin: 26px 0 10px; } h2 { font-size: 22px; margin: 34px 0 8px; scroll-margin-top: 12px; }
+  footer { border-top: 1px solid var(--border); margin-top: 48px; padding: 22px 0 40px; font-size: 14px; color: var(--dim); }
+  @media (max-width: 560px) { body { font-size: 16px; } h1 { font-size: 26px; } }
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="../../"><img src="../../logo.png" alt="" width="30" height="30">GlucoWin <span class="beta">PUBLIC BETA</span></a>
+  <div class="links"><a href="../../">Home</a><a href="../../terms/">Terms</a><a href="../../privacy/">Privacy</a><a href="https://github.com/marhgilbm/GlucoWin/releases/latest">Download</a></div>
+</div></nav>
+<main class="wrap" data-sha256="01f962d5675c3e44779f37cb26933f151525dddcc03f9f935cdecfe1c87e8c5a">
+<div class="meta">
+  <b>GlucoWin Privacy Policy</b><br>
+  Version <b>1.0</b> &middot; Effective date: <b>2026-12-21</b> &middot; Language: <b>English</b><br>
+  Permanent link: <a href="https://glucowin.macuha.com/privacy/v1.0/">https://glucowin.macuha.com/privacy/v1.0/</a> &middot; <a href="../../privacy/v1.0/en.md">exact text</a> (UTF-8, LF line endings)<br>
+  SHA-256 of the exact text: <span class="hash">01f962d5675c3e44779f37cb26933f151525dddcc03f9f935cdecfe1c87e8c5a</span>
+</div>
+<details><summary>Contents</summary><ol>
+<li><a href="#1-summary">1. Summary</a></li>
+<li><a href="#2-information-the-app-keeps-on-your-computer">2. Information the App keeps on your computer</a></li>
+<li><a href="#3-information-you-choose-to-share">3. Information you choose to share</a></li>
+<li><a href="#4-network-connections">4. Network connections</a></li>
+<li><a href="#5-terms-acceptance-record">5. Terms acceptance record</a></li>
+<li><a href="#6-retention-and-deletion">6. Retention and deletion</a></li>
+<li><a href="#7-security">7. Security</a></li>
+<li><a href="#8-other-people-s-information">8. Other people&#39;s information</a></li>
+<li><a href="#9-children">9. Children</a></li>
+<li><a href="#10-your-rights">10. Your rights</a></li>
+<li><a href="#11-changes-to-this-policy">11. Changes to this policy</a></li>
+<li><a href="#12-contact">12. Contact</a></li>
+</ol></details>
+<h1>GlucoWin — Privacy Policy</h1>
+<p><strong>Version:</strong> 1.0<br>
+<strong>Effective date:</strong> 2026-12-21<br>
+<strong>Project maintainer:</strong> Marhgil Macuha, Alberta, Canada<br>
+<strong>Official project:</strong> <a href="https://github.com/marhgilbm/GlucoWin">https://github.com/marhgilbm/GlucoWin</a><br>
+<strong>Website:</strong> <a href="https://glucowin.macuha.com/">https://glucowin.macuha.com/</a><br>
+<strong>Contact:</strong> marhgilca@macuha.com</p>
+<p>This Privacy Policy explains what information the official GlucoWin desktop application (the “App”) handles, where it is kept, when it leaves your computer and the choices you have. It describes the App as it currently works. It is separate from the GlucoWin Terms and Conditions; accepting those Terms is not consent to anything this policy does not describe.</p>
+<h2 id="1-summary">1. Summary</h2>
+<ul>
+<li>The Maintainer does not run a server for GlucoWin and does not receive your glucose readings, account credentials, settings or acceptance records.</li>
+<li>The App downloads your readings from the glucose data service you choose and keeps them on your own computer.</li>
+<li>The App sends no analytics, advertising or usage data.</li>
+<li>Information leaves your computer only through the connections described in section 4, or when you choose to export, back up, share or send it.</li>
+</ul>
+<h2 id="2-information-the-app-keeps-on-your-computer">2. Information the App keeps on your computer</h2>
+<p>All of the following is stored in your Windows user profile, in the folder <code>%APPDATA%\GlucoWin</code> (or a folder you choose for a portable setup):</p>
+<ol start="1">
+<li><strong>Settings,</strong> including the names you give to the people you follow, display, alarm and integration choices.</li>
+<li><strong>Data source credentials</strong> (usernames, passwords, tokens and server addresses), encrypted with your Windows account (Windows DPAPI). They can only be decrypted by the same Windows account on the same computer.</li>
+<li><strong>Glucose history</strong> for each person you follow (time and glucose value of each reading). By default it is encrypted with a key protected by your Windows account. Encryption can be turned off in *General → Data*. If encryption cannot be used, the App does not silently switch to plain text: it shows a warning and asks you first.</li>
+<li><strong>A diagnostic log</strong> (<code>log.txt</code>). It is designed not to contain glucose values, passwords or tokens, and it removes the names and e-mail addresses you entered. It is rotated automatically and you can delete it in *General → Data*.</li>
+<li><strong>A record of your acceptance of the Terms</strong> (<code>legal-agreements.json</code>), described in section 5.</li>
+</ol>
+<h2 id="3-information-you-choose-to-share">3. Information you choose to share</h2>
+<ul>
+<li><strong>CSV exports and history backups</strong> are saved where you choose. They are <strong>not encrypted</strong>. Protect them and any copies.</li>
+<li><strong>Restoring a backup</strong> shows each person in the file and where their readings will go before anything is written.</li>
+<li><strong>Send to phone (PhoneBox),</strong> if you turn it on, passes readings, names and alarm information to the PhoneBox program on the same computer (<code>127.0.0.1</code>). PhoneBox then delivers them to your phone under its own terms and privacy practices.</li>
+<li><strong>Screenshots, screen sharing and recordings</strong> can show your readings. By default the App asks Windows to keep its windows out of screen sharing and screenshots. This is best effort and cannot be guaranteed.</li>
+<li><strong>Support requests and problem reports</strong> you send contain whatever you include. Do not post passwords, tokens, glucose readings or other health information in public issue trackers.</li>
+</ul>
+<h2 id="4-network-connections">4. Network connections</h2>
+<p>The App connects only to:</p>
+<ol start="1">
+<li><strong>The glucose data service you choose and sign in to</strong> (LibreLinkUp/LibreView, Dexcom Share, Medtrum EasyFollow/EasyView, Nightscout or a compatible local server), to read glucose data from your account. Your credentials are sent only to that service. These services operate under their own terms and privacy policies.</li>
+<li><strong>PhoneBox on the same computer,</strong> only if you turn on *Send to phone*.</li>
+<li><strong>GitHub</strong> (<code>api.github.com</code>, <code>github.com</code> and GitHub&#39;s download servers), about once a day, to check whether a newer release exists, and to download it only after you agree. The request carries the App&#39;s version number and no personal or glucose data. Like any website, GitHub can see your computer&#39;s IP address. You can turn this off in *General → Updates*.</li>
+</ol>
+<p>The *Donate with PayPal* button opens PayPal&#39;s website in your browser; the App sends PayPal nothing. Any donation is handled by PayPal under its own terms and privacy policy.</p>
+<h2 id="5-terms-acceptance-record">5. Terms acceptance record</h2>
+<p>When you accept the Terms, the App saves a small record on your computer in <code>legal-agreements.json</code>. For each acceptance it contains only:</p>
+<ul>
+<li>the Terms version, language, effective date and a SHA-256 fingerprint of the exact text you accepted;</li>
+<li>the date and time of acceptance (UTC, from your computer&#39;s clock);</li>
+<li>the App version;</li>
+<li>that you checked both acceptance boxes, and how (in the App).</li>
+</ul>
+<p>It does not contain your name, e-mail address, account details, passwords, IP address, computer name, Windows account identifier or glucose readings. It is never sent anywhere. It is not included in settings exports or history backups, and acceptance cannot be imported from another computer or Windows account.</p>
+<p>The record is controlled by you and can be changed or deleted. It cannot prove who accepted the Terms or guarantee enforceability. You can view or export a receipt of it in *General → About*. If you delete it, the App asks you to accept the Terms again before it starts monitoring; your settings and history are not affected.</p>
+<h2 id="6-retention-and-deletion">6. Retention and deletion</h2>
+<ul>
+<li><strong>Glucose history</strong> is kept for the period you choose in *General → Data → Keep history for* (unlimited by default) and can be cleared there.</li>
+<li><strong>The log</strong> is rotated automatically and can be deleted in *General → Data*.</li>
+<li><strong>The acceptance record</strong> keeps up to your 50 most recent acceptance events, until you delete it.</li>
+<li><strong>Uninstalling</strong> the App removes the program and its shortcuts. You can also delete the <code>%APPDATA%\GlucoWin</code> folder to remove settings, credentials, history, the log and the acceptance record.</li>
+</ul>
+<h2 id="7-security">7. Security</h2>
+<p>The App uses Windows account encryption for credentials and, by default, for history; HTTPS for internet services; refuses data files that are links; and verifies signed update manifests before installing updates. No protection is complete: malicious software running under your Windows account, someone using your unlocked computer, or unencrypted exports can expose your information. To report a security issue privately, see <a href="https://github.com/marhgilbm/GlucoWin/blob/main/SECURITY.md">https://github.com/marhgilbm/GlucoWin/blob/main/SECURITY.md</a>.</p>
+<h2 id="8-other-people-s-information">8. Other people&#39;s information</h2>
+<p>Only add another person, or connect another person&#39;s account, when you have their permission or legal authority to do so.</p>
+<h2 id="9-children">9. Children</h2>
+<p>The App does not ask for age, date of birth or identity documents. A parent or guardian who follows a child&#39;s readings is responsible for doing so lawfully and for protecting that information on their computer.</p>
+<h2 id="10-your-rights">10. Your rights</h2>
+<p>Because the Maintainer does not receive the information described in sections 2 and 5, you can access, correct, export or delete it yourself on your computer. If you have a privacy question or complaint, or believe the Maintainer holds personal information about you (for example from a support request or donation), contact the Maintainer at the address below. Nothing in this policy limits your rights under applicable privacy laws.</p>
+<h2 id="11-changes-to-this-policy">11. Changes to this policy</h2>
+<p>Material changes will be announced in the App or on the official website, and the version and effective date above will change. Earlier versions remain available on the official website.</p>
+<h2 id="12-contact">12. Contact</h2>
+<p><strong>Maintainer:</strong> Marhgil Macuha<br>
+<strong>Jurisdiction:</strong> Alberta, Canada<br>
+<strong>Privacy contact:</strong> marhgilca@macuha.com<br>
+<strong>Security reports:</strong> <a href="https://github.com/marhgilbm/GlucoWin/blob/main/SECURITY.md">https://github.com/marhgilbm/GlucoWin/blob/main/SECURITY.md</a></p>
+
+<h2 id="versions">All versions</h2>
+<ul>
+<li><a href="../../privacy/v1.0/">Version 1.0</a> (effective 2026-12-21), current</li>
+</ul>
+</main>
+<footer><div class="wrap">
+  <a href="../../terms/">Terms and Conditions</a> &middot; <a href="https://github.com/marhgilbm/GlucoWin/blob/main/SECURITY.md">Report a security issue privately</a> &middot; <a href="../../">glucowin.macuha.com</a><br>
+  GlucoWin is not a medical device. In an emergency, contact your local emergency services, not GlucoWin or GitHub.
+</div></footer>
+</body>
+</html>

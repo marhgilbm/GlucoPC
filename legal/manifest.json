@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "comment": "Approved legal documents are never edited: a changed agreement gets a new version folder. status is draft until the owner approves the final wording; a production build refuses drafts.",
   "documents": [
-    { "kind": "terms", "version": "1.0", "language": "en", "status": "draft", "effectiveDate": "", "current": true, "path": "legal/terms/v1.0/en.md", "sha256": "080bed3f69b93c187590d5ffb9703ecde21074f50cf8246af9af08b312e95d58" },
-    { "kind": "privacy", "version": "1.0", "language": "en", "status": "draft", "effectiveDate": "", "current": true, "path": "legal/privacy/v1.0/en.md", "sha256": "ce3a9192c89571f60cc4c69e78c1d4039a5e889df4292074de2a13c50e34b4f5" }
+    { "kind": "terms", "version": "1.0", "language": "en", "status": "approved", "effectiveDate": "2026-12-21", "current": true, "path": "legal/terms/v1.0/en.md", "sha256": "789aba180854a0ab263f4fc14266b1555fdd39c3d5e1b98ff33eeb6b49347e17" },
+    { "kind": "privacy", "version": "1.0", "language": "en", "status": "approved", "effectiveDate": "2026-12-21", "current": true, "path": "legal/privacy/v1.0/en.md", "sha256": "01f962d5675c3e44779f37cb26933f151525dddcc03f9f935cdecfe1c87e8c5a" }
   ]
 }

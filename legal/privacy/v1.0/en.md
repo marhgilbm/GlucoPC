@@ -1,8 +1,6 @@
 # GlucoWin — Privacy Policy
 
-**DRAFT FOR LEGAL REVIEW — NOT YET IN EFFECT**
-
-**Version:** 1.0 (draft)  
+**Version:** 1.0  
 **Effective date:** 2026-12-21  
 **Project maintainer:** Marhgil Macuha, Alberta, Canada  
 **Official project:** https://github.com/marhgilbm/GlucoWin  
