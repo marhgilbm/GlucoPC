@@ -3,3 +3,6 @@ legal/** -text
 # Published copies of the legal documents must stay byte-identical too (the build checks their hashes)
 docs/terms/** -text
 docs/privacy/** -text
+
+# the pinned copy of an earlier script is checked by its hash: keep its bytes as committed
+tests/fixtures/** -text

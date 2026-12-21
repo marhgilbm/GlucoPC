@@ -58,6 +58,11 @@ jobs:
         shell: cmd
         run: tests\run-tests.bat
 
+      # Blocking gate too: the release-signing script, with a throwaway key in a temporary folder (no real key here).
+      - name: Run release-signing script tests
+        shell: cmd
+        run: powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File tests\signing-script-tests.ps1
+
       # GlucoPC 2.7.0 and older (before the rename) only update from a file named GlucoPC.exe:
       # the same program is published under that name too, so they can update themselves to GlucoWin.
       # The .sha256 files are kept for versions before signed updates (2.8.2 and older).

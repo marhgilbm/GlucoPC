@@ -35,3 +35,10 @@ jobs:
         env:
           GLUCOWIN_TEST_FORCE_FAIL: ${{ inputs.force_fail && '1' || '' }}
         run: tests\run-tests.bat
+
+      # The release-signing script, with a throwaway key in a temporary folder (no real key exists here).
+      - name: Run release-signing script tests
+        shell: cmd
+        env:
+          GLUCOWIN_TEST_FORCE_FAIL: ${{ inputs.force_fail && '1' || '' }}
+        run: powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File tests\signing-script-tests.ps1
