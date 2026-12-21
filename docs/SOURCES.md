@@ -2,7 +2,7 @@
 
 GlucoWin doesn't talk to your sensor directly. It reads your glucose from the **cloud service** your sensor already uploads to, or from a **Nightscout** server. This guide shows how to connect each one, step by step.
 
-> ⚠ GlucoWin is not a medical device. Always use your meter or your sensor's official app for treatment decisions.
+> ⚠ GlucoWin is an independent, supplementary informational display. It is not designed or intended for diagnosis, treatment decisions, primary glucose monitoring or emergency alerts. Keep using your official CGM app, receiver or meter.
 
 ## Which source should I choose?
 

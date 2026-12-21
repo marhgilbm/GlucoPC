@@ -749,3 +749,6 @@
 776|Der gewählte Patient erscheint nicht mehr in diesem Konto: Wähle ihn unter Datenquelle (Suchen) erneut.
 777|Dexcom: ungültige Antwort.
 778|GlucoWin ist bereits in einer anderen Windows-Sitzung dieses Kontos geöffnet (zum Beispiel über Remotedesktop). Schließe es zuerst dort.
+779|Glukose-Management-Indikator: schätzt Ihren Labor-HbA1c aus dem Sensor-Durchschnitt, in % und mmol/mol. Er kann vom Laborwert abweichen. Er wird nur bei mindestens 14 Tagen Daten mit Messwerten in mindestens 70 % ihrer 15-Minuten-Abschnitte angezeigt; sonst steht dort „Nicht genügend Daten“.
+780|Dieses Fenster erscheint, weil das Overlay ausgeblendet ist und dieser Alarm nur als Animation angezeigt wird.
+781|Nur eine ergänzende Informationsanzeige. Nicht für Diagnosen, Behandlungsentscheidungen, die primäre Glukoseüberwachung oder Notfallalarme.

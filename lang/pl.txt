@@ -749,3 +749,6 @@
 776|Wybranego pacjenta nie ma już na tym koncie: wybierz go ponownie w Źródło danych (Szukaj).
 777|Dexcom: nieprawidłowa odpowiedź.
 778|GlucoWin jest już otwarty w innej sesji systemu Windows tego konta (na przykład przez Pulpit zdalny). Najpierw zamknij go tam.
+779|Wskaźnik zarządzania glikemią (GMI): szacuje laboratoryjną HbA1c na podstawie średniej z sensora, w % i mmol/mol. Może różnić się od wyniku z laboratorium. Jest pokazywany tylko przy co najmniej 14 dniach danych i odczytach w co najmniej 70 % ich 15-minutowych okresów; w przeciwnym razie pojawia się „Za mało danych”.
+780|To okno pojawia się, ponieważ nakładka jest ukryta, a ten alarm jest pokazywany tylko jako animacja.
+781|Tylko uzupełniający ekran informacyjny. Nie służy do diagnozy, decyzji o leczeniu, głównego monitorowania glukozy ani alarmów w nagłych wypadkach.

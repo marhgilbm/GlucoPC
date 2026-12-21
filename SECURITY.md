@@ -48,4 +48,4 @@ If the history can't be encrypted (the key can't be opened or created), GlucoWin
 
 ## Scope
 
-GlucoWin reads glucose data from LibreLinkUp, Dexcom Share, Medtrum and Nightscout. Problems in those services themselves should be reported to their makers. GlucoWin is not a medical device.
+GlucoWin reads glucose data from LibreLinkUp, Dexcom Share, Medtrum and Nightscout. Problems in those services themselves should be reported to their makers. GlucoWin is a supplementary informational display, not a primary monitoring or alerting system.

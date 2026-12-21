@@ -749,3 +749,6 @@
 776|Seçilen hasta artık bu hesapta görünmüyor: Veri kaynağı bölümünde yeniden seçin (Ara).
 777|Dexcom: geçersiz yanıt.
 778|GlucoWin bu hesabın başka bir Windows oturumunda zaten açık (örneğin Uzak Masaüstü ile). Önce orada kapatın.
+779|Glukoz Yönetim Göstergesi: laboratuvar HbA1c değerinizi sensör ortalamasından % ve mmol/mol olarak tahmin eder. Laboratuvar sonucundan farklı olabilir. Yalnızca en az 14 günlük veri ve 15 dakikalık dönemlerinin en az %70'inde ölçüm olduğunda gösterilir; aksi halde "Yetersiz veri" yazar.
+780|Bu pencere, overlay gizli olduğu ve bu alarm yalnızca animasyonla gösterildiği için açıldı.
+781|Yalnızca tamamlayıcı bir bilgi ekranıdır. Tanı, tedavi kararları, birincil glukoz izleme veya acil durum uyarıları için değildir.

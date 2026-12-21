@@ -749,3 +749,6 @@
 776|O paciente escolhido já não aparece nesta conta: escolha-o outra vez em Fonte de dados (Buscar).
 777|Dexcom: resposta inválida.
 778|O GlucoWin já está aberto noutra sessão do Windows desta conta (por exemplo, através do Ambiente de Trabalho Remoto). Feche-o primeiro lá.
+779|Indicador de Gestão da Glicose: estima a sua HbA1c de laboratório a partir da média do sensor, em % e mmol/mol. Pode diferir de um resultado de laboratório. Só é mostrado com pelo menos 14 dias de dados e leituras em pelo menos 70 % dos seus períodos de 15 minutos; caso contrário, aparece "Dados insuficientes".
+780|Esta janela aparece porque o overlay está oculto e este alarme só é mostrado como animação.
+781|Apenas um ecrã informativo complementar. Não serve para diagnóstico, decisões de tratamento, monitorização principal da glicose nem alertas de emergência.

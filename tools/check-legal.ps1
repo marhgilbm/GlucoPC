@@ -34,6 +34,7 @@ $approvedText = @{
     "terms 1.0 (en)"   = "789aba180854a0ab263f4fc14266b1555fdd39c3d5e1b98ff33eeb6b49347e17"
     "privacy 1.0 (en)" = "01f962d5675c3e44779f37cb26933f151525dddcc03f9f935cdecfe1c87e8c5a"
     "privacy 1.1 (en)" = "23f28b6dff07554f6f47ee8b177e1b721c4dd00eea831be66ffb41d3119a4cb5"
+    "privacy 1.2 (en)" = "184019b00dde2cac09ded99897bc94b403c049ea9dc6ce75eaa318240e68fe2b"
 }
 foreach ($k in $approvedText.Keys) {
     $e = @($docs | Where-Object { "$($_.kind) $($_.version) ($($_.language))" -eq $k })

@@ -751,3 +751,6 @@
 776|Wala na sa account na ito ang napiling pasyente: piliin ulit ito sa Pinagkukunan ng data (Hanapin).
 777|Dexcom: di-wastong sagot.
 778|Bukas na ang GlucoWin sa ibang Windows session ng account na ito (halimbawa, sa remote desktop). Isara muna ito roon.
+779|Glucose Management Indicator: tinatantya ang iyong lab HbA1c mula sa average ng sensor, sa % at mmol/mol. Maaaring iba ito sa resulta ng lab. Ipinapakita lang ito kapag may hindi bababa sa 14 na araw ng datos at may reading sa hindi bababa sa 70 % ng mga 15-minutong yugto nito; kung hindi, "Kulang ang datos" ang lalabas.
+780|Lumabas ang window na ito dahil nakatago ang overlay at animasyon lang ang paraan ng pagpapakita ng alarm na ito.
+781|Pandagdag na informational display lang. Hindi para sa diagnosis, desisyon sa gamutan, pangunahing pagmo-monitor ng glucose o emergency alert.

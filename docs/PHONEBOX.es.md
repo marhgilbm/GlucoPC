@@ -157,4 +157,4 @@ Añade un widget **Pushed value** por persona con su key. Las alarmas de todas l
 - GlucoWin solo envía a PhoneBox **en tu propio PC** (`127.0.0.1`): el valor, la unidad, la flecha, el delta, la hora, el nombre de la persona (si sigues a varias) y el tipo de alarma. **Nunca** envía tus contraseñas ni tus cuentas.
 - PhoneBox lo pasa al móvil por USB, o por tu red local si activas el Wi-Fi. Qué conexiones hace PhoneBox: [PRIVACY.md de PhoneBox](https://github.com/ersinkoc/phonebox/blob/main/PRIVACY.md).
 
-> ⚠ **GlucoWin no es un dispositivo médico.** El móvil es solo una pantalla de comodidad: no tomes decisiones de tratamiento solo con estos datos.
+> ⚠ **GlucoWin es una pantalla informativa complementaria e independiente.** No está diseñada ni pensada para diagnosticar, tomar decisiones de tratamiento, ser la monitorización principal de la glucosa ni dar alertas de emergencia. Sigue usando la app oficial de tu MCG, tu receptor o tu medidor. El móvil es solo una pantalla de comodidad: no tomes decisiones de tratamiento solo con estos datos.

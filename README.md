@@ -404,7 +404,7 @@ Please don't open a public issue for a security problem. Report it privately on 
 
 ## ⚠ Disclaimer
 
-**GlucoWin is not a medical device.** Do not make treatment decisions based only on this data. Always use your meter or your sensor's official app. LibreLinkUp, Dexcom and Medtrum offer no official connection for PCs, so GlucoWin signs in the way their own apps do. The vendors may change or block this at any time, which would stop readings and alarms without warning, and it may break their terms of service. Don't use GlucoWin as your only alarm, especially at night.
+**GlucoWin is an independent, supplementary informational display.** It is not designed or intended for diagnosis, treatment decisions, primary glucose monitoring or emergency alerts. Keep using your official CGM app, receiver or meter. LibreLinkUp, Dexcom and Medtrum offer no official connection for PCs, so GlucoWin signs in the way their own apps do. The vendors may change or block this at any time, which would stop readings and alarms without warning, and it may break their terms of service. Don't use GlucoWin as your only alarm, especially at night.
 
 ## 📄 License
 

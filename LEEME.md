@@ -21,4 +21,4 @@ Inspirado en GlucoDataHandler, de pachi81: https://github.com/pachi81/GlucoDataH
 
 Hecho con Claude. Es código libre con licencia MIT.
 
-**No es un dispositivo médico.** Usa siempre tu medidor o la app oficial de tu sensor para decidir un tratamiento, y no dependas solo de las alarmas de GlucoWin.
+**GlucoWin es una pantalla informativa complementaria e independiente.** No está diseñada ni pensada para diagnosticar, tomar decisiones de tratamiento, ser la monitorización principal de la glucosa ni dar alertas de emergencia. Sigue usando la app oficial de tu MCG, tu receptor o tu medidor.

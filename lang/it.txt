@@ -749,3 +749,6 @@
 776|Il paziente scelto non compare più in questo account: sceglilo di nuovo in Fonte dati (Cerca).
 777|Dexcom: risposta non valida.
 778|GlucoWin è già aperto in un'altra sessione di Windows di questo account (per esempio tramite Desktop remoto). Chiudilo prima lì.
+779|Indicatore di gestione del glucosio: stima la tua HbA1c di laboratorio dalla media del sensore, in % e mmol/mol. Può differire da un esame di laboratorio. Compare solo con almeno 14 giorni di dati e letture in almeno il 70 % dei loro periodi di 15 minuti; altrimenti compare "Dati insufficienti".
+780|Questa finestra appare perché l'overlay è nascosto e questo allarme viene mostrato solo come animazione.
+781|Solo un display informativo complementare. Non serve per diagnosi, decisioni terapeutiche, monitoraggio principale del glucosio o avvisi di emergenza.

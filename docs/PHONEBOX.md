@@ -157,4 +157,4 @@ Add one **Pushed value** widget per person with their key. Everyone's alarms rea
 - GlucoWin only sends to PhoneBox **on your own PC** (`127.0.0.1`): the value, unit, arrow, delta, time, the person's name (if you follow several people) and the alarm type. It **never** sends your passwords or accounts.
 - PhoneBox passes it to the phone over USB, or over your local network if you turn on Wi-Fi. Which connections PhoneBox makes: [PhoneBox PRIVACY.md](https://github.com/ersinkoc/phonebox/blob/main/PRIVACY.md).
 
-> ⚠ **GlucoWin is not a medical device.** The phone is only a convenience display: do not make treatment decisions based only on this data.
+> ⚠ **GlucoWin is an independent, supplementary informational display.** It is not designed or intended for diagnosis, treatment decisions, primary glucose monitoring or emergency alerts. Keep using your official CGM app, receiver or meter. The phone is only a convenience display: do not make treatment decisions based only on this data.

@@ -96,22 +96,21 @@ function Page($d, [string]$depth, [bool]$isCurrent, $versions) {
         "<li><a href=`"$depth$($d.kind)/v$($_.version)/`">Version $($_.version)</a> ($vd)" + $(if ($_.current) { ", current" } else { "" }) + "</li>"
     }) -join "`n"
     $other = if ($d.kind -eq "terms") { "<a href=`"${depth}privacy/`">Privacy Policy</a>" } else { "<a href=`"${depth}terms/`">Terms and Conditions</a>" }
+    # The page's one script (light or dark before the page draws) and a Content-Security-Policy (G09) that lets only
+    # that exact script run: no other script, no outside files, no forms.
+    $themeJs = "`n  (function () {`n    var saved = null; try { saved = localStorage.getItem(`"theme`"); } catch (e) {}`n    var light = saved ? saved === `"light`" : window.matchMedia(`"(prefers-color-scheme: light)`").matches;`n    if (light) document.documentElement.setAttribute(`"data-theme`", `"light`");`n  })();`n"
+    $jsHash = [Convert]::ToBase64String([Security.Cryptography.SHA256]::Create().ComputeHash($u.GetBytes($themeJs)))
     return @"
 <!DOCTYPE html>
 <html lang="$($d.language)">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-$jsHash'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
 $robots<title>$title (version $($d.version))</title>
 <link rel="canonical" href="$canonical">
 <link rel="icon" type="image/png" href="${depth}logo.png">
-<script>
-  (function () {
-    var saved = null; try { saved = localStorage.getItem("theme"); } catch (e) {}
-    var light = saved ? saved === "light" : window.matchMedia("(prefers-color-scheme: light)").matches;
-    if (light) document.documentElement.setAttribute("data-theme", "light");
-  })();
-</script>
+<script>$themeJs</script>
 <style>
   :root { --bg: #0d121c; --card: #18212f; --border: #263244; --text: #e8edf4; --dim: #9aa8bb; --cyan: #06b6d4; color-scheme: dark; }
   :root[data-theme="light"] { --bg: #f5f7fb; --card: #ffffff; --border: #d5deea; --text: #0f1a2b; --dim: #4b5b72; --cyan: #0b7f99; color-scheme: light; }
@@ -158,7 +157,7 @@ $verList
 </main>
 <footer><div class="wrap">
   $other &middot; <a href="https://github.com/marhgilbm/GlucoWin/blob/main/SECURITY.md">Report a security issue privately</a> &middot; <a href="$depth">glucowin.macuha.com</a><br>
-  GlucoWin is not a medical device. In an emergency, contact your local emergency services, not GlucoWin or GitHub.
+  Supplementary informational display only. Not for diagnosis, treatment decisions, primary monitoring or emergency alerts. In an emergency, contact your local emergency services, not GlucoWin or GitHub.
 </div></footer>
 </body>
 </html>

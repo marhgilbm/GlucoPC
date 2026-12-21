@@ -303,7 +303,9 @@ namespace GlucoPC.Tests
             Eq("01f962d5675c3e44779f37cb26933f151525dddcc03f9f935cdecfe1c87e8c5a", LegalDoc.Hash(File.ReadAllBytes(@"legal\privacy\v1.0\en.md")), "the approved Privacy Policy 1.0 text is unchanged");
             Ok(s.Contains("23f28b6dff07554f6f47ee8b177e1b721c4dd00eea831be66ffb41d3119a4cb5"), "the release check pins the Privacy Policy 1.1");
             Eq("23f28b6dff07554f6f47ee8b177e1b721c4dd00eea831be66ffb41d3119a4cb5", LegalDoc.Hash(File.ReadAllBytes(@"legal\privacy\v1.1\en.md")), "the approved Privacy Policy 1.1 text is unchanged");
-            Eq("1.1", Legal.Privacy.Version, "the app shows the Privacy Policy 1.1");
+            Ok(s.Contains("184019b00dde2cac09ded99897bc94b403c049ea9dc6ce75eaa318240e68fe2b"), "the release check pins the Privacy Policy 1.2");
+            Eq("184019b00dde2cac09ded99897bc94b403c049ea9dc6ce75eaa318240e68fe2b", LegalDoc.Hash(File.ReadAllBytes(@"legal\privacy\v1.2\en.md")), "the approved Privacy Policy 1.2 text is unchanged");
+            Eq("1.2", Legal.Privacy.Version, "the app shows the Privacy Policy 1.2");
         }
 
         // ---------- GW-02: copies of the history say when they are incomplete ----------

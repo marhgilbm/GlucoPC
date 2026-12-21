@@ -62,8 +62,8 @@ flowchart LR
 | GW-09 Archive retention, complete deletion | **Fixed** | `HistoryIntegrity.DeleteHistory/DeleteArchives`, `DataStore.Clear/DeleteFiles`, `MainForm.DeleteAllHistory`, person removal in `Pages.cs` | `Test_SEC04_ClearAndDelete`, `Test_H4_ClearKeepOut`, `Test_H4_GW08_*` | Deletion asks about recovery copies; reports what could not be deleted; deleted readings are not downloaded again. |
 | GW-10 Export path validation fails closed | **Fixed** | `SafeExport.cs` | `Test_H4_GW10_ReservedNamesAndLinkTags`, `Test_GW02_SafeExport*` | Unresolvable folder, any name-surrogate reparse point, unknown link count or a file replaced mid-write → refused; console and superscript device names refused; only its own temp file is ever deleted. |
 | GW-11 Background image and media import | **Fixed** | `Media.cs` (new), `Ui.cs`, `Overlay.cs`, `Engine.cs` AlarmSound, `Pages.cs` | `Test_H4_GW11_KindsAndPaths`, `Test_H4_GW11_ImportCopiesCheckedBytes` | Real type by content, size/dimension/frame limits, copied once into GlucoWin's folder under a random name; network paths never opened or played; unplayable sound → built-in tone. |
-| GW-12 Privacy statement accuracy | **Owner** | Draft `GlucoWin_Privacy_Policy_v1.2_DRAFT.md` (owner's Downloads) | `Test_Terms_*` keep 1.0/1.1 bytes pinned | 1.0 and 1.1 untouched. 1.2 describes the integrity record, recovery copies, media copies, export stripping, uninstall data choice, local connections without proxy and DPAPI limits. Not built in until approved. |
-| GW-13 Regulatory wording | **Owner** | Draft `GlucoWin_GW13_Intended_Use_Wording_DRAFT.md` (owner's Downloads) | — | Live text unchanged. Not a classification finding; qualified review advised. |
+| GW-12 Privacy statement accuracy | Fixed (owner approved 2026-12-21) | `legal/privacy/v1.2/en.md` (new version folder), `legal/manifest.json`, `tools/check-legal.ps1` pin | `Test_H5_GW12_PrivacyPolicy12`, `Test_GW05_ReleaseCheckPinsApprovedHashes`, `Test_Terms_BuiltInDocumentsMatchManifestAndSource` | Privacy 1.2 (SHA-256 `184019b0…68fe2b`) is current and built in; 1.0 and 1.1 bytes unchanged and still published. 1.2 describes the integrity record, recovery copies, media copies, export stripping, uninstall data choice, local connections without proxy and DPAPI limits. |
+| GW-13 Regulatory wording | Fixed (owner approved 2026-12-21) | README.md, README.es.md, LEEME.md, docs/index.html, docs/SOURCES.md, docs/PHONEBOX(.es).md, SECURITY.md, legal page footer, About section (key 781, 13 languages) | `Test_H5_GW13_IntendedUseWording` | "Not a medical device" replaced by the approved intended-use wording; the official-app and alarm warnings stay. Approved Terms/Privacy texts untouched. Not a classification finding; qualified review still advised. |
 
 ## 5. Scenario coverage
 
@@ -138,8 +138,8 @@ flowchart LR
 | D01 | Fixed | `Source.PickPatient`; `Test_H4_D01_PatientIsNeverGuessed`; source change clears or keeps history only on the user's answer | **Behaviour change:** an account with several patients and none chosen now shows an error instead of the first patient. |
 | D02 | Fixed | Readings without a time are rejected; future times no longer re-stamped as "now"; `Test_H4_PollGenerationDiscard` | D02-c (a "stale" marker in tray and quick panel) **Owner/deferred**. |
 | D03 | Fixed | `NightscoutSource.EntryMg`; `Test_H4_D03_NightscoutEntryRange` | Units and thresholds unchanged. |
-| D04 | Fixed (part) / Owner | Unplayable sound → built-in tone (D04-b) | D04-a (alarm when no reading has ever arrived) and D04-c (visual fallback when the overlay is hidden) change alarm behaviour: **Owner**. |
-| D05 | Owner | Statistics unchanged | A minimum amount of data before showing GMI is a medical-logic decision: **Owner**. |
+| D04 | Fixed | Unplayable sound → built-in tone (D04-b). D04-c: a visual-only alarm (per-alarm mode or the general silent setting) opens the alarm window, silently and with a note, when the overlay is off, also if the overlay is turned off during the alarm (`MainForm.NeedsVisualFallback`, `ShowVisualFallback`); `Test_H5_D04c_VisualAlarmFallback` | D04-a: owner decided no alarm when no reading has ever arrived (unchanged). |
+| D05 | Fixed (owner decision) | The Statistics GMI is shown only with at least 14 days and readings in at least 70 % of the window's 15-minute periods, the rule the GMI by day report already used; otherwise "Insufficient data" (`Stats.GmiSufficient`, `MainForm.StatsFor`); `Test_H5_D05_GmiNeedsEnoughData` | No new threshold; the GMI formula is unchanged. The window is the chosen range, from the first stored reading at the earliest. |
 | D06 | Verified (review) | UI reads a snapshot (`Current`) per paint | No stress test of paint/poll races. |
 | D07 | Fixed | `SystemEvents.TimeChanged` refreshes time zone; screen-capture failure shown | Sleep/lock/RDP not executed manually. |
 | D08 | Verified (review) | Alarm repeat intervals; log one line per message | |
@@ -187,15 +187,15 @@ flowchart LR
 | G01 | Verified | Search of every tracked file for private keys and token patterns: none | |
 | G02 | Verified (review) | .NET Framework only; actions pinned by SHA | |
 | G03 | Fixed | `release.yml`: tag must be on `main`, one run per tag, time limits; `tests.yml` time limit | Takes effect on the next tag. |
-| G04 | Fixed | Runner fails if fewer than 142 methods / 1000 checks ran | |
+| G04 | Fixed | Runner fails if fewer than 147 methods / 1100 checks ran | |
 | G05 | Verified | `signing-script-tests.ps1` (pinned fixture by hash, throwaway keys, sentinel APPDATA) | |
 | G06 | Fixed | `-Sign` checks GlucoPC.exe is the same file and the commit is on `main`; strict manifest reader; 12 new signing-script checks | |
 | G07 | Verified | Owner's key: DPAPI on the owner's PC + passphrase-protected backups (checked with `-CheckBackup`) | |
 | G08 | Fixed | `build-legal-pages.ps1` validates manifest values; regenerated pages unchanged | |
-| G09 | Verified / Owner | No third-party scripts or styles on the website | A Content-Security-Policy meta tag is optional: **Owner**. |
+| G09 | Fixed | Every website page has a Content-Security-Policy: only its own files, only its inline script by SHA-256, no forms, no base changes; inline `onclick` and `style` removed from the home page; generated legal pages too; `Test_H5_G09_WebsiteContentSecurityPolicy` | Checked in headless Edge: the page script runs with the right fingerprint and is blocked with a wrong one. A meta policy can't set `frame-ancestors` (GitHub Pages sets no headers). |
 | G10 | Verified | `SECURITY.md`, private vulnerability reporting on | |
 | G11 | Owner | VirusTotal links are supplied by the owner after each release | |
-| G12 | Owner | 2FA on (owner); a tag protection ruleset is optional | |
+| G12 | Fixed (GitHub settings) | 2FA on (owner). Rulesets: `refs/tags/v*` cannot be deleted or moved; `main` cannot be deleted or force-pushed; no bypass. Actions: only GitHub's own actions, pinned to a full commit; workflow tokens read-only by default; pull requests from outside contributors need approval to run. Secret scanning and push protection on. | Read back through the API; a test run on `main` passed under the new policy. Generic-secret patterns and validity checks need paid Advanced Security: not available. |
 
 ## 6. Independent review of this change
 
@@ -213,8 +213,10 @@ A separate reviewer read the whole change without the author's conclusions, and 
 
 Recorded on the owner's PC, Windows 11 Pro (build 26300), .NET Framework 4.8:
 
-- C# suite: **ALL PASSED: 1034 passed, 0 failed**, 142 test methods; 1 BLOCKED (file symbolic link needs Developer Mode; covered in CI).
+- C# suite: **ALL PASSED: 1199 passed, 0 failed**, 147 test methods; 1 BLOCKED (file symbolic link needs Developer Mode; covered in CI).
 - PowerShell signing-script suite: **ALL PASSED: 35 passed**.
 - Baseline at `c75af70` for comparison: 840 passed (117 methods); 23 passed.
+
+Mutation checks for the owner-decision items: with the GMI rule forced to "enough", 5 checks fail; with the alarm fallback removed, 1 check fails. Both pass with the code as committed.
 
 CI runs: added when the branch is pushed.

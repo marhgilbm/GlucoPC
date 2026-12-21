@@ -749,3 +749,6 @@
 776|De gekozen patiënt staat niet meer in dit account: kies die opnieuw in Gegevensbron (Zoeken).
 777|Dexcom: ongeldig antwoord.
 778|GlucoWin is al geopend in een andere Windows-sessie van dit account (bijvoorbeeld via Extern bureaublad). Sluit het daar eerst.
+779|Glucose Management Indicator: schat je HbA1c uit het lab op basis van het sensorgemiddelde, in % en mmol/mol. Hij kan afwijken van een labuitslag. Hij wordt alleen getoond met minstens 14 dagen gegevens en metingen in minstens 70 % van hun perioden van 15 minuten; anders staat er "Onvoldoende gegevens".
+780|Dit venster verschijnt omdat de overlay verborgen is en dit alarm alleen als animatie wordt getoond.
+781|Alleen een aanvullende informatieve weergave. Niet voor diagnose, behandelbeslissingen, primaire glucosebewaking of noodmeldingen.

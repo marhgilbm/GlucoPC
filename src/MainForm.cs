@@ -620,6 +620,8 @@ namespace GlucoPC
                 overlay.Render();
             }
             else if (overlay.Visible) overlay.Hide();
+            // D04-c: the overlay was turned off during a visual-only alarm: show it in the alarm window instead
+            if (visualAlarm != null && !OverlayShowing) ShowVisualFallback();
             Engine.Recalc();
             SyncPeople();
             foreach (var pr in people) pr.Engine.Recalc();
@@ -1495,6 +1497,10 @@ namespace GlucoPC
                 long from = S.StatsHours > 0 ? now - S.StatsHours * 3600000L : 0;
                 var vals = Engine.Store.Range(from, now);
                 statsCache = Stats.Compute(vals, S.TargetMin, S.TargetMax);
+                // D05: the GMI needs enough data. Its window is the chosen range, starting no earlier than the first
+                // stored reading (for "All", from the first reading).
+                long first = Engine.Store.FirstTime;
+                statsCache.GmiOk = first > 0 && Stats.GmiSufficient(vals, Math.Max(from, first), now);
                 statsKey = key;
             }
             return statsCache;
@@ -1607,7 +1613,8 @@ namespace GlucoPC
             // figures
             var rows = new[] {
                 new[] { I18n.T("Media"), Gl.Fmt((int)Math.Round(st.Avg), S.UseMmol), Gl.Unit(S.UseMmol) },
-                new[] { "GMI", st.Gmi.ToString("0.0") + " %", Stats.GmiMmolMol(st.Gmi).ToString("0") + " mmol/mol" },
+                st.GmiOk ? new[] { "GMI", st.Gmi.ToString("0.0") + " %", Stats.GmiMmolMol(st.Gmi).ToString("0") + " mmol/mol" }
+                         : new[] { "GMI", I18n.T("Datos insuficientes"), "" },
                 new[] { I18n.T("Variabilidad (CV)"), st.Cv.ToString("0") + " %", st.Cv <= 36 ? I18n.T("estable") : I18n.T("alta") },
                 new[] { I18n.T("Desv. estándar"), S.UseMmol ? (st.Sd / Gl.Factor).ToString("0.0") : st.Sd.ToString("0"), Gl.Unit(S.UseMmol) },
                 new[] { I18n.T("Lecturas"), st.Count.ToString(), RangeName(S.StatsHours) } };
@@ -1639,7 +1646,7 @@ namespace GlucoPC
         readonly List<Tuple<RectangleF, string, string>> statsInfo = new List<Tuple<RectangleF, string, string>>();
         static readonly string[] StatsInfoText = {
             "La media de todas las lecturas del periodo elegido.",
-            "Indicador de gestión de la glucosa: estima tu HbA1c de laboratorio a partir de la media del sensor, en % y en mmol/mol. Puede diferir de un análisis de laboratorio.",
+            "Indicador de gestión de la glucosa: estima tu HbA1c de laboratorio a partir de la media del sensor, en % y en mmol/mol. Puede diferir de un análisis de laboratorio. Solo se muestra con al menos 14 días de datos y lecturas en al menos el 70 % de sus periodos de 15 minutos; si no, aparece \"Datos insuficientes\".",
             "Coeficiente de variación: cuánto oscila la glucosa alrededor de la media (desviación estándar ÷ media). Un 36 % o menos se considera estable.",
             "Desviación estándar: cuánto se alejan normalmente las lecturas de la media, en tus unidades. Cuanto más baja, más estable.",
             "Número de lecturas del sensor en el periodo elegido. Con una lectura cada 5 minutos, un día completo tiene 288." };
@@ -2443,8 +2450,7 @@ namespace GlucoPC
         {
             PhoneBox.Notify(S, type, r, who != null ? who.Name : null);
             var cfg = S.Alarm(type);
-            // general notification mode overrides every alarm; otherwise each alarm has its own mode
-            string mode = S.AlarmSilent ? "visual" : (string.IsNullOrEmpty(cfg.Mode) ? "both" : cfg.Mode);
+            string mode = AlarmMode(S, cfg);
             string name = who != null ? who.Name : (S.MultiEnabled && people.Count > 0 && S.MainName != "" ? S.MainName : null);
             Log.I("Aviso " + type + (who != null ? " [" + who.P.Id + "]" : "") + ": " + mode);
             // end the previous alarm first (closing it resets the overlay state)
@@ -2461,7 +2467,11 @@ namespace GlucoPC
             {
                 // animation only: keeps going while the alarm condition lasts
                 visualAlarm = type;
+                visualReading = r;
+                visualName = name;
                 overlay.Render();
+                // D04-c: with the overlay off, the animation can't be seen: show the alarm window instead (no sound)
+                if (NeedsVisualFallback(mode, OverlayShowing)) ShowVisualFallback();
                 return;
             }
             AlarmSound.Play(cfg);
@@ -2474,6 +2484,33 @@ namespace GlucoPC
 
         string visualAlarm;
         AlarmManager visualMgr;
+        Reading visualReading;
+        string visualName;
+
+        /// <summary>How an alarm is given: "visual", "sound" or "both". The general silent setting overrides every
+        /// alarm; otherwise each alarm has its own mode.</summary>
+        internal static string AlarmMode(AppSettings s, AlarmConfig cfg)
+        {
+            return s.AlarmSilent ? "visual" : (string.IsNullOrEmpty(cfg.Mode) ? "both" : cfg.Mode);
+        }
+
+        /// <summary>D04-c: a visual-only alarm normally shows only as the overlay's animation, so when the overlay is off
+        /// it needs another way to be seen. Alarms with sound already show a notification and their window.</summary>
+        internal static bool NeedsVisualFallback(string mode, bool overlayShowing) { return mode == "visual" && !overlayShowing; }
+
+        bool OverlayShowing { get { return S.OvEnabled && overlay != null && overlay.Visible; } }
+
+        /// <summary>Opens the alarm window for the visual-only alarm in progress, silently and whatever the popup
+        /// setting, saying why it appears. Closing it ends that alarm, like closing any alarm window.</summary>
+        void ShowVisualFallback()
+        {
+            if (visualAlarm == null || visualReading == null || (alarmForm != null && !alarmForm.IsDisposed)) return;
+            Log.I("Aviso " + visualAlarm + ": ventana, porque el overlay está oculto");
+            alarmForm = new AlarmForm(S, Snooze, visualAlarm, visualReading, S.Alarm(visualAlarm), visualName,
+                I18n.T("Esta ventana aparece porque el overlay está oculto y esta alarma solo se muestra con una animación."));
+            alarmForm.FormClosed += delegate { visualAlarm = null; AlarmDone(); };
+            alarmForm.Show();
+        }
 
         /// <summary>Stops an animation-only alarm once its condition is over.</summary>
         void CheckVisualEnd()
@@ -2504,7 +2541,11 @@ namespace GlucoPC
 
         public AlarmForm(MainForm m, string type, Reading r, AlarmConfig cfg) : this(m, type, r, cfg, null) { }
 
-        public AlarmForm(MainForm m, string type, Reading r, AlarmConfig cfg, string who)
+        public AlarmForm(MainForm m, string type, Reading r, AlarmConfig cfg, string who) : this(m.S, m.Snooze, type, r, cfg, who, null) { }
+
+        /// <summary>note: an optional line under the reading saying why the window appears (the visual alarm fallback).
+        /// The window itself never plays a sound.</summary>
+        public AlarmForm(AppSettings s, Action<int> snooze, string type, Reading r, AlarmConfig cfg, string who, string note)
         {
             ScreenCapture.Track(this);
             Text = "GlucoWin - " + I18n.T("Alarma");
@@ -2524,14 +2565,18 @@ namespace GlucoPC
             if (!string.IsNullOrEmpty(who))
                 lay.Controls.Add(new Label { Text = who, Font = Theme.Semi(13f), ForeColor = Theme.Accent, AutoSize = true, Margin = new Padding(3, Theme.S(6), 3, 0) });
             lay.Controls.Add(new Label { Text = I18n.T("Alarma: {0}", AlarmTypes.Name(type)), Font = Theme.Semi(18f), AutoSize = true, Margin = new Padding(3, Theme.S(6), 3, 0) });
-            string v = Gl.Fmt(r.Mgdl, m.S.UseMmol) + " " + Gl.Unit(m.S.UseMmol) + "  " + Gl.ArrowChar(r.Rate) + "   " + Gl.FmtDelta(r.Delta, m.S.UseMmol);
+            string v = Gl.Fmt(r.Mgdl, s.UseMmol) + " " + Gl.Unit(s.UseMmol) + "  " + Gl.ArrowChar(r.Rate) + "   " + Gl.FmtDelta(r.Delta, s.UseMmol);
             if (type == AlarmTypes.Obsolete) v = I18n.T("Sin datos nuevos desde las {0} ({1})", Gl.T(r.Time), Gl.Ago(r.Time, Gl.Now()));
-            lay.Controls.Add(new Label { Text = v, Font = Theme.Semi(15f), AutoSize = true, ForeColor = Draw.ValueColor(m.S, r.Mgdl), Margin = new Padding(3, Theme.S(6), 3, Theme.S(16)) });
+            bool hasNote = !string.IsNullOrEmpty(note);
+            lay.Controls.Add(new Label { Text = v, Font = Theme.Semi(15f), AutoSize = true, ForeColor = Draw.ValueColor(s, r.Mgdl), Margin = new Padding(3, Theme.S(6), 3, Theme.S(hasNote ? 8 : 16)) });
+            if (hasNote)
+                lay.Controls.Add(new Label { Name = "note", Text = note, Font = Theme.Small, ForeColor = Theme.Dim, AutoSize = true,
+                    MaximumSize = new Size(Theme.S(420), 0), Margin = new Padding(3, 0, 3, Theme.S(16)) });
             var btns = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
             btns.Controls.Add(new FlatBtn(I18n.T("Detener"), true, delegate { Close(); }));
-            btns.Controls.Add(new FlatBtn(I18n.T("Posponer 30 min"), false, delegate { m.Snooze(30); Close(); }));
-            btns.Controls.Add(new FlatBtn("1 h", false, delegate { m.Snooze(60); Close(); }));
-            btns.Controls.Add(new FlatBtn("2 h", false, delegate { m.Snooze(120); Close(); }));
+            btns.Controls.Add(new FlatBtn(I18n.T("Posponer 30 min"), false, delegate { snooze(30); Close(); }));
+            btns.Controls.Add(new FlatBtn("1 h", false, delegate { snooze(60); Close(); }));
+            btns.Controls.Add(new FlatBtn("2 h", false, delegate { snooze(120); Close(); }));
             lay.Controls.Add(btns);
             Controls.Add(lay);
 
