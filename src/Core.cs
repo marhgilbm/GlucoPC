@@ -123,16 +123,22 @@ namespace GlucoPC
             }
         }
 
-        /// <summary>Removes temporary files left in the data folder by a crash: plain files named like ours, older than
-        /// ten minutes, never links.</summary>
+        /// <summary>The temporary files WriteAtomic makes: "~" + the file's name + "." + 12 hex digits + ".tmp".</summary>
+        static readonly System.Text.RegularExpressions.Regex TempName = new System.Text.RegularExpressions.Regex(@"^~(.+)\.[0-9a-f]{12}\.tmp$");
+
+        /// <summary>Removes temporary files left in the data folder by a crash (A11): only names WriteAtomic makes, older
+        /// than ten minutes, never links, and only when the file they were for exists. When it does not (a swap that
+        /// failed half way), the temporary file may be the only copy of that data: it is kept, and logged.</summary>
         public static void CleanTemp()
         {
             try
             {
-                foreach (var f in Directory.GetFiles(Dir, "*.tmp"))
+                foreach (var f in Directory.GetFiles(Dir, "~*.tmp"))
                 {
                     var fi = new FileInfo(f);
-                    if ((fi.Attributes & FileAttributes.ReparsePoint) != 0 || fi.LastWriteTimeUtc > DateTime.UtcNow.AddMinutes(-10)) continue;
+                    var m = TempName.Match(fi.Name);
+                    if (!m.Success || (fi.Attributes & FileAttributes.ReparsePoint) != 0 || fi.LastWriteTimeUtc > DateTime.UtcNow.AddMinutes(-10)) continue;
+                    if (!File.Exists(Path.Combine(Dir, m.Groups[1].Value))) { Log.E("Archivo temporal conservado (puede ser la única copia): " + fi.Name); continue; }
                     try { fi.Delete(); } catch { }
                 }
             }
@@ -193,13 +199,30 @@ namespace GlucoPC
                     if (File.Exists(f)) File.Delete(f);
         }
 
+        /// <summary>Every message is one log line (E08): line breaks and other control characters in text from a server or
+        /// a file can never add lines that look like GlucoWin's own. Stack traces keep their parts, separated by " | ".</summary>
+        internal static string OneLine(string m)
+        {
+            if (m == null) return "";
+            var sb = new StringBuilder(Math.Min(m.Length, 8000));
+            for (int i = 0; i < m.Length && sb.Length < 8000; i++)
+            {
+                char c = m[i];
+                if (c == '\r') continue;
+                if (c == '\n') sb.Append(" | ");
+                else if (char.IsControl(c) || c == '\u2028' || c == '\u2029' || c == '\u0085') sb.Append(' ');
+                else sb.Append(c);
+            }
+            return sb.ToString();
+        }
+
         static void W(string lvl, string m)
         {
             try
             {
                 IEnumerable<string> secrets = null;
                 try { var s = Secrets; if (s != null) secrets = s().ToList(); } catch { }
-                m = Safe.Redact(m, secrets);
+                m = OneLine(Safe.Redact(m, secrets));
                 lock (Lck)
                 {
                     // never through a link, and never into a file with other names (R-07)
@@ -311,6 +334,7 @@ namespace GlucoPC
         public static HttpResult Request(string method, string url, Dictionary<string, string> headers, string body, CookieContainer cookies, bool trustAll)
         {
             var r = new HttpResult();
+            var clock = System.Diagnostics.Stopwatch.StartNew(); // the whole request, redirects included, has a limit (C07)
             try
             {
                 var cur = new Uri(url);
@@ -326,13 +350,14 @@ namespace GlucoPC
                             if (!Uri.TryCreate(cur, loc, out next) || !Safe.RedirectAllowed(cur, next))
                             { r.Code = -1; r.Error = I18n.T("Redirección a otro servidor bloqueada por seguridad."); return r; }
                             if (hop >= 5) { r.Code = -1; r.Error = I18n.T("Demasiadas redirecciones."); return r; }
+                            if (clock.ElapsedMilliseconds > TotalMs) throw new TimeoutException(I18n.T("El servidor tarda demasiado en responder."));
                             // like browsers: 301/302/303 after a POST continue as a GET without the body
                             if (code != 307 && code != 308 && method == "POST") { method = "GET"; body = null; }
                             cur = next;
                             continue;
                         }
                         r.Code = code;
-                        r.Body = ReadBody(resp);
+                        r.Body = ReadBody(resp, clock);
                         return r;
                     }
                 }
@@ -343,7 +368,7 @@ namespace GlucoPC
                 if (resp != null)
                 {
                     r.Code = (int)resp.StatusCode;
-                    try { r.Body = ReadBody(resp); } catch { }
+                    try { r.Body = ReadBody(resp, clock); } catch { }
                     resp.Close();
                 }
                 else
@@ -371,6 +396,9 @@ namespace GlucoPC
                 req.ReadWriteTimeout = 30000;
                 req.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
                 req.UserAgent = "GlucoWin/1.0";
+                // this PC or the home network: straight there, never through a proxy that would see the API secret over
+                // plain http (C05)
+                if (Safe.IsLocalHost(url.Host)) req.Proxy = null;
                 if (cookies != null) req.CookieContainer = cookies;
                 if (trustAll) req.ServerCertificateValidationCallback = delegate { return true; };
                 if (headers != null)
@@ -401,7 +429,10 @@ namespace GlucoPC
             }
         }
 
-        static string ReadBody(HttpWebResponse resp)
+        /// <summary>Longest a whole request may take, however slowly a server sends (C07).</summary>
+        internal static int TotalMs = 120000;
+
+        static string ReadBody(HttpWebResponse resp, System.Diagnostics.Stopwatch clock)
         {
             using (var s = resp.GetResponseStream())
             using (var rd = new StreamReader(s, Encoding.UTF8))
@@ -412,6 +443,7 @@ namespace GlucoPC
                 while ((n = rd.Read(buf, 0, buf.Length)) > 0)
                 {
                     if (sb.Length + n > MaxBody) throw new InvalidDataException(I18n.T("Respuesta del servidor demasiado grande."));
+                    if (clock.ElapsedMilliseconds > TotalMs) throw new TimeoutException(I18n.T("El servidor tarda demasiado en responder."));
                     sb.Append(buf, 0, n);
                 }
                 return sb.ToString();
@@ -570,16 +602,39 @@ namespace GlucoPC
         public long LastTime { get { lock (lck) return vals.Count > 0 ? vals[vals.Count - 1].Time : 0; } }
         public long FirstTime { get { lock (lck) return vals.Count > 0 ? vals[0].Time : 0; } }
 
+        // ---------- which poll may still add readings (C09, D01) ----------
+
+        int generation;
+        /// <summary>Changes when the history is cleared or the source is reset: a poll that started before then adds nothing.</summary>
+        public int Generation { get { return System.Threading.Volatile.Read(ref generation); } }
+        public void NewGeneration() { System.Threading.Interlocked.Increment(ref generation); }
+        [ThreadStatic] static DataStore pollStore;
+        [ThreadStatic] static int pollGeneration;
+        /// <summary>The calling thread is polling for this store from this generation: its Adds are dropped once it changes.</summary>
+        internal static void BeginPoll(DataStore s, int gen) { pollStore = s; pollGeneration = gen; }
+        internal static void EndPoll() { pollStore = null; }
+
         public void Add(IEnumerable<GlucoseValue> list)
         {
             if (Closed) return;
             lock (lck)
             {
+                if (pollStore == this && pollGeneration != Generation) return;
+                // never readings measured before the user deleted this history (GW-09: a poll that downloads the last
+                // hours again does not bring them back), nor ones a day or more in the future (a clock error, D02)
+                long floor = clearedBefore, ceiling = Gl.Now() + 24L * 3600000;
                 foreach (var v in list)
-                    if (Gl.Valid(v.Mgdl) && v.Time > 0) Insert(v);
+                    if (Gl.Valid(v.Mgdl) && v.Time > 0 && v.Time > floor && v.Time < ceiling) Insert(v);
                 Prune();
             }
         }
+
+        /// <summary>Readings measured up to this time were deleted by the user (0 = never); read from integrity.json.</summary>
+        long clearedBefore;
+
+        /// <summary>Only reads (a copy for a backup): never writes, converts, moves or sets aside a file, and never
+        /// creates the history key.</summary>
+        public bool ReadOnly;
 
         void Insert(GlucoseValue v)
         {
@@ -621,19 +676,35 @@ namespace GlucoPC
         /// <summary>Number of stored readings older than t.</summary>
         public int CountBefore(long t) { lock (lck) return LowerBound(t); }
 
-        /// <summary>Deletes this history (asked for by the user): the readings in memory and both files, plain and encrypted.</summary>
-        public void Clear()
+        /// <summary>Deletes this history (asked for by the user): the readings in memory and its files, plain and
+        /// encrypted, and (archives) its recovery copies. Readings measured until now are not taken in again from the
+        /// provider; new ones are. The result says what could not be deleted (GW-09).</summary>
+        public HistoryIntegrity.DeleteResult Clear(bool archives) { return Clear(archives, true); }
+
+        /// <summary>keepOut = false when the history is cleared because the account or source changed: then the new
+        /// account's recent readings are downloaded (a poll of the old account still running adds nothing either way).</summary>
+        public HistoryIntegrity.DeleteResult Clear(bool archives, bool keepOut)
         {
-            lock (lck) { vals.Clear(); appended = 0; rewrite = false; unsavedSince = 0; }
+            long now = Gl.Now();
+            lock (lck)
+            {
+                NewGeneration();
+                clearedBefore = keepOut ? Math.Max(now, vals.Count > 0 ? vals[vals.Count - 1].Time : 0) : 0;
+                vals.Clear(); appended = 0; rewrite = false; unsavedSince = 0; pruned = 0;
+            }
             Current = null;
+            HistoryIntegrity.DeleteResult r;
             lock (flk)
             {
-                foreach (var ext in new[] { ".csv", ".dat" })
-                    try { var f = Safe.HistoryPath(Stem + ext); if (File.Exists(f)) File.Delete(f); }
-                    catch (Exception ex) { Log.E("Clear history: " + ex.Message); }
+                // first what must survive a crash: deleted readings never come back from a later download
+                HistoryIntegrity.SetCleared(Stem, clearedBefore);
+                r = HistoryIntegrity.DeleteHistory(Stem, archives, false);
                 datBroken = csvBroken = false;
+                setAsideAtLoad = false;
+                DamagedAtLoad = MalformedAtLoad = 0;
             }
             UpdateState();
+            return r;
         }
 
         public List<GlucoseValue> Range(long from, long to)
@@ -774,21 +845,27 @@ namespace GlucoPC
         /// <summary>Encryption is on and can be used now.</summary>
         bool UseDat { get { return Encrypt && !datBroken && HistoryCrypto.Available(); } }
 
-        /// <summary>Deletes a person's history files (plain and encrypted).</summary>
-        public static void DeleteFiles(string fileName)
+        /// <summary>Deletes a removed person's history files (plain and encrypted) and, when archives, their recovery
+        /// copies; call after the person's engine stopped. Only this person's exact file names (GW-09).</summary>
+        public static HistoryIntegrity.DeleteResult DeleteFiles(string fileName, bool archives)
         {
             string stem = Path.GetFileNameWithoutExtension(fileName ?? "");
-            foreach (var ext in new[] { ".csv", ".dat" })
-                try { var f = Safe.HistoryPath(stem + ext); if (File.Exists(f)) File.Delete(f); } catch { }
+            HistoryIntegrity.DeleteResult r;
+            lock (fileLocks) { object o; if (!fileLocks.TryGetValue(stem, out o)) fileLocks[stem] = o = new object(); lock (o) r = HistoryIntegrity.DeleteHistory(stem, archives, true); }
             lock (statuses) statuses.Remove(stem);
             var h = StateChanged; if (h != null) try { h(); } catch { }
+            return r;
         }
 
         /// <summary>Reads "time;mg/dL" lines.</summary>
         internal static void ParsePlain(string text, List<GlucoseValue> list) { ParsePlainCounted(text, list); }
 
-        /// <summary>Reads "time;mg/dL" lines into list; returns how many other non-empty lines there were (a first line
-        /// that starts with a letter is a header and does not count). The accepted format is unchanged.</summary>
+        /// <summary>Reads "time;mg/dL" lines into list; returns how many other non-empty lines there were, including
+        /// rows with an impossible time or value (A12). GlucoWin and GlucoPC never wrote a header to a history file, so a
+        /// first line of text is counted too. Only the encrypted file's context line ("#ctx;") is not a row. Nothing is
+        /// guessed: a row is a reading exactly as written, or it is counted and left out.</summary>
+        static readonly System.Text.RegularExpressions.Regex HeaderRx = new System.Text.RegularExpressions.Regex(@"\A[A-Za-z][A-Za-z _/()-]{0,30}(;[A-Za-z][A-Za-z _/()-]{0,30}){1,5}\z");
+
         internal static int ParsePlainCounted(string text, List<GlucoseValue> list)
         {
             int bad = 0;
@@ -796,12 +873,18 @@ namespace GlucoPC
             foreach (var line in text.Split('\n'))
             {
                 string l = line.TrimEnd('\r');
-                if (l.Trim().Length == 0) continue;
+                if (l.Trim().Length == 0 || l.StartsWith("#ctx;", StringComparison.Ordinal)) continue;
+                // a first line of column names only (e.g. "time;mgdl") is a header, not damage. A row with any digit is data,
+                // so a damaged first reading is still counted (A12).
+                bool header = first && HeaderRx.IsMatch(l);
+                first = false;
+                if (header) continue;
                 var p = l.Split(';');
                 long t; int m;
-                if (p.Length >= 2 && long.TryParse(p[0], out t) && int.TryParse(p[1], out m)) list.Add(new GlucoseValue(t, m));
-                else if (!(first && char.IsLetter(l.TrimStart()[0]))) bad++;
-                first = false;
+                if (p.Length >= 2 && long.TryParse(p[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out t)
+                    && int.TryParse(p[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out m) && t > 0 && Gl.Valid(m))
+                    list.Add(new GlucoseValue(t, m));
+                else bad++;
             }
             return bad;
         }
@@ -829,6 +912,8 @@ namespace GlucoPC
             else
             {
                 var sb = new StringBuilder(HistoryCrypto.HeaderLine()).Append('\n');
+                // which history this file is (A04): a copy of it under another person's name is not read as theirs
+                sb.Append(HistoryCrypto.ContextLine(Path.GetFileNameWithoutExtension(f))).Append('\n');
                 for (int i = 0; i < list.Count; i += 4096)
                     sb.Append(HistoryCrypto.EncryptLine(Encoding.ASCII.GetBytes(PlainText(list, i, Math.Min(4096, list.Count - i))))).Append('\n');
                 text = sb.ToString();
@@ -866,16 +951,38 @@ namespace GlucoPC
         {
             damaged = 0;
             string dat = DatFile;
-            try { damaged = HistoryCrypto.ReadFile(dat, list); datBroken = false; return true; }
+            try
+            {
+                damaged = HistoryCrypto.ReadFile(dat, list);
+                datBroken = false;
+                if (damaged > 0 && !ReadOnly)
+                {
+                    // the next save rewrites the file without the damaged blocks: first a verified copy of the file as
+                    // it is, and the gap recorded (GW-08). Without the copy the file is never rewritten.
+                    try
+                    {
+                        string arch = HistoryIntegrity.CopyArchive(dat, "damaged");
+                        HistoryIntegrity.Record(Stem, "damaged", damaged, arch); // if this fails, the copy on disk still counts as a gap
+                        Log.E("Historial: " + damaged + " bloques dañados omitidos; copia: " + arch);
+                    }
+                    catch (Exception ax) { datBroken = true; Log.E("Historial dañado: no se pudo hacer la copia (" + ax.GetType().Name + "); el archivo no se toca"); }
+                }
+                return true;
+            }
             catch (HistoryKeyException ex)
             {
-                if (ex.SetAside)
+                if (ex.SetAside && !ReadOnly)
                 {
-                    // the file was encrypted with another key (copied from another PC or account) or is not ours:
-                    // set aside, never overwritten
-                    string aside = dat + ".unreadable-" + DateTime.Now.ToString("yyyyMMdd-HHmmss");
-                    try { File.Move(dat, aside); Log.E("Historial cifrado ilegible en este PC (" + ex.Message + "): guardado aparte como " + Path.GetFileName(aside)); datBroken = false; setAsideAtLoad = true; return true; }
-                    catch (Exception mx) { datBroken = true; Log.E("Historial cifrado ilegible y no se pudo apartar: " + mx.Message); return false; }
+                    // encrypted with another key (copied from another PC or account), not ours, or another history's
+                    // file: set aside under a new name, never overwritten, and recorded as a gap (GW-08)
+                    try
+                    {
+                        string arch = HistoryIntegrity.MoveArchive(dat, "unreadable");
+                        HistoryIntegrity.Record(Stem, ex.Kind == "context" ? "context" : "unreadable", -1, arch);
+                        Log.E("Historial cifrado ilegible en este PC (" + ex.Message + "): guardado aparte como " + arch);
+                        datBroken = false; setAsideAtLoad = true; return true;
+                    }
+                    catch (Exception mx) { datBroken = true; Log.E("Historial cifrado ilegible y no se pudo apartar: " + mx.GetType().Name); return false; }
                 }
                 // the key cannot be used right now: the file stays exactly as it is
                 datBroken = true;
@@ -887,9 +994,30 @@ namespace GlucoPC
 
         bool ReadCsv(List<GlucoseValue> list)
         {
-            try { MalformedAtLoad = ParsePlainCounted(File.ReadAllText(CsvFile), list); csvBroken = false; return true; }
-            catch (Exception ex) { csvBroken = true; Log.E("No se pudo leer el historial: " + ex.Message + "; se conserva sin cambios"); return false; }
+            try
+            {
+                if (new FileInfo(CsvFile).Length > HistoryCrypto.MaxFileBytes) throw new IOException("history file too large to read");
+                MalformedAtLoad = ParsePlainCounted(File.ReadAllText(CsvFile), list);
+                csvBroken = false;
+                if (MalformedAtLoad > 0 && !ReadOnly)
+                {
+                    // rows that are not readings are lost when the file is next written whole: copy it first (GW-08)
+                    try
+                    {
+                        string arch = HistoryIntegrity.CopyArchive(CsvFile, "malformed");
+                        HistoryIntegrity.Record(Stem, "malformed", MalformedAtLoad, arch);
+                        lock (lck) cleanup = true;
+                        Log.E("Historial: " + MalformedAtLoad + " filas no válidas omitidas; copia: " + arch);
+                    }
+                    catch (Exception ax) { csvBroken = true; Log.E("Historial con filas no válidas: no se pudo hacer la copia (" + ax.GetType().Name + "); el archivo no se toca"); }
+                }
+                return true;
+            }
+            catch (Exception ex) { csvBroken = true; Log.E("No se pudo leer el historial: " + ex.GetType().Name + "; se conserva sin cambios"); return false; }
         }
+
+        /// <summary>The file had rows that are not readings and a copy was made: write it again whole, cleanly.</summary>
+        bool cleanup;
 
         public void Load()
         {
@@ -898,6 +1026,7 @@ namespace GlucoPC
                 var list = new List<GlucoseValue>();
                 bool hasCsv, hasDat;
                 int damaged = 0;
+                lock (lck) clearedBefore = HistoryIntegrity.ClearedBefore(Stem);
                 lock (flk)
                 {
                     hasDat = File.Exists(DatFile);
@@ -910,7 +1039,8 @@ namespace GlucoPC
                 {
                     // what was read is on disk already; lines dropped (expired or duplicates) count towards a clean-up rewrite
                     appended = 0;
-                    rewrite = damaged > 0;
+                    rewrite = !ReadOnly && (damaged > 0 && !datBroken || cleanup && !csvBroken);
+                    cleanup = false;
                     unsavedSince = 0;
                     pruned = Math.Max(0, list.Count - vals.Count);
                     if (pruned > Math.Max(500, vals.Count / 10)) rewrite = true;
@@ -923,19 +1053,12 @@ namespace GlucoPC
                     }
                 }
                 DamagedAtLoad = damaged;
-                if (damaged > 0)
-                {
-                    // the next save rewrites the file without the damaged blocks: keep a copy of it as it was
-                    Log.E("Historial: " + damaged + " bloques dañados omitidos");
-                    lock (flk)
-                        try { File.Copy(DatFile, DatFile + ".damaged-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"), false); }
-                        catch (Exception ex) { Log.E("Copia del historial dañado: " + ex.Message); }
-                }
                 if (Current != null)
                 {
                     Current.Delta = Delta(Current.Time, Current.Mgdl, true);
                     if (!float.IsNaN(Current.Delta)) Current.Rate = Current.Delta / 5f;
                 }
+                if (ReadOnly) return; // a copy for a backup: nothing is converted, and no status is shown for it
                 // in the other form than the settings say, or in both (an older version wrote plain text): convert
                 if (hasCsv && hasDat || hasCsv && Encrypt || hasDat && !Encrypt) Convert();
                 else UpdateState();
@@ -983,7 +1106,7 @@ namespace GlucoPC
         /// not (yet) in the form asked for; nothing is lost then, and it is tried again.</summary>
         public bool Convert()
         {
-            if (Closed) return false;
+            if (Closed || ReadOnly) return false;
             lock (flk)
             try // everything, also finding the files (a link there throws): any failure holds, nothing is lost
             {
@@ -1058,7 +1181,7 @@ namespace GlucoPC
         /// afterwards to know whether they are on disk.</summary>
         public int Merge(IEnumerable<GlucoseValue> list)
         {
-            if (Closed) return 0;
+            if (Closed || ReadOnly) return 0;
             int added = MergeIn(list);
             Save();
             return added;
@@ -1072,7 +1195,7 @@ namespace GlucoPC
         /// allowed it: the readings wait in memory.</summary>
         public void Save()
         {
-            if (Closed) return;
+            if (Closed || ReadOnly) return;
             try
             {
                 lock (flk)

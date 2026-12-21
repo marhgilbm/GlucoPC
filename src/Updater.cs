@@ -34,7 +34,8 @@ namespace GlucoPC
         /// <summary>Servers a release download may come from or be redirected to (https only).</summary>
         static readonly string[] DownloadHosts = { "github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com" };
 
-        static int busy; // 1 while a check or download runs (one at a time)
+        static int busy; // 1 while a check, its question or a download runs (one at a time)
+        static bool downloading; // UI thread only
         static FileStream heldUpdate; // the verified update stays open (no writing or deleting) until it has started
 
         internal class Release { public Version Version; public string Tag, ExeUrl, ManifestUrl, SigUrl; }
@@ -61,7 +62,8 @@ namespace GlucoPC
                 Release rel = null; string err = null;
                 try { rel = Latest(); }
                 catch (Exception ex) { err = ex.Message; Log.E("Actualización: " + ex.Message); }
-                try { owner.BeginInvoke(new Action(() => { busy = 0; Offer(owner, rel, err, manual); })); }
+                // busy stays set while the question is open, so a second check never shows a second prompt (F11)
+                try { owner.BeginInvoke(new Action(() => { try { Offer(owner, rel, err, manual); } finally { if (!downloading) busy = 0; } })); }
                 catch { busy = 0; }
             });
         }
@@ -144,7 +146,7 @@ namespace GlucoPC
                 Log.I("Actualización a " + rel.Tag + " rechazada");
                 return;
             }
-            if (Interlocked.CompareExchange(ref busy, 1, 0) != 0) return;
+            downloading = true; // busy is already set by Check
             ThreadPool.QueueUserWorkItem(delegate
             {
                 string file = null, error = null;
@@ -154,7 +156,7 @@ namespace GlucoPC
                 {
                     owner.BeginInvoke(new Action(() =>
                     {
-                        busy = 0;
+                        busy = 0; downloading = false;
                         if (file == null) { Show(owner, I18n.T("No se pudo descargar la actualización: ") + error, MessageBoxIcon.Warning); return; }
                         Log.I("Actualización descargada y verificada (firma, tamaño, SHA-256, versión): " + rel.Tag + "; se instala");
                         try
@@ -165,7 +167,7 @@ namespace GlucoPC
                         finally { Release_(); }
                     }));
                 }
-                catch { busy = 0; Release_(); }
+                catch { busy = 0; downloading = false; Release_(); }
             });
         }
 
@@ -286,9 +288,12 @@ namespace GlucoPC
 
         /// <summary>Downloads a release asset: https only, redirects (at most 5) only to GitHub's download servers, no
         /// credentials sent, at most max bytes.</summary>
+        internal static int FetchLimitMs = 10 * 60000;
+
         static void FetchTo(string url, long max, Stream dst)
         {
             var cur = new Uri(url);
+            var clock = System.Diagnostics.Stopwatch.StartNew(); // the whole download has a limit, however slow (C07)
             for (int hop = 0; hop <= 5; hop++)
             {
                 if (!DownloadAllowed(cur)) throw new Exception("update download from an unexpected server was blocked");
@@ -318,6 +323,7 @@ namespace GlucoPC
                         {
                             total += n;
                             if (total > max) throw new Exception("update file too large");
+                            if (clock.ElapsedMilliseconds > FetchLimitMs) throw new Exception("update download took too long");
                             dst.Write(buf, 0, n);
                         }
                     }

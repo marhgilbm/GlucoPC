@@ -47,11 +47,30 @@ namespace GlucoPC
 
         public void Stop() { run = false; wake.Set(); Store.Save(); Store.Closed = true; } // a poll still running writes nothing more
 
-        /// <summary>Poll immediately; reset = drop session (new credentials/source).</summary>
+        /// <summary>Poll immediately; reset = drop session (new credentials/source). A reset also makes a poll that is
+        /// still running throw away what it fetched (C09, D01): it belongs to the old settings.</summary>
         public void PollNow(bool reset)
         {
-            if (reset) resetReq = true;
+            if (reset) { resetReq = true; Store.NewGeneration(); authFails = 0; rateLimited = false; }
             wake.Set();
+        }
+
+        /// <summary>The source page has changes that are not applied yet ("Guardar y conectar"): no polling meanwhile, so
+        /// readings of a new account never go into the old history before it is cleared (D01).</summary>
+        public volatile bool Paused;
+
+        // back-off after the provider refused the sign-in details or asked to slow down (C08)
+        volatile int authFails;
+        volatile bool rateLimited;
+        bool clockWarned;
+
+        /// <summary>Minutes until the next attempt is allowed after refusals (0 = the normal interval).</summary>
+        internal static long BackoffMs(int authFails, bool rateLimited)
+        {
+            long ms = 0;
+            if (authFails > 0) ms = Math.Min(60, 5L << Math.Min(4, authFails - 1)) * 60000L; // 5, 10, 20, 40, 60 min
+            if (rateLimited) ms = Math.Max(ms, 15 * 60000L);
+            return ms;
         }
 
         public Source GetSource()
@@ -81,6 +100,8 @@ namespace GlucoPC
                     while (t < now + 15000) t += ms;
                     if (t < next) next = t;
                 }
+                long back = BackoffMs(authFails, rateLimited);
+                if (back > 0) next = Math.Max(next, now + back);
                 wake.WaitOne((int)Math.Max(5000, Math.Min(next - now, 3600000)));
             }
         }
@@ -89,6 +110,7 @@ namespace GlucoPC
 
         void Poll()
         {
+            if (Paused) return;
             if (resetReq)
             {
                 resetReq = false;
@@ -101,17 +123,43 @@ namespace GlucoPC
                 FireUpdated();
                 return;
             }
-            var r = so.Fetch(S, Store);
+            so.CredentialsRejected = so.RateLimited = false;
+            int gen = Store.Generation;
+            Reading r;
+            DataStore.BeginPoll(Store, gen); // readings the source adds to the history while fetching are checked too
+            try { r = so.Fetch(S, Store); }
+            finally { DataStore.EndPoll(); }
+            // stopped (person removed, GlucoWin closing), or the source or history changed meanwhile: what was fetched
+            // belongs to the old settings and is never stored, shown or alarmed (C09, D01)
+            if (!run || Store.Closed || Store.Generation != gen)
+            {
+                Log.I((Tag == "" ? "" : "[" + Tag + "] ") + "Resultado descartado: la fuente o el historial cambiaron durante la consulta");
+                return;
+            }
             LastPoll = Gl.Now();
+            if (so.CredentialsRejected) authFails++; else if (r != null) authFails = 0;
+            rateLimited = so.RateLimited;
+            if (r != null && Gl.Valid(r.Mgdl) && r.Time <= 0)
+            {
+                // a reading without a time is never shown as measured now (D02): it could be an old value
+                LastError = I18n.T("La fuente devolvió un valor sin hora de medición: no se muestra.");
+                Log.I((Tag == "" ? "" : "[" + Tag + "] ") + "Fuente " + so.Name + ": valor sin hora, descartado");
+                FireUpdated();
+                return;
+            }
             if (r != null && Gl.Valid(r.Mgdl))
             {
                 LastError = "";
-                if (r.Time > Gl.Now() + 120000 || r.Time <= 0) r.Time = Gl.Now();
+                // a reading keeps the time it was measured (D02): never re-stamped as "now". One that seems to come from
+                // the future means this PC's clock is behind; it is still the same reading, shown once.
+                if (r.Time > Gl.Now() + 120000 && !clockWarned) { clockWarned = true; Log.E("La hora de este PC parece atrasada respecto a la fuente de datos"); }
                 var cur = Store.Current;
                 bool isNew = cur == null || r.Time > cur.Time + 15000 || cur.Source != r.Source;
-                Store.Add(new[] { new GlucoseValue(r.Time, r.Mgdl) });
+                DataStore.BeginPoll(Store, gen);
+                try { Store.Add(new[] { new GlucoseValue(r.Time, r.Mgdl) }); }
+                finally { DataStore.EndPoll(); }
                 Complete(r);
-                if (isNew)
+                if (isNew && Store.Generation == gen && run)
                 {
                     Store.Current = r;
                     Store.Save();
@@ -119,7 +167,7 @@ namespace GlucoPC
                     var h = NewValue;
                     if (h != null) h(r);
                 }
-                else
+                else if (!isNew && cur != null)
                 {
                     if (!float.IsNaN(r.Iob)) cur.Iob = r.Iob;
                     if (!float.IsNaN(r.Cob)) cur.Cob = r.Cob;
@@ -128,6 +176,8 @@ namespace GlucoPC
             else
             {
                 LastError = string.IsNullOrEmpty(so.LastError) ? I18n.T("Sin datos nuevos.") : so.LastError;
+                long back = BackoffMs(authFails, rateLimited);
+                if (back > 0) LastError += " " + I18n.T("Próximo intento en {0} min.", back / 60000);
                 Log.I((Tag == "" ? "" : "[" + Tag + "] ") + "Fuente " + so.Name + ": " + LastError);
             }
             FireUpdated();
@@ -164,7 +214,7 @@ namespace GlucoPC
         public PersonRunner(AppSettings main, PersonConfig p)
         {
             P = p;
-            Sync(main);
+            Sync(main, true);
             Ps.SaveHook = () => { p.ReadBack(Ps); main.Save(); };
             Engine = new Engine(Ps, p.HistoryFile, p.Id); // log tag: the opaque ID, never the name
             Alarms = new AlarmManager(Ps);
@@ -173,7 +223,11 @@ namespace GlucoPC
         public string Name { get { return string.IsNullOrEmpty(P.Name) ? I18n.T("Persona") : P.Name; } }
 
         /// <summary>Copies display, alarm and timing settings from the main settings, then the person's source.</summary>
-        public void Sync(AppSettings main)
+        public void Sync(AppSettings main) { Sync(main, false); }
+
+        /// <summary>source = also the person's sign-in and server settings: only when the runner is made (after "Guardar y
+        /// conectar"), never while they are being edited, so a running poll never mixes old and new details (D01).</summary>
+        void Sync(AppSettings main, bool source)
         {
             if (srcFields == null) srcFields = PersonConfig.SourceFields;
             foreach (var pr in typeof(AppSettings).GetProperties())
@@ -182,7 +236,7 @@ namespace GlucoPC
                 if (srcFields.Contains(pr.Name) || pr.Name == "SaveHook" || pr.Name == "People") continue;
                 pr.SetValue(Ps, pr.GetValue(main, null), null);
             }
-            P.ApplyTo(Ps);
+            if (source) P.ApplyTo(Ps);
         }
     }
 

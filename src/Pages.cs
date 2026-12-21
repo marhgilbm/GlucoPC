@@ -24,14 +24,32 @@ namespace GlucoPC
         public Pages(MainForm main) { m = main; }
 
         void Changed() { m.SettingsChanged(false); }
-        void SrcChanged(bool clear) { SourceDirty = true; if (clear) DataDirty = true; S.Save(); UpdateSourceStatus(); }
+        // while changes are not applied, the main person is not polled: a new account's readings never reach the old history (D01)
+        void SrcChanged(bool clear) { SourceDirty = true; if (clear) DataDirty = true; m.Engine.Paused = true; S.Save(); UpdateSourceStatus(); }
 
-        public void ApplySource()
+        /// <summary>Applies the source page's changes. When the account or service changed and readings are saved for the
+        /// main person, the user decides (D01): delete them (they belong to the old account) or keep them (the same
+        /// person, e.g. a new email). exiting = GlucoWin is closing (no Cancel then).</summary>
+        public void ApplySource() { ApplySource(false); }
+
+        /// <returns>false = the user chose to keep editing (the changes stay unapplied, polling stays paused).</returns>
+        public bool ApplySource(bool exiting)
         {
-            if (!SourceDirty && !DataDirty) return;
-            m.SourceReset(DataDirty);
+            if (!SourceDirty && !DataDirty) return true;
+            bool clear = DataDirty;
+            int n = clear ? m.Engine.Store.CountBefore(long.MaxValue) : 0;
+            if (clear && n > 0)
+            {
+                var ans = MessageBox.Show(m, I18n.T("Has cambiado la cuenta o el servicio de la persona principal. Hay {0} lecturas guardadas de la cuenta anterior.\n\nSí: borrarlas de este PC, para no mezclarlas con las de la cuenta nueva (si es otra persona).\nNo: conservarlas (si es la misma persona, por ejemplo con otro email).", n)
+                    + (exiting ? "" : "\n" + I18n.T("Cancelar: no aplicar los cambios todavía.")),
+                    "GlucoWin", exiting ? MessageBoxButtons.YesNo : MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question, exiting ? MessageBoxDefaultButton.Button2 : MessageBoxDefaultButton.Button3);
+                if (ans == DialogResult.Cancel) return false;
+                clear = ans == DialogResult.Yes;
+            }
+            m.SourceReset(clear);
             SourceDirty = DataDirty = false;
             UpdateSourceStatus();
+            return true;
         }
 
         public void UpdateSourceStatus()
@@ -350,10 +368,26 @@ namespace GlucoPC
                     new FlatBtn(I18n.T("Usar la cuenta de la persona principal"), false, "", delegate { pc.CopyFrom(S); pc.LibrePatientId = ""; pc.MedPatientId = ""; peopleDirty = true; S.Save(); m.RebuildPages(); }),
                     new FlatBtn(I18n.T("Quitar persona"), false, "", delegate
                     {
-                        if (MessageBox.Show(m, I18n.T("¿Quitar a {0}? Se borra su configuración y su historial en este PC.", title), "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+                        int copies = HistoryIntegrity.Archives(System.IO.Path.GetFileNameWithoutExtension(pc.HistoryFile)).Count;
+                        bool archives = true;
+                        if (copies == 0)
+                        {
+                            if (MessageBox.Show(m, I18n.T("¿Quitar a {0}? Se borra su configuración y su historial en este PC.", title), "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+                        }
+                        else
+                        {
+                            var ans = MessageBox.Show(m, I18n.T("¿Quitar a {0}? Se borra su configuración y su historial en este PC.", title) + "\n\n"
+                                + I18n.T("También hay {0} copias de recuperación de historial dañado o ilegible.\n\nSí: borrar el historial y las copias de recuperación.\nNo: borrar el historial y conservar las copias.\nCancelar: no borrar nada.", copies),
+                                "GlucoWin", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button3);
+                            if (ans == DialogResult.Cancel) return;
+                            archives = ans == DialogResult.Yes;
+                        }
                         S.People.Remove(pc);
                         ApplyPeople();
-                        DataStore.DeleteFiles(pc.HistoryFile); // after its engine stopped, plain and encrypted
+                        // after its engine stopped: only this person's files (GW-09); the result says what is left
+                        var del = DataStore.DeleteFiles(pc.HistoryFile, archives);
+                        if (!del.Complete)
+                            MessageBox.Show(m, I18n.T("{0} archivos del historial no se pudieron borrar y siguen en la carpeta de datos de GlucoWin. Cierra los programas que puedan estar usándolos y vuelve a intentarlo.", del.Failed + del.Refused), "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     })));
                 act.Note(I18n.T("\"Usar la cuenta de la persona principal\" sirve si sigues a varias personas con la misma cuenta: después pulsa \"Buscar\" y elige el paciente."));
                 show();
@@ -804,7 +838,8 @@ namespace GlucoPC
             keepU.Width = Theme.S(140);
             d.Row(I18n.T("Guardar el historial"), I18n.T("Las lecturas más antiguas se borran de este PC. Mínimo 8 días."), Flow(keepN, keepU));
 
-            d.Row(I18n.T("Ocultar al compartir pantalla"), I18n.T("GlucoWin no aparece en Teams, Zoom, Discord, grabaciones ni capturas de pantalla, para que nadie vea tu glucosa sin querer. Desactívalo si quieres mostrarla, por ejemplo en un directo."),
+            d.Row(I18n.T("Ocultar al compartir pantalla"), I18n.T("Windows intenta que GlucoWin no aparezca en Teams, Zoom, Discord, grabaciones ni capturas de pantalla, para que nadie vea tu glucosa sin querer. Algunos programas de captura pueden mostrarlo igualmente. Desactívalo si quieres mostrarla, por ejemplo en un directo.")
+                + (ScreenCapture.Failed ? " " + I18n.T("Windows no lo admite en este PC.") : ""),
                 T(S.HideFromCapture, v => { S.HideFromCapture = v; S.Save(); ScreenCapture.Hide = v; ScreenCapture.ApplyAll(); }));
 
             d.Row(I18n.T("Cifrar el historial en este PC"), I18n.T("Tus lecturas se guardan cifradas con tu cuenta de Windows y solo se pueden leer en este PC. Para pasarlas a otro ordenador, usa la copia de seguridad del historial."),
@@ -830,11 +865,7 @@ namespace GlucoPC
                 Flow(new FlatBtn(I18n.T("Guardar copia..."), false, "\uE74E", delegate { BackupHistory(); }),
                     new FlatBtn(I18n.T("Restaurar..."), false, "\uE777", delegate { RestoreHistory(); })));
 
-            d.Row(I18n.T("Historial de glucosa"), null, new FlatBtn(I18n.T("Borrar historial"), false, delegate
-            {
-                if (MessageBox.Show(m, I18n.T("¿Borrar todo el historial de glucosa guardado en este PC?"), "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-                    m.SourceReset(true);
-            }) { Anchor = AnchorStyles.Right });
+            d.Row(I18n.T("Historial de glucosa"), null, new FlatBtn(I18n.T("Borrar historial"), false, delegate { m.DeleteAllHistory(); }) { Anchor = AnchorStyles.Right });
 
             var a = p.Section(I18n.T("Acerca de"));
             a.Note(I18n.T("GlucoWin {0} — versión para Windows inspirada en GlucoDataHandler (pachi81).", Program.Version) + "\n"

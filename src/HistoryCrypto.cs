@@ -14,7 +14,10 @@ namespace GlucoPC
         /// <summary>The file itself is the problem (another key, not our format): it is set aside. Otherwise the key is
         /// the problem, and every file is left exactly as it is.</summary>
         public readonly bool SetAside;
-        public HistoryKeyException(string m, bool setAside) : base(m) { SetAside = setAside; }
+        /// <summary>key, format (not our file, or another key) or context (a file of another history).</summary>
+        public readonly string Kind;
+        public HistoryKeyException(string m, bool setAside) : this(m, setAside, setAside ? "format" : "key") { }
+        public HistoryKeyException(string m, bool setAside, string kind) : base(m) { SetAside = setAside; Kind = kind; }
     }
 
     /// <summary>Encryption of the glucose history files (history*.dat). A random 64-byte key (32 for AES-256-CBC, 32 for
@@ -37,7 +40,22 @@ namespace GlucoPC
         /// <summary>The key, created when there is none and no encrypted history exists yet. A key this Windows account
         /// cannot open, or encrypted history whose key is gone, is never replaced: everything stays as it is, the
         /// history is read and written as plain text meanwhile (nothing is lost), and the user is told.</summary>
-        static byte[] GetKey(bool create)
+        static byte[] GetKey(bool create) { return GetKey(create, false); }
+
+        /// <summary>Encrypted history files: the current ones and the recovery copies made of them (A03). While any of
+        /// them exists, a missing key is never replaced without the user choosing it (ResetKey).</summary>
+        static readonly System.Text.RegularExpressions.Regex EncryptedName = new System.Text.RegularExpressions.Regex(
+            @"^history(_[A-Za-z0-9_-]{1,40})?\.dat(\.(damaged|unreadable)-[0-9-]{15,19})?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+        internal static bool AnyEncryptedFiles()
+        {
+            return Directory.Exists(Paths.Dir) && Directory.GetFiles(Paths.Dir, "history*").Any(n => EncryptedName.IsMatch(Path.GetFileName(n)));
+        }
+
+        /// <summary>The largest history file read (A09): far above years of readings; a bigger file is left alone, unread.</summary>
+        internal const long MaxFileBytes = 512L * 1024 * 1024;
+
+        static byte[] GetKey(bool create, bool userReset)
         {
             lock (lk)
             {
@@ -57,10 +75,10 @@ namespace GlucoPC
                     if (k.Length != 64) { Problem = "key"; throw new HistoryKeyException("history key has a wrong length", false); }
                     return key = k;
                 }
-                if (Directory.Exists(Paths.Dir) && Directory.GetFiles(Paths.Dir, "history*").Any(n => Path.GetExtension(n).Equals(".dat", StringComparison.OrdinalIgnoreCase)))
+                if (!userReset && AnyEncryptedFiles())
                 {
                     Problem = "key";
-                    throw new HistoryKeyException("encrypted history exists but its key is missing", false);
+                    throw new HistoryKeyException("encrypted history (or a recovery copy of it) exists but its key is missing", false);
                 }
                 if (!create) throw new HistoryKeyException("no history key on this PC", false);
                 var nk = new byte[64];
@@ -145,23 +163,82 @@ namespace GlucoPC
             }
         }
 
+        /// <summary>The first block of a file written in full (A04): which history the file belongs to, authenticated
+        /// with the key like every block. Older versions read it as a line that is not a reading and skip it.</summary>
+        const string ContextPrefix = "#ctx;";
+
+        public static string ContextLine(string stem) { return EncryptLine(Encoding.ASCII.GetBytes(ContextPrefix + stem + "\n")); }
+
         /// <summary>Reads an encrypted history file into list. Returns the number of damaged lines skipped.
-        /// Throws HistoryKeyException when the file cannot be opened with this PC's key.</summary>
+        /// Throws HistoryKeyException when the file cannot be opened with this PC's key, or when its first block says
+        /// it belongs to another history (a file copied over another person's: never read as this person's).
+        /// Files written before the context block existed have none and are read as before.</summary>
         public static int ReadFile(string path, List<GlucoseValue> list)
         {
+            if (new FileInfo(path).Length > MaxFileBytes) throw new IOException("history file too large to read");
             var lines = File.ReadAllLines(path);
             if (lines.Length == 0 || !lines[0].StartsWith(Header + ";", StringComparison.Ordinal)) throw new HistoryKeyException("not a GlucoWin encrypted history file", true);
             var k = GetKey(false);
             if (lines[0].Substring(Header.Length + 1) != Check(k)) throw new HistoryKeyException("history file was encrypted with another key", true);
+            string stem = Path.GetFileNameWithoutExtension(path);
             int damaged = 0;
+            bool first = true;
+            var mine = new List<GlucoseValue>();
             for (int i = 1; i < lines.Length; i++)
             {
                 if (lines[i].Length == 0) continue;
                 var p = DecryptLine(lines[i], k);
-                if (p == null) { damaged++; continue; }
-                DataStore.ParsePlain(Encoding.ASCII.GetString(p), list);
+                if (p == null) { damaged++; first = false; continue; }
+                string text = Encoding.ASCII.GetString(p);
+                if (text.StartsWith(ContextPrefix, StringComparison.Ordinal))
+                {
+                    // only the first block may name the history; one elsewhere was moved here from another file
+                    string who = text.Substring(ContextPrefix.Length).TrimEnd('\n', '\r');
+                    if (!first || !string.Equals(who, stem, StringComparison.OrdinalIgnoreCase))
+                        throw new HistoryKeyException("history file belongs to another history", true, "context");
+                    first = false;
+                    continue;
+                }
+                first = false;
+                DataStore.ParsePlain(text, mine);
             }
+            list.AddRange(mine);
             return damaged;
+        }
+
+        /// <summary>The user chose to start again with a new key because the current one cannot be used on this PC
+        /// (or is missing). Nothing is deleted: the old key file and every current encrypted history file are set aside
+        /// under new names (readable again only with the old key, e.g. on the original account), each recorded as a
+        /// known gap, and a new key is created. Returns how many history files were set aside.</summary>
+        public static int ResetKey()
+        {
+            lock (lk)
+            {
+                string why;
+                try { key = null; GetKey(false); throw new InvalidOperationException("the history key works; nothing to reset"); }
+                catch (HistoryKeyException ex) { why = ex.Message; }
+                string kf = KeyPath;
+                if (File.Exists(kf))
+                {
+                    if (Paths.IsLink(kf)) throw new IOException("the history key file is a link; it is never followed");
+                    string aside = kf + ".unusable-" + DateTime.Now.ToString("yyyyMMdd-HHmmss");
+                    File.Move(kf, aside); // fails rather than replacing anything
+                }
+                int n = 0;
+                foreach (var f in Directory.GetFiles(Paths.Dir, "history*.dat"))
+                {
+                    string name = Path.GetFileName(f);
+                    if (!System.Text.RegularExpressions.Regex.IsMatch(name, @"^history(_[A-Za-z0-9_-]{1,40})?\.dat$")) continue;
+                    string arch = HistoryIntegrity.MoveArchive(f, "unreadable");
+                    HistoryIntegrity.Record(Path.GetFileNameWithoutExtension(name), "key-reset", -1, arch);
+                    n++;
+                }
+                failedLogged = false;
+                Problem = null;
+                GetKey(true, true);
+                Log.I("Clave del historial nueva, elegida por el usuario (" + why + "); archivos apartados: " + n);
+                return n;
+            }
         }
     }
 }

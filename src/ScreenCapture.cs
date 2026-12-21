@@ -9,7 +9,7 @@ namespace GlucoPC
 {
     static class ScreenCapture
     {
-        [DllImport("user32.dll")] static extern bool SetWindowDisplayAffinity(IntPtr hWnd, uint affinity);
+        [DllImport("user32.dll", SetLastError = true)] static extern bool SetWindowDisplayAffinity(IntPtr hWnd, uint affinity);
         const uint WDA_NONE = 0, WDA_EXCLUDEFROMCAPTURE = 0x11;
 
         /// <summary>From the setting "Hide from screen sharing and recordings" (on by default).</summary>
@@ -22,9 +22,15 @@ namespace GlucoPC
             if (c.IsHandleCreated) Apply(c);
         }
 
+        /// <summary>Windows refused to hide at least one window (older Windows, or a remote session): the setting then says
+        /// it may not work here (D07, E09). It is best effort: capture tools that use other methods are not affected.</summary>
+        public static volatile bool Failed;
+
         static void Apply(Control c)
         {
-            try { SetWindowDisplayAffinity(c.Handle, Hide ? WDA_EXCLUDEFROMCAPTURE : WDA_NONE); } catch { }
+            bool ok;
+            try { ok = SetWindowDisplayAffinity(c.Handle, Hide ? WDA_EXCLUDEFROMCAPTURE : WDA_NONE); } catch { ok = false; }
+            if (!ok && Hide && !Failed) { Failed = true; Log.I("Ocultar al compartir pantalla: Windows no lo admite para esta ventana"); }
         }
 
         /// <summary>After the setting changes: all open windows.</summary>

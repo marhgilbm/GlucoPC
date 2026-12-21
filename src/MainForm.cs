@@ -102,6 +102,8 @@ namespace GlucoPC
             DataStore.Cutoff = S.HistoryCutoff; // history kept as long as the settings say (all people)
             DataStore.Encrypt = S.EncryptHistory; // before any history is loaded: existing plain history is converted on load
             ScreenCapture.Hide = S.HideFromCapture; ScreenCapture.Track(this);
+            // the time zone or clock changed while GlucoWin runs: local times (charts, exports, reports) follow it (D07)
+            Microsoft.Win32.SystemEvents.TimeChanged += (s2, e2) => { TimeZoneInfo.ClearCachedData(); SafeInvoke(UpdateAll); };
             // the history's real status (R-01): shown in the tray and General > Data; the plain-text question is asked here
             DataStore.StateChanged += () => SafeInvoke(OnHistoryState);
             DataStore.NeedPlainConsent += () => SafeInvoke(AskPlainFallback);
@@ -251,7 +253,8 @@ namespace GlucoPC
             ConvertIdleHistories();
             UpdateAll();
             var pa = Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("/pagina:"));
-            if (pa != null) BeginInvoke(new Action(() => { ShowMain(); Navigate(int.Parse(pa.Substring(8))); }));
+            int pn; // a bad number only opens the window (D10)
+            if (pa != null) BeginInvoke(new Action(() => { ShowMain(); if (int.TryParse(pa.Substring(8), out pn) && pn >= 0 && pn < pages.Length) Navigate(pn); }));
             if (OpenAdjust) BeginInvoke(new Action(() => ShowQuick(true)));
             else if (string.IsNullOrEmpty(S.Source)) BeginInvoke(new Action(() => { ShowMain(); Navigate(1); }));
             // daily update check, a little after start so the network is up after a PC boot
@@ -282,7 +285,7 @@ namespace GlucoPC
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            pg.ApplySource();
+            pg.ApplySource(true); // no Cancel here: closing never leaves the person unpolled
             if (!exiting && e.CloseReason == CloseReason.UserClosing)
             {
                 e.Cancel = true;
@@ -298,7 +301,7 @@ namespace GlucoPC
         {
             exiting = true;
             tick.Stop();
-            try { pg.ApplySource(); Engine.Stop(); foreach (var pr in people) pr.Engine.Stop(); if (!Program.Restart) S.Save(); AlarmSound.Stop(); } catch { }
+            try { pg.ApplySource(true); Engine.Stop(); foreach (var pr in people) pr.Engine.Stop(); if (!Program.Restart) S.Save(); AlarmSound.Stop(); } catch { }
             tray.Visible = false;
             tray.Dispose();
             UnregisterHotkeys();
@@ -311,7 +314,7 @@ namespace GlucoPC
         public void Navigate(int i)
         {
             if (i == current) return;
-            if (current == 1) pg.ApplySource();
+            if (current == 1 && !pg.ApplySource(false)) return; // the user keeps editing the source page
             if (current == 7) pg.ApplyPeopleIfDirty();
             if (pages[i] == null || pages[i].IsDisposed) pages[i] = BuildPage(i);
             if (curTr != null) { content.Controls.Remove(curTr); curTr.Dispose(); curTr = null; }
@@ -583,12 +586,14 @@ namespace GlucoPC
         public bool SetHistoryKeep(int amount, string unit)
         {
             if (amount == S.HistoryKeep && unit == S.HistoryUnit) return true;
+            // every person's history, also the ones not followed right now (E11), loaded before the limit changes
+            var all = HistoryStores().Select(x => x.Item3).ToList();
             int oldKeep = S.HistoryKeep;
             string oldUnit = S.HistoryUnit;
             S.HistoryKeep = amount;
             S.HistoryUnit = unit;
             long cut = S.HistoryCutoff(Gl.Now());
-            int lose = cut <= 0 ? 0 : Engine.Store.CountBefore(cut) + people.Sum(pr => pr.Engine.Store.CountBefore(cut));
+            int lose = cut <= 0 ? 0 : all.Sum(st => st.CountBefore(cut));
             if (lose > 0 && MessageBox.Show(this, I18n.T("Se borrarán {0} lecturas anteriores al {1}.\n\n¿Continuar?", lose, Gl.Local(cut).ToString("d")),
                     "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
             {
@@ -599,7 +604,7 @@ namespace GlucoPC
             S.Save();
             // the Dashboard's range list depends on this setting: build it again the next time it is shown
             if (current != 0 && pages[0] != null) { pages[0].Dispose(); pages[0] = null; }
-            if (lose > 0) { Engine.Store.PruneNow(); foreach (var pr in people.ToArray()) pr.Engine.Store.PruneNow(); }
+            if (lose > 0) foreach (var st in all) if (st.CountBefore(cut) > 0) st.PruneNow();
             Log.I("Historial: se guarda " + (unit == "all" ? "sin límite" : amount + " " + unit) + (lose > 0 ? ", " + lose + " lecturas borradas" : ""));
             return true;
         }
@@ -638,7 +643,8 @@ namespace GlucoPC
                     var pr = new PersonRunner(S, p);
                     pr.Alarms.SnoozeUntil = Alarms.SnoozeUntil;
                     pr.Engine.Updated += () => SafeInvoke(UpdateAll);
-                    pr.Engine.NewValue += r => PhoneBox.PushReading(S, r, "glucosa-" + (people.IndexOf(pr) + 2), pr.Name);
+                    // a person no longer in the list (removed while a poll ran) never updates another person's PhoneBox key (D01)
+                    pr.Engine.NewValue += r => { int i = people.IndexOf(pr); if (i >= 0) PhoneBox.PushReading(S, r, "glucosa-" + (i + 2), pr.Name); };
                     pr.Engine.NewValue += r => SafeInvoke(() => { if (pr.P.UseAlarms && people.Contains(pr)) { pr.Sync(S); pr.Alarms.Check(r); CheckVisualEnd(); } UpdateAll(); });
                     pr.Alarms.Fired += (t, r) => OnAlarm(t, r, pr);
                     people.Add(pr);
@@ -776,7 +782,11 @@ namespace GlucoPC
 
         /// <summary>Every history kept: the main one (ID "*") and each person's, running or not (multi-person off),
         /// with the person's ID and name.</summary>
-        internal List<Tuple<string, string, DataStore>> HistoryStores()
+        internal List<Tuple<string, string, DataStore>> HistoryStores() { return HistoryStores(false); }
+
+        /// <summary>readOnly: people not followed right now are only read (for a backup copy): their files are never
+        /// converted, rewritten or moved, and no key is created (GW-10: a copy never changes the history).</summary>
+        internal List<Tuple<string, string, DataStore>> HistoryStores(bool readOnly)
         {
             var l = new List<Tuple<string, string, DataStore>> { Tuple.Create("*", S.MainName ?? "", Engine.Store) };
             var running = people.ToArray();
@@ -784,7 +794,7 @@ namespace GlucoPC
             {
                 var pr = running.FirstOrDefault(x => x.P.Id == p.Id);
                 var st = pr != null ? pr.Engine.Store : null;
-                if (st == null) { st = new DataStore { FileName = p.HistoryFile }; st.Load(); }
+                if (st == null) { st = new DataStore { FileName = p.HistoryFile, ReadOnly = readOnly }; st.Load(); }
                 l.Add(Tuple.Create(p.Id, p.Name ?? "", st));
             }
             return l;
@@ -807,12 +817,52 @@ namespace GlucoPC
         /// <summary>Copies changed display/alarm settings to the other people.</summary>
         void SyncPeople() { foreach (var pr in people) pr.Sync(S); }
 
+        /// <summary>After the source page's changes are applied. clearData = the account or service changed and the user
+        /// agreed: the main person's history from the old account is deleted (its recovery copies are kept), and the
+        /// new account's recent readings are downloaded. A poll of the old account still running adds nothing.</summary>
         public void SourceReset(bool clearData)
         {
             S.Save();
-            if (clearData) Engine.Store.Clear();
+            if (clearData) Engine.Store.Clear(false, false);
+            Engine.Paused = false;
             Engine.PollNow(true);
             UpdateAll();
+        }
+
+        /// <summary>"Delete history" in General > Data: every person's history on this PC (GW-09), and, if the user says
+        /// so, the recovery copies of damaged or unreadable history. Readings already measured are not downloaded again.
+        /// Says exactly what could not be deleted.</summary>
+        internal void DeleteAllHistory()
+        {
+            var stores = HistoryStores();
+            var stems = new HashSet<string>(stores.Select(x => x.Item3.StatusName), StringComparer.Ordinal);
+            // recovery copies of people no longer in the settings are part of "all history" too
+            var orphans = HistoryIntegrity.StemsWithArchives().Where(x => !stems.Contains(x)).ToList();
+            int copies = stems.Concat(orphans).Sum(x => HistoryIntegrity.Archives(x).Count);
+            string q = I18n.T("¿Borrar todo el historial de glucosa guardado en este PC ({0} personas)?\n\nLas lecturas ya medidas no se volverán a descargar; las nuevas se guardarán a partir de ahora. Las copias que hayas exportado y las copias de seguridad de Windows o de la nube no se borran.", stores.Count);
+            bool archives;
+            if (copies == 0)
+            {
+                if (MessageBox.Show(this, q, "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+                archives = true;
+            }
+            else
+            {
+                var r = MessageBox.Show(this, q + "\n\n" + I18n.T("También hay {0} copias de recuperación de historial dañado o ilegible.\n\nSí: borrar el historial y las copias de recuperación.\nNo: borrar el historial y conservar las copias.\nCancelar: no borrar nada.", copies),
+                    "GlucoWin", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button3);
+                if (r == DialogResult.Cancel) return;
+                archives = r == DialogResult.Yes;
+            }
+            int failed = 0;
+            foreach (var st in stores) { var d = st.Item3.Clear(archives); failed += d.Failed + d.Refused; }
+            if (archives) foreach (var o in orphans) { var d = HistoryIntegrity.DeleteHistory(o, true, true); failed += d.Failed + d.Refused; }
+            Engine.PollNow(false);
+            UpdateAll();
+            RefreshHistoryStatus();
+            if (failed > 0)
+                MessageBox.Show(this, I18n.T("{0} archivos del historial no se pudieron borrar y siguen en la carpeta de datos de GlucoWin. Cierra los programas que puedan estar usándolos y vuelve a intentarlo.", failed), "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            else
+                MessageBox.Show(this, I18n.T("Historial borrado."), "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         void OnTick(object sender, EventArgs e)
@@ -1105,7 +1155,7 @@ namespace GlucoPC
             int n = sets.Sum(x => x.Value.Count);
             if (n == 0) { MessageBox.Show(this, I18n.T("No hay lecturas para exportar."), "GlucoWin"); return; }
 
-            using (var dlg = new SaveFileDialog { Filter = I18n.T("Historial") + " (*.csv)|*.csv", FileName = "GlucoWin-" + DateTime.Now.ToString("yyyy-MM-dd") + "-" + range + ".csv" })
+            using (var dlg = new SaveFileDialog { Filter = I18n.T("Historial") + " (*.csv)|*.csv", Title = I18n.T("Guardar una copia SIN CIFRAR del historial"), FileName = "GlucoWin-" + DateTime.Now.ToString("yyyy-MM-dd") + "-" + range + ".csv" })
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 try

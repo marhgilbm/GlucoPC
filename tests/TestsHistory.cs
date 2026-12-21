@@ -44,8 +44,9 @@ namespace GlucoPC.Tests
             Ok(SameValues(a, Vals(LoadNew("enc1"))), "encrypted history reads back exactly");
 
             var b = Synth(5); // newer readings: appended as one more encrypted line
+            int linesBefore = File.ReadAllLines(Dat("enc1")).Length;
             s.Add(b); s.Save();
-            Eq(3, File.ReadAllLines(Dat("enc1")).Length, "append adds one encrypted line");
+            Eq(linesBefore + 1, File.ReadAllLines(Dat("enc1")).Length, "append adds one encrypted line");
             Ok(SameValues(a.Concat(b).ToList(), Vals(LoadNew("enc1"))), "appended readings read back");
         }
         static DataStore LoadNew(string id) { var s = Store(id); s.Load(); return s; }
@@ -118,8 +119,9 @@ namespace GlucoPC.Tests
             var b = Synth(10);
             s.Add(b); s.Save(); // second line
             var lines = File.ReadAllLines(Dat("dmg1"));
-            var chars = lines[2].ToCharArray(); chars[30] = chars[30] == 'A' ? 'B' : 'A';
-            File.WriteAllText(Dat("dmg1"), lines[0] + "\n" + lines[1] + "\n" + new string(chars) + "\n" + "cut-short-li");
+            int last = lines.Length - 1; // the block with b (header, context block (A04), a, b)
+            var chars = lines[last].ToCharArray(); chars[30] = chars[30] == 'A' ? 'B' : 'A';
+            File.WriteAllText(Dat("dmg1"), string.Join("\n", lines.Take(last)) + "\n" + new string(chars) + "\n" + "cut-short-li");
             var m = LoadNew("dmg1");
             Ok(SameValues(a, Vals(m)), "changed or cut-short blocks are skipped, the rest is read");
         }
@@ -157,11 +159,11 @@ namespace GlucoPC.Tests
             DataStore.Encrypt = true;
             var s = Store("clr1"); s.Add(Synth(10)); s.Save();
             WritePlain("clr1", Synth(5));
-            s.Clear();
+            s.Clear(true);
             Ok(!File.Exists(Csv("clr1")), "clearing removes the plain file too");
             Eq(0, Vals(LoadNew("clr1")).Count, "cleared history stays empty");
             var t = Store("del1"); t.Add(Synth(10)); t.Save(); WritePlain("del1", Synth(3));
-            DataStore.DeleteFiles("history_del1.csv");
+            DataStore.DeleteFiles("history_del1.csv", true);
             Ok(!File.Exists(Dat("del1")) && !File.Exists(Csv("del1")), "removing a person deletes both files");
         }
 

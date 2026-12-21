@@ -89,7 +89,7 @@ namespace GlucoPC.Tests
             s.Closed = true;
             s.Add(new[] { new GlucoseValue(Gl.Now() - 500, 150) }); s.Save();
             Eq(10, Vals(LoadNew("st1")).Count, "a stopped store does not add or save readings");
-            DataStore.DeleteFiles("history_st1.csv");
+            DataStore.DeleteFiles("history_st1.csv", true);
             s.Save();
             Ok(!File.Exists(Dat("st1")) && !File.Exists(Csv("st1")), "a removed person's files are not recreated by a late save");
         }
@@ -118,7 +118,7 @@ namespace GlucoPC.Tests
                     Ok(Vals(s).Zip(Vals(s).Skip(1), (x, y) => x.Time < y.Time).All(x => x), "history stays in time order");
                     Ok(saved < 5000, "restoring 200,000 readings into 200,000 takes seconds, not minutes (" + saved + " ms)");
                     Eq(400000, Vals(LoadNew("big1")).Count, "restored readings are saved");
-                    DataStore.DeleteFiles("history_big1.csv");
+                    DataStore.DeleteFiles("history_big1.csv", true);
                 }
                 finally { DataStore.Cutoff = cut; }
             }

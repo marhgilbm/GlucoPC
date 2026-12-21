@@ -729,7 +729,7 @@ namespace GlucoPC
             var sb = new System.Text.StringBuilder();
             foreach (var row in table) sb.Append(string.Join(sep, row.Select(q))).Append("\r\n");
             string dates = dayStart == dayEnd ? dayStart.ToString("yyyy-MM-dd") : dayStart.ToString("yyyy-MM-dd") + "_" + dayEnd.ToString("yyyy-MM-dd");
-            using (var dlg = new SaveFileDialog { Filter = "CSV (*.csv)|*.csv", FileName = "GlucoWin-" + DayViewTags[DayView] + "-" + dates + ".csv" })
+            using (var dlg = new SaveFileDialog { Filter = "CSV (*.csv)|*.csv", Title = I18n.T("Guardar una copia SIN CIFRAR del informe"), FileName = "GlucoWin-" + DayViewTags[DayView] + "-" + dates + ".csv" })
             {
                 if (dlg.ShowDialog(owner) != DialogResult.OK) return;
                 try

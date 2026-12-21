@@ -27,7 +27,7 @@ namespace GlucoPC.Tests
                 Eq(before, File.ReadAllText(Csv("r07f")), "the history file was not overwritten with only the new readings");
                 Ok(!s.Saved, "the new readings wait in memory instead");
                 Ok(!s.Convert(), "conversion is refused without throwing");
-                s.Clear(); // must not throw either
+                s.Clear(true); // must not throw either
                 Ok(true, "clearing with a link in place does not throw");
             }
             finally

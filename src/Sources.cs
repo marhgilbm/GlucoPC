@@ -9,6 +9,10 @@ namespace GlucoPC
     abstract class Source
     {
         public string LastError = "";
+        /// <summary>The last attempt was refused because of the sign-in details, or because of too many requests
+        /// (HTTP 429). The engine then waits longer before trying again (C08), so a wrong password does not mean a
+        /// login every minute. Cleared by the engine before each attempt.</summary>
+        public bool CredentialsRejected, RateLimited;
         public abstract string Name { get; }
         public abstract Reading Fetch(AppSettings s, DataStore st);
         public virtual Dictionary<string, string> GetPatients(AppSettings s) { return null; }
@@ -30,12 +34,30 @@ namespace GlucoPC
             return new InvalidOperationException(I18n.T("La configuración tiene un servidor no válido: elige el servidor otra vez en Fuente de datos."));
         }
 
-        protected static string NetErr(HttpResult r)
+        protected string NetErr(HttpResult r)
         {
+            if (r.Code == 429) RateLimited = true;
             if (r.Code < 0) return I18n.T("Sin conexión: ") + r.Error;
             if (r.Code == 429) return I18n.T("Demasiadas solicitudes (HTTP 429). Espera unos minutos o aumenta el intervalo.");
             if (r.Code == 401) return I18n.T("Acceso denegado (HTTP 401).");
             return I18n.T("Error HTTP ") + r.Code;
+        }
+
+        /// <summary>The patient whose readings are fetched (D01): the one chosen in the settings, and never another one
+        /// instead. With none chosen, the account's only patient; with several, none, until the user picks one, so one
+        /// person's readings and alarms are never shown as another's.</summary>
+        internal static string PickPatient(string chosen, Dictionary<string, string> patients)
+        {
+            if (patients == null || patients.Count == 0) return null;
+            if (!string.IsNullOrEmpty(chosen)) return patients.ContainsKey(chosen) ? chosen : null;
+            return patients.Count == 1 ? patients.Keys.First() : null;
+        }
+
+        protected static string NoPatient(string chosen)
+        {
+            return string.IsNullOrEmpty(chosen)
+                ? I18n.T("Esta cuenta sigue a varios pacientes: elige uno en Fuente de datos (Buscar).")
+                : I18n.T("El paciente elegido ya no aparece en esta cuenta: elígelo otra vez en Fuente de datos (Buscar).");
         }
 
         public static Source Create(string key)
@@ -106,11 +128,16 @@ namespace GlucoPC
         Dictionary<string, string> Hdr(AppSettings s)
         {
             var h = new Dictionary<string, string> {
-                { "product", "llu.android" }, { "version", s.LibreVersion }, { "Accept", "application/json" },
+                { "product", "llu.android" }, { "version", VersionOk(s.LibreVersion) ? s.LibreVersion : "4.17.0" }, { "Accept", "application/json" },
                 { "Content-Type", "application/json" }, { "cache-control", "no-cache" }, { "Account-Id", Crypto.Sha256Hex(userId) } };
             if (token != "") h["Authorization"] = "Bearer " + token;
             return h;
         }
+
+        internal static bool VersionOk(string v) { return v != null && System.Text.RegularExpressions.Regex.IsMatch(v, @"\A\d{1,3}(\.\d{1,3}){1,3}\z"); }
+
+        /// <summary>A patient ID from the server goes into the request path only if it is a plain ID (C06).</summary>
+        internal static bool PatientIdOk(string id) { return id != null && System.Text.RegularExpressions.Regex.IsMatch(id, @"\A[A-Za-z0-9-]{1,64}\z"); }
 
         HttpResult Call(AppSettings s, string method, string ep, string body)
         {
@@ -121,7 +148,8 @@ namespace GlucoPC
                 try
                 {
                     string v = Json.Str(Json.Obj(Json.Parse(r.Body), "data"), "minimumVersion", "");
-                    if (v != "" && v != s.LibreVersion)
+                    // only a plain version number ever goes into a request header (C06): a line break would add headers
+                    if (v != "" && v != s.LibreVersion && VersionOk(v))
                     {
                         s.LibreVersion = v;
                         s.Save();
@@ -153,6 +181,7 @@ namespace GlucoPC
             if (status != 0)
             {
                 token = "";
+                if (status == 2) CredentialsRejected = true;
                 LastError = status == 2 ? I18n.T("Email o contraseña de LibreLinkUp incorrectos.") : I18n.T("LibreLinkUp error ") + status + ": " + ErrMsg(root);
                 return null;
             }
@@ -309,8 +338,9 @@ namespace GlucoPC
                         patients = p; patientsTime = Gl.Now();
                         if (p.Count == 0) return null;
                     }
-                    string pid = s.LibrePatientId;
-                    if (string.IsNullOrEmpty(pid) || !patients.ContainsKey(pid)) pid = patients.Keys.First();
+                    string pid = PickPatient(s.LibrePatientId, patients);
+                    if (pid == null) { LastError = NoPatient(s.LibrePatientId); return null; }
+                    if (!PatientIdOk(pid)) { LastError = I18n.T("LibreLinkUp: respuesta sin datos."); return null; }
 
                     var root = Check(s, Call(s, "GET", "/llu/connections/" + pid + "/graph", null), "");
                     if (root == null) { if (token == "") { SaveState(s); continue; } return null; }
@@ -347,7 +377,7 @@ namespace GlucoPC
             f = Json.Str(o, "Timestamp", "");
             if (DateTime.TryParseExact(f, Fmts, CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal, out d))
                 return Gl.FromDate(d);
-            return Gl.Now();
+            return 0; // no time: never shown as measured now (D02); the engine leaves such a reading out
         }
 
         static void ParseGraph(object[] arr, DataStore st)
@@ -433,9 +463,13 @@ namespace GlucoPC
             string id = (r.Body ?? "").Trim().Trim('"');
             if (id == "" || id == Invalid)
             {
+                CredentialsRejected = true;
                 LastError = I18n.T("Usuario o contraseña de Dexcom incorrectos (usa la cuenta del paciente con Share activado, no la de seguidor).");
                 return null;
             }
+            // the session ID goes into a URL: only a plain ID (C06)
+            if (!System.Text.RegularExpressions.Regex.IsMatch(id, @"\A[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}\z"))
+            { LastError = I18n.T("Dexcom: respuesta no válida."); return null; }
             return id;
         }
 
@@ -502,7 +536,9 @@ namespace GlucoPC
                         + session + "&" + q, Hdr(), "", null, false);
                     if (r.Code == 500 && r.Body != null && r.Body.Contains("Session")) { session = null; continue; }
                     if (r.Code != 200) { LastError = DexErr(r); session = null; return null; }
-                    var arr = Json.Parse(r.Body) as object[];
+                    object[] arr;
+                    try { arr = Json.Parse(r.Body) as object[]; }
+                    catch { LastError = I18n.T("Dexcom: respuesta no válida."); return null; } // C16
                     if (arr == null || arr.Length == 0) { LastError = I18n.T("Dexcom no devolvió valores recientes."); return null; }
                     Reading best = null;
                     var list = new List<GlucoseValue>();
@@ -550,14 +586,18 @@ namespace GlucoPC
 
         public override void Reset() { lock (lck) { jar = null; patients = null; } }
 
+        /// <summary>The server answered, and said no (e.g. wrong user or password at login).</summary>
+        bool refused;
+
         object Check(HttpResult r)
         {
+            refused = false;
             if (r.Code < 0 || string.IsNullOrEmpty(r.Body)) { LastError = NetErr(r); return null; }
             object o;
             try { o = Json.Parse(r.Body); }
             catch { LastError = NetErr(r) + I18n.T(" (respuesta no válida)"); return null; }
             string res = Json.Str(o, "res", "OK");
-            if (res != "OK") { LastError = "Medtrum: " + Json.Str(o, "msg", "error"); jar = null; return null; }
+            if (res != "OK") { refused = true; LastError = "Medtrum: " + Json.Str(o, "msg", "error"); jar = null; return null; }
             if (r.Code >= 300) { LastError = NetErr(r); return null; }
             return o;
         }
@@ -570,7 +610,7 @@ namespace GlucoPC
                 + "&password=" + Uri.EscapeDataString(Crypto.Unprotect(s.MedPassEnc).Trim());
             var h = Hdr();
             h["Content-Type"] = "application/x-www-form-urlencoded";
-            if (Check(Http.Request("POST", Base(s) + "/mobile/ajax/login", h, data, jar, false)) == null) { jar = null; return false; }
+            if (Check(Http.Request("POST", Base(s) + "/mobile/ajax/login", h, data, jar, false)) == null) { if (refused) CredentialsRejected = true; jar = null; return false; }
             Log.I("Medtrum: sesión iniciada");
             return true;
         }
@@ -632,8 +672,8 @@ namespace GlucoPC
                         patients = p;
                         if (p.Count == 0) return null;
                     }
-                    string pid = s.MedPatientId;
-                    if (string.IsNullOrEmpty(pid) || !patients.ContainsKey(pid)) pid = patients.Keys.First();
+                    string pid = PickPatient(s.MedPatientId, patients);
+                    if (pid == null) { LastError = NoPatient(s.MedPatientId); return null; }
 
                     long from = HistoryFrom(st, 24);
                     var o = Check(Http.Request("GET", Base(s) + "/mobile/ajax/monitor?flag=monitor_list", Hdr(), null, jar, false));
@@ -714,6 +754,10 @@ namespace GlucoPC
     // =====================================================================
     class NightscoutSource : Source
     {
+        /// <summary>An /entries "sgv" is in mg/dL by the Nightscout API; values under 39 are sensor error codes (e.g. 5 =
+        /// sensor not ready), not readings (D03): never converted as if they were mmol/L.</summary>
+        internal static int EntryMg(double sgv) { return sgv >= 39 && sgv <= 1000 ? (int)Math.Round(sgv) : 0; }
+
         public override string Name { get { return "Nightscout"; } }
 
         /// <summary>The checked server address ("" if none entered); an unsafe address stops the connection with a message.</summary>
@@ -794,7 +838,7 @@ namespace GlucoPC
                             foreach (var e in arr)
                             {
                                 long t = (long)Json.Num(e, "date", 0);
-                                int v = Gl.ToMg(Json.Num(e, "sgv", 0));
+                                int v = EntryMg(Json.Num(e, "sgv", 0));
                                 if (t > 0 && Gl.Valid(v)) list.Add(new GlucoseValue(t, v));
                             }
                             st.Add(list.OrderBy(x => x.Time));
@@ -840,14 +884,15 @@ namespace GlucoPC
                         var arr = Json.Parse(c.Body) as object[];
                         object e = arr != null && arr.Length > 0 ? arr[0] : Json.Parse(c.Body);
                         long t = (long)Json.Num(e, "date", 0);
-                        int v = Gl.ToMg(Json.Num(e, "sgv", 0));
+                        int v = EntryMg(Json.Num(e, "sgv", 0));
                         if (t > 0 && Gl.Valid(v)) r = new Reading { Source = Name, Time = t, Mgdl = v, Rate = Trend(e), Serial = Json.Str(e, "device", "") };
                         else LastError = I18n.T("Nightscout: no hay valores de glucosa.");
                     }
                     catch { LastError = I18n.T("Nightscout: respuesta no válida."); }
                 }
                 else if (c.Code == 401 || p.Code == 401)
-                    LastError = I18n.T("Nightscout: acceso denegado (revisa API secret o token).");
+                { CredentialsRejected = true;
+                    LastError = I18n.T("Nightscout: acceso denegado (revisa API secret o token)."); }
                 else
                     LastError = "Nightscout: " + NetErr(c);
             }

@@ -154,15 +154,20 @@ namespace GlucoPC.Tests
 
         static void Test_R07_CleanTempOnlyOldPlainFiles()
         {
-            string old = Paths.Get("~old-crash.tmp"), fresh = Paths.Get("~fresh.tmp"), keep = Paths.Get("r07-keep.txt");
-            File.WriteAllText(old, "x"); File.SetLastWriteTimeUtc(old, DateTime.UtcNow.AddHours(-2));
+            // WriteAtomic's own temporary names: "~" + the file's name + "." + 12 hex digits + ".tmp"
+            string target = Paths.Get("r07-tgt.txt"), old = Paths.Get("~r07-tgt.txt.0123456789ab.tmp");
+            string sole = Paths.Get("~r07-gone.txt.0123456789ab.tmp"); // its file is missing: may be the only copy (A11)
+            string fresh = Paths.Get("~r07-tgt.txt.abcdef012345.tmp"), other = Paths.Get("~old-crash.tmp"), keep = Paths.Get("r07-keep.txt");
+            File.WriteAllText(target, "x");
+            foreach (var f in new[] { old, sole, other, keep }) { File.WriteAllText(f, "x"); File.SetLastWriteTimeUtc(f, DateTime.UtcNow.AddHours(-2)); }
             File.WriteAllText(fresh, "x");
-            File.WriteAllText(keep, "x"); File.SetLastWriteTimeUtc(keep, DateTime.UtcNow.AddHours(-2));
             Paths.CleanTemp();
-            Ok(!File.Exists(old), "an old temporary file is removed");
+            Ok(!File.Exists(old), "an old temporary file whose real file exists is removed");
+            Ok(File.Exists(sole), "an old temporary file whose real file is missing is kept: it may be the only copy (A11)");
             Ok(File.Exists(fresh), "a recent one (maybe in use) is kept");
+            Ok(File.Exists(other), "a name GlucoWin never makes is not touched");
             Ok(File.Exists(keep), "other files are never touched");
-            File.Delete(fresh); File.Delete(keep);
+            foreach (var f in new[] { target, sole, fresh, other, keep }) File.Delete(f);
         }
     }
 }
