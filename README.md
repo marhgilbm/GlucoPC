@@ -15,7 +15,7 @@
 
 <p align="center">
 <a href="../../releases/latest"><b>⬇ Download GlucoWin.exe (Windows)</b></a>
-<br><sub>⚠ Not code-signed: Windows or your antivirus may warn you. <a href="#if-windows-or-your-antivirus-warns-you">What to do</a> · 🛡 <a href="https://www.virustotal.com/gui/url/af1a1735a70d0236539313e6bc7ff9b2a7f7bb86ca42789c82e227d5c18b704c/detection">VirusTotal scan</a></sub>
+<br><sub>⚠ Not code-signed: Windows or your antivirus may warn you. <a href="#if-windows-or-your-antivirus-warns-you">What to do</a> · 🛡 <a href="https://www.virustotal.com/gui/url/b34567a58f4ab26c4aa994625100162ab79c1a64e43e8d0f8cec22647c177821/detection">VirusTotal scan</a></sub>
 </p>
 
 <p align="center"><img src="docs/demo.gif" width="640" alt="GlucoWin overlay: the glucose number animates when glucose is high"></p>
@@ -237,7 +237,7 @@ GlucoWin is free and open source, but the `.exe` is **not digitally signed**: a 
 
 Automatic updates go further: GlucoWin only installs an update automatically when it carries a **signature made with the maintainer's release key**. The matching public key is built into GlucoWin, and the private key is kept off GitHub, so even someone who took over this GitHub repository couldn't push an update. The signature covers the version, file size and SHA-256 checksum, and GlucoWin checks all three. A newer release without a valid signature is only announced, with a link to download it by hand.
 
-🛡 **Independent check:** see the [VirusTotal scan](https://www.virustotal.com/gui/url/af1a1735a70d0236539313e6bc7ff9b2a7f7bb86ca42789c82e227d5c18b704c/detection), where dozens of antivirus engines checked what the download link served at the time of the scan. A new release is a new file, so check the scan's date. You can also scan the file you downloaded yourself at [virustotal.com](https://www.virustotal.com).
+🛡 **Independent check:** see the [VirusTotal scan](https://www.virustotal.com/gui/url/b34567a58f4ab26c4aa994625100162ab79c1a64e43e8d0f8cec22647c177821/detection), where dozens of antivirus engines checked what the download link served at the time of the scan. A new release is a new file, so check the scan's date. You can also scan the file you downloaded yourself at [virustotal.com](https://www.virustotal.com).
 
 **Then:**
 

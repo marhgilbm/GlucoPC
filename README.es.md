@@ -15,7 +15,7 @@
 
 <p align="center">
 <a href="../../releases/latest"><b>⬇ Descargar GlucoWin.exe (Windows)</b></a>
-<br><sub>⚠ Sin firma digital: Windows o tu antivirus pueden avisarte. <a href="#si-windows-o-tu-antivirus-avisan">Qué hacer</a> · 🛡 <a href="https://www.virustotal.com/gui/url/af1a1735a70d0236539313e6bc7ff9b2a7f7bb86ca42789c82e227d5c18b704c/detection">Análisis de VirusTotal</a></sub>
+<br><sub>⚠ Sin firma digital: Windows o tu antivirus pueden avisarte. <a href="#si-windows-o-tu-antivirus-avisan">Qué hacer</a> · 🛡 <a href="https://www.virustotal.com/gui/url/b34567a58f4ab26c4aa994625100162ab79c1a64e43e8d0f8cec22647c177821/detection">Análisis de VirusTotal</a></sub>
 </p>
 
 <p align="center"><img src="docs/demo.gif" width="640" alt="El overlay de GlucoWin: el número de glucosa se anima cuando la glucosa está alta"></p>
@@ -231,7 +231,7 @@ GlucoWin es gratuito y de código abierto, pero el `.exe` **no está firmado dig
 
 Las actualizaciones automáticas van más allá: GlucoWin solo instala automáticamente una actualización que lleva una **firma hecha con la clave de publicación del responsable**. La clave pública correspondiente va dentro de GlucoWin y la clave privada se guarda fuera de GitHub, así que ni siquiera alguien que se hiciera con este repositorio de GitHub podría publicar una actualización. La firma cubre la versión, el tamaño y la suma SHA-256, y GlucoWin comprueba las tres. Una versión nueva sin firma válida solo se anuncia, con un enlace para descargarla a mano.
 
-🛡 **Comprobación independiente:** consulta el [análisis de VirusTotal](https://www.virustotal.com/gui/url/af1a1735a70d0236539313e6bc7ff9b2a7f7bb86ca42789c82e227d5c18b704c/detection), donde decenas de antivirus revisaron lo que servía el enlace de descarga en el momento del análisis. Cada versión nueva es un archivo nuevo, así que mira la fecha del análisis. También puedes analizar tú mismo el archivo descargado en [virustotal.com](https://www.virustotal.com).
+🛡 **Comprobación independiente:** consulta el [análisis de VirusTotal](https://www.virustotal.com/gui/url/b34567a58f4ab26c4aa994625100162ab79c1a64e43e8d0f8cec22647c177821/detection), donde decenas de antivirus revisaron lo que servía el enlace de descarga en el momento del análisis. Cada versión nueva es un archivo nuevo, así que mira la fecha del análisis. También puedes analizar tú mismo el archivo descargado en [virustotal.com](https://www.virustotal.com).
 
 **Después:**
 
