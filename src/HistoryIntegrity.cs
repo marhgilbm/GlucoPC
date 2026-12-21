@@ -288,8 +288,8 @@ namespace GlucoPC
             return Change(d => { EntryFor(d, stem).ClearedBefore = beforeMs; return true; });
         }
 
-        /// <summary>Forgets the events of recovery copies that no longer exist (after the user deleted them), and the
-        /// whole entry when forgetAll (the person was removed and all their files are gone).</summary>
+        /// <summary>After the user deleted recovery copies: their events stay on record (the readings are still missing), marked
+        /// reviewed and without a copy. The whole entry goes only when forgetAll (the person was removed and all their files are gone).</summary>
         static bool Forget(string stem, bool forgetAll)
         {
             var present = new HashSet<string>(Archives(stem), StringComparer.Ordinal);
@@ -298,8 +298,10 @@ namespace GlucoPC
                 var e = d.Histories.FirstOrDefault(x => x.Stem == stem);
                 if (e == null) return false;
                 if (forgetAll && present.Count == 0) { d.Histories.Remove(e); return true; }
-                // an event with a copy that is gone, or with no copy at all (nothing left to recover), is resolved by the deletion
-                e.Events.RemoveAll(x => x.Archive == null || !present.Contains(x.Archive));
+                // an event whose copy is gone, or that had no copy (nothing left to recover), is resolved by the deletion: kept as
+                // a reviewed fact, so the record still says readings went missing then (GW-08)
+                foreach (var x in e.Events)
+                    if (x.Archive == null || !present.Contains(x.Archive)) { x.Acknowledged = true; x.Archive = null; }
                 return true;
             });
         }

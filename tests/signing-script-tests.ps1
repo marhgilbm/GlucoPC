@@ -120,6 +120,32 @@ try {
     $src = Get-Content -Raw (Join-Path $repo "tools\release-signing.ps1")
     Check (($src -match "ZeroFreeBSTR") -and ($src -notmatch "PtrToStringBSTR")) "the unmanaged copy is wiped, and the passphrase never becomes a string"
 
+    "Signed manifests are read exactly as the app reads them (G06):"
+    $Header = "GlucoWin-update-manifest-v1"
+    Check ($src -match [regex]::Escape('$Header = "' + $Header + '"')) "the script uses the same header as the app"
+    $good = "$Header`nrepo: marhgilbm/GlucoWin`ntag: v9.9.9`nversion: 9.9.9`nfile: GlucoWin.exe`nsize: 1234`nsha256: $('a' * 64)`n"
+    $m = Read-Manifest ([Text.Encoding]::UTF8.GetBytes($good))
+    Check (($m.tag -eq "v9.9.9") -and ($m.size -eq "1234") -and ($m.Count -eq 6)) "a well-formed manifest is read"
+    $bad = [ordered]@{
+        "repeated key"       = $good + "tag: v1.0.0`n"
+        "extra key"          = $good + "note: x`n"
+        "missing key"        = $good.Replace("size: 1234`n", "")
+        "upper-case hash"    = $good.Replace(('a' * 64), ('A' * 64))
+        "short hash"         = $good.Replace(('a' * 64), ('a' * 63))
+        "size not a number"  = $good.Replace("size: 1234", "size: 12x")
+        "other header"       = $good.Replace($Header, "GlucoWin-update-manifest-v2")
+        "line without a key" = $good + "garbage`n"
+    }
+    foreach ($k in $bad.Keys) {
+        $threw = $false
+        try { Read-Manifest ([Text.Encoding]::UTF8.GetBytes($bad[$k])) | Out-Null } catch { $threw = $true }
+        Check $threw "refused: $k"
+    }
+    $threw = $false
+    try { Read-Manifest ([byte[]](0x47, 0xC3, 0x28, 0x0A)) | Out-Null } catch { $threw = $true }
+    Check $threw "refused: bytes that are not valid UTF-8"
+    Check (($src -match "merge-base --is-ancestor") -and ($src -match "GlucoPC\.exe")) "-Sign checks the commit is on main and that GlucoPC.exe is the same program"
+
     Check ([IO.File]::ReadAllBytes($decoy).Length -eq 64 -and (@([IO.File]::ReadAllBytes($decoy)) -join ",") -eq ((1..64) -join ",")) "the sentinel key file was not touched"
     if ($env:GLUCOWIN_TEST_FORCE_FAIL -eq "1") { Check $false "deliberate failure (GLUCOWIN_TEST_FORCE_FAIL=1)" }
 }

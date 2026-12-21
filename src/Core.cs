@@ -857,8 +857,6 @@ namespace GlucoPC
         /// <summary>Encryption is on and can be used now.</summary>
         bool UseDat { get { return Encrypt && !datBroken && HistoryCrypto.Available(); } }
 
-        /// <summary>Deletes a removed person's history files (plain and encrypted) and, when archives, their recovery
-        /// copies; call after the person's engine stopped. Only this person's exact file names (GW-09).</summary>
         /// <summary>A history (plain or encrypted, or a recovery copy of one) is kept on this PC under this file name.</summary>
         public static bool HistoryExists(string fileName)
         {
@@ -870,6 +868,8 @@ namespace GlucoPC
             catch { return true; } // cannot tell: treat as taken, so the imported person gets a history of their own
         }
 
+        /// <summary>Deletes a removed person's history files (plain and encrypted) and, when archives, their recovery
+        /// copies; call after the person's engine stopped. Only this person's exact file names (GW-09).</summary>
         public static HistoryIntegrity.DeleteResult DeleteFiles(string fileName, bool archives)
         {
             string stem = Path.GetFileNameWithoutExtension(fileName ?? "");
