@@ -6,3 +6,4 @@ release/
 
 # borradores de mensajes (no se publican)
 promocion/
+tests/bin/

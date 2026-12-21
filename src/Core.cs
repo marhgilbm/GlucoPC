@@ -493,7 +493,7 @@ namespace GlucoPC
         {
             try
             {
-                string f = Paths.Get(FileName);
+                string f = Safe.HistoryPath(FileName);
                 if (!File.Exists(f)) return;
                 var list = new List<GlucoseValue>();
                 foreach (var line in File.ReadAllLines(f))
@@ -532,7 +532,7 @@ namespace GlucoPC
         {
             try
             {
-                string f = Paths.Get(FileName);
+                string f = Safe.HistoryPath(FileName);
                 string text;
                 bool full;
                 lock (lck)

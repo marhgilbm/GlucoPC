@@ -349,7 +349,7 @@ namespace GlucoPC
                     {
                         if (MessageBox.Show(m, I18n.T("¿Quitar a {0}? Se borra su configuración y su historial en este PC.", title), "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
                         S.People.Remove(pc);
-                        try { var f = Paths.Get(pc.HistoryFile); if (System.IO.File.Exists(f)) System.IO.File.Delete(f); } catch { }
+                        try { var f = Safe.HistoryPath(pc.HistoryFile); if (System.IO.File.Exists(f)) System.IO.File.Delete(f); } catch { }
                         ApplyPeople();
                     })));
                 act.Note(I18n.T("\"Usar la cuenta de la persona principal\" sirve si sigues a varias personas con la misma cuenta: después pulsa \"Buscar\" y elige el paciente."));
@@ -832,8 +832,14 @@ namespace GlucoPC
                 {
                     try
                     {
+                        // an imported file is untrusted: check its size and every value that becomes a server or file name
+                        if (new FileInfo(dlg.FileName).Length > 5L * 1024 * 1024) throw new Exception(I18n.T("archivo demasiado grande"));
                         var test = Json.De<AppSettings>(File.ReadAllText(dlg.FileName));
                         if (test == null) throw new Exception(I18n.T("archivo vacío"));
+                        var bad = Safe.SettingsProblems(test);
+                        if (bad.Count > 0) throw new Exception(I18n.T("valores no válidos: ") + string.Join(", ", bad));
+                        // keep the current settings, so a bad import can be undone by hand
+                        if (File.Exists(AppSettings.FilePath)) File.Copy(AppSettings.FilePath, AppSettings.FilePath + ".bak", true);
                         File.Copy(dlg.FileName, AppSettings.FilePath, true);
                         MessageBox.Show(m, I18n.T("Configuración importada. GlucoWin se reiniciará."), "GlucoWin");
                         Program.Restart = true;

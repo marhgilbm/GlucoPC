@@ -361,7 +361,15 @@ namespace GlucoPC
             if (Alarms == null) Alarms = new List<AlarmConfig>();
             if (People == null) People = new List<PersonConfig>();
             People.RemoveAll(p => p == null);
-            foreach (var p in People) if (string.IsNullOrEmpty(p.Id)) p.Id = PersonConfig.NewId();
+            // an ID becomes part of the person's history file name: anything unusual, or a duplicate, gets a fresh ID
+            var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var p in People)
+                if (!Safe.IsPersonId(p.Id) || !ids.Add(p.Id))
+                {
+                    if (!string.IsNullOrEmpty(p.Id)) Log.I("Settings: person ID replaced (invalid or duplicate)");
+                    p.Id = PersonConfig.NewId();
+                    ids.Add(p.Id);
+                }
             if (MainName == null) MainName = "";
             Alarms.RemoveAll(a => a == null || !AlarmTypes.All.Contains(a.Type));
             foreach (var t in AlarmTypes.All)

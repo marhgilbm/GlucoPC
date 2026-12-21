@@ -23,6 +23,13 @@ namespace GlucoPC
             return from;
         }
 
+        /// <summary>A server choice in the settings that GlucoWin does not offer (e.g. from an edited or imported file):
+        /// refuse to connect rather than send the password somewhere else.</summary>
+        protected static Exception BadServer()
+        {
+            return new InvalidOperationException(I18n.T("La configuración tiene un servidor no válido: elige el servidor otra vez en Fuente de datos."));
+        }
+
         protected static string NetErr(HttpResult r)
         {
             if (r.Code < 0) return I18n.T("Sin conexión: ") + r.Error;
@@ -91,7 +98,8 @@ namespace GlucoPC
 
         string Url(AppSettings s, string ep)
         {
-            string tld = string.IsNullOrEmpty(s.LibreTld) ? "io" : s.LibreTld.Trim().TrimStart('.');
+            string tld = Safe.LibreTld(s.LibreTld);
+            if (tld == null) throw BadServer();
             return (region == "" ? "https://api.libreview." + tld : "https://api-" + region + ".libreview." + tld) + ep;
         }
 
@@ -382,6 +390,8 @@ namespace GlucoPC
 
         static string Server(string c)
         {
+            c = Safe.DexServer(c);
+            if (c == null) throw BadServer();
             if (c == "us") return "https://share2.dexcom.com";
             if (c == "jp") return "https://share.dexcom.jp";
             return "https://shareous1.dexcom.com";
@@ -525,7 +535,8 @@ namespace GlucoPC
 
         static string Base(AppSettings s)
         {
-            string tld = string.IsNullOrEmpty(s.MedTld) ? "eu" : s.MedTld.Trim().TrimStart('.');
+            string tld = Safe.MedTld(s.MedTld);
+            if (tld == null) throw BadServer();
             return "https://easyview.medtrum." + tld;
         }
 
