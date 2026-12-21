@@ -208,9 +208,9 @@ namespace GlucoPC.Tests
                 + now + ";*;Me\r\n");                          // missing column
             Eq(1, p.Rows.Count, "only the valid row is imported");
             Eq(6, p.Invalid, "invalid rows are skipped and counted");
-            Throws(() => HistoryBackup.Parse("hello\nworld"), "unrelated file refused");
-            Throws(() => HistoryBackup.Parse(""), "empty file refused");
-            Throws(() => HistoryBackup.Parse(HistoryBackup.Header + "\nno header"), "backup without column header refused");
+            Throws(() => HistoryBackup.Parse("hello\nworld"), "unrelated file refused", "not a GlucoWin history or export file");
+            Throws(() => HistoryBackup.Parse(""), "empty file refused", "empty file");
+            Throws(() => HistoryBackup.Parse(HistoryBackup.Header + "\nno header"), "backup without column header refused", "not a GlucoWin history backup");
         }
 
         static void Test_SEC04_RestoreFromExport()

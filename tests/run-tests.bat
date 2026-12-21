@@ -13,3 +13,4 @@ if not exist tests\bin mkdir tests\bin
   src\*.cs tests\Tests*.cs
 if errorlevel 1 (echo. & echo ERROR compiling tests & exit /b 1)
 tests\bin\GlucoWinTests.exe
+exit /b %errorlevel%

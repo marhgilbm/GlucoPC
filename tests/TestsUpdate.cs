@@ -37,23 +37,24 @@ namespace GlucoPC.Tests
             Eq(200000L, mf.Size, "size read");
 
             var bad = (byte[])m.Clone(); bad[bad.Length - 3] ^= 1;
-            Throws(() => Updater.VerifyManifest(bad, SignWith(k, m), "v9.1.0"), "changed manifest refused");
+            Throws(() => Updater.VerifyManifest(bad, SignWith(k, m), "v9.1.0"), "changed manifest refused", "signature is not valid");
             using (var other = new RSACng(2048))
-                Throws(() => Updater.VerifyManifest(m, SignWith(other, m), "v9.1.0"), "signature from another key refused");
-            Throws(() => Updater.VerifyManifest(m, new byte[0], "v9.1.0"), "empty signature refused");
-            Throws(() => Updater.VerifyManifest(m, null, "v9.1.0"), "missing signature refused");
+                Throws(() => Updater.VerifyManifest(m, SignWith(other, m), "v9.1.0"), "signature from another key refused", "signature is not valid");
+            Throws(() => Updater.VerifyManifest(m, new byte[0], "v9.1.0"), "empty signature refused", "signature missing");
+            Throws(() => Updater.VerifyManifest(m, null, "v9.1.0"), "missing signature refused", "signature missing");
             var pkcs1 = k.SignData(m, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
-            Throws(() => Updater.VerifyManifest(m, pkcs1, "v9.1.0"), "other padding refused");
+            Throws(() => Updater.VerifyManifest(m, pkcs1, "v9.1.0"), "other padding refused", "signature is not valid");
         }
 
         static void Test_SEC01_ManifestContents()
         {
             var k = TestKey();
-            Action<byte[], string, string> refused = (m, tag, what) => Throws(() => Updater.VerifyManifest(m, SignWith(k, m), tag), what);
-            refused(Mf(), "v9.2.0", "manifest for another tag refused (replay of an old signed release)");
-            refused(Mf(tag: "v9.2.0", version: "9.1.0"), "v9.2.0", "version different from tag refused");
-            refused(Mf(repo: "someone/GlucoWin"), "v9.1.0", "other repository refused");
-            refused(Mf(file: "Other.exe"), "v9.1.0", "other file name refused");
+            Action<byte[], string, string, string> refusedFor = (m, tag, what, reason) => Throws(() => Updater.VerifyManifest(m, SignWith(k, m), tag), what, reason);
+            Action<byte[], string, string> refused = (m, tag, what) => refusedFor(m, tag, what, "manifest is not valid");
+            refusedFor(Mf(), "v9.2.0", "manifest for another tag refused (replay of an old signed release)", "for another release");
+            refusedFor(Mf(tag: "v9.2.0", version: "9.1.0"), "v9.2.0", "version different from tag refused", "version does not match");
+            refusedFor(Mf(repo: "someone/GlucoWin"), "v9.1.0", "other repository refused", "for another release");
+            refusedFor(Mf(file: "Other.exe"), "v9.1.0", "other file name refused", "for another release");
             refused(Mf(size: 50), "v9.1.0", "implausibly small size refused");
             refused(Mf(size: 999999999), "v9.1.0", "huge size refused");
             refused(Mf(sha: new string('A', 64)), "v9.1.0", "upper-case or wrong hash format refused");
@@ -72,12 +73,12 @@ namespace GlucoPC.Tests
                 Updater.TrustedKeys = new[] { "RELEASE-PUBLIC-KEY-NOT-SET" };
                 var m = Mf();
                 using (var k = new RSACng(2048))
-                    Throws(() => Updater.VerifyManifest(m, SignWith(k, m), "v9.1.0"), "without a configured key nothing verifies");
+                    Throws(() => Updater.VerifyManifest(m, SignWith(k, m), "v9.1.0"), "without a configured key nothing verifies", "signature is not valid");
                 Updater.TrustedKeys = new[] { Convert.ToBase64String(new byte[128]) };
                 using (var k = new RSACng(1024))
                 {
                     Updater.TrustedKeys = new[] { Convert.ToBase64String(k.ExportParameters(false).Modulus) };
-                    Throws(() => Updater.VerifyManifest(m, SignWith(k, m), "v9.1.0"), "keys under 2048 bits are not trusted");
+                    Throws(() => Updater.VerifyManifest(m, SignWith(k, m), "v9.1.0"), "keys under 2048 bits are not trusted", "signature is not valid");
                 }
             }
             finally { Updater.TrustedKeys = saved; }
@@ -100,8 +101,8 @@ namespace GlucoPC.Tests
             Eq(good, rel.ExeUrl, "exe link at the expected address accepted");
             Eq(null, rel.ManifestUrl, "link to another server ignored");
             Ok(rel.SigUrl != null, "signature link accepted");
-            Throws(() => Updater.ParseRelease("{\"tag_name\":\"latest\"}"), "release with a bad tag refused");
-            Throws(() => Updater.ParseRelease("[]"), "non-object response refused");
+            Throws(() => Updater.ParseRelease("{\"tag_name\":\"latest\"}"), "release with a bad tag refused", "invalid version");
+            Throws(() => Updater.ParseRelease("[]"), "non-object response refused", "invalid response");
             var other = Updater.ParseRelease("{\"tag_name\":\"v9.1.0\",\"assets\":[{\"name\":\"GlucoWin.exe\",\"browser_download_url\":\"https://github.com/someone/GlucoWin/releases/download/v9.1.0/GlucoWin.exe\"}]}");
             Eq(null, other.ExeUrl, "asset from another repository ignored");
         }
@@ -137,15 +138,15 @@ namespace GlucoPC.Tests
 
                 Updater.VerifyFile(f, mf(sha, size, ver));
                 pass++;
-                Throws(() => File.WriteAllText(f, "swapped"), "verified file cannot be changed before it starts");
-                Throws(() => File.Delete(f), "verified file cannot be deleted before it starts");
+                Throws(() => File.WriteAllText(f, "swapped"), "verified file cannot be changed before it starts", "IOException");
+                Throws(() => File.Delete(f), "verified file cannot be deleted before it starts", "IOException");
                 CallStatic(typeof(Updater), "Release_");
 
-                Throws(() => Updater.VerifyFile(f, mf(new string('0', 64), size, ver)), "wrong SHA-256 refused");
-                Throws(() => Updater.VerifyFile(f, mf(sha, size + 1, ver)), "wrong size refused");
-                Throws(() => Updater.VerifyFile(f, mf(sha, size, new Version(ver.Major + 1, 0, 0))), "wrong version refused");
+                Throws(() => Updater.VerifyFile(f, mf(new string('0', 64), size, ver)), "wrong SHA-256 refused", "SHA-256 does not match");
+                Throws(() => Updater.VerifyFile(f, mf(sha, size + 1, ver)), "wrong size refused", "size does not match");
+                Throws(() => Updater.VerifyFile(f, mf(sha, size, new Version(ver.Major + 1, 0, 0))), "wrong version refused", "version does not match");
                 File.AppendAllText(f, "x");
-                Throws(() => Updater.VerifyFile(f, mf(sha, size + 1, ver)), "file changed after signing refused");
+                Throws(() => Updater.VerifyFile(f, mf(sha, size + 1, ver)), "file changed after signing refused", "SHA-256 does not match");
             }
             finally
             {

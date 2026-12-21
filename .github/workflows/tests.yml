@@ -1,0 +1,37 @@
+# Builds GlucoWin and runs the security regression tests on every push to main and every pull request.
+# Read-only: no secrets, no signing key, no write permission; nothing is uploaded or released.
+# "Run workflow" (Actions tab) with "force_fail" checks that a failing test really fails the run.
+# Actions are pinned to exact commits (verified releases); update them deliberately.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      force_fail:
+        description: Add a deliberate failing test (checks the gate)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Build GlucoWin.exe
+        shell: cmd
+        run: build.bat
+
+      - name: Run security regression tests
+        shell: cmd
+        env:
+          GLUCOWIN_TEST_FORCE_FAIL: ${{ inputs.force_fail && '1' || '' }}
+        run: tests\run-tests.bat

@@ -47,6 +47,13 @@ jobs:
           $v | Format-List ProductName, ProductVersion, FileVersion, LegalCopyright
           if ($env:IS_TAG -eq 'true' -and "v$($v.ProductVersion)" -ne $env:TAG) { throw "GlucoWin.exe is version $($v.ProductVersion) but the tag is $env:TAG" }
 
+      # Blocking gate: GlucoWin's security regression tests (fake data, a temporary folder and local test servers only;
+      # no provider accounts, no signing key). A failure stops the job here, before anything is checksummed, attested,
+      # uploaded or released.
+      - name: Run security regression tests
+        shell: cmd
+        run: tests\run-tests.bat
+
       # GlucoPC 2.7.0 and older (before the rename) only update from a file named GlucoPC.exe:
       # the same program is published under that name too, so they can update themselves to GlucoWin.
       # The .sha256 files are kept for versions before signed updates (2.8.2 and older).

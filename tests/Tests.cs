@@ -24,6 +24,8 @@ namespace GlucoPC.Tests
                 try { m.Invoke(null, null); }
                 catch (TargetInvocationException ex) { Fail(m.Name + " crashed: " + ex.InnerException); }
             }
+            // Lets the CI gate itself be tested: a run with this set must fail and stop the workflow.
+            if (Environment.GetEnvironmentVariable("GLUCOWIN_TEST_FORCE_FAIL") == "1") Fail("deliberate failure (GLUCOWIN_TEST_FORCE_FAIL=1)");
             try { Directory.Delete(dir, true); } catch { }
             Console.WriteLine();
             Console.WriteLine((fail == 0 ? "ALL PASSED: " : "FAILED: ") + pass + " passed, " + fail + " failed");
@@ -33,11 +35,18 @@ namespace GlucoPC.Tests
         static void Ok(bool cond, string what) { if (cond) pass++; else Fail(what); }
         static void Fail(string what) { fail++; Console.WriteLine("FAIL  " + what); }
         static void Eq<T>(T expected, T actual, string what) { Ok(Equals(expected, actual), what + " (expected " + expected + ", got " + actual + ")"); }
-        static void Throws(Action a, string what)
+        /// <summary>Passes only if the action fails for the expected reason: the exception type or message must contain
+        /// <paramref name="reason"/> (case ignored), so a test can't pass because of an unrelated error.</summary>
+        static void Throws(Action a, string what, string reason)
         {
-            try { a(); Fail(what + " (no exception)"); }
-            catch (TargetInvocationException ex) { Ok(ex.InnerException != null, what); }
-            catch (Exception) { pass++; }
+            Exception e = null;
+            try { a(); } catch (Exception ex) { e = ex; }
+            while (e is TargetInvocationException && e.InnerException != null) e = e.InnerException;
+            if (e == null) { Fail(what + " (no exception)"); return; }
+            if (Environment.GetEnvironmentVariable("GLUCOWIN_TEST_REASONS") == "1") Console.WriteLine("REASON|" + what + "|" + e.GetType().Name + "|" + e.Message);
+            string text = e.GetType().Name + ": " + e.Message;
+            if (text.IndexOf(reason, StringComparison.OrdinalIgnoreCase) >= 0) pass++;
+            else Fail(what + " (failed for another reason: " + text + ")");
         }
         static object CallStatic(Type t, string name, params object[] args)
         {
@@ -68,15 +77,15 @@ namespace GlucoPC.Tests
         {
             var s = new AppSettings();
             s.MedTld = "com.evil.example";
-            Throws(() => CallStatic(typeof(MedtrumSource), "Base", s), "Medtrum refuses to build an attacker URL");
+            Throws(() => CallStatic(typeof(MedtrumSource), "Base", s), "Medtrum refuses to build an attacker URL", "InvalidOperationException");
             s.MedTld = "com";
             Eq("https://easyview.medtrum.com", (string)CallStatic(typeof(MedtrumSource), "Base", s), "Medtrum valid URL");
-            Throws(() => CallStatic(typeof(DexcomSource), "Server", "evil.example"), "Dexcom refuses unknown server");
+            Throws(() => CallStatic(typeof(DexcomSource), "Server", "evil.example"), "Dexcom refuses unknown server", "InvalidOperationException");
             Eq("https://share2.dexcom.com", (string)CallStatic(typeof(DexcomSource), "Server", "us"), "Dexcom US URL");
             var lib = new LibreSource();
             var url = typeof(LibreSource).GetMethod("Url", BindingFlags.NonPublic | BindingFlags.Instance);
             s.LibreTld = "io.evil.example";
-            Throws(() => url.Invoke(lib, new object[] { s, "/llu/auth/login" }), "Libre refuses attacker URL");
+            Throws(() => url.Invoke(lib, new object[] { s, "/llu/auth/login" }), "Libre refuses attacker URL", "InvalidOperationException");
             s.LibreTld = "ru";
             Eq("https://api.libreview.ru/llu/auth/login", (string)url.Invoke(lib, new object[] { s, "/llu/auth/login" }), "Libre valid URL");
         }
@@ -98,11 +107,11 @@ namespace GlucoPC.Tests
             string dir = Path.GetFullPath(Paths.Dir);
             Eq(Path.Combine(dir, "history.csv"), Safe.HistoryPath("history.csv"), "main history path");
             Eq(Path.Combine(dir, "history_abc123.csv"), Safe.HistoryPath("history_abc123.csv"), "person history path");
-            Throws(() => Safe.HistoryPath(@"history_..\..\evil.csv"), "traversal refused");
-            Throws(() => Safe.HistoryPath("history_a.txt"), "other extension refused");
-            Throws(() => Safe.HistoryPath(@"C:\Windows\history.csv"), "absolute path refused");
-            Throws(() => Safe.HistoryPath("settings.json"), "other files refused");
-            Throws(() => Safe.HistoryPath(null), "null refused");
+            Throws(() => Safe.HistoryPath(@"history_..\..\evil.csv"), "traversal refused", "invalid history file name");
+            Throws(() => Safe.HistoryPath("history_a.txt"), "other extension refused", "invalid history file name");
+            Throws(() => Safe.HistoryPath(@"C:\Windows\history.csv"), "absolute path refused", "invalid history file name");
+            Throws(() => Safe.HistoryPath("settings.json"), "other files refused", "invalid history file name");
+            Throws(() => Safe.HistoryPath(null), "null refused", "invalid history file name");
         }
 
         static void Test_SEC09_EnsureDefaultsFixesIds()
