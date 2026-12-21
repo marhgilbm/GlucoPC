@@ -15,7 +15,7 @@
 
 <p align="center">
 <a href="../../releases/latest"><b>⬇ Descargar GlucoWin.exe (Windows)</b></a>
-<br><sub>⚠ Sin firma digital: Windows o tu antivirus pueden avisarte. <a href="#si-windows-o-tu-antivirus-avisan">Qué hacer</a> · 🛡 <a href="https://www.virustotal.com/gui/url/b34567a58f4ab26c4aa994625100162ab79c1a64e43e8d0f8cec22647c177821/detection">Análisis de VirusTotal</a></sub>
+<br><sub>⚠ Sin firma digital: Windows o tu antivirus pueden avisarte. <a href="#si-windows-o-tu-antivirus-avisan">Qué hacer</a> · 🛡 <a href="https://www.virustotal.com/gui/url/b34567a58f4ab26c4aa994625100162ab79c1a64e43e8d0f8cec22647c177821/detection">Análisis de URL en VirusTotal</a></sub>
 </p>
 
 <p align="center"><img src="docs/demo.gif" width="640" alt="El overlay de GlucoWin: el número de glucosa se anima cuando la glucosa está alta"></p>
@@ -214,43 +214,65 @@ El archivo se guarda entonces en tu carpeta Descargas.
 
 ### Si Windows o tu antivirus avisan
 
-GlucoWin es gratuito y de código abierto, pero el `.exe` **no está firmado digitalmente**: un certificado de firma de código cuesta dinero cada año, y GlucoWin es un proyecto personal y gratuito. Windows y algunos antivirus tratan los programas sin firma como desconocidos, así que pueden avisarte o bloquear el archivo. Normalmente el aviso se debe a la falta de firma, no a algo encontrado en el código de GlucoWin, pero no lo des por hecho: comprueba antes el archivo.
+Hay dos tipos de aviso muy distintos. Trátalos de forma distinta.
 
-**Antes de permitirlo, asegúrate de que el archivo es auténtico:**
+**1. Avisos de «editor desconocido»: hablan de reputación, no de una detección.** Tu navegador dice que el archivo «no se descarga con frecuencia», o Windows SmartScreen dice «Windows protegió su PC». Aparecen porque `GlucoWin.exe` no está firmado con un certificado de firma de código y lo descarga relativamente poca gente. No significan que se haya encontrado nada en el archivo. Si lo descargaste de la [página de versiones](../../releases/latest) de este repositorio y [lo comprobaste](#comprueba-una-descarga-antes-de-abrirla):
+
+- **Navegador** (Chrome, Edge y similares): pulsa **Conservar** y luego **Conservar de todos modos**. Mira [Si tu navegador bloquea la descarga](#si-tu-navegador-bloquea-la-descarga), con capturas.
+- **Windows SmartScreen**: pulsa **Más información → Ejecutar de todas formas**.
+
+**2. Una detección de Microsoft Defender u otro antivirus** (por ejemplo `Trojan:Win32/Wacatac.H!ml`). Aquí el antivirus cree que el archivo puede ser dañino. Los nombres que acaban en `!ml` vienen del aprendizaje automático, que a menudo marca por error programas nuevos y sin firma, pero eso no se puede dar por hecho con ningún archivo concreto. Así que:
+
+1. **No ejecutes el archivo**, ni lo restaures, permitas o le añadas una excepción, aunque su suma de comprobación coincida. Que la suma coincida solo demuestra que es el archivo publicado aquí, no que sea seguro.
+2. **Notifícalo** con la suma SHA-256 del archivo (la muestran los detalles del antivirus, o `Get-FileHash`, ver abajo) y el nombre de la detección:
+   - al fabricante del antivirus para que lo analice (Microsoft: [enviar un archivo](https://www.microsoft.com/wdsi/filesubmission); la mayoría tiene un formulario para «enviar una muestra»);
+   - y aquí, en una [incidencia de GitHub](../../issues), solo con la suma, el nombre de la detección y la versión de GlucoWin; sin datos personales.
+3. **Úsalo solo cuando ese archivo exacto quede aclarado**: el análisis del fabricante del antivirus dice que está limpio y la detección se retira. Mientras tanto, puedes [compilar GlucoWin tú mismo](#-compilar) desde el código.
+
+Nunca desactives el antivirus, ni añadas una excepción para toda una carpeta, por GlucoWin.
+
+### Comprueba una descarga antes de abrirla
 
 1. Descárgalo solo desde la [página de versiones](../../releases/latest) de este repositorio, nunca desde otras webs.
-2. Opcional pero recomendable: compara su suma de comprobación. Cada versión indica la suma SHA-256 del archivo. En PowerShell, ejecuta:
+2. Compara su suma SHA-256 con la que indica la versión. En PowerShell:
 
    ```powershell
    Get-FileHash "$env:USERPROFILE\Downloads\GlucoWin.exe"
    ```
 
-   El código largo que muestra debe coincidir con el de la versión (da igual mayúsculas o minúsculas). Si no coincide, borra el archivo y no lo abras.
+   El código largo debe coincidir con el de la versión (da igual mayúsculas o minúsculas). Si no coincide, borra el archivo.
+3. Para una comprobación más fuerte, confirma que GitHub lo compiló a partir del código de este repositorio, con la [CLI de GitHub](https://cli.github.com):
 
-   Que la suma coincida demuestra que el archivo no se dañó ni se cambió por el camino. No demuestra quién lo hizo: la suma está en la misma página que el archivo.
+   ```powershell
+   gh attestation verify "$env:USERPROFILE\Downloads\GlucoWin.exe" --repo marhgilbm/GlucoWin
+   ```
 
-Las actualizaciones automáticas van más allá: GlucoWin solo instala automáticamente una actualización que lleva una **firma hecha con la clave de publicación del responsable**. La clave pública correspondiente va dentro de GlucoWin y la clave privada se guarda fuera de GitHub, así que ni siquiera alguien que se hiciera con este repositorio de GitHub podría publicar una actualización. La firma cubre la versión, el tamaño y la suma SHA-256, y GlucoWin comprueba las tres. Una versión nueva sin firma válida solo se anuncia, con un enlace para descargarla a mano.
+   Debe indicar una atestación verificada hecha por `.github/workflows/release.yml`.
+4. O sáltate la descarga y [compílalo tú mismo](#-compilar).
 
-🛡 **Comprobación independiente:** consulta el [análisis de VirusTotal](https://www.virustotal.com/gui/url/b34567a58f4ab26c4aa994625100162ab79c1a64e43e8d0f8cec22647c177821/detection), donde decenas de antivirus revisaron lo que servía el enlace de descarga en el momento del análisis. Cada versión nueva es un archivo nuevo, así que mira la fecha del análisis. También puedes analizar tú mismo el archivo descargado en [virustotal.com](https://www.virustotal.com).
+### Qué demuestra cada comprobación, y qué no
 
-**Después:**
+| Comprobación | Demuestra | No demuestra |
+|---|---|---|
+| **Suma SHA-256** (en cada versión) | Que el archivo es exactamente el publicado en esa versión: no se dañó ni se cambió por el camino. | Quién lo hizo, ni que sea seguro. La suma se publica en la misma página, y con la misma cuenta, que el archivo. |
+| **Atestación de compilación** (GitHub) | Que el archivo se compiló en los servidores de GitHub con el flujo de publicación de este repositorio, a partir de un commit concreto. | Que el código de ese commit sea inofensivo. Depende de GitHub y de la cuenta de GitHub. |
+| **Manifiesto de actualización firmado** (actualizaciones automáticas) | Que una actualización se aprobó con la clave de publicación del responsable, que se guarda fuera de GitHub. GlucoWin la comprueba con la clave pública que lleva la copia que ya tienes. | Nada sobre tu **primera** descarga: esa copia trae la clave consigo, así que compruébala como arriba. Tampoco te protege si alguna vez roban la propia clave de publicación. |
+| **Certificado de firma de código** (Authenticode) | Haría que Windows mostrara un editor verificado. **GlucoWin no lo tiene**: el `.exe` no está firmado con Authenticode. | Aun así, un certificado de editor no demuestra que el programa sea inofensivo. |
 
-- **Tu navegador** (Chrome, Edge y similares) dice que el archivo «no se descarga con frecuencia»: pulsa **Conservar** y luego **Conservar de todos modos**. Mira [Si tu navegador bloquea la descarga](#si-tu-navegador-bloquea-la-descarga), con capturas.
-- **Windows SmartScreen** («Windows protegió su PC»): pulsa **Más información → Ejecutar de todas formas**.
-- **Seguridad de Windows (Microsoft Defender)** elimina la descarga como amenaza, a menudo con el nombre `Trojan:Win32/Wacatac.H!ml`: el «!ml» indica una estimación por aprendizaje automático sobre un archivo nuevo y sin firma, no un malware conocido encontrado dentro. Se ha enviado a Microsoft para su revisión. Para permitirlo:
-  1. Abre **Seguridad de Windows → Protección antivirus y contra amenazas → Historial de protección**.
-  2. Haz clic en la entrada de GlucoWin, comprueba que su archivo viene de la página de versiones de este repositorio (`github.com/marhgilbm/GlucoWin` o `release-assets.githubusercontent.com`) y elige **Acciones → Permitir en el dispositivo** (o **Restaurar**).
-  3. Si se eliminó, vuelve a descargarlo y compara su suma de comprobación como se indica arriba antes de abrirlo.
-- **Antivirus (p. ej. ESET)** bloquea la descarga o el archivo: normalmente porque el archivo es nuevo y no está firmado. Antes de permitir el archivo, comprueba que viene de la [página de versiones](../../releases/latest) de este repositorio. Después tu antivirus puede restaurarlo o añadirle una excepción. Por favor, notifícalo también como falso positivo al fabricante de tu antivirus (la mayoría tiene en su web un formulario para «enviar una muestra» o «falso positivo»). Así ayudas a todos.
-- Si prefieres no fiarte de un `.exe` descargado, **compílalo tú mismo** desde este código: mira [Compilar](#-compilar), son unos minutos y no hay que instalar nada.
+Ninguna de ellas demuestra por sí sola que un archivo no tenga malware.
+
+🛡 **Análisis de URL en VirusTotal:** [resultados del enlace de descarga](https://www.virustotal.com/gui/url/b34567a58f4ab26c4aa994625100162ab79c1a64e43e8d0f8cec22647c177821/detection). Es un análisis del **enlace** (URL), tal como estaba en la fecha del análisis, no de un archivo concreto, y cada versión nueva es un archivo nuevo. Para comprobar el archivo que tienes, busca su SHA-256 o súbelo en [virustotal.com](https://www.virustotal.com).
 
 ### Actualizar a una versión nueva
 
-**Automático (todas las versiones de GlucoWin, y GlucoPC 2.6.3 y posteriores):** la primera vez que GlucoWin se abre cada día, consulta las versiones publicadas de este proyecto en GitHub. Si hay una nueva, te pregunta una sola vez. Pulsa **Sí** y la descarga, comprueba su firma, su tamaño y su suma SHA-256, la instala y vuelve a abrirse. Puedes desactivar la comprobación diaria, o comprobar al momento, en **General → Actualizaciones**.
+**Automático (todas las versiones de GlucoWin, y GlucoPC 2.6.3 y posteriores):** la primera vez que GlucoWin se abre cada día, consulta las versiones publicadas de este proyecto en GitHub. Si hay una nueva, te pregunta una sola vez. Pulsa **Sí** y la descarga, la comprueba, la instala y vuelve a abrirse. Puedes desactivar la comprobación diaria, o comprobar al momento, en **General → Actualizaciones**.
+
+- **GlucoWin 2.9.0 y posteriores** solo instalan una actualización que lleva una firma válida hecha con la clave de publicación del responsable, y cuyo tamaño y suma SHA-256 coinciden. Una versión sin firma válida solo se anuncia, con un enlace para descargarla a mano.
+- **Las versiones anteriores** aún no tienen la clave de publicación, así que se actualizan como siempre: comparando la suma SHA-256 publicada con la versión. Eso detecta una descarga dañada, pero no una versión cambiada por alguien que se hiciera con la cuenta de GitHub. A partir de 2.9.0, la firma protege cada actualización siguiente. Con una versión anterior puedes actualizar a mano, con una descarga que hayas [comprobado](#comprueba-una-descarga-antes-de-abrirla).
 
 **A mano:**
 
-1. Descarga el nuevo `GlucoWin.exe` y ábrelo. No hace falta cerrar GlucoWin antes.
+1. Descarga el nuevo `GlucoWin.exe`, [compruébalo](#comprueba-una-descarga-antes-de-abrirla) y ábrelo. No hace falta cerrar GlucoWin antes.
 2. GlucoWin pregunta **«Hay una versión nueva de GlucoWin… ¿Actualizar ahora?»** y muestra la versión instalada y la nueva. Pulsa **Sí**.
 
 GlucoWin cierra la copia abierta, sustituye la versión instalada y abre la nueva. Tu configuración, tus cuentas, tu historial y tu elección de arranque con Windows se conservan. Puedes comprobar la versión en **General → Acerca de**.
@@ -332,6 +354,27 @@ Puedes compilar `GlucoWin.exe` tú mismo a partir de este código, por ejemplo s
 - **Para añadir un idioma:** copia `lang/en.txt` a `lang/xx.txt` (`xx` = el código del idioma), traduce el texto que va después del `|` en cada línea (sin cambiar los números), añade el idioma a la lista `Languages` de `src/I18n.cs` y vuelve a compilar.
 
 Las versiones oficiales las compila GitHub Actions a partir del código de este repositorio ([`.github/workflows/release.yml`](.github/workflows/release.yml)), no un ordenador personal.
+
+## 🔒 Política de privacidad
+
+Este programa no transfiere información a otros sistemas en red salvo que lo pida expresamente el usuario o quien lo instala o maneja. GlucoWin solo se conecta con:
+
+- el servicio de datos de glucosa que el usuario elige y en el que inicia sesión (LibreLinkUp, Dexcom Share, Medtrum EasyFollow o Nightscout), para leer sus propios datos de glucosa;
+- PhoneBox en el mismo PC (`127.0.0.1`), solo si el usuario activa *Enviar al móvil (PhoneBox)*;
+- GitHub (`api.github.com`, `github.com` y los servidores de descarga de GitHub), una vez al día, para ver si hay una versión nueva de GlucoWin, y para descargarla solo si el usuario acepta. Se puede desactivar en *General → Actualizaciones*. La consulta solo lleva el número de versión de GlucoWin, sin datos personales ni de glucosa; como cualquier web, GitHub ve la dirección IP del PC.
+
+No envía analíticas ni datos de uso. La configuración, las credenciales cifradas y el historial de glucosa se quedan en el PC del usuario, en `%APPDATA%\GlucoWin`. El historial de glucosa se cifra con la cuenta de Windows del usuario (se puede desactivar en *General → Datos*), así que solo puede leerse en ese PC y con esa cuenta. Si el cifrado no se puede usar (por ejemplo, después de que un administrador restablezca la contraseña de Windows), GlucoWin nunca pasa a texto sin cifrar sin avisar: *General → Datos → Estado del historial* y el icono de la bandeja muestran un aviso, las lecturas nuevas esperan en memoria y GlucoWin pregunta una vez si quieres guardarlas sin cifrar hasta que el cifrado vuelva a funcionar. Las alarmas siguen funcionando en cualquier caso.
+
+**Qué significa «tus datos se quedan en tu PC»:** GlucoWin descarga tus lecturas del servicio que elegiste (que ya las tiene) y las guarda solo en tu ordenador. Nunca sube, envía ni comparte esas lecturas con nadie más: ni con los desarrolladores de GlucoWin, ni con GitHub, ni con ninguna otra empresa. Las lecturas solo salen de GlucoWin cuando tú lo eliges:
+
+- una **exportación CSV** o una **copia del historial** (*General → Datos → Guardar copia…*) guarda un archivo donde tú elijas. Esos archivos **no están cifrados**, así que guárdalos en un lugar seguro;
+- **Enviar al móvil** las pasa a PhoneBox, que se ejecuta en tu propio PC.
+
+**Restaurar una copia** (*General → Datos → Restaurar…*) muestra primero cada persona del archivo, cuántas lecturas tiene y a dónde irán. No cambia nada hasta que confirmas, las coincidencias dudosas hay que elegirlas u omitirlas, y solo se añaden las lecturas que falten.
+
+**Compartir pantalla:** de forma predeterminada, GlucoWin pide a Windows que deje sus ventanas fuera de las pantallas compartidas, grabaciones y capturas (Teams, Zoom, Discord y similares; Windows 10 versión 2004 o posterior). Es un esfuerzo razonable, no una garantía: depende de Windows y de cómo capture la pantalla el otro programa, así que no siempre ocultará GlucoWin. Se desactiva en *General → Datos → Ocultar al compartir pantalla*.
+
+El archivo de registro (`log.txt`, en la misma carpeta) ayuda a resolver problemas. Nunca contiene valores de glucosa, contraseñas ni tokens, y se quitan de él los nombres y direcciones de correo; puedes borrarlo en *General → Datos*. El botón *Donar con PayPal* solo abre la página de PayPal en tu navegador; GlucoWin no envía nada a PayPal.
 
 ## 🛡 Informar de un problema de seguridad
 

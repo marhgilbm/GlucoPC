@@ -15,7 +15,7 @@
 
 <p align="center">
 <a href="../../releases/latest"><b>⬇ Download GlucoWin.exe (Windows)</b></a>
-<br><sub>⚠ Not code-signed: Windows or your antivirus may warn you. <a href="#if-windows-or-your-antivirus-warns-you">What to do</a> · 🛡 <a href="https://www.virustotal.com/gui/url/b34567a58f4ab26c4aa994625100162ab79c1a64e43e8d0f8cec22647c177821/detection">VirusTotal scan</a></sub>
+<br><sub>⚠ Not code-signed: Windows or your antivirus may warn you. <a href="#if-windows-or-your-antivirus-warns-you">What to do</a> · 🛡 <a href="https://www.virustotal.com/gui/url/b34567a58f4ab26c4aa994625100162ab79c1a64e43e8d0f8cec22647c177821/detection">VirusTotal URL scan</a></sub>
 </p>
 
 <p align="center"><img src="docs/demo.gif" width="640" alt="GlucoWin overlay: the glucose number animates when glucose is high"></p>
@@ -220,43 +220,65 @@ The file is then saved to your Downloads folder.
 
 ### If Windows or your antivirus warns you
 
-GlucoWin is free and open source, but the `.exe` is **not digitally signed**: a code-signing certificate costs money every year, and GlucoWin is a free personal project. Windows and some antivirus programs treat unsigned programs as unknown, so they may warn you or block the file. Such a warning is usually about the missing signature, not about something found in GlucoWin's code, but don't just assume that: check the file first.
+There are two very different kinds of warning. Treat them differently.
 
-**Before you allow it, make sure the file is genuine:**
+**1. "Unknown publisher" warnings: about reputation, not a detection.** Your browser says the file "isn't commonly downloaded", or Windows SmartScreen says "Windows protected your PC". These appear because `GlucoWin.exe` isn't signed with a code-signing certificate and is downloaded by relatively few people. They don't mean anything was found in the file. If you downloaded it from this repository's [Releases page](../../releases/latest) and [checked it](#check-a-download-before-you-open-it):
+
+- **Browser** (Chrome, Edge and similar): click **Keep**, then **Keep anyway**. See [If your browser blocks the download](#if-your-browser-blocks-the-download), with screenshots.
+- **Windows SmartScreen**: click **More info → Run anyway**.
+
+**2. A detection by Microsoft Defender or another antivirus** (for example `Trojan:Win32/Wacatac.H!ml`). Here the antivirus thinks the file may be harmful. Names ending in `!ml` come from machine learning, which often flags new, unsigned programs by mistake, but that can't be assumed for any particular file. So:
+
+1. **Don't run the file**, and don't restore it, allow it or add an exception for it, not even if its checksum matches. A matching checksum only shows it's the file published here, not that the file is safe.
+2. **Report it** with the file's SHA-256 (shown in the antivirus's details, or by `Get-FileHash`, see below) and the detection name:
+   - to the antivirus maker for analysis (Microsoft: [submit a file](https://www.microsoft.com/wdsi/filesubmission); most others have a "submit a sample" form);
+   - and here, in a [GitHub issue](../../issues), with only the hash, the detection name and the GlucoWin version; no personal data.
+3. **Use it only once that exact file is cleared**: the antivirus maker's analysis says it's clean and the detection is removed. Until then, you can [build GlucoWin yourself](#-build) from the source code.
+
+Never turn off your antivirus, or add a folder-wide exception, for GlucoWin.
+
+### Check a download before you open it
 
 1. Download it only from this repository's [Releases page](../../releases/latest), never from other websites.
-2. Optional but recommended: compare its checksum. Each release lists the file's SHA-256 checksum. In PowerShell, run:
+2. Compare its SHA-256 checksum with the one listed in the release. In PowerShell:
 
    ```powershell
    Get-FileHash "$env:USERPROFILE\Downloads\GlucoWin.exe"
    ```
 
-   The long code it shows must match the release's checksum (upper or lower case doesn't matter). If it doesn't match, delete the file and don't run it.
+   The long code must match the release's checksum (upper or lower case doesn't matter). If it doesn't, delete the file.
+3. For a stronger check, confirm GitHub built it from this repository's code, with the [GitHub CLI](https://cli.github.com):
 
-   A matching checksum proves the file wasn't damaged or swapped on the way to you. It doesn't prove who made it: the checksum comes from the same release page as the file.
+   ```powershell
+   gh attestation verify "$env:USERPROFILE\Downloads\GlucoWin.exe" --repo marhgilbm/GlucoWin
+   ```
 
-Automatic updates go further: GlucoWin only installs an update automatically when it carries a **signature made with the maintainer's release key**. The matching public key is built into GlucoWin, and the private key is kept off GitHub, so even someone who took over this GitHub repository couldn't push an update. The signature covers the version, file size and SHA-256 checksum, and GlucoWin checks all three. A newer release without a valid signature is only announced, with a link to download it by hand.
+   It should report a verified attestation made by `.github/workflows/release.yml`.
+4. Or skip the download and [build it yourself](#-build).
 
-🛡 **Independent check:** see the [VirusTotal scan](https://www.virustotal.com/gui/url/b34567a58f4ab26c4aa994625100162ab79c1a64e43e8d0f8cec22647c177821/detection), where dozens of antivirus engines checked what the download link served at the time of the scan. A new release is a new file, so check the scan's date. You can also scan the file you downloaded yourself at [virustotal.com](https://www.virustotal.com).
+### What each check proves, and what it doesn't
 
-**Then:**
+| Check | Shows | Doesn't show |
+|---|---|---|
+| **SHA-256 checksum** (listed in each release) | The file is exactly the one published in that release: not damaged or swapped on the way to you. | Who made it, or that it's safe. The checksum is published on the same page, by the same account, as the file. |
+| **Build attestation** (GitHub) | The file was built on GitHub's servers by this repository's release workflow, from a specific commit. | That the code in that commit is harmless. It relies on GitHub and on the GitHub account. |
+| **Signed update manifest** (automatic updates) | An update was approved with the maintainer's release key, which is kept off GitHub. GlucoWin checks it with the public key built into the copy you already have. | Anything about your **first** download: that copy brings the key with it, so check it as above. It also can't protect you if the release key itself is ever stolen. |
+| **Code-signing certificate** (Authenticode) | Would show a verified publisher in Windows. **GlucoWin doesn't have one**: the `.exe` isn't Authenticode-signed. | Even when present, a publisher certificate doesn't prove the program is harmless. |
 
-- **Your browser** (Chrome, Edge and similar) says the file "isn't commonly downloaded": click **Keep**, then **Keep anyway**. See [If your browser blocks the download](#if-your-browser-blocks-the-download), with screenshots.
-- **Windows SmartScreen** ("Windows protected your PC"): click **More info → Run anyway**.
-- **Windows Security (Microsoft Defender)** removes the download as a threat, often named `Trojan:Win32/Wacatac.H!ml`: the "!ml" means a machine-learning guess about a new, unsigned file, not known malware found inside it. It has been reported to Microsoft for review. To allow it:
-  1. Open **Windows Security → Virus & threat protection → Protection history**.
-  2. Click the GlucoWin entry, check that its file came from this repository's Releases page (`github.com/marhgilbm/GlucoWin` or `release-assets.githubusercontent.com`), then choose **Actions → Allow on device** (or **Restore**).
-  3. Download it again if it was removed, and compare its checksum as above before opening it.
-- **Antivirus (e.g. ESET)** blocks the download or the file: usually because the file is new and unsigned. Before allowing the file, check that it came from this repository's [Releases page](../../releases/latest). Your antivirus can then restore it or add an exception for it. Please also report it to your antivirus maker as a false positive (most have a "submit a sample" or "false positive" form on their website). That helps everyone.
-- If you'd rather not trust a downloaded `.exe`, **build it yourself** from this source code: see [Build](#-build), a few minutes with nothing extra to install.
+None of these on its own proves a file has no malware.
+
+🛡 **VirusTotal URL scan:** [results for the download link](https://www.virustotal.com/gui/url/b34567a58f4ab26c4aa994625100162ab79c1a64e43e8d0f8cec22647c177821/detection). This is a scan of the **link** (URL), as it was on the scan's date, not of a particular file, and a new release is a new file. To check the file you have, search its SHA-256 or upload it at [virustotal.com](https://www.virustotal.com).
 
 ### Update to a new version
 
-**Automatic (every GlucoWin version, and GlucoPC 2.6.3 and later):** the first time GlucoWin opens each day, it checks this project's GitHub releases. If there is a new version, it asks you once. Click **Yes** and it downloads the update, checks its signature, size and SHA-256 checksum, installs it and reopens. You can turn the daily check off, or check right away, in **General → Updates**.
+**Automatic (every GlucoWin version, and GlucoPC 2.6.3 and later):** the first time GlucoWin opens each day, it checks this project's GitHub releases. If there is a new version, it asks you once. Click **Yes** and it downloads the update, checks it, installs it and reopens. You can turn the daily check off, or check right away, in **General → Updates**.
+
+- **GlucoWin 2.9.0 and later** install an update only when it carries a valid signature made with the maintainer's release key, and its size and SHA-256 checksum match. A release without a valid signature is only announced, with a link to download it by hand.
+- **Older versions** don't have the release key yet, so they update the way they always did: by comparing the SHA-256 checksum published with the release. That catches a damaged download, but not a release replaced by someone who took over the GitHub account. From 2.9.0 on, the signature protects each later update. On an older version you can update by hand instead, with a download you've [checked](#check-a-download-before-you-open-it).
 
 **By hand:**
 
-1. Download the new `GlucoWin.exe` and open it. You don't need to close GlucoWin first.
+1. Download the new `GlucoWin.exe`, [check it](#check-a-download-before-you-open-it) and open it. You don't need to close GlucoWin first.
 2. GlucoWin asks **"A new version of GlucoWin is available… Update now?"** and shows the installed and new version numbers. Click **Yes**.
 
 GlucoWin closes the running copy, replaces the installed version and opens the new one. Your settings, accounts, history and start-up choice are kept. Check the version in **General → About**.
@@ -347,12 +369,16 @@ This program will not transfer any information to other networked systems unless
 - PhoneBox on the same PC (`127.0.0.1`), only if the user turns on *Send to phone*;
 - GitHub (`api.github.com`, `github.com` and GitHub's download servers), once a day, to see whether a newer GlucoWin release exists, and to download it only after the user agrees. The user can turn this off in *General → Updates*. The request carries only GlucoWin's version number, no personal or glucose data; like any website, GitHub sees the PC's IP address.
 
-It sends no analytics or usage data. Settings, encrypted credentials and glucose history stay on the user's PC in `%APPDATA%\GlucoWin`. The glucose history is encrypted with the user's Windows account (this can be turned off in *General → Data*), so it can only be read on that PC by that account.
+It sends no analytics or usage data. Settings, encrypted credentials and glucose history stay on the user's PC in `%APPDATA%\GlucoWin`. The glucose history is encrypted with the user's Windows account (this can be turned off in *General → Data*), so it can only be read on that PC by that account. If encryption can't be used (for example after an administrator resets the Windows password), GlucoWin never quietly switches to plain text: *General → Data → History status* and the tray icon show a warning, new readings wait in memory, and GlucoWin asks once whether to save them unencrypted until encryption works again. Alarms keep working either way.
 
 **What "your data stays on your PC" means:** GlucoWin downloads your readings from the service you chose (which already has them) and saves them only on your computer. It never uploads, sends or shares those readings with anyone else: not with the GlucoWin developers, not with GitHub, and not with any other company. The only times readings leave GlucoWin are when you choose to:
 
 - a **CSV export** or a **history backup** (*General → Data → Save backup…*) saves a file where you pick. These files are **not encrypted**, so keep them somewhere safe;
 - **Send to phone** passes them to PhoneBox running on your own PC.
+
+**Restoring a backup** (*General → Data → Restore…*) first shows each person in the file, how many readings, and where they'll go. Nothing changes until you confirm, unclear matches must be chosen or skipped, and only missing readings are added.
+
+**Screen sharing:** by default GlucoWin asks Windows to keep its windows out of screen sharing, recordings and screenshots (Teams, Zoom, Discord and similar; Windows 10 version 2004 or later). This is best effort: it depends on Windows and on how the other program captures the screen, so it isn't guaranteed to hide GlucoWin every time. Turn it off in *General → Data → Hide when sharing the screen*.
 
 The log file (`log.txt` in the same folder) helps solve problems. It never contains glucose values, passwords or tokens, and names and e-mail addresses are removed from it; you can delete it in *General → Data*. The *Donate with PayPal* button only opens PayPal's page in your browser; GlucoWin sends PayPal nothing.
 

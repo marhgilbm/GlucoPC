@@ -11,8 +11,10 @@ Muestra tu glucosa en el PC con Windows, encima de todo.
 
 Para quitarlo: Configuración de Windows > Aplicaciones > Aplicaciones instaladas > GlucoWin > Desinstalar.
 
+Descárgalo solo de la página de versiones de GitHub (https://github.com/marhgilbm/GlucoWin/releases). El .exe no tiene firma de código, así que el navegador o SmartScreen pueden avisar de un «editor desconocido». Si en cambio tu antivirus lo **detecta** como amenaza, no lo abras ni lo restaures: mira «Si Windows o tu antivirus avisan» en README.es.md.
+
 Inspirado en GlucoDataHandler, de pachi81: https://github.com/pachi81/GlucoDataHandler. ¡Gracias!
 
 Hecho con Claude. Es código libre con licencia MIT.
 
-**No es un dispositivo médico.**
+**No es un dispositivo médico.** Usa siempre tu medidor o la app oficial de tu sensor para decidir un tratamiento, y no dependas solo de las alarmas de GlucoWin.

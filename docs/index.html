@@ -313,7 +313,7 @@
       <div class="card step"><h3>Open it</h3><p>Double-click the file. When it asks <i>"Install GlucoWin on this PC?"</i>, click <b>Yes</b>.</p></div>
       <div class="card step"><h3>Sign in</h3><p>Choose your data source and sign in. The <a href="https://github.com/marhgilbm/GlucoWin/blob/main/docs/SOURCES.md">setup guide</a> walks you through each one.</p></div>
     </div>
-    <div class="warn"><b>⚠ Windows or your browser may warn you.</b> GlucoWin is a free personal project and isn't code-signed, so Windows doesn't recognise the publisher yet. Download it only from the official Releases page, then follow the <a href="https://github.com/marhgilbm/GlucoWin#if-windows-or-your-antivirus-warns-you">step-by-step guide</a> to keep it and run it. You can also check the <a href="https://www.virustotal.com/gui/url/b34567a58f4ab26c4aa994625100162ab79c1a64e43e8d0f8cec22647c177821/detection">VirusTotal scan</a> of the download link (check its date: each release is a new file) or <a href="https://github.com/marhgilbm/GlucoWin#-build">build it yourself</a> from the source code.</div>
+    <div class="warn"><b>⚠ Windows or your browser may warn you.</b> GlucoWin is a free personal project and isn't code-signed, so Windows doesn't recognise the publisher yet. Download it only from the official Releases page, then follow the <a href="https://github.com/marhgilbm/GlucoWin#if-windows-or-your-antivirus-warns-you">step-by-step guide</a> to keep it and run it. If an antivirus <b>detects</b> it as a threat, that's different: don't run or restore it, see <a href="https://github.com/marhgilbm/GlucoWin#if-windows-or-your-antivirus-warns-you">what to do</a>. There's also a <a href="https://www.virustotal.com/gui/url/b34567a58f4ab26c4aa994625100162ab79c1a64e43e8d0f8cec22647c177821/detection">VirusTotal URL scan</a> of the download link (a scan of the link on its date, not of a particular file), or you can <a href="https://github.com/marhgilbm/GlucoWin#-build">build GlucoWin yourself</a> from the source code.</div>
   </div>
 </section>
 
@@ -326,13 +326,13 @@
       <h3 class="faq-group">Downloading and installing</h3>
       <details>
         <summary>My browser or Windows says the file is dangerous or blocks it</summary>
-        <p>GlucoWin isn't code-signed yet, because a certificate costs money every year and this is a free project. New, unsigned apps often get a warning until enough people have downloaded them.</p>
+        <p>There are two kinds of warning. <b>&quot;Unknown publisher&quot; warnings</b> appear because GlucoWin isn't code-signed (a certificate costs money every year and this is a free project) and few people have downloaded it yet. They don't mean anything was found in the file. If you got it from the official Releases page and checked it:</p>
         <ul>
           <li><b>Chrome or Edge</b> ("isn't commonly downloaded"): in the downloads list, click <b>⋯ → Keep</b>, then <b>Keep anyway</b>.</li>
           <li><b>Windows SmartScreen</b> ("Windows protected your PC"): click <b>More info → Run anyway</b>.</li>
-          <li><b>Windows Security or another antivirus</b> removed it: open its protection history and choose <b>Allow</b>.</li>
         </ul>
-        <p>Only do this for the file from the official <a href="https://github.com/marhgilbm/GlucoWin/releases/latest">Releases page</a>. The <a href="https://github.com/marhgilbm/GlucoWin#if-windows-or-your-antivirus-warns-you">full guide</a> has screenshots and shows how to check the file's checksum first.</p>
+        <p><b>A detection</b> by Windows Security or another antivirus (for example <code>Trojan:Win32/Wacatac.H!ml</code>) is different: the antivirus thinks the file may be harmful. Don't run, restore or allow it, even if its checksum matches. Report the file's SHA-256 to the antivirus maker and in a <a href="https://github.com/marhgilbm/GlucoWin/issues">GitHub issue</a>, and use it only once that exact file is cleared. Never turn your antivirus off for GlucoWin.</p>
+        <p>The <a href="https://github.com/marhgilbm/GlucoWin#if-windows-or-your-antivirus-warns-you">full guide</a> has screenshots, shows how to check a download (checksum and GitHub's build attestation), and explains what each check proves and what it doesn't.</p>
       </details>
       <details>
         <summary>Do I have to install it?</summary>
@@ -425,9 +425,9 @@
       <li><b>No accounts, no cloud of our own.</b> Readings come straight from the service you chose and are stored only in your Windows user folder.</li>
       <li><b>Never shared.</b> Not with the GlucoWin developers, not with GitHub, not with any other company.</li>
       <li><b>No usage data.</b> No analytics, no tracking.</li>
-      <li><b>Passwords and history encrypted</b> with your own Windows account. Exports and backups you save are plain files: keep them somewhere safe.</li>
-      <li><b>Hidden when you share your screen.</b> GlucoWin doesn't show up in Teams, Zoom, Discord, recordings or screenshots, unless you turn that off.</li>
-      <li><b>Signed updates.</b> GlucoWin only installs an update automatically when it is signed with the maintainer's release key.</li>
+      <li><b>Passwords and history encrypted</b> with your own Windows account. If encryption ever stops working, GlucoWin warns you and never quietly saves plain text. Exports and backups you save are plain files: keep them somewhere safe.</li>
+      <li><b>Hidden when you share your screen.</b> GlucoWin asks Windows to keep it out of Teams, Zoom, Discord, recordings and screenshots, unless you turn that off. It's best effort: it depends on Windows and on the other app, so it isn't guaranteed every time.</li>
+      <li><b>Signed updates.</b> GlucoWin 2.9.0 and later only install an update automatically when it is signed with the maintainer's release key. Your first download isn't covered: <a href="https://github.com/marhgilbm/GlucoWin#check-a-download-before-you-open-it">check it</a>.</li>
       <li><b>Open source.</b> Anyone can read the code on <a href="https://github.com/marhgilbm/GlucoWin">GitHub</a>. <a href="https://github.com/marhgilbm/GlucoWin#-privacy-policy">Privacy policy</a></li>
     </ul>
   </div>
