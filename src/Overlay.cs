@@ -517,7 +517,7 @@ namespace GlucoPC
             var auto = new ToolStripMenuItem(I18n.T("Iniciar al encender el PC"), null, delegate { S.StartWithWindows = !S.StartWithWindows; Autostart.Set(S.StartWithWindows); S.Save(); });
             m.Items.Add(auto);
             m.Items.Add(new ToolStripSeparator());
-            m.Items.Add(I18n.T("Salir"), null, delegate { main.ExitApp(); });
+            m.Items.Add(I18n.T("Salir"), null, delegate { main.RequestExit(); });
             m.Opening += delegate
             {
                 show.Checked = S.OvEnabled; clock.Checked = S.OvShowClock; chart.Checked = S.OvShowChart; vert.Checked = S.OvVertical;

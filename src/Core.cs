@@ -500,15 +500,19 @@ namespace GlucoPC
         /// <summary>Number of stored readings older than t.</summary>
         public int CountBefore(long t) { lock (lck) return LowerBound(t); }
 
+        /// <summary>Deletes this history (asked for by the user): the readings in memory and both files, plain and encrypted.</summary>
         public void Clear()
         {
-            lock (lck) { vals.Clear(); appended = 0; rewrite = true; }
+            lock (lck) { vals.Clear(); appended = 0; rewrite = false; unsavedSince = 0; }
             Current = null;
-            Save();
-            // the history may also be in the other form (plain and encrypted): clearing means both
             lock (flk)
-                try { string other = UseDat ? CsvFile : DatFile; if (File.Exists(other)) File.Delete(other); }
-                catch (Exception ex) { Log.E("Clear history: " + ex.Message); }
+            {
+                foreach (var f in new[] { CsvFile, DatFile })
+                    try { if (File.Exists(f)) File.Delete(f); }
+                    catch (Exception ex) { Log.E("Clear history: " + ex.Message); }
+                datBroken = csvBroken = false;
+            }
+            UpdateState();
         }
 
         public List<GlucoseValue> Range(long from, long to)
@@ -563,15 +567,88 @@ namespace GlucoPC
         // file access (engine threads and the window), one lock per history file: stores are re-created when the people change
         static readonly Dictionary<string, object> fileLocks = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
         object flk { get { lock (fileLocks) { object o; if (!fileLocks.TryGetValue(Stem, out o)) fileLocks[Stem] = o = new object(); return o; } } }
-        bool datBroken; // the encrypted file could not be read this run for another reason: never written to, plain is used
+        // a file could not be read this run: it is never written to or deleted (its readings would be lost) until a
+        // later attempt reads it (Recover, every minute at most)
+        bool datBroken, csvBroken;
+        long lastRecover;
+        /// <summary>How often a file that could not be read, or a key that could not be used, is tried again (ms).</summary>
+        internal static long RecoverEveryMs = 60000;
         /// <summary>The engine that owned this store stopped (people changed, or GlucoWin is closing): a poll still running
         /// must not write any more, because a new store may already own the file, or the person was removed.</summary>
         public volatile bool Closed;
 
+        // ---------- what is really happening to the history (shown in General > Data and the tray) ----------
+
+        /// <summary>While encryption is on but cannot be used: 0 = not asked this run, 1 = the user allowed saving new
+        /// readings unencrypted until it works again, 2 = declined (kept in memory only). Never saved: asked again next run.</summary>
+        public static volatile int PlainFallback;
+        /// <summary>Raised once per run, from any thread, when readings are waiting because encryption cannot be used and
+        /// the user has not been asked yet. The window asks (never while a file is locked).</summary>
+        public static event Action NeedPlainConsent;
+        /// <summary>Raised (any thread) when a history's status changes.</summary>
+        public static event Action StateChanged;
+        static int consentRaised;
+        static readonly Dictionary<string, HistoryStatus> statuses = new Dictionary<string, HistoryStatus>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>This history's current status.</summary>
+        public HistoryStatus Status { get { lock (statuses) { HistoryStatus s; return statuses.TryGetValue(Stem, out s) ? s : new HistoryStatus(); } } }
+
+        /// <summary>The status of every history used this run.</summary>
+        public static List<HistoryStatus> Statuses() { lock (statuses) return statuses.Values.ToList(); }
+
+        /// <summary>Forgets this run's answers and statuses (tests).</summary>
+        internal static void ResetRun() { PlainFallback = 0; consentRaised = 0; lock (statuses) statuses.Clear(); }
+
+        void SetState(HistoryState st, string reason)
+        {
+            long unsaved;
+            lock (lck) unsaved = st == HistoryState.Holding || st == HistoryState.Failing ? unsavedSince : 0;
+            if (unsaved == 0) lock (lck) unsavedSince = 0;
+            bool changed;
+            lock (statuses)
+            {
+                HistoryStatus old;
+                statuses.TryGetValue(Stem, out old);
+                var n = new HistoryStatus { File = Stem, State = st, Reason = reason, UnsavedSince = unsaved };
+                changed = old == null || old.State != n.State || old.Reason != n.Reason || old.UnsavedSince != n.UnsavedSince;
+                statuses[Stem] = n;
+            }
+            if (changed) { var h = StateChanged; if (h != null) try { h(); } catch { } }
+        }
+
+        long unsavedSince; // time of the oldest reading not written to any file (0 = all written)
+
+        /// <summary>Why encryption cannot be used right now (null when it can, or when it is off).</summary>
+        string EncryptionProblem()
+        {
+            if (!Encrypt) return null;
+            if (!HistoryCrypto.Available()) return HistoryCrypto.Problem == "key" ? "key" : "unavailable";
+            if (datBroken) return "unreadable";
+            return null;
+        }
+
+        /// <summary>New readings cannot be written now: they stay in memory (every reading is kept in memory anyway) and are
+        /// written as soon as possible. Asks for the plain-text fallback once per run when encryption is the reason.</summary>
+        void Hold(string reason, bool encryption)
+        {
+            bool waiting;
+            lock (lck)
+            {
+                waiting = appended > 0 || rewrite;
+                if (waiting && unsavedSince == 0) unsavedSince = appended > 0 && appended <= vals.Count ? vals[vals.Count - appended].Time : Gl.Now();
+            }
+            SetState(encryption ? HistoryState.Holding : HistoryState.Failing, reason);
+            if (encryption && waiting && PlainFallback == 0 && System.Threading.Interlocked.Exchange(ref consentRaised, 1) == 0)
+            {
+                var h = NeedPlainConsent;
+                if (h != null) System.Threading.ThreadPool.QueueUserWorkItem(_ => { try { h(); } catch { } });
+            }
+        }
+
         string Stem { get { return Path.GetFileNameWithoutExtension(FileName); } }
         string CsvFile { get { return Safe.HistoryPath(Stem + ".csv"); } }
         string DatFile { get { return Safe.HistoryPath(Stem + ".dat"); } }
-        /// <summary>Encrypted, unless that is off or cannot be used on this PC: then plain text, so no reading is lost.</summary>
+        /// <summary>Encryption is on and can be used now.</summary>
         bool UseDat { get { return Encrypt && !datBroken && HistoryCrypto.Available(); } }
 
         /// <summary>Deletes a person's history files (plain and encrypted).</summary>
@@ -580,6 +657,8 @@ namespace GlucoPC
             string stem = Path.GetFileNameWithoutExtension(fileName ?? "");
             foreach (var ext in new[] { ".csv", ".dat" })
                 try { var f = Safe.HistoryPath(stem + ext); if (File.Exists(f)) File.Delete(f); } catch { }
+            lock (statuses) statuses.Remove(stem);
+            var h = StateChanged; if (h != null) try { h(); } catch { }
         }
 
         /// <summary>Reads "time;mg/dL" lines.</summary>
@@ -633,6 +712,7 @@ namespace GlucoPC
                 fs.Seek(0, SeekOrigin.End);
                 var b = Encoding.ASCII.GetBytes(text);
                 fs.Write(b, 0, b.Length);
+                fs.Flush(true);
             }
         }
 
@@ -641,6 +721,36 @@ namespace GlucoPC
             if (a.Count != b.Count) return false;
             for (int i = 0; i < a.Count; i++) if (a[i].Time != b[i].Time || a[i].Mgdl != b[i].Mgdl) return false;
             return true;
+        }
+
+        /// <summary>Reads the encrypted file. Returns false (and marks it unreadable) when it cannot be read now.</summary>
+        bool ReadDat(List<GlucoseValue> list, out int damaged)
+        {
+            damaged = 0;
+            string dat = DatFile;
+            try { damaged = HistoryCrypto.ReadFile(dat, list); datBroken = false; return true; }
+            catch (HistoryKeyException ex)
+            {
+                if (ex.SetAside)
+                {
+                    // the file was encrypted with another key (copied from another PC or account) or is not ours:
+                    // set aside, never overwritten
+                    string aside = dat + ".unreadable-" + DateTime.Now.ToString("yyyyMMdd-HHmmss");
+                    try { File.Move(dat, aside); Log.E("Historial cifrado ilegible en este PC (" + ex.Message + "): guardado aparte como " + Path.GetFileName(aside)); datBroken = false; return true; }
+                    catch (Exception mx) { datBroken = true; Log.E("Historial cifrado ilegible y no se pudo apartar: " + mx.Message); return false; }
+                }
+                // the key cannot be used right now: the file stays exactly as it is
+                datBroken = true;
+                Log.E("Historial cifrado: " + ex.Message + "; se conserva sin cambios");
+                return false;
+            }
+            catch (Exception ex) { datBroken = true; Log.E("No se pudo leer el historial cifrado: " + ex.Message); return false; }
+        }
+
+        bool ReadCsv(List<GlucoseValue> list)
+        {
+            try { ParsePlain(File.ReadAllText(CsvFile), list); csvBroken = false; return true; }
+            catch (Exception ex) { csvBroken = true; Log.E("No se pudo leer el historial: " + ex.Message + "; se conserva sin cambios"); return false; }
         }
 
         public void Load()
@@ -652,33 +762,10 @@ namespace GlucoPC
                 int damaged = 0;
                 lock (flk)
                 {
-                    string dat = DatFile, csv = CsvFile;
-                    hasDat = File.Exists(dat);
-                    if (hasDat)
-                    {
-                        try { damaged = HistoryCrypto.ReadFile(dat, list); }
-                        catch (HistoryKeyException ex)
-                        {
-                            if (ex.SetAside)
-                            {
-                            // the file was encrypted with another key (copied from another PC or account) or is not ours:
-                            // set aside, never overwritten
-                            string aside = dat + ".unreadable-" + DateTime.Now.ToString("yyyyMMdd-HHmmss");
-                            try { File.Move(dat, aside); Log.E("Historial cifrado ilegible en este PC (" + ex.Message + "): guardado aparte como " + Path.GetFileName(aside)); }
-                            catch (Exception mx) { datBroken = true; Log.E("Historial cifrado ilegible y no se pudo apartar: " + mx.Message); }
-                                hasDat = File.Exists(dat);
-                            }
-                            else
-                            {
-                            // the key cannot be used right now: the file stays exactly as it is, plain text is used meanwhile
-                            datBroken = true;
-                            Log.E("Historial cifrado: " + ex.Message + "; se conserva sin cambios");
-                            }
-                        }
-                        catch (Exception ex) { datBroken = true; Log.E("No se pudo leer el historial cifrado: " + ex.Message); }
-                    }
-                    hasCsv = File.Exists(csv);
-                    if (hasCsv) ParsePlain(File.ReadAllText(csv), list);
+                    hasDat = File.Exists(DatFile);
+                    if (hasDat && ReadDat(list, out damaged)) hasDat = File.Exists(DatFile);
+                    hasCsv = File.Exists(CsvFile);
+                    if (hasCsv) ReadCsv(list);
                 }
                 Add(list.OrderBy(v => v.Time));
                 lock (lck)
@@ -686,6 +773,7 @@ namespace GlucoPC
                     // what was read is on disk already; lines dropped (expired or duplicates) count towards a clean-up rewrite
                     appended = 0;
                     rewrite = damaged > 0;
+                    unsavedSince = 0;
                     pruned = Math.Max(0, list.Count - vals.Count);
                     if (pruned > Math.Max(500, vals.Count / 10)) rewrite = true;
                     if (vals.Count > 0)
@@ -710,22 +798,58 @@ namespace GlucoPC
                     if (!float.IsNaN(Current.Delta)) Current.Rate = Current.Delta / 5f;
                 }
                 // in the other form than the settings say, or in both (an older version wrote plain text): convert
-                if (!datBroken && (hasCsv && hasDat || hasCsv && Encrypt || hasDat && !Encrypt)) Convert();
+                if (hasCsv && hasDat || hasCsv && Encrypt || hasDat && !Encrypt) Convert();
+                else UpdateState();
             }
-            catch (Exception ex) { Log.E("Load history: " + ex.Message); }
+            catch (Exception ex) { Log.E("Load history: " + ex.Message); SetState(HistoryState.Failing, "unreadable"); }
+        }
+
+        /// <summary>Status without writing anything (after loading).</summary>
+        void UpdateState()
+        {
+            string p = EncryptionProblem();
+            if (p != null) Hold(p, p != "unreadable" || Encrypt);
+            else if (csvBroken && !Encrypt) Hold("unreadable", false);
+            else SetState(Encrypt ? HistoryState.Encrypted : HistoryState.Unencrypted, null);
+        }
+
+        /// <summary>Tries again (at most once a minute) to read a file that could not be read, now that the key or the
+        /// file may work. What is read is merged in; nothing is written here.</summary>
+        bool Recover()
+        {
+            if (!datBroken && !csvBroken) return false;
+            long now = Environment.TickCount;
+            if (lastRecover != 0 && now - lastRecover < RecoverEveryMs) return false;
+            lastRecover = now;
+            var list = new List<GlucoseValue>();
+            bool got = false;
+            int damaged;
+            if (datBroken && (!Encrypt || HistoryCrypto.Available()) && File.Exists(DatFile) && ReadDat(list, out damaged)) got = true;
+            else if (datBroken && !File.Exists(DatFile)) datBroken = false;
+            if (csvBroken && File.Exists(CsvFile) && ReadCsv(list)) got = true;
+            else if (csvBroken && !File.Exists(CsvFile)) csvBroken = false;
+            if (got) { MergeIn(list); lock (lck) rewrite = true; Log.I("Historial: se pudo leer de nuevo y se ha recuperado"); }
+            return got;
         }
 
         /// <summary>Stores the whole history in the form the settings say: writes it, reads it back and compares every
-        /// reading, and only then deletes the other file. On any problem nothing is deleted (tried again at the next start).</summary>
+        /// reading, and only then deletes the other file. Never writes plain text while encryption is on (that needs the
+        /// user's consent, see Save), and never deletes a file that could not be read. Returns false when the history is
+        /// not (yet) in the form asked for; nothing is lost then, and it is tried again.</summary>
         public bool Convert()
         {
             if (Closed) return false;
             lock (flk)
             {
+                Recover();
+                string problem = EncryptionProblem();
+                if (problem != null) { Hold(problem, true); return false; }
+                bool toDat = Encrypt;
+                if (!toDat && csvBroken) { Hold("unreadable", false); return false; }
                 List<GlucoseValue> snap;
                 lock (lck) { snap = new List<GlucoseValue>(vals); appended = 0; rewrite = false; pruned = 0; }
-                bool toDat = UseDat;
                 string target = toDat ? DatFile : CsvFile, other = toDat ? CsvFile : DatFile;
+                bool otherUnread = toDat ? csvBroken : datBroken;
                 try
                 {
                     WriteAll(target, snap, toDat);
@@ -734,33 +858,35 @@ namespace GlucoPC
                     if (toDat) bad = HistoryCrypto.ReadFile(target, back); else ParsePlain(File.ReadAllText(target), back);
                     if (bad != 0 || !Same(snap, back)) throw new Exception("the written file does not match");
                     bool hadOther = File.Exists(other);
-                    if (hadOther && !(toDat == false && datBroken)) File.Delete(other);
-                    if (hadOther)
+                    if (hadOther && !otherUnread) File.Delete(other);
+                    if (hadOther && !otherUnread)
                     {
                         Log.I(toDat ? "Historial cifrado (" + snap.Count + " lecturas)" : "Historial guardado sin cifrar (" + snap.Count + " lecturas)");
                         if (toDat) ConvertedToEncrypted = true;
                     }
-                    return true;
+                    lock (lck) if (appended == 0 && !rewrite) unsavedSince = 0;
+                    if (otherUnread) Hold("unreadable", false);
+                    else SetState(toDat ? HistoryState.Encrypted : HistoryState.Unencrypted, null);
+                    return !otherUnread;
                 }
                 catch (Exception ex)
                 {
-                    lock (lck) rewrite = true;
+                    lock (lck) rewrite = true; // written again whole next time
                     Log.E("No se pudo convertir el historial (se reintentará): " + ex.Message);
+                    Hold("write", false);
                     return false;
                 }
             }
         }
 
-        /// <summary>Adds readings (from a restored backup). Returns how many were new.</summary>
-        public int Merge(IEnumerable<GlucoseValue> list)
+        /// <summary>Merges readings into memory (one pass over both sorted lists). Existing readings always stay; a new
+        /// one is skipped when it is within 30 s of a kept one, as when readings arrive. Returns how many were new.</summary>
+        int MergeIn(IEnumerable<GlucoseValue> list)
         {
             int added = 0;
-            if (Closed) return 0;
             var add = list.Where(v => v != null && Gl.Valid(v.Mgdl) && v.Time > 0).OrderBy(v => v.Time).ToList();
             lock (lck)
             {
-                // one pass over both sorted lists (a restore can hold years of readings): existing readings always stay,
-                // a new one is skipped when it is within 30 s of a kept one, as when readings arrive
                 var res = new List<GlucoseValue>(vals.Count + add.Count);
                 int i = 0;
                 foreach (var v in add)
@@ -772,7 +898,7 @@ namespace GlucoPC
                     added++;
                 }
                 while (i < vals.Count) res.Add(vals[i++]);
-                if (added > 0) { vals = res; rewrite = true; }
+                if (added > 0) { vals = res; rewrite = true; if (unsavedSince == 0) unsavedSince = Gl.Now(); }
                 Prune();
                 if (added > 0)
                 {
@@ -780,11 +906,25 @@ namespace GlucoPC
                     if (r != null && (Current == null || r.Time > Current.Time)) Current = new Reading { Time = r.Time, Mgdl = r.Mgdl, Source = "historial", Delta = float.NaN };
                 }
             }
+            return added;
+        }
+
+        /// <summary>Adds readings (from a restored backup) and saves them. Returns how many were new; check Saved
+        /// afterwards to know whether they are on disk.</summary>
+        public int Merge(IEnumerable<GlucoseValue> list)
+        {
+            if (Closed) return 0;
+            int added = MergeIn(list);
             Save();
             return added;
         }
 
-        /// <summary>Writes new readings to the file: appends them when they are all newer than what is on disk, otherwise rewrites the file.</summary>
+        /// <summary>Every reading in memory is also in a file (nothing waiting because of a problem).</summary>
+        public bool Saved { get { lock (lck) return appended == 0 && !rewrite; } }
+
+        /// <summary>Writes new readings to the file: appends them when they are all newer than what is on disk, otherwise
+        /// rewrites the file. While encryption is on but cannot be used, nothing is written in plain text unless the user
+        /// allowed it: the readings wait in memory.</summary>
         public void Save()
         {
             if (Closed) return;
@@ -792,7 +932,13 @@ namespace GlucoPC
             {
                 lock (flk)
                 {
-                    bool toDat = UseDat;
+                    Recover();
+                    string problem = EncryptionProblem();
+                    bool toDat = Encrypt && problem == null;
+                    // plain readings left from an allowed fallback (or an older version): merge them into the encrypted file
+                    if (toDat && !csvBroken && File.Exists(CsvFile)) { Convert(); return; }
+                    if (problem != null && (problem != "unreadable" || Encrypt) && PlainFallback != 1) { Hold(problem, true); return; }
+                    if (!toDat && csvBroken) { Hold("unreadable", false); return; }
                     string f = toDat ? DatFile : CsvFile;
                     List<GlucoseValue> part;
                     bool full;
@@ -801,20 +947,57 @@ namespace GlucoPC
                         full = rewrite || appended > vals.Count || !File.Exists(f);
                         if (!full && appended == 0) return;
                         part = full ? new List<GlucoseValue>(vals) : vals.GetRange(vals.Count - appended, appended);
+                        // readings that arrive while writing count again from zero
                         appended = 0;
                         rewrite = false;
-                        if (full) pruned = 0;
                     }
                     try
                     {
                         if (full) WriteAll(f, part, toDat);
                         else AppendTo(f, part, toDat);
+                        lock (lck)
+                        {
+                            if (full) pruned = 0;
+                            if (appended == 0 && !rewrite) unsavedSince = 0;
+                        }
+                        SetState(toDat ? HistoryState.Encrypted : Encrypt ? HistoryState.PlainFallback : HistoryState.Unencrypted, problem);
                     }
-                    catch { lock (lck) rewrite = true; throw; } // the file may be incomplete: write it whole next time
+                    catch (Exception ex)
+                    {
+                        lock (lck) rewrite = true; // the file may be incomplete: write it whole next time
+                        Log.E("Save history: " + ex.Message);
+                        Hold("write", false);
+                    }
                 }
             }
             catch (Exception ex) { Log.E("Save history: " + ex.Message); }
         }
+    }
+
+    /// <summary>What is really happening to a history file (not just what the setting asks for).</summary>
+    enum HistoryState
+    {
+        /// <summary>Saved encrypted.</summary>
+        Encrypted,
+        /// <summary>Saved as plain text because the user turned encryption off.</summary>
+        Unencrypted,
+        /// <summary>Encryption is on but cannot be used: new readings wait in memory (not saved).</summary>
+        Holding,
+        /// <summary>Encryption is on but cannot be used: new readings are saved as plain text, as the user allowed.</summary>
+        PlainFallback,
+        /// <summary>A history file could not be read or written: new readings wait in memory, the file is left alone.</summary>
+        Failing
+    }
+
+    class HistoryStatus
+    {
+        public string File = "";
+        public HistoryState State = HistoryState.Encrypted;
+        /// <summary>key, unavailable, unreadable or write (no personal data).</summary>
+        public string Reason;
+        /// <summary>Time of the oldest reading only in memory (0 = none).</summary>
+        public long UnsavedSince;
+        public bool Problem { get { return State == HistoryState.Holding || State == HistoryState.PlainFallback || State == HistoryState.Failing; } }
     }
 
     class Stats

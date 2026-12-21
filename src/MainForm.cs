@@ -102,6 +102,9 @@ namespace GlucoPC
             DataStore.Cutoff = S.HistoryCutoff; // history kept as long as the settings say (all people)
             DataStore.Encrypt = S.EncryptHistory; // before any history is loaded: existing plain history is converted on load
             ScreenCapture.Hide = S.HideFromCapture; ScreenCapture.Track(this);
+            // the history's real status (R-01): shown in the tray and General > Data; the plain-text question is asked here
+            DataStore.StateChanged += () => SafeInvoke(OnHistoryState);
+            DataStore.NeedPlainConsent += () => SafeInvoke(AskPlainFallback);
             allowShow = !(startHidden || s.StartMinimized);
             Engine = new Engine(S);
             Alarms = new AlarmManager(S);
@@ -568,16 +571,110 @@ namespace GlucoPC
             UpdateAll();
         }
 
+        // ------------------------------------------------------------------ history status (R-01)
+
+        /// <summary>The label in General > Data that shows the history's status (while that page exists).</summary>
+        internal Label HistoryStatusLabel;
+        bool historyProblemShown;
+
+        static string HistoryReason(string r)
+        {
+            switch (r)
+            {
+                case "key": return I18n.T("la clave no se puede abrir con esta cuenta de Windows");
+                case "unavailable": return I18n.T("no se pudo crear o usar la clave");
+                case "unreadable": return I18n.T("un archivo del historial no se puede leer");
+                case "write": return I18n.T("no se pudo escribir en el disco");
+                default: return "?";
+            }
+        }
+
+        /// <summary>The worst status of all histories, in words. problem = something is not as the settings say.</summary>
+        internal static string HistoryStatusText(out bool problem)
+        {
+            var all = DataStore.Statuses();
+            Func<HistoryState, int> rank = s => s == HistoryState.Holding || s == HistoryState.Failing ? 3 : s == HistoryState.PlainFallback ? 2 : s == HistoryState.Unencrypted ? 1 : 0;
+            var worst = all.OrderByDescending(x => rank(x.State)).FirstOrDefault();
+            problem = worst != null && worst.Problem;
+            if (worst == null) return DataStore.Encrypt ? I18n.T("Cifrado.") : I18n.T("Sin cifrar (desactivado por ti).");
+            long since = all.Where(x => x.UnsavedSince > 0).Select(x => x.UnsavedSince).DefaultIfEmpty(0).Min();
+            string when = since > 0 ? DateTimeOffset.FromUnixTimeMilliseconds(since).LocalDateTime.ToString("g") : null;
+            switch (worst.State)
+            {
+                case HistoryState.Holding:
+                    return when != null
+                        ? I18n.T("⚠ El cifrado no funciona: {0}. Las lecturas nuevas desde {1} solo están en memoria y se perderán si cierras GlucoWin o se apaga el PC. Tus archivos cifrados se conservan.", HistoryReason(worst.Reason), when)
+                        : I18n.T("⚠ El cifrado no funciona: {0}. Tus archivos cifrados se conservan; las lecturas nuevas esperarán en memoria hasta que funcione.", HistoryReason(worst.Reason));
+                case HistoryState.PlainFallback:
+                    return I18n.T("⚠ El cifrado no funciona: {0}. Las lecturas nuevas se guardan sin cifrar, como permitiste, y se cifrarán cuando vuelva a funcionar.", HistoryReason(worst.Reason));
+                case HistoryState.Failing:
+                    return when != null
+                        ? I18n.T("⚠ Problema con el historial: {0}. Las lecturas nuevas desde {1} esperan en memoria; se reintenta cada minuto.", HistoryReason(worst.Reason), when)
+                        : I18n.T("⚠ Problema con el historial: {0}. El archivo no se toca; se reintenta cada minuto.", HistoryReason(worst.Reason));
+                case HistoryState.Unencrypted:
+                    return I18n.T("Sin cifrar (desactivado por ti).");
+                default:
+                    return I18n.T("Cifrado.");
+            }
+        }
+
+        internal void RefreshHistoryStatus()
+        {
+            bool problem;
+            string t = HistoryStatusText(out problem);
+            var l = HistoryStatusLabel;
+            if (l != null && !l.IsDisposed) { l.Text = t; l.ForeColor = problem ? Color.FromArgb(0xE5, 0x48, 0x4D) : Theme.Dim; }
+        }
+
+        void OnHistoryState()
+        {
+            if (exiting) return;
+            RefreshHistoryStatus();
+            UpdateTray();
+            bool problem;
+            string t = HistoryStatusText(out problem);
+            if (problem && !historyProblemShown)
+            {
+                historyProblemShown = true; // a balloon once per run; the tray text and General > Data keep showing it
+                Log.E("Historial: " + string.Join(", ", DataStore.Statuses().Where(x => x.Problem).Select(x => x.State + "/" + x.Reason)));
+                try { tray.ShowBalloonTip(8000, I18n.T("GlucoWin: historial"), t, ToolTipIcon.Warning); } catch { }
+            }
+            if (!problem) historyProblemShown = false;
+        }
+
+        /// <summary>Asked once per run, the first time readings wait because encryption cannot be used (R-01).</summary>
+        void AskPlainFallback()
+        {
+            if (exiting || DataStore.PlainFallback != 0) return;
+            var st = DataStore.Statuses().FirstOrDefault(x => x.State == HistoryState.Holding);
+            string reason = HistoryReason(st != null ? st.Reason : "unavailable");
+            DialogResult r;
+            using (var top = new Form { TopMost = true, ShowInTaskbar = false, StartPosition = FormStartPosition.CenterScreen, Size = new Size(1, 1), Opacity = 0 })
+            {
+                top.Show();
+                r = MessageBox.Show(Visible ? (IWin32Window)this : top,
+                    I18n.T("GlucoWin no puede guardar tu historial cifrado ahora mismo: {0}.\n\nTus archivos cifrados no se han tocado y las alarmas siguen funcionando.\n\n¿Guardar las lecturas nuevas sin cifrar hasta que se solucione?\n\nSí: se guardan en un archivo sin cifrar y se cifran en cuanto vuelva a funcionar.\nNo: se quedan solo en memoria mientras GlucoWin esté abierto; si lo cierras o se apaga el PC, se pierden.\n\nPuedes ver el estado en General > Datos.", reason),
+                    "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
+            }
+            DataStore.PlainFallback = r == DialogResult.Yes ? 1 : 2;
+            Log.I("Historial sin cifrar mientras falla el cifrado: " + (r == DialogResult.Yes ? "permitido" : "rechazado"));
+            var stores = new List<DataStore> { Engine.Store };
+            stores.AddRange(people.Select(p => p.Engine.Store));
+            System.Threading.ThreadPool.QueueUserWorkItem(_ => { foreach (var s in stores) s.Save(); });
+        }
+
+        /// <summary>Exit chosen by the user: warns first when readings are only in memory.</summary>
+        public void RequestExit()
+        {
+            var waiting = DataStore.Statuses().Where(x => x.UnsavedSince > 0).ToList();
+            if (waiting.Count > 0 && MessageBox.Show(this, I18n.T("Algunas lecturas nuevas no se han podido guardar y solo están en memoria. Si cierras GlucoWin ahora, se perderán.\n\n¿Cerrar de todos modos?"),
+                "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+            ExitApp();
+        }
+
         /// <summary>Once, after existing history was converted to encrypted at start-up.</summary>
         void EncryptNotice()
         {
-            if (HistoryCrypto.Problem != null && S.EncryptHistory)
-            {
-                // every start while it lasts: the history looks empty or incomplete otherwise, with no reason given
-                Log.E("Aviso: no se puede abrir la clave del historial cifrado");
-                Updater.Show(this, I18n.T("GlucoWin no puede abrir la clave de tu historial cifrado con esta cuenta de Windows, así que ahora no puede leer las lecturas guardadas.\n\nNo se ha borrado nada: los archivos siguen en la carpeta de datos. Mientras tanto, las lecturas nuevas se guardan sin cifrar.\n\nSi has cambiado de PC o de cuenta de Windows, restaura una copia de seguridad del historial."), MessageBoxIcon.Warning);
-                return;
-            }
             if (!DataStore.ConvertedToEncrypted || S.HistoryEncryptNoticeShown) return;
             S.HistoryEncryptNoticeShown = true;
             S.Save();
@@ -702,6 +799,9 @@ namespace GlucoPC
                 }
                 txt = sb.ToString();
             }
+            bool histProblem;
+            HistoryStatusText(out histProblem);
+            if (histProblem) txt = "⚠ " + I18n.T("Historial") + " · " + txt; // first, so it is never cut off
             if (txt.Length > 63) txt = txt.Substring(0, 63);
             tray.Text = txt;
             bool old = r != null && now - r.Time >= S.ObsoleteMin * 60000L;

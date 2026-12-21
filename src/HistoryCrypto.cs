@@ -41,6 +41,7 @@ namespace GlucoPC
         {
             lock (lk)
             {
+                if (ForceFailure != null) { Problem = ForceFailure; throw new HistoryKeyException("history key unavailable (test)", false); }
                 if (key != null) return key;
                 string f = KeyPath;
                 if (File.Exists(f))
@@ -80,14 +81,18 @@ namespace GlucoPC
         /// <summary>Encryption can be used on this PC (the key exists or was just created).</summary>
         public static bool Available()
         {
-            try { GetKey(true); return true; }
+            try { GetKey(true); Problem = null; return true; }
             catch (Exception ex)
             {
+                if (Problem == null) Problem = "unavailable"; // e.g. the key could not be created (disk, permissions)
                 lock (lk) { if (failedLogged) return false; failedLogged = true; } // logged once per run, not on every save
                 Log.E("Cifrado del historial no disponible: " + ex.Message);
                 return false;
             }
         }
+
+        /// <summary>Tests: makes the key unusable ("key" or "unavailable") without touching any file.</summary>
+        internal static volatile string ForceFailure;
 
         /// <summary>Forgets the cached key and state (tests).</summary>
         internal static void Reset() { lock (lk) { key = null; failedLogged = false; Problem = null; } }

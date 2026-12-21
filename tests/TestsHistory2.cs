@@ -38,10 +38,13 @@ namespace GlucoPC.Tests
                 Ok(File.ReadAllBytes(keyFile).SequenceEqual(keyBefore), "unopenable key is never replaced");
                 Eq(0, Directory.GetFiles(Paths.Dir, "history_ku1.dat.unreadable-*").Length, "nothing set aside for a key problem");
                 Ok(HistoryCrypto.Problem != null, "the problem is reported for the user");
+                DataStore.ResetRun(); DataStore.PlainFallback = 1; // the user allowed plain text meanwhile (R-01)
                 m.Add(new[] { new GlucoseValue(Gl.Now() - 1000, 123) }); m.Save();
-                Ok(File.Exists(Csv("ku1")), "new readings are kept as plain text meanwhile");
+                Ok(File.Exists(Csv("ku1")), "allowed: new readings are kept as plain text meanwhile");
+                Eq(HistoryState.PlainFallback, m.Status.State, "status says unencrypted fallback");
                 Ok(File.ReadAllBytes(Dat("ku1")).SequenceEqual(original), "encrypted file still untouched after saving");
             });
+            DataStore.ResetRun();
             // key works again (e.g. password problem fixed): everything is merged back into the encrypted file
             var back = LoadNew("ku1");
             Eq(a.Count + 1, Vals(back).Count, "with the key back, old and new readings are all there");

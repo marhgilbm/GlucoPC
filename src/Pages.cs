@@ -817,7 +817,13 @@ namespace GlucoPC
                     Cursor.Current = Cursors.Default;
                     if (failed > 0)
                         MessageBox.Show(m, I18n.T("No se pudo cambiar el historial de {0} personas. Se reintentará al abrir GlucoWin; tus lecturas se conservan.", failed), "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    m.RefreshHistoryStatus();
                 }));
+            // what is really happening, not just what the switch asks for (R-01)
+            var hs = new Label { AutoSize = true, MaximumSize = new Size(Theme.S(420), 0), Font = Theme.Small, BackColor = Color.Transparent };
+            m.HistoryStatusLabel = hs;
+            m.RefreshHistoryStatus();
+            d.Row(I18n.T("Estado del historial"), null, hs);
             d.Row(I18n.T("Copia de seguridad del historial"), I18n.T("Guarda todas las lecturas de todas las personas en un archivo CSV. Restaurar añade las lecturas que falten; no borra ni cambia las que ya hay."),
                 Flow(new FlatBtn(I18n.T("Guardar copia..."), false, "\uE74E", delegate { BackupHistory(); }),
                     new FlatBtn(I18n.T("Restaurar..."), false, "\uE777", delegate { RestoreHistory(); })));
