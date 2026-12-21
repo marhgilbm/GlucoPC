@@ -166,7 +166,7 @@ namespace GlucoPC
             P = p;
             Sync(main);
             Ps.SaveHook = () => { p.ReadBack(Ps); main.Save(); };
-            Engine = new Engine(Ps, p.HistoryFile, string.IsNullOrEmpty(p.Name) ? p.Id : p.Name);
+            Engine = new Engine(Ps, p.HistoryFile, p.Id); // log tag: the opaque ID, never the name
             Alarms = new AlarmManager(Ps);
         }
 

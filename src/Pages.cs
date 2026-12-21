@@ -761,7 +761,14 @@ namespace GlucoPC
             var d = p.Section(I18n.T("Datos"));
             d.Row(I18n.T("Copia de la configuración"), I18n.T("Las contraseñas se guardan cifradas con tu usuario de Windows y no sirven en otro PC."),
                 Flow(new FlatBtn(I18n.T("Exportar..."), false, delegate { Export(); }), new FlatBtn(I18n.T("Importar..."), false, delegate { Import(); })));
-            d.Row(I18n.T("Carpeta de datos y registros"), null, new FlatBtn(I18n.T("Abrir carpeta"), false, "", delegate { Process.Start("explorer.exe", "\"" + Paths.Dir + "\""); }) { Anchor = AnchorStyles.Right });
+            d.Row(I18n.T("Carpeta de datos y registros"), I18n.T("El registro (log.txt) ayuda a resolver problemas. Las versiones antiguas podían guardar nombres o mensajes de los servidores: puedes borrarlo cuando quieras."),
+                Flow(new FlatBtn(I18n.T("Abrir carpeta"), false, "\uE838", delegate { Process.Start("explorer.exe", "\"" + Paths.Dir + "\""); }),
+                    new FlatBtn(I18n.T("Borrar registros"), false, "\uE74D", delegate
+                    {
+                        if (MessageBox.Show(m, I18n.T("¿Borrar el registro de GlucoWin (log.txt y log.txt.old)? Tu configuración y tu historial no se tocan."), "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+                        try { Log.DeleteAll(); MessageBox.Show(m, I18n.T("Registro borrado."), "GlucoWin"); }
+                        catch (Exception ex) { MessageBox.Show(m, I18n.T("No se pudo borrar el registro: ") + ex.Message, "GlucoWin"); }
+                    })));
             // How long to keep the history: number + days/months/years, or unlimited (minimum 8 days for the 7-day chart and statistics)
             var units = new[] { new UiItem("d", I18n.T("Días")), new UiItem("m", I18n.T("Meses")), new UiItem("y", I18n.T("Años")), new UiItem("all", I18n.T("Ilimitado")) };
             NumericUpDown keepN = null;

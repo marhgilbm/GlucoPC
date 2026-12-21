@@ -90,6 +90,46 @@ namespace GlucoPC
             return uri.GetLeftPart(UriPartial.Path).TrimEnd('/');
         }
 
+        // ---------- log redaction (SEC-05) ----------
+
+        static readonly Regex[] RedactRx =
+        {
+            new Regex("(?i)\\b(bearer|basic)\\s+[A-Za-z0-9._~+/=-]+"),
+            // key=value / key: value / "key":"value" pairs for anything that can authenticate (also percent-encoded "=")
+            new Regex("(?i)(\"?\\b(?:token|access_token|api[-_]?secret|secret|password|passwd|pwd|pass|session(?:id)?|authorization|auth|cookie|patientid|account-id|key)\\b\"?\\s*(?:=|:|%3D)\\s*\"?)[^&\\s\",;}]+"),
+            new Regex("\\beyJ[A-Za-z0-9_-]{5,}\\.[A-Za-z0-9_-]{5,}\\.[A-Za-z0-9_-]*"),               // JWTs
+            new Regex("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"),                             // email addresses
+            new Regex("\\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\\b"), // GUIDs (session and patient IDs)
+            new Regex("\\b[0-9a-fA-F]{32,}\\b"),                                                     // long hex (hashed secrets)
+        };
+        static readonly string[] RedactWith = { "$1 ***", "$1***", "***", "***@***", "***", "***" };
+
+        [ThreadStatic] static bool redacting;
+
+        /// <summary>Removes passwords, tokens, secrets, session IDs, email addresses, the current settings' own secret
+        /// values and person names, and the Windows user folder, from text before it is written to the log.
+        /// This is redaction by design for known patterns, not a guarantee for every possible server message.</summary>
+        public static string Redact(string m, IEnumerable<string> secrets = null)
+        {
+            if (string.IsNullOrEmpty(m) || redacting) return m;
+            redacting = true;
+            try
+            {
+                if (secrets != null)
+                    foreach (var v in secrets.Where(x => !string.IsNullOrEmpty(x) && x.Trim().Length >= 3).Select(x => x.Trim()).Distinct().OrderByDescending(x => x.Length))
+                    {
+                        m = m.Replace(v, "***");
+                        m = m.Replace(Uri.EscapeDataString(v), "***");
+                    }
+                for (int i = 0; i < RedactRx.Length; i++) m = RedactRx[i].Replace(m, RedactWith[i]);
+                string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+                if (!string.IsNullOrEmpty(home)) m = m.Replace(home, "%USERPROFILE%");
+                return m;
+            }
+            catch { return "[log line removed: redaction failed]"; }
+            finally { redacting = false; }
+        }
+
         static readonly Regex DataName = new Regex("^history(_[A-Za-z0-9_-]{1,40})?\\.(csv|dat)$");
 
         /// <summary>Full path of a history file in the data folder. Only names like "history.csv" or "history_&lt;id&gt;.dat"

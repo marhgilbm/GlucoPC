@@ -2140,7 +2140,7 @@ namespace GlucoPC
             // general notification mode overrides every alarm; otherwise each alarm has its own mode
             string mode = S.AlarmSilent ? "visual" : (string.IsNullOrEmpty(cfg.Mode) ? "both" : cfg.Mode);
             string name = who != null ? who.Name : (S.MultiEnabled && people.Count > 0 && S.MainName != "" ? S.MainName : null);
-            Log.I("Aviso " + type + (who != null ? " [" + who.Name + "]" : "") + ": " + mode);
+            Log.I("Aviso " + type + (who != null ? " [" + who.P.Id + "]" : "") + ": " + mode);
             // end the previous alarm first (closing it resets the overlay state)
             if (alarmForm != null && !alarmForm.IsDisposed) { alarmForm.Close(); alarmForm.Dispose(); }
             AlarmDone();

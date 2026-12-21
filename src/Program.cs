@@ -63,6 +63,7 @@ namespace GlucoPC
                     using (var g = Graphics.FromHwnd(IntPtr.Zero)) OverlayForm.Dpi = g.DpiX / 96f;
 
                     var settings = AppSettings.Load();
+                    Log.Secrets = settings.SecretValues; // never write the user's own secrets or names to the log
                     I18n.Init(settings.UiLanguage);
                     // installed now: the installed copy starts below, after the lock is closed
                     if (minimized || !OfferInstall(settings))

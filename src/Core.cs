@@ -78,10 +78,28 @@ namespace GlucoPC
         static readonly object Lck = new object();
         public static void I(string m) { W("INFO", m); }
         public static void E(string m) { W("ERROR", m); }
+
+        /// <summary>The current settings' secret values (usernames, passwords, tokens, person names), removed from every
+        /// log line. Set once the settings are loaded.</summary>
+        public static Func<IEnumerable<string>> Secrets;
+
+        public static string LogFile { get { return Paths.Get("log.txt"); } }
+
+        /// <summary>Deletes the log and its previous copy (General → Data).</summary>
+        public static void DeleteAll()
+        {
+            lock (Lck)
+                foreach (var f in new[] { LogFile, LogFile + ".old" })
+                    if (File.Exists(f)) File.Delete(f);
+        }
+
         static void W(string lvl, string m)
         {
             try
             {
+                IEnumerable<string> secrets = null;
+                try { var s = Secrets; if (s != null) secrets = s().ToList(); } catch { }
+                m = Safe.Redact(m, secrets);
                 lock (Lck)
                 {
                     string f = Paths.Get("log.txt");

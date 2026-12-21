@@ -400,6 +400,38 @@ namespace GlucoPC
 
         public static string FilePath { get { return Paths.Get("settings.json"); } }
 
+        /// <summary>Every secret value in these settings (decrypted usernames, passwords, tokens, the Libre session, the hashed
+        /// Nightscout secret, patient IDs) and the people's names, for removing from log lines.</summary>
+        public IEnumerable<string> SecretValues()
+        {
+            var list = new List<string>();
+            AddSecrets(this, list);
+            list.Add(MainName);
+            if (People != null)
+                foreach (var p in People)
+                    if (p != null) { AddSecrets(p, list); list.Add(p.Name); }
+            return list;
+        }
+
+        static void AddSecrets(object o, List<string> list)
+        {
+            foreach (var pr in o.GetType().GetProperties())
+            {
+                if (pr.PropertyType != typeof(string) || !pr.CanRead || pr.GetIndexParameters().Length > 0) continue;
+                if (pr.Name.EndsWith("PatientId")) { list.Add((string)pr.GetValue(o, null)); continue; }
+                if (!pr.Name.EndsWith("Enc")) continue;
+                string v = Crypto.Unprotect((string)pr.GetValue(o, null));
+                if (v == "") continue;
+                if (pr.Name == "LibreStateEnc")
+                {
+                    try { var j = Json.Parse(v); list.Add(Json.Str(j, "t", "")); list.Add(Json.Str(j, "u", "")); } catch { }
+                    continue;
+                }
+                list.Add(v);
+                if (pr.Name == "NsSecretEnc") list.Add(Crypto.Sha1Hex(v));
+            }
+        }
+
         public static AppSettings Load()
         {
             try
