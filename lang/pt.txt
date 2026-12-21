@@ -679,4 +679,73 @@
 706|linhas inválidas: {0}
 707|Salvar uma cópia NÃO CRIPTOGRAFADA do histórico
 708|Esta pasta não pode ser usada para exportações: é a pasta de dados ou do programa do GlucoWin. Escolha outra pasta.
-709|Este local não pode ser usado com segurança (um atalho, um nome especial ou uma pasta inválida). Escolha outra pasta.
+709|Este local não pode ser usado com segurança (uma ligação simbólica, um nome especial ou uma pasta inválida). Escolha outra pasta.
+710|O servidor está a demorar demasiado a responder.
+711|A fonte devolveu um valor sem hora de medição: não é mostrado.
+712|Próxima tentativa daqui a {0} min.
+713|A cópia do programa não coincide com o original.
+714|Apagar também as suas definições, as palavras-passe guardadas e o histórico de glicose deste PC?\n\nNão: são mantidos, caso volte a instalar o GlucoWin.\nSim: são apagados e não podem ser recuperados.
+715|O GlucoWin foi desinstalado e os seus dados foram apagados deste PC.
+716|O GlucoWin foi desinstalado, mas não foi possível remover {0} elementos (talvez o GlucoWin ainda estivesse aberto). Tente novamente depois de reiniciar o PC.
+717|partes que já antes não puderam ser lidas (cópias de recuperação): {0}
+718|⚠ Faltam leituras no histórico: parte de um ficheiro estava danificada ou não podia ser lida. Foi guardada uma cópia de recuperação. Reveja-a em \"Cópias de recuperação\".
+719|Apagar todo o histórico de glicose guardado neste PC ({0} pessoas)?\n\nAs leituras já medidas não voltarão a ser descarregadas; as novas serão guardadas a partir de agora. As cópias que tenha exportado e as cópias de segurança do Windows ou da nuvem não são apagadas.
+720|Há também {0} cópias de recuperação de histórico danificado ou ilegível.\n\nSim: apagar o histórico e as cópias de recuperação.\nNão: apagar o histórico e manter as cópias.\nCancelar: não apagar nada.
+721|Não foi possível apagar {0} ficheiros do histórico, que continuam na pasta de dados do GlucoWin. Feche os programas que possam estar a usá-los e tente novamente.
+722|Histórico apagado.
+723|A pasta do GlucoWin não é segura (é uma ligação simbólica).
+724|Só podem ser usados ficheiros deste PC (não de uma pasta de rede).
+725|O ficheiro é grande demais.
+726|O ficheiro mudou enquanto era lido.
+727|Não é uma imagem JPG, PNG, BMP ou GIF.
+728|A imagem é grande demais (máximo {0} × {0} píxeis).
+729|A imagem tem demasiados fotogramas.
+730|Não é um som WAV, MP3 ou WMA.
+731|Alterou a conta ou o serviço da pessoa principal. Há {0} leituras guardadas da conta anterior.\n\nSim: apagá-las deste PC, para não as misturar com as da conta nova (se for outra pessoa).\nNão: mantê-las (se for a mesma pessoa, por exemplo com outro email).
+732|Cancelar: não aplicar as alterações por agora.
+733|Desativado: o GlucoWin só mostra a pessoa de \"Fonte de dados\".
+734|A de \"Fonte de dados\". Opcional.
+735|\"Usar a conta da pessoa principal\" serve se segue várias pessoas com a mesma conta: depois clique em \"Buscar\" e escolha o paciente.
+736|Outra pessoa
+737|Pessoa que já não está nas definições
+738|partes do ficheiro cifrado estavam danificadas
+739|o ficheiro não podia ser lido (outra chave ou conta do Windows)
+740|linhas inválidas no ficheiro sem cifrar
+741|posto de parte ao começar com uma chave nova
+742|o ficheiro pertencia a outra pessoa
+743|Não há cópias de recuperação: não foi encontrado nenhum histórico danificado.
+744|{0} cópias de recuperação
+745|{0} por rever
+746|Leituras que o GlucoWin não conseguiu ler. As cópias de recuperação estão na pasta de dados do GlucoWin, tal como estavam; as leituras que puderam ser lidas continuam no seu histórico.
+747|Sim: marcar como revisto (as cópias são mantidas).\nNão: apagar as cópias de recuperação (o seu histórico não é alterado).\nCancelar: não alterar nada.
+748|Apagar as cópias de recuperação? As leituras que contêm e que não puderam ser lidas serão perdidas.
+749|Começar com uma chave de cifragem nova?\n\nOs seus ficheiros de histórico cifrados atuais não são apagados: são postos de parte como cópias de recuperação, caso recupere a conta do Windows ou o PC onde foram criados. O histórico deste PC começará de novo (as leituras recentes voltarão a ser descarregadas). O GlucoWin será reiniciado.
+750|Não foi possível criar a chave nova:
+751|Não foi possível usar o som:
+752|O Windows tenta que o GlucoWin não apareça no Teams, Zoom, Discord, gravações nem capturas de ecrã, para que ninguém veja a sua glicose sem querer. Alguns programas de captura podem mostrá-lo na mesma. Desative se a quiser mostrar, por exemplo num direto.
+753|O Windows não o suporta neste PC.
+754|Cópias de recuperação
+755|Quando parte de um histórico está danificada ou não pode ser lida, o GlucoWin guarda uma cópia do ficheiro tal como estava e não a apaga até que você o decida.
+756|Rever...
+757|Chave de cifragem
+758|A chave do seu histórico não pode ser usada nesta conta do Windows (por exemplo, depois de repor a palavra-passe do Windows ou de copiar a pasta de outro PC).
+759|Começar com uma chave nova...
+760|Não há leituras guardadas neste PC: não foi criada nenhuma cópia.
+761|Definições guardadas. Por segurança, a cópia não inclui utilizadores, palavras-passe nem pacientes: terá de os escrever novamente depois de a importar.
+762|Estas definições tornam o GlucoWin menos privado:
+763|Por segurança, isto não é importado (pode voltar a escolhê-lo depois):
+764|{0} pessoas começam um histórico novo, porque neste PC já existe um histórico com o seu identificador.
+765|Importar as definições?
+766|Guardar uma cópia NÃO CIFRADA do relatório
+767|Aceitar termos e privacidade do LibreLinkUp por mim
+768|Aceitar certificados inválidos do Nightscout
+769|Utilizadores e palavras-passe guardados noutro PC ou noutra conta do Windows
+770|Som de alarme
+771|O histórico de glicose será guardado sem cifrar.
+772|O GlucoWin ficará visível ao partilhar o ecrã ou em gravações.
+773|As leituras serão enviadas para o PhoneBox.
+774|O GlucoWin vai iniciar com o Windows.
+775|Esta conta segue vários pacientes: escolha um em Fonte de dados (Buscar).
+776|O paciente escolhido já não aparece nesta conta: escolha-o outra vez em Fonte de dados (Buscar).
+777|Dexcom: resposta inválida.
+778|O GlucoWin já está aberto noutra sessão do Windows desta conta (por exemplo, através do Ambiente de Trabalho Remoto). Feche-o primeiro lá.

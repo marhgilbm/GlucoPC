@@ -680,3 +680,72 @@
 707|Geçmişin ŞİFRELENMEMİŞ bir kopyasını kaydedin
 708|Bu klasör dışa aktarma için kullanılamaz: GlucoWin'in veri veya program klasörüdür. Başka bir klasör seçin.
 709|Bu konum güvenle kullanılamaz (bir bağlantı, özel bir ad veya geçersiz bir klasör). Başka bir klasör seçin.
+710|Sunucunun yanıt vermesi çok uzun sürüyor.
+711|Kaynak, ölçüm saati olmayan bir değer döndürdü: gösterilmiyor.
+712|Sonraki deneme {0} dk sonra.
+713|Programın bu kopyası orijinaliyle eşleşmiyor.
+714|Ayarlarınız, kayıtlı parolalarınız ve glikoz geçmişiniz de bu bilgisayardan silinsin mi?\n\nHayır: GlucoWin'i yeniden kurarsanız diye korunur.\nEvet: silinir ve geri getirilemez.
+715|GlucoWin kaldırıldı ve verileri bu bilgisayardan silindi.
+716|GlucoWin kaldırıldı, ancak {0} öğe kaldırılamadı (GlucoWin hâlâ açık olabilir). Bilgisayarı yeniden başlattıktan sonra tekrar deneyin.
+717|daha önce okunamamış kısımlar (kurtarma kopyaları): {0}
+718|⚠ Geçmişte eksik ölçümler var: bir dosyanın bir kısmı hasarlıydı veya okunamıyordu. Bir kurtarma kopyası kaydedildi. \"Kurtarma kopyaları\" bölümünde inceleyin.
+719|Bu bilgisayarda kayıtlı tüm glikoz geçmişi silinsin mi ({0} kişi)?\n\nDaha önce alınmış ölçümler yeniden indirilmeyecek; yeni ölçümler bundan sonra kaydedilecek. Dışa aktardığınız kopyalar ve Windows ya da bulut yedekleri silinmez.
+720|Ayrıca hasarlı veya okunamayan geçmişe ait {0} kurtarma kopyası var.\n\nEvet: geçmişi ve kurtarma kopyalarını sil.\nHayır: geçmişi sil, kopyaları koru.\nİptal: hiçbir şeyi silme.
+721|{0} geçmiş dosyası silinemedi ve hâlâ GlucoWin veri klasöründe. Bunları kullanıyor olabilecek programları kapatıp tekrar deneyin.
+722|Geçmiş silindi.
+723|GlucoWin klasörü güvenli değil (bir bağlantı).
+724|Yalnızca bu bilgisayardaki dosyalar kullanılabilir (ağ klasöründekiler kullanılamaz).
+725|Dosya çok büyük.
+726|Dosya okunurken değişti.
+727|Bu bir JPG, PNG, BMP veya GIF resmi değil.
+728|Resim çok büyük (en fazla {0} × {0} piksel).
+729|Resimde çok fazla kare var.
+730|Bu bir WAV, MP3 veya WMA sesi değil.
+731|Ana kişinin hesabını veya hizmetini değiştirdiniz. Önceki hesaptan kayıtlı {0} ölçüm var.\n\nEvet: yeni hesabın ölçümleriyle karışmaması için bunları bu bilgisayardan sil (başka bir kişiyse).\nHayır: bunları koru (aynı kişiyse, örneğin başka bir e-postayla).
+732|İptal: değişiklikleri henüz uygulama.
+733|Kapalı: GlucoWin yalnızca \"Veri kaynağı\"ndaki kişiyi gösterir.
+734|\"Veri kaynağı\"ndaki kişi. İsteğe bağlı.
+735|\"Ana kişinin hesabını kullan\", aynı hesapla birden fazla kişiyi takip ediyorsan işe yarar: sonra \"Ara\"ya bas ve hastayı seç.
+736|Başka bir kişi
+737|Artık ayarlarda olmayan kişi
+738|şifreli dosyanın bazı kısımları hasarlıydı
+739|dosya okunamıyordu (başka bir anahtar veya Windows hesabı)
+740|şifrelenmemiş dosyada geçersiz satırlar
+741|yeni bir anahtarla başlarken kenara ayrıldı
+742|dosya başka bir kişiye aitti
+743|Kurtarma kopyası yok: hasarlı geçmiş bulunamadı.
+744|{0} kurtarma kopyası
+745|{0} incelenmemiş
+746|GlucoWin'in okuyamadığı ölçümler. Kurtarma kopyaları GlucoWin veri klasöründe olduğu gibi duruyor; okunabilen ölçümler geçmişinizde kalıyor.
+747|Evet: incelendi olarak işaretle (kopyalar korunur).\nHayır: kurtarma kopyalarını sil (geçmişinize dokunulmaz).\nİptal: hiçbir şeyi değiştirme.
+748|Kurtarma kopyaları silinsin mi? İçlerindeki okunamamış ölçümler kaybolacak.
+749|Yeni bir şifreleme anahtarıyla başlansın mı?\n\nMevcut şifreli geçmiş dosyalarınız silinmez: oluşturuldukları Windows hesabını veya bilgisayarı geri kazanırsanız diye kurtarma kopyası olarak kenara ayrılır. Bu bilgisayardaki geçmiş yeniden başlar (son ölçümler yeniden indirilir). GlucoWin yeniden başlatılacak.
+750|Yeni anahtar oluşturulamadı:
+751|Ses kullanılamadı:
+752|Windows, GlucoWin'in Teams, Zoom, Discord, kayıtlar veya ekran görüntülerinde görünmemesini sağlamaya çalışır; böylece kimse glikozunuzu yanlışlıkla görmez. Bazı ekran yakalama programları yine de gösterebilir. Göstermek isterseniz, örneğin canlı yayında, bunu kapatın.
+753|Windows bunu bu bilgisayarda desteklemiyor.
+754|Kurtarma kopyaları
+755|Bir geçmişin bir kısmı hasarlıysa veya okunamıyorsa, GlucoWin dosyanın olduğu gibi bir kopyasını kaydeder ve siz karar verene kadar silmez.
+756|İncele...
+757|Şifreleme anahtarı
+758|Geçmişinizin anahtarı bu Windows hesabında kullanılamıyor (örneğin Windows parolasını sıfırladıktan veya klasörü başka bir bilgisayardan kopyaladıktan sonra).
+759|Yeni bir anahtarla başla...
+760|Bu bilgisayarda kayıtlı ölçüm yok: kopya oluşturulmadı.
+761|Ayarlar kaydedildi. Güvenlik için kopya kullanıcı adlarını, parolaları ve hastaları içermez: içe aktardıktan sonra bunları yeniden girmeniz gerekecek.
+762|Bu ayarlar GlucoWin'in gizliliğini azaltır:
+763|Güvenlik için bu içe aktarılmaz (daha sonra yeniden seçebilirsiniz):
+764|{0} kişi yeni bir geçmişle başlıyor, çünkü bu bilgisayarda onların kimliğiyle bir geçmiş zaten var.
+765|Ayarlar içe aktarılsın mı?
+766|Raporun ŞİFRELENMEMİŞ bir kopyasını kaydedin
+767|LibreLinkUp koşullarını ve gizliliğini benim yerime kabul et
+768|Geçersiz Nightscout sertifikalarını kabul et
+769|Başka bir bilgisayarda veya Windows hesabında kaydedilmiş kullanıcı adları ve parolalar
+770|Alarm sesi
+771|Glikoz geçmişi şifrelenmeden kaydedilecek.
+772|GlucoWin ekran paylaşımında ve kayıtlarda görünecek.
+773|Ölçümler PhoneBox'a gönderilecek.
+774|GlucoWin Windows ile başlayacak.
+775|Bu hesap birden fazla hastayı takip ediyor: Veri kaynağı bölümünde birini seçin (Ara).
+776|Seçilen hasta artık bu hesapta görünmüyor: Veri kaynağı bölümünde yeniden seçin (Ara).
+777|Dexcom: geçersiz yanıt.
+778|GlucoWin bu hesabın başka bir Windows oturumunda zaten açık (örneğin Uzak Masaüstü ile). Önce orada kapatın.

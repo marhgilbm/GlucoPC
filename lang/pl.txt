@@ -679,4 +679,73 @@
 706|nieprawidłowe wiersze: {0}
 707|Zapisz NIEZASZYFROWANĄ kopię historii
 708|Tego folderu nie można użyć do eksportu: to folder danych lub programu GlucoWin. Wybierz inny folder.
-709|Tego miejsca nie można bezpiecznie użyć (skrót, specjalna nazwa lub nieprawidłowy folder). Wybierz inny folder.
+709|Tego miejsca nie można bezpiecznie użyć (dowiązanie, specjalna nazwa lub nieprawidłowy folder). Wybierz inny folder.
+710|Serwer odpowiada zbyt długo.
+711|Źródło zwróciło wartość bez godziny pomiaru: nie jest wyświetlana.
+712|Następna próba za {0} min.
+713|Kopia programu nie zgadza się z oryginałem.
+714|Usunąć z tego komputera także Twoje ustawienia, zapisane hasła i historię glukozy?\n\nNie: zostaną zachowane na wypadek ponownej instalacji GlucoWin.\nTak: zostaną usunięte i nie będzie można ich odzyskać.
+715|GlucoWin został odinstalowany, a jego dane usunięte z tego komputera.
+716|GlucoWin został odinstalowany, ale nie udało się usunąć elementów: {0} (być może GlucoWin był nadal otwarty). Spróbuj ponownie po ponownym uruchomieniu komputera.
+717|części, których już wcześniej nie udało się odczytać (kopie odzyskiwania): {0}
+718|⚠ W historii brakuje odczytów: część pliku była uszkodzona lub nie dało się jej odczytać. Zapisano kopię odzyskiwania. Sprawdź ją w \"Kopie odzyskiwania\".
+719|Usunąć całą historię glukozy zapisaną na tym komputerze (osoby: {0})?\n\nJuż zmierzone odczyty nie zostaną ponownie pobrane; nowe będą zapisywane od teraz. Wyeksportowane przez Ciebie kopie oraz kopie zapasowe Windows lub w chmurze nie zostaną usunięte.
+720|Są też kopie odzyskiwania uszkodzonej lub nieczytelnej historii: {0}.\n\nTak: usuń historię i kopie odzyskiwania.\nNie: usuń historię i zachowaj kopie.\nAnuluj: nic nie usuwaj.
+721|Nie udało się usunąć plików historii: {0}. Nadal są w folderze danych GlucoWin. Zamknij programy, które mogą ich używać, i spróbuj ponownie.
+722|Historia usunięta.
+723|Folder GlucoWin nie jest bezpieczny (to dowiązanie).
+724|Można używać tylko plików z tego komputera (nie z folderu sieciowego).
+725|Plik jest zbyt duży.
+726|Plik zmienił się podczas odczytu.
+727|To nie jest obraz JPG, PNG, BMP ani GIF.
+728|Obraz jest zbyt duży (maksymalnie {0} × {0} pikseli).
+729|Obraz ma zbyt wiele klatek.
+730|To nie jest dźwięk WAV, MP3 ani WMA.
+731|Zmieniono konto lub usługę osoby głównej. Zapisane odczyty z poprzedniego konta: {0}.\n\nTak: usuń je z tego komputera, aby nie mieszały się z odczytami z nowego konta (jeśli to inna osoba).\nNie: zachowaj je (jeśli to ta sama osoba, np. z innym adresem e-mail).
+732|Anuluj: nie stosuj jeszcze zmian.
+733|Wyłączone: GlucoWin pokazuje tylko osobę ze \"Źródła danych\".
+734|Osoba ze \"Źródła danych\". Opcjonalnie.
+735|\"Użyj konta głównej osoby\" przydaje się, gdy śledzisz kilka osób tym samym kontem: potem naciśnij \"Szukaj\" i wybierz pacjenta.
+736|Inna osoba
+737|Osoba, której nie ma już w ustawieniach
+738|części zaszyfrowanego pliku były uszkodzone
+739|nie udało się odczytać pliku (inny klucz lub konto Windows)
+740|nieprawidłowe wiersze w niezaszyfrowanym pliku
+741|odłożone przy rozpoczęciu z nowym kluczem
+742|plik należał do innej osoby
+743|Brak kopii odzyskiwania: nie znaleziono uszkodzonej historii.
+744|Kopie odzyskiwania: {0}
+745|Nieprzejrzane: {0}
+746|Odczyty, których GlucoWin nie mógł odczytać. Kopie odzyskiwania są w folderze danych GlucoWin, w niezmienionej postaci; odczyty, które udało się odczytać, pozostają w Twojej historii.
+747|Tak: oznacz jako przejrzane (kopie zostaną zachowane).\nNie: usuń kopie odzyskiwania (Twoja historia pozostanie nienaruszona).\nAnuluj: nic nie zmieniaj.
+748|Usunąć kopie odzyskiwania? Zawarte w nich odczyty, których nie udało się odczytać, zostaną utracone.
+749|Zacząć z nowym kluczem szyfrowania?\n\nTwoje obecne zaszyfrowane pliki historii nie zostaną usunięte: zostaną odłożone jako kopie odzyskiwania, na wypadek gdyby udało się odzyskać konto Windows lub komputer, na którym je utworzono. Historia na tym komputerze zacznie się od nowa (ostatnie odczyty zostaną pobrane ponownie). GlucoWin uruchomi się ponownie.
+750|Nie udało się utworzyć nowego klucza:
+751|Nie udało się użyć dźwięku:
+752|Windows stara się, aby GlucoWin nie pojawiał się w Teams, Zoom, Discord, nagraniach ani zrzutach ekranu, więc nikt przypadkiem nie zobaczy Twojej glukozy. Niektóre programy do przechwytywania ekranu mogą go mimo to pokazać. Wyłącz, jeśli chcesz ją pokazać, np. na transmisji na żywo.
+753|Windows nie obsługuje tego na tym komputerze.
+754|Kopie odzyskiwania
+755|Gdy część historii jest uszkodzona lub nie da się jej odczytać, GlucoWin zapisuje kopię pliku w niezmienionej postaci i nie usuwa jej, dopóki nie podejmiesz takiej decyzji.
+756|Przejrzyj...
+757|Klucz szyfrowania
+758|Klucza Twojej historii nie można użyć na tym koncie Windows (np. po zresetowaniu hasła Windows lub skopiowaniu folderu z innego komputera).
+759|Zacznij z nowym kluczem...
+760|Na tym komputerze nie ma zapisanych odczytów: nie utworzono kopii.
+761|Ustawienia zapisane. Ze względów bezpieczeństwa kopia nie zawiera użytkowników, haseł ani pacjentów: po imporcie trzeba będzie wpisać je ponownie.
+762|Te ustawienia zmniejszają prywatność GlucoWin:
+763|Ze względów bezpieczeństwa to nie zostanie zaimportowane (możesz wybrać to ponownie później):
+764|Osoby, które zaczynają nową historię, bo na tym komputerze jest już historia z ich identyfikatorem: {0}.
+765|Zaimportować ustawienia?
+766|Zapisz NIEZASZYFROWANĄ kopię raportu
+767|Akceptuj warunki i prywatność LibreLinkUp za mnie
+768|Akceptuj nieprawidłowe certyfikaty Nightscout
+769|Użytkownicy i hasła zapisane na innym komputerze lub koncie Windows
+770|Dźwięk alarmu
+771|Historia glukozy będzie zapisywana bez szyfrowania.
+772|GlucoWin będzie widoczny podczas udostępniania ekranu i w nagraniach.
+773|Odczyty będą wysyłane do PhoneBox.
+774|GlucoWin będzie uruchamiany razem z Windows.
+775|To konto śledzi kilku pacjentów: wybierz jednego w Źródło danych (Szukaj).
+776|Wybranego pacjenta nie ma już na tym koncie: wybierz go ponownie w Źródło danych (Szukaj).
+777|Dexcom: nieprawidłowa odpowiedź.
+778|GlucoWin jest już otwarty w innej sesji systemu Windows tego konta (na przykład przez Pulpit zdalny). Najpierw zamknij go tam.

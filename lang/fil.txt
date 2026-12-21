@@ -682,3 +682,72 @@
 707|Mag-save ng HINDI NAKA-ENCRYPT na kopya ng history
 708|Hindi magagamit ang folder na ito para sa export: ito ang data o program folder ng GlucoWin. Pumili ng ibang folder.
 709|Hindi ligtas gamitin ang lokasyong ito (isang link, espesyal na pangalan o hindi wastong folder). Pumili ng ibang folder.
+710|Masyadong matagal sumagot ang server.
+711|Nagbalik ang source ng value na walang oras ng pagsukat: hindi ito ipinapakita.
+712|Susubukan ulit sa loob ng {0} min.
+713|Hindi tugma ang kopyang ito ng program sa orihinal.
+714|Burahin din ang iyong mga setting, mga naka-save na password at glucose history sa PC na ito?\n\nHindi: itatago ang mga ito, kung sakaling i-install mo ulit ang GlucoWin.\nOo: buburahin ang mga ito at hindi na maibabalik.
+715|Na-uninstall na ang GlucoWin at nabura na ang data nito sa PC na ito.
+716|Na-uninstall na ang GlucoWin, pero may {0} item na hindi naalis (baka bukas pa ang GlucoWin). Subukan ulit pagkatapos i-restart ang PC.
+717|mga bahaging hindi na nabasa dati (mga recovery copy): {0}
+718|⚠ May kulang na reading sa history: sira o hindi mabasa ang bahagi ng isang file. Nag-save ng recovery copy. Tingnan ito sa \"Mga recovery copy\".
+719|Burahin ang lahat ng glucose history na naka-save sa PC na ito ({0} tao)?\n\nHindi na ida-download ulit ang mga reading na nasukat na; ise-save ang mga bago simula ngayon. Hindi buburahin ang mga kopyang na-export mo at ang mga backup ng Windows o ng cloud.
+720|May {0} recovery copy rin ng sira o hindi mabasang history.\n\nOo: burahin ang history at ang mga recovery copy.\nHindi: burahin ang history at itago ang mga kopya.\nKanselahin: walang buburahin.
+721|{0} file ng history ang hindi nabura at nasa data folder pa rin ng GlucoWin. Isara ang mga program na maaaring gumagamit sa mga ito at subukan ulit.
+722|Nabura na ang history.
+723|Hindi ligtas ang folder ng GlucoWin (isa itong link).
+724|Mga file lang sa PC na ito ang magagamit (hindi mula sa network folder).
+725|Masyadong malaki ang file.
+726|Nagbago ang file habang binabasa.
+727|Hindi ito JPG, PNG, BMP o GIF na larawan.
+728|Masyadong malaki ang larawan (hanggang {0} × {0} pixel).
+729|Masyadong marami ang frame ng larawan.
+730|Hindi ito WAV, MP3 o WMA na tunog.
+731|Binago mo ang account o serbisyo ng pangunahing tao. May {0} naka-save na reading mula sa dating account.\n\nOo: burahin ang mga ito sa PC na ito, para hindi mahalo sa mga reading ng bagong account (kung ibang tao ito).\nHindi: itago ang mga ito (kung parehong tao, halimbawa gamit ang ibang email).
+732|Kanselahin: huwag munang i-apply ang mga pagbabago.
+733|Naka-off: ang tao lang sa \"Pinagkukunan ng data\" ang ipinapakita ng GlucoWin.
+734|Ang nasa \"Pinagkukunan ng data\". Opsyonal.
+735|Nakakatulong ang \"Gamitin ang account ng pangunahing tao\" kung marami kang sinusundan gamit ang iisang account: pagkatapos ay pindutin ang \"Hanapin\" at piliin ang pasyente.
+736|Ibang tao
+737|Taong wala na sa mga setting
+738|sira ang ilang bahagi ng naka-encrypt na file
+739|hindi mabasa ang file (ibang key o Windows account)
+740|mga di-wastong row sa file na hindi naka-encrypt
+741|itinabi nang magsimula sa bagong key
+742|sa ibang tao ang file
+743|Walang recovery copy: walang nakitang sirang history.
+744|{0} recovery copy
+745|{0} hindi pa nasusuri
+746|Mga reading na hindi mabasa ng GlucoWin. Nasa data folder ng GlucoWin ang mga recovery copy, gaya ng dati; nasa history mo pa rin ang mga reading na nabasa.
+747|Oo: markahan bilang nasuri na (itatago ang mga kopya).\nHindi: burahin ang mga recovery copy (hindi gagalawin ang iyong history).\nKanselahin: walang babaguhin.
+748|Burahin ang mga recovery copy? Mawawala ang mga reading sa loob ng mga ito na hindi nabasa.
+749|Magsimula sa bagong encryption key?\n\nHindi buburahin ang kasalukuyan mong naka-encrypt na history file: itatabi ang mga ito bilang mga recovery copy, kung sakaling mabawi mo ang Windows account o PC kung saan ginawa ang mga ito. Magsisimula ulit ang history sa PC na ito (ida-download ulit ang mga kamakailang reading). Magre-restart ang GlucoWin.
+750|Hindi nagawa ang bagong key:
+751|Hindi magamit ang tunog:
+752|Sinusubukan ng Windows na hindi lumabas ang GlucoWin sa Teams, Zoom, Discord, mga recording o screenshot, para walang makakita ng iyong glucose nang hindi sinasadya. Maaari pa rin itong ipakita ng ilang screen capture program. I-off ito kung gusto mong ipakita, halimbawa sa live stream.
+753|Hindi ito suportado ng Windows sa PC na ito.
+754|Mga recovery copy
+755|Kapag sira o hindi mabasa ang bahagi ng isang history, nagse-save ang GlucoWin ng kopya ng file gaya ng dati at hindi ito binubura hangga't hindi ka nagpapasya.
+756|Suriin...
+757|Encryption key
+758|Hindi magamit ang key ng iyong history sa Windows account na ito (halimbawa, pagkatapos i-reset ang password ng Windows o kopyahin ang folder mula sa ibang PC).
+759|Magsimula sa bagong key...
+760|Walang naka-save na reading sa PC na ito: walang ginawang kopya.
+761|Na-save ang mga setting. Para sa seguridad, hindi kasama sa kopya ang mga user, password at pasyente: kailangan mong ilagay ulit ang mga ito pagkatapos itong i-import.
+762|Ginagawang hindi gaanong pribado ng mga setting na ito ang GlucoWin:
+763|Para sa seguridad, hindi ini-import ang mga ito (maaari mo silang piliin ulit mamaya):
+764|{0} tao ang magsisimula ng bagong history, dahil may history na sa PC na ito na may kanilang identifier.
+765|I-import ang mga setting?
+766|Mag-save ng HINDI NAKA-ENCRYPT na kopya ng ulat
+767|Tanggapin ang terms at privacy ng LibreLinkUp para sa akin
+768|Tanggapin ang mga di-wastong sertipiko ng Nightscout
+769|Mga user at password na naka-save sa ibang PC o Windows account
+770|Tunog ng alarma
+771|Ise-save nang hindi naka-encrypt ang glucose history.
+772|Makikita ang GlucoWin kapag nagse-share ng screen o sa mga recording.
+773|Ipapadala sa PhoneBox ang mga reading.
+774|Magsisimula ang GlucoWin kasabay ng Windows.
+775|Maraming pasyente ang sinusundan ng account na ito: pumili ng isa sa Pinagkukunan ng data (Hanapin).
+776|Wala na sa account na ito ang napiling pasyente: piliin ulit ito sa Pinagkukunan ng data (Hanapin).
+777|Dexcom: di-wastong sagot.
+778|Bukas na ang GlucoWin sa ibang Windows session ng account na ito (halimbawa, sa remote desktop). Isara muna ito roon.

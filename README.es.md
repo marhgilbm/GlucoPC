@@ -260,7 +260,7 @@ Nunca desactives el antivirus, ni añadas una excepción para toda una carpeta, 
 3. Para una comprobación más fuerte, confirma que GitHub lo compiló a partir del código de este repositorio, con la [CLI de GitHub](https://cli.github.com):
 
    ```powershell
-   gh attestation verify "$env:USERPROFILE\Downloads\GlucoWin.exe" --repo marhgilbm/GlucoWin
+   gh attestation verify "$env:USERPROFILE\Downloads\GlucoWin.exe" --repo marhgilbm/GlucoWin --signer-workflow marhgilbm/GlucoWin/.github/workflows/release.yml
    ```
 
    Debe indicar una atestación verificada hecha por `.github/workflows/release.yml`.

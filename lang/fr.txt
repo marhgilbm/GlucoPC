@@ -680,3 +680,72 @@
 707|Enregistrer une copie NON CHIFFRÉE de l'historique
 708|Ce dossier ne peut pas être utilisé pour les exportations : c'est le dossier de données ou du programme GlucoWin. Choisissez un autre dossier.
 709|Cet emplacement ne peut pas être utilisé en toute sécurité (un lien, un nom spécial ou un dossier non valide). Choisissez un autre dossier.
+710|Le serveur met trop de temps à répondre.
+711|La source a renvoyé une valeur sans heure de mesure : elle n'est pas affichée.
+712|Prochaine tentative dans {0} min.
+713|Cette copie du programme ne correspond pas à l'original.
+714|Supprimer aussi vos paramètres, vos mots de passe enregistrés et votre historique de glycémie de ce PC ?\n\nNon : ils sont conservés, au cas où vous réinstalleriez GlucoWin.\nOui : ils sont supprimés et ne peuvent pas être récupérés.
+715|GlucoWin a été désinstallé et ses données ont été supprimées de ce PC.
+716|GlucoWin a été désinstallé, mais {0} éléments n'ont pas pu être supprimés (GlucoWin était peut-être encore ouvert). Réessayez après avoir redémarré le PC.
+717|parties qui n'avaient déjà pas pu être lues auparavant (copies de récupération) : {0}
+718|⚠ Des mesures manquent dans l'historique : une partie d'un fichier était endommagée ou illisible. Une copie de récupération a été enregistrée. Vérifiez-la dans \"Copies de récupération\".
+719|Supprimer tout l'historique de glycémie enregistré sur ce PC ({0} personnes) ?\n\nLes mesures déjà prises ne seront pas téléchargées à nouveau ; les nouvelles seront enregistrées à partir de maintenant. Les copies que vous avez exportées et les sauvegardes de Windows ou du cloud ne sont pas supprimées.
+720|Il y a aussi {0} copies de récupération d'historique endommagé ou illisible.\n\nOui : supprimer l'historique et les copies de récupération.\nNon : supprimer l'historique et conserver les copies.\nAnnuler : ne rien supprimer.
+721|{0} fichiers de l'historique n'ont pas pu être supprimés et restent dans le dossier de données de GlucoWin. Fermez les programmes qui pourraient les utiliser et réessayez.
+722|Historique supprimé.
+723|Le dossier de GlucoWin n'est pas sûr (c'est un lien).
+724|Seuls les fichiers de ce PC peuvent être utilisés (pas ceux d'un dossier réseau).
+725|Le fichier est trop volumineux.
+726|Le fichier a changé pendant sa lecture.
+727|Ce n'est pas une image JPG, PNG, BMP ou GIF.
+728|L'image est trop grande (maximum {0} × {0} pixels).
+729|L'image contient trop de trames.
+730|Ce n'est pas un son WAV, MP3 ou WMA.
+731|Vous avez changé le compte ou le service de la personne principale. Il y a {0} mesures enregistrées de l'ancien compte.\n\nOui : les supprimer de ce PC, pour ne pas les mélanger avec celles du nouveau compte (s'il s'agit d'une autre personne).\nNon : les conserver (s'il s'agit de la même personne, par exemple avec un autre e-mail).
+732|Annuler : ne pas appliquer les modifications pour l'instant.
+733|Désactivé : GlucoWin n'affiche que la personne de \"Source de données\".
+734|Celle de \"Source de données\". Facultatif.
+735|\"Utiliser le compte de la personne principale\" sert si vous suivez plusieurs personnes avec le même compte : appuyez ensuite sur \"Rechercher\" et choisissez le patient.
+736|Autre personne
+737|Personne qui n'est plus dans les paramètres
+738|des parties du fichier chiffré étaient endommagées
+739|le fichier ne pouvait pas être lu (autre clé ou autre compte Windows)
+740|lignes non valides dans le fichier non chiffré
+741|mis de côté en repartant avec une nouvelle clé
+742|le fichier appartenait à une autre personne
+743|Aucune copie de récupération : aucun historique endommagé n'a été trouvé.
+744|{0} copies de récupération
+745|{0} non vérifiées
+746|Mesures que GlucoWin n'a pas pu lire. Les copies de récupération sont dans le dossier de données de GlucoWin, telles qu'elles étaient ; les mesures qui ont pu être lues restent dans votre historique.
+747|Oui : marquer comme vérifiées (les copies sont conservées).\nNon : supprimer les copies de récupération (votre historique n'est pas modifié).\nAnnuler : ne rien changer.
+748|Supprimer les copies de récupération ? Les mesures qu'elles contiennent et qui n'ont pas pu être lues seront perdues.
+749|Repartir avec une nouvelle clé de chiffrement ?\n\nVos fichiers d'historique chiffrés actuels ne sont pas supprimés : ils sont mis de côté comme copies de récupération, au cas où vous récupéreriez le compte Windows ou le PC où ils ont été créés. L'historique de ce PC repartira de zéro (les mesures récentes seront téléchargées à nouveau). GlucoWin va redémarrer.
+750|Impossible de créer la nouvelle clé :
+751|Impossible d'utiliser le son :
+752|Windows essaie d'empêcher GlucoWin d'apparaître dans Teams, Zoom, Discord, les enregistrements et les captures d'écran, pour que personne ne voie votre glycémie par accident. Certains programmes de capture peuvent quand même l'afficher. Désactivez-le si vous voulez la montrer, par exemple en direct.
+753|Windows ne le permet pas sur ce PC.
+754|Copies de récupération
+755|Quand une partie d'un historique est endommagée ou illisible, GlucoWin enregistre une copie du fichier tel qu'il était et ne la supprime pas tant que vous ne l'avez pas décidé.
+756|Vérifier...
+757|Clé de chiffrement
+758|La clé de votre historique ne peut pas être utilisée avec ce compte Windows (par exemple, après la réinitialisation du mot de passe Windows ou la copie du dossier depuis un autre PC).
+759|Repartir avec une nouvelle clé...
+760|Aucune mesure n'est enregistrée sur ce PC : aucune copie n'a été créée.
+761|Paramètres enregistrés. Par sécurité, la copie n'inclut ni noms d'utilisateur, ni mots de passe, ni patients : vous devrez les saisir à nouveau après l'avoir importée.
+762|Ces paramètres rendent GlucoWin moins privé :
+763|Par sécurité, ceci n'est pas importé (vous pourrez le choisir à nouveau ensuite) :
+764|{0} personnes commencent un nouvel historique, car ce PC contient déjà un historique avec leur identifiant.
+765|Importer les paramètres ?
+766|Enregistrer une copie NON CHIFFRÉE du rapport
+767|Accepter les conditions et la confidentialité de LibreLinkUp pour moi
+768|Accepter les certificats non valides de Nightscout
+769|Noms d'utilisateur et mots de passe enregistrés sur un autre PC ou compte Windows
+770|Son d'alarme
+771|L'historique de glycémie sera enregistré sans chiffrement.
+772|GlucoWin sera visible lors du partage d'écran et dans les enregistrements.
+773|Les mesures seront envoyées à PhoneBox.
+774|GlucoWin démarrera avec Windows.
+775|Ce compte suit plusieurs patients : choisissez-en un dans Source de données (Rechercher).
+776|Le patient choisi n'apparaît plus sur ce compte : choisissez-le de nouveau dans Source de données (Rechercher).
+777|Dexcom : réponse non valide.
+778|GlucoWin est déjà ouvert dans une autre session Windows de ce compte (par exemple via le Bureau à distance). Fermez-le d'abord là-bas.

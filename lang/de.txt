@@ -680,3 +680,72 @@
 707|Eine UNVERSCHLÜSSELTE Kopie des Verlaufs speichern
 708|Dieser Ordner kann nicht für Exporte verwendet werden: Er ist der Daten- oder Programmordner von GlucoWin. Wähle einen anderen Ordner.
 709|Dieser Ort kann nicht sicher verwendet werden (eine Verknüpfung, ein besonderer Name oder ein ungültiger Ordner). Wähle einen anderen Ordner.
+710|Der Server braucht zu lange für eine Antwort.
+711|Die Quelle hat einen Wert ohne Messzeit geliefert: Er wird nicht angezeigt.
+712|Nächster Versuch in {0} Min.
+713|Diese Kopie des Programms stimmt nicht mit dem Original überein.
+714|Auch deine Einstellungen, gespeicherten Passwörter und deinen Glukoseverlauf von diesem PC löschen?\n\nNein: Sie bleiben erhalten, falls du GlucoWin wieder installierst.\nJa: Sie werden gelöscht und können nicht wiederhergestellt werden.
+715|GlucoWin wurde deinstalliert und seine Daten wurden von diesem PC gelöscht.
+716|GlucoWin wurde deinstalliert, aber {0} Elemente konnten nicht entfernt werden (vielleicht war GlucoWin noch geöffnet). Versuche es nach einem Neustart des PCs erneut.
+717|Teile, die schon früher nicht gelesen werden konnten (Wiederherstellungskopien): {0}
+718|⚠ Im Verlauf fehlen Messwerte: Ein Teil einer Datei war beschädigt oder nicht lesbar. Eine Wiederherstellungskopie wurde gespeichert. Prüfe sie unter \"Wiederherstellungskopien\".
+719|Den gesamten auf diesem PC gespeicherten Glukoseverlauf löschen ({0} Personen)?\n\nBereits gemessene Werte werden nicht erneut heruntergeladen; neue werden ab jetzt gespeichert. Von dir exportierte Kopien und Sicherungen von Windows oder in der Cloud werden nicht gelöscht.
+720|Es gibt außerdem {0} Wiederherstellungskopien von beschädigtem oder unlesbarem Verlauf.\n\nJa: Verlauf und Wiederherstellungskopien löschen.\nNein: Verlauf löschen und Kopien behalten.\nAbbrechen: nichts löschen.
+721|{0} Verlaufsdateien konnten nicht gelöscht werden und sind noch im Datenordner von GlucoWin. Schließe Programme, die sie verwenden könnten, und versuche es erneut.
+722|Verlauf gelöscht.
+723|Der GlucoWin-Ordner ist nicht sicher (er ist ein Link).
+724|Es können nur Dateien auf diesem PC verwendet werden (nicht aus einem Netzwerkordner).
+725|Die Datei ist zu groß.
+726|Die Datei hat sich beim Lesen geändert.
+727|Kein JPG-, PNG-, BMP- oder GIF-Bild.
+728|Das Bild ist zu groß (maximal {0} × {0} Pixel).
+729|Das Bild hat zu viele Einzelbilder.
+730|Keine WAV-, MP3- oder WMA-Tondatei.
+731|Du hast das Konto oder den Dienst der Hauptperson geändert. Es gibt {0} gespeicherte Messwerte vom vorherigen Konto.\n\nJa: Sie von diesem PC löschen, damit sie sich nicht mit denen des neuen Kontos mischen (wenn es eine andere Person ist).\nNein: Sie behalten (wenn es dieselbe Person ist, z. B. mit einer anderen E-Mail).
+732|Abbrechen: Änderungen noch nicht übernehmen.
+733|Aus: GlucoWin zeigt nur die Person aus \"Datenquelle\".
+734|Die aus \"Datenquelle\". Optional.
+735|\"Konto der Hauptperson verwenden\" hilft, wenn du mehreren Personen mit demselben Konto folgst: Drücke dann \"Suchen\" und wähle den Patienten.
+736|Andere Person
+737|Person, die nicht mehr in den Einstellungen ist
+738|Teile der verschlüsselten Datei waren beschädigt
+739|die Datei konnte nicht gelesen werden (anderer Schlüssel oder anderes Windows-Konto)
+740|ungültige Zeilen in der unverschlüsselten Datei
+741|beim Beginnen mit neuem Schlüssel beiseitegelegt
+742|die Datei gehörte einer anderen Person
+743|Keine Wiederherstellungskopien: Es wurde kein beschädigter Verlauf gefunden.
+744|{0} Wiederherstellungskopien
+745|{0} ungeprüft
+746|Messwerte, die GlucoWin nicht lesen konnte. Die Wiederherstellungskopien liegen unverändert im Datenordner von GlucoWin; die lesbaren Messwerte sind weiterhin in deinem Verlauf.
+747|Ja: als geprüft markieren (die Kopien bleiben erhalten).\nNein: Wiederherstellungskopien löschen (dein Verlauf bleibt unverändert).\nAbbrechen: nichts ändern.
+748|Die Wiederherstellungskopien löschen? Die darin enthaltenen Messwerte, die nicht gelesen werden konnten, gehen verloren.
+749|Mit einem neuen Verschlüsselungsschlüssel beginnen?\n\nDeine aktuellen verschlüsselten Verlaufsdateien werden nicht gelöscht: Sie werden als Wiederherstellungskopien beiseitegelegt, falls du das Windows-Konto oder den PC, auf dem sie erstellt wurden, zurückbekommst. Der Verlauf auf diesem PC beginnt neu (die letzten Messwerte werden erneut heruntergeladen). GlucoWin startet neu.
+750|Der neue Schlüssel konnte nicht erstellt werden:
+751|Der Ton konnte nicht verwendet werden:
+752|Windows versucht, GlucoWin aus Teams, Zoom, Discord, Aufnahmen und Screenshots herauszuhalten, damit niemand versehentlich deine Glukose sieht. Manche Aufnahmeprogramme können es trotzdem zeigen. Schalte es aus, wenn du sie zeigen möchtest, z. B. in einem Livestream.
+753|Windows unterstützt das auf diesem PC nicht.
+754|Wiederherstellungskopien
+755|Wenn ein Teil eines Verlaufs beschädigt oder nicht lesbar ist, speichert GlucoWin eine Kopie der Datei so, wie sie war, und löscht sie erst, wenn du es entscheidest.
+756|Prüfen...
+757|Verschlüsselungsschlüssel
+758|Der Schlüssel deines Verlaufs kann mit diesem Windows-Konto nicht verwendet werden (z. B. nach dem Zurücksetzen des Windows-Passworts oder nach dem Kopieren des Ordners von einem anderen PC).
+759|Mit neuem Schlüssel beginnen...
+760|Auf diesem PC sind keine Messwerte gespeichert: Es wurde keine Kopie erstellt.
+761|Einstellungen gespeichert. Aus Sicherheitsgründen enthält die Kopie keine Benutzernamen, Passwörter oder Patienten: Du musst sie nach dem Importieren erneut eingeben.
+762|Diese Einstellungen machen GlucoWin weniger privat:
+763|Aus Sicherheitsgründen wird das nicht importiert (du kannst es danach erneut auswählen):
+764|{0} Personen beginnen einen neuen Verlauf, weil es auf diesem PC schon einen Verlauf mit ihrer Kennung gibt.
+765|Einstellungen importieren?
+766|Eine UNVERSCHLÜSSELTE Kopie des Berichts speichern
+767|LibreLinkUp-Bedingungen und -Datenschutz für mich akzeptieren
+768|Ungültige Nightscout-Zertifikate akzeptieren
+769|Benutzernamen und Passwörter, die auf einem anderen PC oder Windows-Konto gespeichert wurden
+770|Alarmton
+771|Der Glukoseverlauf wird unverschlüsselt gespeichert.
+772|GlucoWin ist bei der Bildschirmfreigabe und in Aufnahmen sichtbar.
+773|Die Messwerte werden an PhoneBox gesendet.
+774|GlucoWin startet mit Windows.
+775|Dieses Konto folgt mehreren Patienten: Wähle einen unter Datenquelle (Suchen).
+776|Der gewählte Patient erscheint nicht mehr in diesem Konto: Wähle ihn unter Datenquelle (Suchen) erneut.
+777|Dexcom: ungültige Antwort.
+778|GlucoWin ist bereits in einer anderen Windows-Sitzung dieses Kontos geöffnet (zum Beispiel über Remotedesktop). Schließe es zuerst dort.

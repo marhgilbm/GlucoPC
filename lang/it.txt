@@ -680,3 +680,72 @@
 707|Salva una copia NON CIFRATA dello storico
 708|Questa cartella non può essere usata per le esportazioni: è la cartella dei dati o del programma di GlucoWin. Scegli un'altra cartella.
 709|Questa posizione non può essere usata in modo sicuro (un collegamento, un nome speciale o una cartella non valida). Scegli un'altra cartella.
+710|Il server impiega troppo tempo a rispondere.
+711|La fonte ha restituito un valore senza ora di misurazione: non viene mostrato.
+712|Prossimo tentativo tra {0} min.
+713|La copia del programma non corrisponde all'originale.
+714|Cancellare anche le impostazioni, le password salvate e la cronologia della glicemia da questo PC?\n\nNo: vengono conservate, nel caso reinstalli GlucoWin.\nSì: vengono cancellate e non si possono recuperare.
+715|GlucoWin è stato disinstallato e i suoi dati sono stati cancellati da questo PC.
+716|GlucoWin è stato disinstallato, ma non è stato possibile rimuovere {0} elementi (forse GlucoWin era ancora aperto). Riprova dopo aver riavviato il PC.
+717|parti che già prima non si potevano leggere (copie di recupero): {0}
+718|⚠ Mancano letture nella cronologia: una parte di un file era danneggiata o illeggibile. È stata salvata una copia di recupero. Controllala in \"Copie di recupero\".
+719|Cancellare tutta la cronologia della glicemia salvata su questo PC ({0} persone)?\n\nLe letture già misurate non verranno scaricate di nuovo; quelle nuove verranno salvate da ora in poi. Le copie che hai esportato e i backup di Windows o del cloud non vengono cancellati.
+720|Ci sono anche {0} copie di recupero di cronologia danneggiata o illeggibile.\n\nSì: cancella la cronologia e le copie di recupero.\nNo: cancella la cronologia e conserva le copie.\nAnnulla: non cancellare nulla.
+721|Non è stato possibile cancellare {0} file della cronologia, che restano nella cartella dei dati di GlucoWin. Chiudi i programmi che potrebbero usarli e riprova.
+722|Cronologia cancellata.
+723|La cartella di GlucoWin non è sicura (è un collegamento).
+724|Si possono usare solo file di questo PC (non di una cartella di rete).
+725|Il file è troppo grande.
+726|Il file è cambiato durante la lettura.
+727|Non è un'immagine JPG, PNG, BMP o GIF.
+728|L'immagine è troppo grande (massimo {0} × {0} pixel).
+729|L'immagine ha troppi fotogrammi.
+730|Non è un suono WAV, MP3 o WMA.
+731|Hai cambiato l'account o il servizio della persona principale. Ci sono {0} letture salvate dell'account precedente.\n\nSì: cancellale da questo PC, per non mescolarle con quelle del nuovo account (se è un'altra persona).\nNo: conservale (se è la stessa persona, ad esempio con un'altra email).
+732|Annulla: non applicare ancora le modifiche.
+733|Disattivato: GlucoWin mostra solo la persona di \"Fonte dati\".
+734|Quella di \"Fonte dati\". Facoltativo.
+735|\"Usa l'account della persona principale\" serve se segui più persone con lo stesso account: poi premi \"Cerca\" e scegli il paziente.
+736|Altra persona
+737|Persona non più presente nelle impostazioni
+738|parti del file cifrato erano danneggiate
+739|il file non si poteva leggere (altra chiave o altro account Windows)
+740|righe non valide nel file non cifrato
+741|messo da parte ricominciando con una nuova chiave
+742|il file apparteneva a un'altra persona
+743|Nessuna copia di recupero: non è stata trovata nessuna cronologia danneggiata.
+744|{0} copie di recupero
+745|{0} da controllare
+746|Letture che GlucoWin non è riuscito a leggere. Le copie di recupero sono nella cartella dei dati di GlucoWin, così com'erano; le letture che si sono potute leggere restano nella tua cronologia.
+747|Sì: segna come controllate (le copie vengono conservate).\nNo: cancella le copie di recupero (la tua cronologia non viene toccata).\nAnnulla: non cambiare nulla.
+748|Cancellare le copie di recupero? Le letture che contengono e che non si sono potute leggere andranno perse.
+749|Ricominciare con una nuova chiave di cifratura?\n\nI tuoi file della cronologia cifrati attuali non vengono cancellati: vengono messi da parte come copie di recupero, nel caso recuperi l'account Windows o il PC in cui sono stati creati. La cronologia di questo PC ricomincerà da capo (le letture recenti verranno scaricate di nuovo). GlucoWin si riavvierà.
+750|Impossibile creare la nuova chiave:
+751|Impossibile usare il suono:
+752|Windows cerca di non far comparire GlucoWin in Teams, Zoom, Discord, registrazioni o screenshot, così nessuno vede la tua glicemia per sbaglio. Alcuni programmi di cattura potrebbero mostrarlo comunque. Disattivalo se vuoi mostrarla, ad esempio in una diretta.
+753|Windows non lo supporta su questo PC.
+754|Copie di recupero
+755|Quando una parte di una cronologia è danneggiata o illeggibile, GlucoWin salva una copia del file così com'era e non la cancella finché non lo decidi tu.
+756|Controlla...
+757|Chiave di cifratura
+758|La chiave della tua cronologia non si può usare con questo account Windows (ad esempio, dopo aver reimpostato la password di Windows o copiato la cartella da un altro PC).
+759|Ricomincia con una nuova chiave...
+760|Non ci sono letture salvate su questo PC: non è stata creata nessuna copia.
+761|Impostazioni salvate. Per sicurezza, la copia non include utenti, password né pazienti: dovrai inserirli di nuovo dopo averla importata.
+762|Queste impostazioni rendono GlucoWin meno riservato:
+763|Per sicurezza, questo non viene importato (puoi sceglierlo di nuovo dopo):
+764|{0} persone iniziano una nuova cronologia, perché su questo PC c'è già una cronologia con il loro identificativo.
+765|Importare le impostazioni?
+766|Salva una copia NON CIFRATA del report
+767|Accetta termini e privacy di LibreLinkUp per me
+768|Accetta certificati non validi di Nightscout
+769|Utenti e password salvati su un altro PC o account Windows
+770|Suono dell'allarme
+771|La cronologia della glicemia verrà salvata senza cifratura.
+772|GlucoWin sarà visibile durante la condivisione dello schermo o nelle registrazioni.
+773|Le letture verranno inviate a PhoneBox.
+774|GlucoWin si avvierà con Windows.
+775|Questo account segue più pazienti: scegline uno in Fonte dati (Cerca).
+776|Il paziente scelto non compare più in questo account: sceglilo di nuovo in Fonte dati (Cerca).
+777|Dexcom: risposta non valida.
+778|GlucoWin è già aperto in un'altra sessione di Windows di questo account (per esempio tramite Desktop remoto). Chiudilo prima lì.

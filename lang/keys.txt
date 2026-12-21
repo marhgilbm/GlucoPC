@@ -734,8 +734,8 @@
 747|Sí: marcar como revisado (las copias se conservan).\nNo: borrar las copias de recuperación (tu historial no se toca).\nCancelar: no cambiar nada.
 748|¿Borrar las copias de recuperación? Las lecturas que contienen y que no se pudieron leer se perderán.
 749|¿Empezar con una clave de cifrado nueva?\n\nTus archivos de historial cifrados actuales no se borran: se apartan como copias de recuperación, por si recuperas la cuenta de Windows o el PC donde se crearon. El historial de este PC empezará de nuevo (las lecturas recientes se volverán a descargar). GlucoWin se reiniciará.
-750|No se pudo crear la clave nueva: 
-751|No se pudo usar el sonido: 
+750|No se pudo crear la clave nueva:
+751|No se pudo usar el sonido:
 752|Windows intenta que GlucoWin no aparezca en Teams, Zoom, Discord, grabaciones ni capturas de pantalla, para que nadie vea tu glucosa sin querer. Algunos programas de captura pueden mostrarlo igualmente. Desactívalo si quieres mostrarla, por ejemplo en un directo.
 753|Windows no lo admite en este PC.
 754|Copias de recuperación

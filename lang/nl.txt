@@ -680,3 +680,72 @@
 707|Een ONVERSLEUTELDE kopie van de geschiedenis opslaan
 708|Deze map kan niet worden gebruikt voor exports: het is de gegevens- of programmamap van GlucoWin. Kies een andere map.
 709|Deze locatie kan niet veilig worden gebruikt (een koppeling, een speciale naam of een ongeldige map). Kies een andere map.
+710|De server doet er te lang over om te antwoorden.
+711|De bron gaf een waarde zonder meettijd terug: die wordt niet getoond.
+712|Volgende poging over {0} min.
+713|De kopie van het programma komt niet overeen met het origineel.
+714|Ook je instellingen, opgeslagen wachtwoorden en glucosegeschiedenis van deze pc wissen?\n\nNee: ze blijven bewaard, voor als je GlucoWin opnieuw installeert.\nJa: ze worden gewist en kunnen niet worden hersteld.
+715|GlucoWin is verwijderd en de gegevens ervan zijn van deze pc gewist.
+716|GlucoWin is verwijderd, maar {0} onderdelen konden niet worden verwijderd (misschien was GlucoWin nog open). Probeer het opnieuw nadat je de pc opnieuw hebt opgestart.
+717|delen die eerder al niet gelezen konden worden (herstelkopieën): {0}
+718|⚠ Er ontbreken metingen in de geschiedenis: een deel van een bestand was beschadigd of kon niet worden gelezen. Er is een herstelkopie opgeslagen. Bekijk die bij \"Herstelkopieën\".
+719|Alle op deze pc opgeslagen glucosegeschiedenis wissen ({0} personen)?\n\nMetingen die al gemeten zijn, worden niet opnieuw gedownload; nieuwe worden vanaf nu opgeslagen. Kopieën die je hebt geëxporteerd en back-ups van Windows of in de cloud worden niet gewist.
+720|Er zijn ook {0} herstelkopieën van beschadigde of onleesbare geschiedenis.\n\nJa: de geschiedenis en de herstelkopieën wissen.\nNee: de geschiedenis wissen en de kopieën bewaren.\nAnnuleren: niets wissen.
+721|{0} geschiedenisbestanden konden niet worden gewist en staan nog in de gegevensmap van GlucoWin. Sluit programma's die ze mogelijk gebruiken en probeer het opnieuw.
+722|Geschiedenis gewist.
+723|De map van GlucoWin is niet veilig (het is een koppeling).
+724|Alleen bestanden op deze pc kunnen worden gebruikt (niet uit een netwerkmap).
+725|Het bestand is te groot.
+726|Het bestand is gewijzigd tijdens het lezen.
+727|Dit is geen JPG-, PNG-, BMP- of GIF-afbeelding.
+728|De afbeelding is te groot (maximaal {0} × {0} pixels).
+729|De afbeelding heeft te veel frames.
+730|Dit is geen WAV-, MP3- of WMA-geluid.
+731|Je hebt het account of de dienst van de hoofdpersoon gewijzigd. Er zijn {0} opgeslagen metingen van het vorige account.\n\nJa: ze van deze pc wissen, zodat ze niet worden gemengd met die van het nieuwe account (als het iemand anders is).\nNee: ze bewaren (als het dezelfde persoon is, bijvoorbeeld met een ander e-mailadres).
+732|Annuleren: de wijzigingen nog niet toepassen.
+733|Uit: GlucoWin toont alleen de persoon uit \"Gegevensbron\".
+734|Die uit \"Gegevensbron\". Optioneel.
+735|\"Account van de hoofdpersoon gebruiken\" helpt als je meerdere personen met hetzelfde account volgt: druk daarna op \"Zoeken\" en kies de patiënt.
+736|Andere persoon
+737|Persoon die niet meer in de instellingen staat
+738|delen van het versleutelde bestand waren beschadigd
+739|het bestand kon niet worden gelezen (andere sleutel of ander Windows-account)
+740|ongeldige regels in het onversleutelde bestand
+741|apart gezet bij het beginnen met een nieuwe sleutel
+742|het bestand hoorde bij een andere persoon
+743|Geen herstelkopieën: er is geen beschadigde geschiedenis gevonden.
+744|{0} herstelkopieën
+745|{0} niet bekeken
+746|Metingen die GlucoWin niet kon lezen. De herstelkopieën staan in de gegevensmap van GlucoWin, zoals ze waren; de metingen die wel gelezen konden worden, staan nog in je geschiedenis.
+747|Ja: markeren als bekeken (de kopieën blijven bewaard).\nNee: de herstelkopieën wissen (je geschiedenis wordt niet aangeraakt).\nAnnuleren: niets wijzigen.
+748|De herstelkopieën wissen? De metingen die erin staan en niet gelezen konden worden, gaan verloren.
+749|Beginnen met een nieuwe versleutelingssleutel?\n\nJe huidige versleutelde geschiedenisbestanden worden niet gewist: ze worden apart gezet als herstelkopieën, voor als je het Windows-account of de pc waarop ze zijn gemaakt terugkrijgt. De geschiedenis op deze pc begint opnieuw (recente metingen worden opnieuw gedownload). GlucoWin wordt opnieuw gestart.
+750|Kon de nieuwe sleutel niet maken:
+751|Kon het geluid niet gebruiken:
+752|Windows probeert GlucoWin niet te laten verschijnen in Teams, Zoom, Discord, opnames of schermafbeeldingen, zodat niemand per ongeluk je glucose ziet. Sommige opnameprogramma's kunnen het toch tonen. Zet het uit als je die wilt laten zien, bijvoorbeeld in een livestream.
+753|Windows ondersteunt dit niet op deze pc.
+754|Herstelkopieën
+755|Als een deel van een geschiedenis beschadigd is of niet kan worden gelezen, bewaart GlucoWin een kopie van het bestand zoals het was en wist die pas als jij dat beslist.
+756|Bekijken...
+757|Versleutelingssleutel
+758|De sleutel van je geschiedenis kan niet worden gebruikt in dit Windows-account (bijvoorbeeld na het opnieuw instellen van het Windows-wachtwoord of het kopiëren van de map van een andere pc).
+759|Beginnen met een nieuwe sleutel...
+760|Er zijn geen metingen op deze pc opgeslagen: er is geen kopie gemaakt.
+761|Instellingen opgeslagen. Voor de veiligheid bevat de kopie geen gebruikers, wachtwoorden of patiënten: die moet je na het importeren opnieuw invullen.
+762|Deze instellingen maken GlucoWin minder privé:
+763|Voor de veiligheid wordt dit niet geïmporteerd (je kunt het daarna opnieuw kiezen):
+764|{0} personen beginnen een nieuwe geschiedenis, omdat er op deze pc al een geschiedenis met hun ID is.
+765|Instellingen importeren?
+766|Een ONVERSLEUTELDE kopie van het rapport opslaan
+767|Voorwaarden en privacy van LibreLinkUp voor mij accepteren
+768|Ongeldige certificaten van Nightscout accepteren
+769|Gebruikers en wachtwoorden opgeslagen op een andere pc of in een ander Windows-account
+770|Alarmgeluid
+771|De glucosegeschiedenis wordt onversleuteld opgeslagen.
+772|GlucoWin is zichtbaar bij scherm delen of in opnames.
+773|De metingen worden naar PhoneBox gestuurd.
+774|GlucoWin start met Windows.
+775|Dit account volgt meerdere patiënten: kies er een in Gegevensbron (Zoeken).
+776|De gekozen patiënt staat niet meer in dit account: kies die opnieuw in Gegevensbron (Zoeken).
+777|Dexcom: ongeldig antwoord.
+778|GlucoWin is al geopend in een andere Windows-sessie van dit account (bijvoorbeeld via Extern bureaublad). Sluit het daar eerst.

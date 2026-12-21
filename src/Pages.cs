@@ -626,7 +626,7 @@ namespace GlucoPC
             catch (Exception ex)
             {
                 Log.E("Clave nueva: " + ex.Message);
-                MessageBox.Show(m, I18n.T("No se pudo crear la clave nueva: ") + ex.Message, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(m, I18n.T("No se pudo crear la clave nueva:") + " " + ex.Message, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             Program.Restart = true;
@@ -824,7 +824,7 @@ namespace GlucoPC
                         string path;
                         // checked and copied into GlucoWin's folder, so the alarm never depends on a file that can change (GW-11)
                         try { path = Media.ImportSound(dlg.FileName); }
-                        catch (Exception ex) { MessageBox.Show(m, I18n.T("No se pudo usar el sonido: ") + ex.Message, "GlucoWin"); return; }
+                        catch (Exception ex) { MessageBox.Show(m, I18n.T("No se pudo usar el sonido:") + " " + ex.Message, "GlucoWin"); return; }
                         string old = a.SoundFile;
                         a.SoundFile = path; upd(); S.Save();
                         DropSound(old);

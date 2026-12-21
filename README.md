@@ -266,7 +266,7 @@ Never turn off your antivirus, or add a folder-wide exception, for GlucoWin.
 3. For a stronger check, confirm GitHub built it from this repository's code, with the [GitHub CLI](https://cli.github.com):
 
    ```powershell
-   gh attestation verify "$env:USERPROFILE\Downloads\GlucoWin.exe" --repo marhgilbm/GlucoWin
+   gh attestation verify "$env:USERPROFILE\Downloads\GlucoWin.exe" --repo marhgilbm/GlucoWin --signer-workflow marhgilbm/GlucoWin/.github/workflows/release.yml
    ```
 
    It should report a verified attestation made by `.github/workflows/release.yml`.

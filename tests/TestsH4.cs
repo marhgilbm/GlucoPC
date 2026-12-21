@@ -210,6 +210,32 @@ namespace GlucoPC.Tests
             HistoryIntegrity.DeleteHistory("history_h4nocopy", true, true);
         }
 
+        static void Test_H4_A14_DamagedRecordNeverHidesCopies()
+        {
+            const string stem = "history_h4tamper";
+            string name = stem + ".csv.malformed-20261202-121212";
+            File.WriteAllText(Path.Combine(Paths.Dir, name), "synthetic");
+            string rec = Path.Combine(Paths.Dir, "integrity.json");
+            string before = File.Exists(rec) ? File.ReadAllText(rec) : null;
+            try
+            {
+                foreach (var bad in new[] { "{ not json", "{\"schemaVersion\": 99, \"histories\": []}", "{\"schemaVersion\": 1, \"histories\": \"x\"}", "" })
+                {
+                    File.WriteAllText(rec, bad);
+                    HistoryIntegrity.Invalidate();
+                    Ok(HistoryIntegrity.OpenProblems().ContainsKey(stem), "a damaged or edited record never hides a recovery copy (" + (bad.Length > 12 ? bad.Substring(0, 12) : bad == "" ? "empty" : bad) + ")");
+                }
+                Ok(HistoryIntegrity.Acknowledge(stem), "the record is replaced by a valid one on the next change");
+                Eq(0, HistoryIntegrity.Open(stem).Count, "and works again");
+            }
+            finally
+            {
+                HistoryIntegrity.DeleteHistory(stem, true, true);
+                if (before != null) File.WriteAllText(rec, before); else try { File.Delete(rec); } catch { }
+                HistoryIntegrity.Invalidate();
+            }
+        }
+
         static void Test_H4_GW08_UnnamedRecoveryCopyIsOpen()
         {
             const string stem = "history_h4orph";

@@ -682,3 +682,72 @@
 707|Save an UNENCRYPTED copy of the history
 708|This folder can't be used for exports: it's GlucoWin's data or program folder. Choose another folder.
 709|This location can't be used safely (a link, a special name or an invalid folder). Choose another folder.
+710|The server is taking too long to respond.
+711|The source returned a value without a measurement time: it isn't shown.
+712|Next attempt in {0} min.
+713|This copy of the program doesn't match the original.
+714|Also delete your settings, saved passwords and glucose history from this PC?\n\nNo: they're kept, in case you install GlucoWin again.\nYes: they're deleted and can't be recovered.
+715|GlucoWin has been uninstalled and its data has been deleted from this PC.
+716|GlucoWin has been uninstalled, but {0} items couldn't be removed (GlucoWin may still have been open). Try again after restarting the PC.
+717|parts that already couldn't be read earlier (recovery copies): {0}
+718|⚠ Readings are missing from the history: part of a file was damaged or couldn't be read. A recovery copy was saved. Review it in \"Recovery copies\".
+719|Delete all glucose history stored on this PC ({0} people)?\n\nReadings already taken won't be downloaded again; new ones will be saved from now on. Copies you have exported and Windows or cloud backups are not deleted.
+720|There are also {0} recovery copies of damaged or unreadable history.\n\nYes: delete the history and the recovery copies.\nNo: delete the history and keep the copies.\nCancel: delete nothing.
+721|{0} history files couldn't be deleted and are still in GlucoWin's data folder. Close any programs that may be using them and try again.
+722|History deleted.
+723|The GlucoWin folder is not safe (it is a link).
+724|Only files on this PC can be used (not from a network folder).
+725|The file is too large.
+726|The file changed while it was being read.
+727|It isn't a JPG, PNG, BMP or GIF image.
+728|The image is too large (maximum {0} × {0} pixels).
+729|The image has too many frames.
+730|It isn't a WAV, MP3 or WMA sound.
+731|You changed the main person's account or service. There are {0} saved readings from the previous account.\n\nYes: delete them from this PC, so they don't get mixed with the new account's readings (if it's another person).\nNo: keep them (if it's the same person, for example with another email).
+732|Cancel: don't apply the changes yet.
+733|Off: GlucoWin only shows the person in \"Data source\".
+734|The one in \"Data source\". Optional.
+735|\"Use the main person's account\" helps if you follow several people with the same account: then press \"Search\" and choose the patient.
+736|Another person
+737|Person no longer in the settings
+738|parts of the encrypted file were damaged
+739|the file couldn't be read (different key or Windows account)
+740|invalid rows in the unencrypted file
+741|set aside when starting with a new key
+742|the file belonged to another person
+743|No recovery copies: no damaged history has been found.
+744|{0} recovery copies
+745|{0} not reviewed
+746|Readings GlucoWin couldn't read. The recovery copies are in GlucoWin's data folder, exactly as they were; the readings that could be read are still in your history.
+747|Yes: mark as reviewed (the copies are kept).\nNo: delete the recovery copies (your history is not touched).\nCancel: change nothing.
+748|Delete the recovery copies? The readings they contain that couldn't be read will be lost.
+749|Start with a new encryption key?\n\nYour current encrypted history files are not deleted: they're set aside as recovery copies, in case you get back the Windows account or the PC where they were created. The history on this PC will start over (recent readings will be downloaded again). GlucoWin will restart.
+750|Could not create the new key:
+751|Could not use the sound:
+752|Windows tries to keep GlucoWin out of Teams, Zoom, Discord, recordings and screenshots, so nobody sees your glucose by accident. Some capture programs may show it anyway. Turn it off if you want to show it, for example on a live stream.
+753|Windows doesn't support this on this PC.
+754|Recovery copies
+755|When part of a history is damaged or can't be read, GlucoWin keeps a copy of the file as it was and doesn't delete it until you decide.
+756|Review...
+757|Encryption key
+758|Your history key can't be used with this Windows account (for example, after resetting the Windows password or copying the folder from another PC).
+759|Start with a new key...
+760|There are no readings saved on this PC: no copy was created.
+761|Settings saved. For security, the copy doesn't include usernames, passwords or patients: you'll need to enter them again after importing it.
+762|These settings make GlucoWin less private:
+763|For security, this isn't imported (you can choose it again afterwards):
+764|{0} people start a new history, because this PC already has a history with their identifier.
+765|Import the settings?
+766|Save an UNENCRYPTED copy of the report
+767|Accept LibreLinkUp terms and privacy for me
+768|Accept invalid Nightscout certificates
+769|Usernames and passwords saved on another PC or Windows account
+770|Alarm sound
+771|Glucose history will be saved unencrypted.
+772|GlucoWin will be visible when sharing the screen or in recordings.
+773|Readings will be sent to PhoneBox.
+774|GlucoWin will start with Windows.
+775|This account follows several patients: choose one in Data source (Search).
+776|The chosen patient no longer appears in this account: choose them again in Data source (Search).
+777|Dexcom: invalid response.
+778|GlucoWin is already open in another Windows session of this account (for example, through remote desktop). Close it there first.
