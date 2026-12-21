@@ -9,6 +9,8 @@
   -PublicKey       Writes the public key of the key on this PC to tools\release-public-key.txt again.
   -Backup <file>   Saves a copy of the private key protected by a passphrase you type (keep it offline, e.g. USB stick).
   -Restore <file>  Restores the key from such a backup on this Windows account.
+  -CheckBackup <file>  Opens a backup with your passphrase and checks it matches the key on this PC and the
+                   key built into the app. Changes nothing.
   -Sign <tag>      For a (draft) release: downloads GlucoWin.exe and its .sha256, checks them and the build
                    attestation (built by the release workflow from the commit this PC has for the tag), writes
                    GlucoWin.exe.manifest (repo, tag, version, file, size, SHA-256), signs it (RSA-PSS, SHA-256),
@@ -22,6 +24,7 @@ param(
     [switch]$PublicKey,
     [string]$Backup,
     [string]$Restore,
+    [string]$CheckBackup,
     [string]$Sign,
     [string]$Verify,
     [string]$Repo = "marhgilbm/GlucoWin"
@@ -85,6 +88,24 @@ function Get-BackupKeys([string]$pass, [byte[]]$salt) {
     return $kdf.GetBytes(64)  # 32 for AES-256, 32 for HMAC-SHA256
 }
 
+function Open-Backup([string]$file) {
+    if (-not (Test-Path $file)) { throw "Backup file not found: $file" }
+    $obj = Get-Content -Raw $file | ConvertFrom-Json
+    if ($obj.format -ne "GlucoWin-release-key-backup-v1") { throw "Not a GlucoWin release key backup." }
+    $pass = Get-Passphrase
+    $salt = [Convert]::FromBase64String($obj.salt); $iv = [Convert]::FromBase64String($obj.iv); $ct = [Convert]::FromBase64String($obj.data)
+    $k = Get-BackupKeys $pass $salt
+    $mac = (New-Object Security.Cryptography.HMACSHA256(,[byte[]]$k[32..63])).ComputeHash([byte[]]($salt + $iv + $ct))
+    if ([Convert]::ToBase64String($mac) -ne $obj.mac) { throw "Wrong passphrase, or the backup is damaged." }
+    $aes = [Security.Cryptography.Aes]::Create(); $aes.Key = $k[0..31]; $aes.IV = $iv
+    return [Text.Encoding]::UTF8.GetString($aes.CreateDecryptor().TransformFinalBlock($ct, 0, $ct.Length))
+}
+
+function Get-Modulus([string]$xml) {
+    $rsa = New-Object Security.Cryptography.RSACng
+    $rsa.FromXmlString($xml)
+    return [Convert]::ToBase64String($rsa.ExportParameters($false).Modulus)
+}
 function Get-ReleaseFiles([string]$tag, [string]$dir, [string[]]$patterns) {
     New-Item -ItemType Directory -Force $dir | Out-Null
     foreach ($p in $patterns) { gh release download $tag --repo $Repo --pattern $p --dir $dir --clobber | Out-Null; if ($LASTEXITCODE) { throw "Could not download $p from $tag." } }
@@ -126,17 +147,26 @@ if ($Backup) {
     return
 }
 
+if ($CheckBackup) {
+    # Opens the backup with the passphrase and compares it with the key on this PC and the key built into the app.
+    # Changes nothing.
+    $xml = Open-Backup $CheckBackup
+    $pub = Get-Modulus $xml
+    $rsa = New-Object Security.Cryptography.RSACng
+    $rsa.FromXmlString($xml)
+    $test = [Text.Encoding]::UTF8.GetBytes("GlucoWin backup check")
+    $sig = $rsa.SignData($test, [Security.Cryptography.HashAlgorithmName]::SHA256, [Security.Cryptography.RSASignaturePadding]::Pss)
+    "Passphrase correct, backup opens: yes"
+    "Key in the backup can sign: " + $(if (Test-Signature $test $sig) { "yes, and the app's built-in public key accepts it" } else { "it signs, but the app's built-in public key does NOT accept it" })
+    if (Test-Path $KeyFile) {
+        "Same key as the one on this PC: " + $(if ((Get-Modulus (Get-PrivateKey).ToXmlString($true)) -eq $pub) { "yes" } else { "NO" })
+    } else { "No release key on this PC to compare with." }
+    return
+}
 if ($Restore) {
     if (Test-Path $KeyFile) { throw "A release key already exists on this PC ($KeyFile). Remove it first if you really want to replace it." }
-    $obj = Get-Content -Raw $Restore | ConvertFrom-Json
-    if ($obj.format -ne "GlucoWin-release-key-backup-v1") { throw "Not a GlucoWin release key backup." }
-    $pass = Get-Passphrase
-    $salt = [Convert]::FromBase64String($obj.salt); $iv = [Convert]::FromBase64String($obj.iv); $ct = [Convert]::FromBase64String($obj.data)
-    $k = Get-BackupKeys $pass $salt
-    $mac = (New-Object Security.Cryptography.HMACSHA256(,[byte[]]$k[32..63])).ComputeHash([byte[]]($salt + $iv + $ct))
-    if ([Convert]::ToBase64String($mac) -ne $obj.mac) { throw "Wrong passphrase, or the backup is damaged." }
-    $aes = [Security.Cryptography.Aes]::Create(); $aes.Key = $k[0..31]; $aes.IV = $iv
-    $xml = [Text.Encoding]::UTF8.GetString($aes.CreateDecryptor().TransformFinalBlock($ct, 0, $ct.Length))
+    $xml = Open-Backup $Restore
+    if (-not ((Get-PublicKeys) -contains (Get-Modulus $xml))) { throw "This backup is not the key built into GlucoWin (src\Updater.cs). Not restoring." }
     Save-PrivateKey $xml
     "Release key restored to $KeyFile."
     return
