@@ -9,7 +9,8 @@
   -PublicKey       Writes the public key of the key on this PC to tools\release-public-key.txt again.
   -Backup <file>   Saves a copy of the private key protected by a passphrase you type (keep it offline, e.g. USB stick).
   -Restore <file>  Restores the key from such a backup on this Windows account.
-  -Sign <tag>      For a (draft) release: downloads GlucoWin.exe and its .sha256, checks them, writes
+  -Sign <tag>      For a (draft) release: downloads GlucoWin.exe and its .sha256, checks them and the build
+                   attestation (built by the release workflow from the commit this PC has for the tag), writes
                    GlucoWin.exe.manifest (repo, tag, version, file, size, SHA-256), signs it (RSA-PSS, SHA-256),
                    verifies the signature and uploads GlucoWin.exe.manifest and GlucoWin.exe.manifest.sig to the release.
   -Verify <tag>    Downloads a release's files and checks the signature and the file, as the app does.
@@ -152,6 +153,13 @@ if ($Sign) {
         $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
         $published = ((Get-Content -Raw (Join-Path $work "GlucoWin.exe.sha256")).Trim() -split '\s+')[0].ToLower()
         if ($hash -ne $published) { throw "GlucoWin.exe does not match its published .sha256 ($hash vs $published). Not signing." }
+        # Built by this repository's release workflow, on GitHub's own machines, from the commit THIS PC has for the tag:
+        # a file uploaded by someone else, or built from a commit pushed by someone else, is not signed.
+        $root = Split-Path $PSScriptRoot -Parent
+        $commit = (git -C $root rev-parse --verify --quiet "$Sign^{commit}")
+        if ($LASTEXITCODE -or -not $commit) { throw "Tag $Sign is not in this PC's copy of the repository. Create or fetch it here first and check it is your commit. Not signing." }
+        gh attestation verify $exe --repo $Repo --signer-workflow "$Repo/.github/workflows/release.yml" --source-digest $commit --source-ref "refs/tags/$Sign" --deny-self-hosted-runners | Out-Host
+        if ($LASTEXITCODE) { throw "GlucoWin.exe has no valid build attestation from the release workflow for commit $commit. Not signing." }
         $fv = (Get-Item $exe).VersionInfo.ProductVersion
         if ($fv -ne $version) { throw "GlucoWin.exe reports version $fv, the tag says $version. Not signing." }
         $size = (Get-Item $exe).Length
