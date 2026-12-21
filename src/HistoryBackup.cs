@@ -36,54 +36,62 @@ namespace GlucoPC
         /// <summary>Reads a backup, or a CSV exported from the History or a report card.</summary>
         public static Parsed Parse(string text)
         {
-            var r = new Parsed();
             if (string.IsNullOrEmpty(text)) throw new FormatException("empty file");
-            var lines = text.Replace("\r\n", "\n").Split('\n');
-            int i = 0;
-            while (i < lines.Length && lines[i].Trim().Length == 0) i++;
-            if (i >= lines.Length) throw new FormatException("empty file");
+            using (var rd = new System.IO.StringReader(text)) return Parse(rd);
+        }
+
+        /// <summary>Reads line by line, so a large file is never held in memory twice. Names are shared between rows.</summary>
+        public static Parsed Parse(System.IO.TextReader rd)
+        {
+            var r = new Parsed();
+            var names = new Dictionary<string, string>();
+            Func<string, string> name = s => { s = Unescape(s); string v; if (!names.TryGetValue(s, out v)) { if (names.Count < 1000) names[s] = s; v = s; } return v; };
+            string line;
+            do { line = rd.ReadLine(); } while (line != null && line.Trim().Length == 0);
+            if (line == null) throw new FormatException("empty file");
             long now = Gl.Now(), oldest = Gl.FromDate(new DateTime(2000, 1, 1)), newest = now + 10 * 60000L;
             var inv = CultureInfo.InvariantCulture;
+            var utcFormats = new[] { "yyyy-MM-dd'T'HH:mm:ss.fff'Z'", "yyyy-MM-dd'T'HH:mm:ss'Z'" };
 
-            if (lines[i].Trim() == Header)
+            if (line.Trim() == Header)
             {
                 r.IsBackup = r.HasPerson = true;
-                i++;
-                if (i >= lines.Length || !lines[i].StartsWith("time_utc;", StringComparison.Ordinal)) throw new FormatException("not a GlucoWin history backup");
-                for (i++; i < lines.Length; i++)
+                line = rd.ReadLine();
+                if (line == null || !line.StartsWith("time_utc;", StringComparison.Ordinal)) throw new FormatException("not a GlucoWin history backup");
+                while ((line = rd.ReadLine()) != null)
                 {
-                    if (lines[i].Length == 0) continue;
+                    if (line.Length == 0) continue;
                     if (r.Rows.Count + r.Invalid >= MaxRows) throw new FormatException("too many rows");
-                    var c = Cells(lines[i], ';');
+                    var c = Cells(line, ';');
                     DateTime t; int m;
-                    if (c.Count != 4 || !DateTime.TryParseExact(c[0], new[] { "yyyy-MM-dd'T'HH:mm:ss.fff'Z'", "yyyy-MM-dd'T'HH:mm:ss'Z'" }, inv, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out t)
+                    if (c.Count != 4 || !DateTime.TryParseExact(c[0], utcFormats, inv, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out t)
                         || !int.TryParse(c[3], NumberStyles.None, inv, out m) || !Safe.IsPersonId(c[1] == "*" ? "main" : c[1]))
                     { r.Invalid++; continue; }
                     long ms = Gl.FromDate(DateTime.SpecifyKind(t, DateTimeKind.Utc));
                     if (!Gl.Valid(m) || ms < oldest || ms > newest) { r.Invalid++; continue; }
-                    r.Rows.Add(new Row { Id = c[1], Name = Unescape(c[2]), V = new GlucoseValue(ms, m) });
+                    r.Rows.Add(new Row { Id = c[1], Name = name(c[2]), V = new GlucoseValue(ms, m) });
                 }
                 return r;
             }
 
             // an export: header "Date and time[;Person];mg/dL;mmol/L" (translated), separator ; or ,
-            char sep = lines[i].Contains(";") ? ';' : ',';
-            var head = Cells(lines[i], sep);
+            char sep = line.Contains(";") ? ';' : ',';
+            var head = Cells(line, sep);
             int mgCol = head.IndexOf("mg/dL");
             if (mgCol < 1 || mgCol > 2) throw new FormatException("not a GlucoWin history or export file");
             r.HasPerson = mgCol == 2;
-            for (i++; i < lines.Length; i++)
+            while ((line = rd.ReadLine()) != null)
             {
-                if (lines[i].Length == 0) continue;
+                if (line.Length == 0) continue;
                 if (r.Rows.Count + r.Invalid >= MaxRows) throw new FormatException("too many rows");
-                var c = Cells(lines[i], sep);
+                var c = Cells(line, sep);
                 DateTime t; int m;
                 if (c.Count != head.Count || !DateTime.TryParseExact(c[0], "yyyy-MM-dd HH:mm:ss", inv, DateTimeStyles.AssumeLocal, out t)
                     || !int.TryParse(c[mgCol], NumberStyles.None, inv, out m))
                 { r.Invalid++; continue; }
                 long ms = Gl.FromDate(t);
                 if (!Gl.Valid(m) || ms < oldest || ms > newest) { r.Invalid++; continue; }
-                r.Rows.Add(new Row { Id = null, Name = r.HasPerson ? Unescape(c[1]) : null, V = new GlucoseValue(ms, m) });
+                r.Rows.Add(new Row { Id = null, Name = r.HasPerson ? name(c[1]) : null, V = new GlucoseValue(ms, m) });
             }
             return r;
         }

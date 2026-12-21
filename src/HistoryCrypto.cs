@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -8,7 +9,13 @@ namespace GlucoPC
 {
     /// <summary>The key cannot be used here (missing, made by another Windows account or PC, or not the file's key):
     /// the file is unreadable on this PC, not damaged.</summary>
-    class HistoryKeyException : Exception { public HistoryKeyException(string m) : base(m) { } }
+    class HistoryKeyException : Exception
+    {
+        /// <summary>The file itself is the problem (another key, not our format): it is set aside. Otherwise the key is
+        /// the problem, and every file is left exactly as it is.</summary>
+        public readonly bool SetAside;
+        public HistoryKeyException(string m, bool setAside) : base(m) { SetAside = setAside; }
+    }
 
     /// <summary>Encryption of the glucose history files (history*.dat). A random 64-byte key (32 for AES-256-CBC, 32 for
     /// HMAC-SHA256) is kept in history.key, protected with DPAPI for the current Windows user, like the saved passwords.
@@ -23,8 +30,13 @@ namespace GlucoPC
 
         public static string KeyPath { get { return Path.Combine(Paths.Dir, "history.key"); } }
 
-        /// <summary>The key, created if there is none. A key this Windows account cannot open is kept aside (renamed) and
-        /// replaced. Throws on other problems (then the history is kept as plain text this time, nothing is lost).</summary>
+        /// <summary>Why encrypted history cannot be used on this PC right now (null when it can); shown to the user once.</summary>
+        public static volatile string Problem;
+        static bool failedLogged;
+
+        /// <summary>The key, created when there is none and no encrypted history exists yet. A key this Windows account
+        /// cannot open, or encrypted history whose key is gone, is never replaced: everything stays as it is, the
+        /// history is read and written as plain text meanwhile (nothing is lost), and the user is told.</summary>
         static byte[] GetKey(bool create)
         {
             lock (lk)
@@ -33,25 +45,33 @@ namespace GlucoPC
                 string f = KeyPath;
                 if (File.Exists(f))
                 {
-                    try { key = ProtectedData.Unprotect(File.ReadAllBytes(f), Entropy, DataProtectionScope.CurrentUser); }
+                    byte[] k;
+                    try { k = ProtectedData.Unprotect(File.ReadAllBytes(f), Entropy, DataProtectionScope.CurrentUser); }
                     catch (CryptographicException)
                     {
-                        if (!create) throw new HistoryKeyException("history key belongs to another Windows account or PC");
-                        string aside = f + ".unreadable-" + DateTime.Now.ToString("yyyyMMdd-HHmmss");
-                        File.Move(f, aside);
-                        Log.E("Clave del historial ilegible en esta cuenta de Windows: guardada aparte como " + Path.GetFileName(aside) + "; se crea una nueva");
+                        Problem = "key";
+                        throw new HistoryKeyException("this Windows account cannot open the history key", false);
                     }
-                    if (key != null && key.Length != 64) { key = null; throw new HistoryKeyException("history key has a wrong length"); }
-                    if (key != null) return key;
+                    if (k.Length != 64) { Problem = "key"; throw new HistoryKeyException("history key has a wrong length", false); }
+                    return key = k;
                 }
-                if (!create) throw new HistoryKeyException("no history key on this PC");
-                var k = new byte[64];
-                using (var rng = RandomNumberGenerator.Create()) rng.GetBytes(k);
-                var enc = ProtectedData.Protect(k, Entropy, DataProtectionScope.CurrentUser);
+                if (Directory.Exists(Paths.Dir) && Directory.GetFiles(Paths.Dir, "history*").Any(n => Path.GetExtension(n).Equals(".dat", StringComparison.OrdinalIgnoreCase)))
+                {
+                    Problem = "key";
+                    throw new HistoryKeyException("encrypted history exists but its key is missing", false);
+                }
+                if (!create) throw new HistoryKeyException("no history key on this PC", false);
+                var nk = new byte[64];
+                using (var rng = RandomNumberGenerator.Create()) rng.GetBytes(nk);
+                var enc = ProtectedData.Protect(nk, Entropy, DataProtectionScope.CurrentUser);
                 Directory.CreateDirectory(Paths.Dir);
-                File.WriteAllBytes(f + ".tmp", enc);
+                using (var fs = new FileStream(f + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+                {
+                    fs.Write(enc, 0, enc.Length);
+                    fs.Flush(true); // on disk before it is used: a lost key after a power cut would make the history unreadable
+                }
                 File.Move(f + ".tmp", f); // fails if another key appeared meanwhile: then nothing is replaced
-                key = k;
+                key = nk;
                 Log.I("Clave del historial creada");
                 return key;
             }
@@ -61,11 +81,16 @@ namespace GlucoPC
         public static bool Available()
         {
             try { GetKey(true); return true; }
-            catch (Exception ex) { Log.E("Cifrado del historial no disponible: " + ex.Message); return false; }
+            catch (Exception ex)
+            {
+                lock (lk) { if (failedLogged) return false; failedLogged = true; } // logged once per run, not on every save
+                Log.E("Cifrado del historial no disponible: " + ex.Message);
+                return false;
+            }
         }
 
-        /// <summary>Forgets the cached key (tests).</summary>
-        internal static void Reset() { lock (lk) key = null; }
+        /// <summary>Forgets the cached key and state (tests).</summary>
+        internal static void Reset() { lock (lk) { key = null; failedLogged = false; Problem = null; } }
 
         static byte[] Part(byte[] k, int off) { var p = new byte[32]; Buffer.BlockCopy(k, off, p, 0, 32); return p; }
 
@@ -122,9 +147,9 @@ namespace GlucoPC
         public static int ReadFile(string path, List<GlucoseValue> list)
         {
             var lines = File.ReadAllLines(path);
-            if (lines.Length == 0 || !lines[0].StartsWith(Header + ";", StringComparison.Ordinal)) throw new HistoryKeyException("not a GlucoWin encrypted history file");
+            if (lines.Length == 0 || !lines[0].StartsWith(Header + ";", StringComparison.Ordinal)) throw new HistoryKeyException("not a GlucoWin encrypted history file", true);
             var k = GetKey(false);
-            if (lines[0].Substring(Header.Length + 1) != Check(k)) throw new HistoryKeyException("history file was encrypted with another key");
+            if (lines[0].Substring(Header.Length + 1) != Check(k)) throw new HistoryKeyException("history file was encrypted with another key", true);
             int damaged = 0;
             for (int i = 1; i < lines.Length; i++)
             {

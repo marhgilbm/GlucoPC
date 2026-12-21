@@ -570,6 +570,13 @@ namespace GlucoPC
         /// <summary>Once, after existing history was converted to encrypted at start-up.</summary>
         void EncryptNotice()
         {
+            if (HistoryCrypto.Problem != null && S.EncryptHistory)
+            {
+                // every start while it lasts: the history looks empty or incomplete otherwise, with no reason given
+                Log.E("Aviso: no se puede abrir la clave del historial cifrado");
+                Updater.Show(this, I18n.T("GlucoWin no puede abrir la clave de tu historial cifrado con esta cuenta de Windows, así que ahora no puede leer las lecturas guardadas.\n\nNo se ha borrado nada: los archivos siguen en la carpeta de datos. Mientras tanto, las lecturas nuevas se guardan sin cifrar.\n\nSi has cambiado de PC o de cuenta de Windows, restaura una copia de seguridad del historial."), MessageBoxIcon.Warning);
+                return;
+            }
             if (!DataStore.ConvertedToEncrypted || S.HistoryEncryptNoticeShown) return;
             S.HistoryEncryptNoticeShown = true;
             S.Save();

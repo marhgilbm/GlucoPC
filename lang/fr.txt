@@ -577,3 +577,4 @@
 604|Utilisez https:// pour Nightscout sur Internet. http:// n'est autorisé que sur ce PC ou sur votre réseau local (p. ex. Juggluco / xDrip+).
 605|Les réglages contiennent un serveur non valide : choisissez de nouveau le serveur dans Source de données.
 606|GlucoWin {0} est disponible, mais cette version n'est pas signée : elle ne sera donc pas installée automatiquement.\n\nOuvrir la page de téléchargement pour mettre à jour manuellement ?
+607|GlucoWin ne peut pas ouvrir la clé de votre historique chiffré avec ce compte Windows : il ne peut donc pas lire vos mesures enregistrées pour le moment.\n\nRien n'a été effacé : les fichiers sont toujours dans le dossier de données. En attendant, les nouvelles mesures sont enregistrées sans chiffrement.\n\nSi vous avez changé de PC ou de compte Windows, restaurez une sauvegarde de l'historique.

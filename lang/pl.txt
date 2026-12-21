@@ -577,3 +577,4 @@
 604|Używaj https:// dla Nightscout w internecie. http:// jest dozwolone tylko na tym komputerze lub w sieci lokalnej (np. Juggluco / xDrip+).
 605|Ustawienia zawierają nieprawidłowy serwer: wybierz serwer ponownie w Źródło danych.
 606|GlucoWin {0} jest dostępny, ale ta wersja nie jest podpisana, więc nie zostanie zainstalowana automatycznie.\n\nOtworzyć stronę pobierania, aby zaktualizować ręcznie?
+607|GlucoWin nie może otworzyć klucza zaszyfrowanej historii na tym koncie Windows, więc nie może teraz odczytać zapisanych odczytów.\n\nNic nie zostało usunięte: pliki nadal są w folderze danych. W tym czasie nowe odczyty są zapisywane bez szyfrowania.\n\nJeśli zmieniono komputer lub konto Windows, przywróć kopię zapasową historii.

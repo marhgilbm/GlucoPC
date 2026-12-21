@@ -451,6 +451,7 @@ namespace GlucoPC
 
         public void Add(IEnumerable<GlucoseValue> list)
         {
+            if (Closed) return;
             lock (lck)
             {
                 foreach (var v in list)
@@ -563,6 +564,9 @@ namespace GlucoPC
         static readonly Dictionary<string, object> fileLocks = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
         object flk { get { lock (fileLocks) { object o; if (!fileLocks.TryGetValue(Stem, out o)) fileLocks[Stem] = o = new object(); return o; } } }
         bool datBroken; // the encrypted file could not be read this run for another reason: never written to, plain is used
+        /// <summary>The engine that owned this store stopped (people changed, or GlucoWin is closing): a poll still running
+        /// must not write any more, because a new store may already own the file, or the person was removed.</summary>
+        public volatile bool Closed;
 
         string Stem { get { return Path.GetFileNameWithoutExtension(FileName); } }
         string CsvFile { get { return Safe.HistoryPath(Stem + ".csv"); } }
@@ -608,7 +612,12 @@ namespace GlucoPC
                     sb.Append(HistoryCrypto.EncryptLine(Encoding.ASCII.GetBytes(PlainText(list, i, Math.Min(4096, list.Count - i))))).Append('\n');
                 text = sb.ToString();
             }
-            File.WriteAllText(f + ".tmp", text, Encoding.ASCII);
+            var bytes = Encoding.ASCII.GetBytes(text);
+            using (var fs = new FileStream(f + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+            {
+                fs.Write(bytes, 0, bytes.Length);
+                fs.Flush(true); // on disk before it replaces the old file, so a power cut cannot leave an empty history
+            }
             if (File.Exists(f)) File.Replace(f + ".tmp", f, null);
             else File.Move(f + ".tmp", f);
         }
@@ -650,11 +659,21 @@ namespace GlucoPC
                         try { damaged = HistoryCrypto.ReadFile(dat, list); }
                         catch (HistoryKeyException ex)
                         {
-                            // cannot be opened here (another Windows account or PC, or its key is gone): set aside, never overwritten
+                            if (ex.SetAside)
+                            {
+                            // the file was encrypted with another key (copied from another PC or account) or is not ours:
+                            // set aside, never overwritten
                             string aside = dat + ".unreadable-" + DateTime.Now.ToString("yyyyMMdd-HHmmss");
                             try { File.Move(dat, aside); Log.E("Historial cifrado ilegible en este PC (" + ex.Message + "): guardado aparte como " + Path.GetFileName(aside)); }
                             catch (Exception mx) { datBroken = true; Log.E("Historial cifrado ilegible y no se pudo apartar: " + mx.Message); }
-                            hasDat = File.Exists(dat);
+                                hasDat = File.Exists(dat);
+                            }
+                            else
+                            {
+                            // the key cannot be used right now: the file stays exactly as it is, plain text is used meanwhile
+                            datBroken = true;
+                            Log.E("Historial cifrado: " + ex.Message + "; se conserva sin cambios");
+                            }
                         }
                         catch (Exception ex) { datBroken = true; Log.E("No se pudo leer el historial cifrado: " + ex.Message); }
                     }
@@ -677,7 +696,14 @@ namespace GlucoPC
                         Current = r;
                     }
                 }
-                if (damaged > 0) Log.E("Historial: " + damaged + " bloques dañados omitidos");
+                if (damaged > 0)
+                {
+                    // the next save rewrites the file without the damaged blocks: keep a copy of it as it was
+                    Log.E("Historial: " + damaged + " bloques dañados omitidos");
+                    lock (flk)
+                        try { File.Copy(DatFile, DatFile + ".damaged-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"), false); }
+                        catch (Exception ex) { Log.E("Copia del historial dañado: " + ex.Message); }
+                }
                 if (Current != null)
                 {
                     Current.Delta = Delta(Current.Time, Current.Mgdl, true);
@@ -693,6 +719,7 @@ namespace GlucoPC
         /// reading, and only then deletes the other file. On any problem nothing is deleted (tried again at the next start).</summary>
         public bool Convert()
         {
+            if (Closed) return false;
             lock (flk)
             {
                 List<GlucoseValue> snap;
@@ -727,13 +754,25 @@ namespace GlucoPC
         /// <summary>Adds readings (from a restored backup). Returns how many were new.</summary>
         public int Merge(IEnumerable<GlucoseValue> list)
         {
-            int added;
+            int added = 0;
+            if (Closed) return 0;
+            var add = list.Where(v => v != null && Gl.Valid(v.Mgdl) && v.Time > 0).OrderBy(v => v.Time).ToList();
             lock (lck)
             {
-                int before = vals.Count;
-                foreach (var v in list.OrderBy(x => x.Time))
-                    if (Gl.Valid(v.Mgdl) && v.Time > 0) Insert(v);
-                added = vals.Count - before;
+                // one pass over both sorted lists (a restore can hold years of readings): existing readings always stay,
+                // a new one is skipped when it is within 30 s of a kept one, as when readings arrive
+                var res = new List<GlucoseValue>(vals.Count + add.Count);
+                int i = 0;
+                foreach (var v in add)
+                {
+                    while (i < vals.Count && vals[i].Time <= v.Time) res.Add(vals[i++]);
+                    if (res.Count > 0 && v.Time - res[res.Count - 1].Time < 30000) continue;
+                    if (i < vals.Count && vals[i].Time - v.Time < 30000) continue;
+                    res.Add(v);
+                    added++;
+                }
+                while (i < vals.Count) res.Add(vals[i++]);
+                if (added > 0) { vals = res; rewrite = true; }
                 Prune();
                 if (added > 0)
                 {
@@ -748,6 +787,7 @@ namespace GlucoPC
         /// <summary>Writes new readings to the file: appends them when they are all newer than what is on disk, otherwise rewrites the file.</summary>
         public void Save()
         {
+            if (Closed) return;
             try
             {
                 lock (flk)

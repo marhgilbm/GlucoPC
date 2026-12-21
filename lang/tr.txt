@@ -577,3 +577,4 @@
 604|İnternetteki Nightscout için https:// kullanın. http:// yalnızca bu bilgisayarda veya yerel ağınızda kullanılabilir (ör. Juggluco / xDrip+).
 605|Ayarlarda geçersiz bir sunucu var: sunucuyu Veri kaynağı bölümünde yeniden seçin.
 606|GlucoWin {0} kullanılabilir, ancak bu sürüm imzalı değil, bu yüzden otomatik olarak yüklenmeyecek.\n\nElle güncellemek için indirme sayfası açılsın mı?
+607|GlucoWin, şifreli geçmişinizin anahtarını bu Windows hesabıyla açamıyor, bu yüzden kayıtlı ölçümlerinizi şu anda okuyamıyor.\n\nHiçbir şey silinmedi: dosyalar hâlâ veri klasöründe. Bu arada yeni ölçümler şifrelenmeden kaydediliyor.\n\nBaşka bir bilgisayara veya Windows hesabına geçtiyseniz bir geçmiş yedeğini geri yükleyin.

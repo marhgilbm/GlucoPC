@@ -867,7 +867,7 @@ namespace GlucoPC
                 {
                     if (new FileInfo(dlg.FileName).Length > HistoryBackup.MaxBytes) throw new Exception(I18n.T("el archivo es demasiado grande"));
                     HistoryBackup.Parsed p;
-                    try { p = HistoryBackup.Parse(File.ReadAllText(dlg.FileName)); }
+                    try { using (var rd = new StreamReader(dlg.FileName, System.Text.Encoding.UTF8, true)) p = HistoryBackup.Parse(rd); }
                     catch (FormatException) { throw new Exception(I18n.T("no es una copia ni una exportación de GlucoWin")); }
                     var stores = m.HistoryStores();
                     string mainLabel = I18n.T("Persona principal");

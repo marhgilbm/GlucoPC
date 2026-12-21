@@ -577,3 +577,4 @@
 604|Usa https:// per Nightscout su Internet. http:// è consentito solo su questo PC o nella tua rete locale (es. Juggluco / xDrip+).
 605|Le impostazioni contengono un server non valido: scegli di nuovo il server in Fonte dati.
 606|GlucoWin {0} è disponibile, ma questa versione non è firmata, quindi non verrà installata automaticamente.\n\nAprire la pagina di download per aggiornare a mano?
+607|GlucoWin non riesce ad aprire la chiave della tua cronologia cifrata con questo account Windows, quindi ora non può leggere le letture salvate.\n\nNon è stato cancellato nulla: i file sono ancora nella cartella dei dati. Nel frattempo, le nuove letture vengono salvate senza cifratura.\n\nSe hai cambiato PC o account Windows, ripristina un backup della cronologia.

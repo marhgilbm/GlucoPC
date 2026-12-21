@@ -579,3 +579,4 @@
 604|Gumamit ng https:// para sa Nightscout sa internet. Pinapayagan lang ang http:// sa PC na ito o sa iyong local network (hal. Juggluco / xDrip+).
 605|May di-wastong server sa settings: piliin ulit ang server sa Pinagkukunan ng data.
 606|Available na ang GlucoWin {0}, pero hindi naka-sign ang bersyong ito, kaya hindi ito awtomatikong mai-install.\n\nBuksan ang download page para mag-update nang manual?
+607|Hindi mabuksan ng GlucoWin ang key ng iyong naka-encrypt na history gamit ang Windows account na ito, kaya hindi nito mabasa ang mga naka-save mong reading ngayon.\n\nWalang binura: nasa data folder pa rin ang mga file. Habang ganito, sine-save nang hindi naka-encrypt ang mga bagong reading.\n\nKung lumipat ka sa ibang PC o Windows account, i-restore ang backup ng history.

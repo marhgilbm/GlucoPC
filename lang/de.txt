@@ -577,3 +577,4 @@
 604|Verwende https:// für Nightscout im Internet. http:// ist nur auf diesem PC oder in deinem lokalen Netzwerk erlaubt (z. B. Juggluco / xDrip+).
 605|Die Einstellungen enthalten einen ungültigen Server: Wähle den Server unter Datenquelle erneut aus.
 606|GlucoWin {0} ist verfügbar, aber diese Version ist nicht signiert und wird daher nicht automatisch installiert.\n\nDie Downloadseite öffnen, um manuell zu aktualisieren?
+607|GlucoWin kann den Schlüssel deines verschlüsselten Verlaufs mit diesem Windows-Konto nicht öffnen und deshalb die gespeicherten Messwerte gerade nicht lesen.\n\nEs wurde nichts gelöscht: Die Dateien sind weiterhin im Datenordner. Neue Messwerte werden so lange unverschlüsselt gespeichert.\n\nWenn du den PC oder das Windows-Konto gewechselt hast, stelle eine Sicherung des Verlaufs wieder her.

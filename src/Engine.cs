@@ -45,7 +45,7 @@ namespace GlucoPC
             th.Start();
         }
 
-        public void Stop() { run = false; wake.Set(); Store.Save(); }
+        public void Stop() { run = false; wake.Set(); Store.Save(); Store.Closed = true; } // a poll still running writes nothing more
 
         /// <summary>Poll immediately; reset = drop session (new credentials/source).</summary>
         public void PollNow(bool reset)

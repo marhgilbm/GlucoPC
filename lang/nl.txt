@@ -577,3 +577,4 @@
 604|Gebruik https:// voor Nightscout op internet. http:// is alleen toegestaan op deze pc of in je lokale netwerk (bijv. Juggluco / xDrip+).
 605|De instellingen bevatten een ongeldige server: kies de server opnieuw bij Gegevensbron.
 606|GlucoWin {0} is beschikbaar, maar deze versie is niet ondertekend en wordt daarom niet automatisch geïnstalleerd.\n\nDe downloadpagina openen om handmatig bij te werken?
+607|GlucoWin kan de sleutel van je versleutelde geschiedenis niet openen met dit Windows-account en kan je opgeslagen metingen nu dus niet lezen.\n\nEr is niets gewist: de bestanden staan nog in de gegevensmap. Intussen worden nieuwe metingen onversleuteld opgeslagen.\n\nAls je naar een andere pc of een ander Windows-account bent overgestapt, herstel dan een back-up van de geschiedenis.

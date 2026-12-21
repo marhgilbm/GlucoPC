@@ -577,3 +577,4 @@
 604|Use https:// para o Nightscout na Internet. http:// só é permitido neste PC ou na sua rede local (p. ex. Juggluco / xDrip+).
 605|As definições têm um servidor inválido: escolha o servidor de novo em Fonte de dados.
 606|O GlucoWin {0} está disponível, mas esta versão não está assinada, por isso não será instalada automaticamente.\n\nAbrir a página de transferência para atualizar manualmente?
+607|O GlucoWin não consegue abrir a chave do seu histórico cifrado com esta conta do Windows, por isso não consegue ler as leituras guardadas neste momento.\n\nNada foi apagado: os ficheiros continuam na pasta de dados. Entretanto, as leituras novas são guardadas sem cifra.\n\nSe mudou de PC ou de conta do Windows, restaure uma cópia de segurança do histórico.

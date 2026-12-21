@@ -579,3 +579,4 @@
 604|Use https:// for Nightscout on the internet. http:// is only allowed on this PC or your local network (e.g. Juggluco / xDrip+).
 605|The settings contain an invalid server: choose the server again in Data source.
 606|GlucoWin {0} is available, but this version is not signed, so it will not be installed automatically.\n\nOpen the download page to update by hand?
+607|GlucoWin can't open the key of your encrypted history with this Windows account, so it can't read your saved readings right now.\n\nNothing has been deleted: the files are still in the data folder. Meanwhile, new readings are saved unencrypted.\n\nIf you moved to another PC or Windows account, restore a history backup.
