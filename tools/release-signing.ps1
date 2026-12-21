@@ -1,0 +1,179 @@
+<#
+.SYNOPSIS
+  GlucoWin release signing: the private key stays on the maintainer's PC (never on GitHub).
+
+.DESCRIPTION
+  -Init            Creates the release key (RSA 3072). The private key is saved encrypted with your Windows account
+                   (DPAPI) in %APPDATA%\GlucoWin-release-signing\release-key.dpapi; the public key is written to
+                   tools\release-public-key.txt and must be put in Updater.TrustedKeys (src\Updater.cs).
+  -Backup <file>   Saves a copy of the private key protected by a passphrase you type (keep it offline, e.g. USB stick).
+  -Restore <file>  Restores the key from such a backup on this Windows account.
+  -Sign <tag>      For a (draft) release: downloads GlucoWin.exe and its .sha256, checks them, writes
+                   GlucoWin.exe.manifest (repo, tag, version, file, size, SHA-256), signs it (RSA-PSS, SHA-256),
+                   verifies the signature and uploads GlucoWin.exe.manifest and GlucoWin.exe.manifest.sig to the release.
+  -Verify <tag>    Downloads a release's files and checks the signature and the file, as the app does.
+
+  Needs the GitHub CLI (gh) signed in to an account that can edit the releases.
+#>
+param(
+    [switch]$Init,
+    [string]$Backup,
+    [string]$Restore,
+    [string]$Sign,
+    [string]$Verify,
+    [string]$Repo = "marhgilbm/GlucoWin"
+)
+$ErrorActionPreference = "Stop"
+Add-Type -AssemblyName System.Security
+Add-Type -AssemblyName System.Core
+
+$KeyDir = Join-Path $env:APPDATA "GlucoWin-release-signing"
+$KeyFile = Join-Path $KeyDir "release-key.dpapi"
+$PubFile = Join-Path $PSScriptRoot "release-public-key.txt"
+$Entropy = [Text.Encoding]::UTF8.GetBytes("GlucoWin-release-signing-v1")
+$Header = "GlucoWin-update-manifest-v1"
+
+function Get-PrivateKey {
+    if (-not (Test-Path $KeyFile)) { throw "No release key on this PC ($KeyFile). Run -Init, or -Restore a backup." }
+    $xml = [Text.Encoding]::UTF8.GetString([Security.Cryptography.ProtectedData]::Unprotect([IO.File]::ReadAllBytes($KeyFile), $Entropy, 'CurrentUser'))
+    $rsa = New-Object Security.Cryptography.RSACng
+    $rsa.FromXmlString($xml)
+    return $rsa
+}
+
+function Save-PrivateKey([string]$xml) {
+    New-Item -ItemType Directory -Force $KeyDir | Out-Null
+    $enc = [Security.Cryptography.ProtectedData]::Protect([Text.Encoding]::UTF8.GetBytes($xml), $Entropy, 'CurrentUser')
+    [IO.File]::WriteAllBytes($KeyFile, $enc)
+}
+
+function Get-PublicKeys {
+    # the keys the app trusts, read from src\Updater.cs
+    $src = Get-Content -Raw (Join-Path $PSScriptRoot "..\src\Updater.cs")
+    $block = [regex]::Match($src, 'TrustedKeys\s*=\s*\{([^}]*)\}').Groups[1].Value
+    return [regex]::Matches($block, '"([A-Za-z0-9+/=]{300,})"') | ForEach-Object { $_.Groups[1].Value }
+}
+
+function Test-Signature([byte[]]$manifest, [byte[]]$sig) {
+    foreach ($k in Get-PublicKeys) {
+        $rsa = New-Object Security.Cryptography.RSACng
+        $p = New-Object Security.Cryptography.RSAParameters
+        $p.Modulus = [Convert]::FromBase64String($k); $p.Exponent = [byte[]](1, 0, 1)
+        $rsa.ImportParameters($p)
+        if ($rsa.VerifyData($manifest, $sig, [Security.Cryptography.HashAlgorithmName]::SHA256, [Security.Cryptography.RSASignaturePadding]::Pss)) { return $true }
+    }
+    return $false
+}
+
+function Get-Passphrase([switch]$Twice) {
+    $a = Read-Host -AsSecureString "Backup passphrase (at least 12 characters)"
+    $pa = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($a))
+    if ($pa.Length -lt 12) { throw "Passphrase too short." }
+    if ($Twice) {
+        $b = Read-Host -AsSecureString "Type it again"
+        $pb = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($b))
+        if ($pa -ne $pb) { throw "The passphrases differ." }
+    }
+    return $pa
+}
+
+function Get-BackupKeys([string]$pass, [byte[]]$salt) {
+    $kdf = New-Object Security.Cryptography.Rfc2898DeriveBytes($pass, $salt, 600000, [Security.Cryptography.HashAlgorithmName]::SHA256)
+    return $kdf.GetBytes(64)  # 32 for AES-256, 32 for HMAC-SHA256
+}
+
+function Get-ReleaseFiles([string]$tag, [string]$dir, [string[]]$patterns) {
+    New-Item -ItemType Directory -Force $dir | Out-Null
+    foreach ($p in $patterns) { gh release download $tag --repo $Repo --pattern $p --dir $dir --clobber | Out-Null; if ($LASTEXITCODE) { throw "Could not download $p from $tag." } }
+}
+
+if ($Init) {
+    if (Test-Path $KeyFile) { throw "A release key already exists ($KeyFile). Not replacing it." }
+    $rsa = New-Object Security.Cryptography.RSACng(3072)
+    Save-PrivateKey $rsa.ToXmlString($true)
+    $pub = [Convert]::ToBase64String($rsa.ExportParameters($false).Modulus)
+    Set-Content -Encoding ascii -NoNewline $PubFile $pub
+    "Release key created and saved (encrypted with this Windows account): $KeyFile"
+    "Public key written to $PubFile. Put it in Updater.TrustedKeys (src\Updater.cs)."
+    "Now make an offline backup: .\tools\release-signing.ps1 -Backup E:\glucowin-release-key.backup"
+    return
+}
+
+if ($Backup) {
+    $rsa = Get-PrivateKey
+    $pass = Get-Passphrase -Twice
+    $salt = New-Object byte[] 16; $iv = New-Object byte[] 16
+    $rng = [Security.Cryptography.RandomNumberGenerator]::Create(); $rng.GetBytes($salt); $rng.GetBytes($iv)
+    $k = Get-BackupKeys $pass $salt
+    $aes = [Security.Cryptography.Aes]::Create(); $aes.Key = $k[0..31]; $aes.IV = $iv
+    $plain = [Text.Encoding]::UTF8.GetBytes($rsa.ToXmlString($true))
+    $ct = $aes.CreateEncryptor().TransformFinalBlock($plain, 0, $plain.Length)
+    $mac = (New-Object Security.Cryptography.HMACSHA256(,[byte[]]$k[32..63])).ComputeHash([byte[]]($salt + $iv + $ct))
+    $obj = [ordered]@{ format = "GlucoWin-release-key-backup-v1"; kdf = "PBKDF2-SHA256-600000"; salt = [Convert]::ToBase64String($salt); iv = [Convert]::ToBase64String($iv); data = [Convert]::ToBase64String($ct); mac = [Convert]::ToBase64String($mac) }
+    $obj | ConvertTo-Json | Set-Content -Encoding ascii $Backup
+    "Backup written to $Backup. Keep it and the passphrase safe and separate; anyone with both can sign GlucoWin updates."
+    return
+}
+
+if ($Restore) {
+    if (Test-Path $KeyFile) { throw "A release key already exists on this PC ($KeyFile). Remove it first if you really want to replace it." }
+    $obj = Get-Content -Raw $Restore | ConvertFrom-Json
+    if ($obj.format -ne "GlucoWin-release-key-backup-v1") { throw "Not a GlucoWin release key backup." }
+    $pass = Get-Passphrase
+    $salt = [Convert]::FromBase64String($obj.salt); $iv = [Convert]::FromBase64String($obj.iv); $ct = [Convert]::FromBase64String($obj.data)
+    $k = Get-BackupKeys $pass $salt
+    $mac = (New-Object Security.Cryptography.HMACSHA256(,[byte[]]$k[32..63])).ComputeHash([byte[]]($salt + $iv + $ct))
+    if ([Convert]::ToBase64String($mac) -ne $obj.mac) { throw "Wrong passphrase, or the backup is damaged." }
+    $aes = [Security.Cryptography.Aes]::Create(); $aes.Key = $k[0..31]; $aes.IV = $iv
+    $xml = [Text.Encoding]::UTF8.GetString($aes.CreateDecryptor().TransformFinalBlock($ct, 0, $ct.Length))
+    Save-PrivateKey $xml
+    "Release key restored to $KeyFile."
+    return
+}
+
+if ($Sign) {
+    if ($Sign -notmatch '^v(\d{1,4})\.(\d{1,4})\.(\d{1,4})$') { throw "Tag must look like v2.9.0." }
+    $version = $Sign.Substring(1)
+    $rsa = Get-PrivateKey
+    $work = Join-Path ([IO.Path]::GetTempPath()) ("GlucoWin-sign-" + [guid]::NewGuid().ToString("N"))
+    try {
+        Get-ReleaseFiles $Sign $work @("GlucoWin.exe", "GlucoWin.exe.sha256")
+        $exe = Join-Path $work "GlucoWin.exe"
+        $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
+        $published = ((Get-Content -Raw (Join-Path $work "GlucoWin.exe.sha256")).Trim() -split '\s+')[0].ToLower()
+        if ($hash -ne $published) { throw "GlucoWin.exe does not match its published .sha256 ($hash vs $published). Not signing." }
+        $fv = (Get-Item $exe).VersionInfo.ProductVersion
+        if ($fv -ne $version) { throw "GlucoWin.exe reports version $fv, the tag says $version. Not signing." }
+        $size = (Get-Item $exe).Length
+        $text = "$Header`nrepo: $Repo`ntag: $Sign`nversion: $version`nfile: GlucoWin.exe`nsize: $size`nsha256: $hash`n"
+        $manifest = (New-Object Text.UTF8Encoding($false)).GetBytes($text)
+        $sig = $rsa.SignData($manifest, [Security.Cryptography.HashAlgorithmName]::SHA256, [Security.Cryptography.RSASignaturePadding]::Pss)
+        if (-not (Test-Signature $manifest $sig)) { throw "The signature does not verify with the public key in src\Updater.cs. Is the right key installed?" }
+        [IO.File]::WriteAllBytes((Join-Path $work "GlucoWin.exe.manifest"), $manifest)
+        [IO.File]::WriteAllText((Join-Path $work "GlucoWin.exe.manifest.sig"), [Convert]::ToBase64String($sig), [Text.Encoding]::ASCII)
+        gh release upload $Sign (Join-Path $work "GlucoWin.exe.manifest") (Join-Path $work "GlucoWin.exe.manifest.sig") --repo $Repo --clobber | Out-Null
+        if ($LASTEXITCODE) { throw "Upload to the release failed." }
+        "Signed $Sign`: GlucoWin.exe $size bytes, SHA-256 $hash. Manifest and signature uploaded."
+    }
+    finally { Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue }
+    return
+}
+
+if ($Verify) {
+    $work = Join-Path ([IO.Path]::GetTempPath()) ("GlucoWin-verify-" + [guid]::NewGuid().ToString("N"))
+    try {
+        Get-ReleaseFiles $Verify $work @("GlucoWin.exe", "GlucoWin.exe.manifest", "GlucoWin.exe.manifest.sig")
+        $manifest = [IO.File]::ReadAllBytes((Join-Path $work "GlucoWin.exe.manifest"))
+        $sig = [Convert]::FromBase64String((Get-Content -Raw (Join-Path $work "GlucoWin.exe.manifest.sig")).Trim())
+        if (-not (Test-Signature $manifest $sig)) { throw "Signature NOT valid." }
+        $m = @{}; ([Text.Encoding]::UTF8.GetString($manifest) -split "`n" | Select-Object -Skip 1) | Where-Object { $_ } | ForEach-Object { $i = $_.IndexOf(": "); $m[$_.Substring(0, $i)] = $_.Substring($i + 2) }
+        $exe = Join-Path $work "GlucoWin.exe"
+        $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
+        if ($m.tag -ne $Verify -or $m.sha256 -ne $hash -or [long]$m.size -ne (Get-Item $exe).Length) { throw "Manifest does NOT match the file or the tag." }
+        "OK: $Verify is signed and GlucoWin.exe matches (SHA-256 $hash)."
+    }
+    finally { Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue }
+    return
+}
+
+Get-Help $MyInvocation.MyCommand.Path -Detailed

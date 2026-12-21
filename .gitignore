@@ -7,3 +7,6 @@ release/
 # borradores de mensajes (no se publican)
 promocion/
 tests/bin/
+# release signing key material must never be committed
+*.dpapi
+*release-key*.backup
