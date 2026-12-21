@@ -62,24 +62,55 @@ namespace GlucoPC
             Post("/api/notify", Json.Ser(data));
         }
 
+        /// <summary>The only PhoneBox API methods GlucoWin calls: /api/notify and /api/push/<escaped key>.</summary>
+        internal static bool PathAllowed(string path)
+        {
+            if (path == "/api/notify") return true;
+            const string push = "/api/push/";
+            if (path == null || !path.StartsWith(push, StringComparison.Ordinal) || path.Length == push.Length || path.Length > push.Length + 200) return false;
+            foreach (char c in path.Substring(push.Length))
+                if (!(char.IsLetterOrDigit(c) && c < 128) && c != '%' && c != '-' && c != '_' && c != '.' && c != '~') return false;
+            return path.IndexOf("..", StringComparison.Ordinal) < 0;
+        }
+
         static void Post(string path, string json)
         {
-            ThreadPool.QueueUserWorkItem(_ =>
+            ThreadPool.QueueUserWorkItem(_ => Send(BaseUrl, path, json));
+        }
+
+        /// <summary>Best effort: true only for a 2xx answer from the agent itself. Redirects are never followed (the
+        /// glucose data must not go anywhere but the local agent), and nothing about the answer is logged.</summary>
+        internal static bool Send(string baseUrl, string path, string json)
+        {
+            if (!PathAllowed(path)) { Log.E("PhoneBox: unexpected API path refused"); return false; }
+            try
             {
-                try
+                var req = (HttpWebRequest)WebRequest.Create(baseUrl + path);
+                req.Method = "POST";
+                req.ContentType = "application/json; charset=utf-8";
+                req.Timeout = 3000;
+                req.ReadWriteTimeout = 3000;
+                req.AllowAutoRedirect = false;
+                req.Proxy = null;
+                byte[] body = Encoding.UTF8.GetBytes(json);
+                req.ContentLength = body.Length;
+                using (var st = req.GetRequestStream()) st.Write(body, 0, body.Length);
+                using (var r = (HttpWebResponse)req.GetResponse())
                 {
-                    var req = (HttpWebRequest)WebRequest.Create(BaseUrl + path);
-                    req.Method = "POST";
-                    req.ContentType = "application/json; charset=utf-8";
-                    req.Timeout = 3000;
-                    req.Proxy = null;
-                    byte[] body = Encoding.UTF8.GetBytes(json);
-                    req.ContentLength = body.Length;
-                    using (var st = req.GetRequestStream()) st.Write(body, 0, body.Length);
-                    using (req.GetResponse()) { }
+                    int code = (int)r.StatusCode;
+                    if (code >= 200 && code < 300) return true;
+                    Log.I("PhoneBox: answer " + code + " not accepted (redirects are not followed)");
+                    return false;
                 }
-                catch (Exception ex) { Log.I("PhoneBox: " + ex.Message); }
-            });
+            }
+            catch (WebException ex)
+            {
+                var r = ex.Response as HttpWebResponse;
+                Log.I("PhoneBox: " + (r != null ? "answer " + (int)r.StatusCode : ex.Status.ToString()));
+                if (r != null) r.Close();
+                return false;
+            }
+            catch (Exception ex) { Log.I("PhoneBox: " + ex.GetType().Name); return false; }
         }
     }
 }
