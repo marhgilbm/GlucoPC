@@ -667,3 +667,16 @@
 694|Nie udało się zweryfikować tego dokumentu.
 695|Zamknij
 696|Otwórz opublikowaną wersję
+697|GlucoWin chroni teraz zapis Twojej akceptacji za pomocą konta Windows. Przeczytaj i zaakceptuj Warunki ponownie na tym komputerze. Historia glukozy i ustawienia się nie zmieniają.
+698|Windows nie mógł zabezpieczyć zapisu Twojej akceptacji za pomocą Twojego konta, więc nie został zapisany i GlucoWin nie może się uruchomić. Wyloguj się z Windows i zaloguj ponownie, a potem spróbuj jeszcze raz, albo kliknij Odrzuć i zakończ.
+699|Ta kopia GlucoWin jest uszkodzona: nie udało się zweryfikować wbudowanych Warunków korzystania lub Polityki prywatności.\n\nPobierz GlucoWin ponownie z oficjalnej strony.
+700|Zapisać kopię historii przed zamknięciem?
+701|Nie udało się odczytać żadnego pomiaru z historii na tym komputerze, więc nie zapisano kopii. Pliki historii nie zostały zmienione.
+702|Części historii nie udało się odczytać na tym komputerze: {0}. Kopia będzie NIEPEŁNA. Pliki historii nie zostaną zmienione.\n\nZapisać mimo to częściową kopię?
+703|Zapisano CZĘŚCIOWĄ kopię: {0} pomiarów. Brakuje części historii, których nie udało się odczytać.
+704|nieczytelne pliki: {0}
+705|uszkodzone bloki: {0}
+706|nieprawidłowe wiersze: {0}
+707|Zapisz NIEZASZYFROWANĄ kopię historii
+708|Tego folderu nie można użyć do eksportu: to folder danych lub programu GlucoWin. Wybierz inny folder.
+709|Tego miejsca nie można bezpiecznie użyć (skrót, specjalna nazwa lub nieprawidłowy folder). Wybierz inny folder.

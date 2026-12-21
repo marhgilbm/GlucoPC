@@ -667,3 +667,16 @@
 694|Ce document n'a pas pu être vérifié.
 695|Fermer
 696|Ouvrir la version publiée
+697|GlucoWin protège désormais l'enregistrement de votre acceptation avec votre compte Windows. Veuillez relire et accepter à nouveau les Conditions sur ce PC. Votre historique de glycémie et vos réglages ne changent pas.
+698|Windows n'a pas pu protéger l'enregistrement de votre acceptation avec votre compte : il n'a donc pas été enregistré et GlucoWin ne peut pas démarrer. Déconnectez-vous de Windows puis reconnectez-vous, et réessayez, ou cliquez sur Refuser et quitter.
+699|Cette copie de GlucoWin est endommagée : ses Conditions d'utilisation ou sa Politique de confidentialité intégrées n'ont pas pu être vérifiées.\n\nTéléchargez de nouveau GlucoWin depuis la page officielle.
+700|Enregistrer une copie de votre historique avant de fermer ?
+701|Aucune mesure n'a pu être lue dans l'historique sur ce PC : aucune copie n'a donc été enregistrée. Les fichiers de l'historique n'ont pas été modifiés.
+702|Une partie de l'historique n'a pas pu être lue sur ce PC : {0}. La copie sera INCOMPLÈTE. Les fichiers de l'historique ne seront pas modifiés.\n\nEnregistrer quand même une copie partielle ?
+703|Copie PARTIELLE enregistrée : {0} mesures. Les parties de l'historique qui n'ont pas pu être lues sont absentes.
+704|fichiers illisibles : {0}
+705|blocs endommagés : {0}
+706|lignes non valides : {0}
+707|Enregistrer une copie NON CHIFFRÉE de l'historique
+708|Ce dossier ne peut pas être utilisé pour les exportations : c'est le dossier de données ou du programme GlucoWin. Choisissez un autre dossier.
+709|Cet emplacement ne peut pas être utilisé en toute sécurité (un lien, un nom spécial ou un dossier non valide). Choisissez un autre dossier.

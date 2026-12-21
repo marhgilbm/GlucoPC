@@ -667,3 +667,16 @@
 694|Dieses Dokument konnte nicht überprüft werden.
 695|Schließen
 696|Veröffentlichte Version öffnen
+697|GlucoWin schützt den Nachweis deiner Zustimmung jetzt mit deinem Windows-Konto. Bitte lies die Nutzungsbedingungen und stimme ihnen auf diesem PC erneut zu. Dein Glukoseverlauf und deine Einstellungen bleiben unverändert.
+698|Windows konnte den Nachweis deiner Zustimmung nicht mit deinem Konto schützen, daher wurde er nicht gespeichert und GlucoWin kann nicht starten. Melde dich von Windows ab und wieder an und versuche es erneut, oder klicke auf Ablehnen und beenden.
+699|Diese GlucoWin-Kopie ist beschädigt: Ihre eingebauten Nutzungsbedingungen oder ihre Datenschutzerklärung konnten nicht überprüft werden.\n\nLade GlucoWin erneut von der offiziellen Seite herunter.
+700|Vor dem Schließen eine Kopie deines Verlaufs speichern?
+701|Aus dem Verlauf auf diesem PC konnte kein Messwert gelesen werden, daher wurde keine Kopie gespeichert. Die Verlaufsdateien wurden nicht verändert.
+702|Ein Teil des Verlaufs konnte auf diesem PC nicht gelesen werden: {0}. Die Kopie wird UNVOLLSTÄNDIG sein. Die Verlaufsdateien werden nicht verändert.\n\nTrotzdem eine Teilkopie speichern?
+703|TEILKOPIE gespeichert: {0} Messwerte. Die Teile des Verlaufs, die nicht gelesen werden konnten, fehlen.
+704|unlesbare Dateien: {0}
+705|beschädigte Blöcke: {0}
+706|ungültige Zeilen: {0}
+707|Eine UNVERSCHLÜSSELTE Kopie des Verlaufs speichern
+708|Dieser Ordner kann nicht für Exporte verwendet werden: Er ist der Daten- oder Programmordner von GlucoWin. Wähle einen anderen Ordner.
+709|Dieser Ort kann nicht sicher verwendet werden (eine Verknüpfung, ein besonderer Name oder ein ungültiger Ordner). Wähle einen anderen Ordner.

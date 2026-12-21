@@ -669,3 +669,16 @@
 694|This document could not be verified.
 695|Close
 696|Open the published version
+697|GlucoWin now protects your acceptance record with your Windows account. Please review and accept the Terms again on this PC. Your glucose history and settings are not affected.
+698|Windows could not protect your acceptance record with your account, so it was not saved and GlucoWin cannot start. Sign out of Windows and back in, then try again, or click Decline and exit.
+699|This copy of GlucoWin is damaged: its built-in Terms and Conditions or Privacy Policy could not be verified.\n\nDownload GlucoWin again from the official page.
+700|Save a copy of your history before closing?
+701|No readings could be read from the history on this PC, so no copy was saved. The history files have not been changed.
+702|Part of the history could not be read on this PC: {0}. The copy will be INCOMPLETE. The history files will not be changed.\n\nSave a partial copy anyway?
+703|PARTIAL copy saved: {0} readings. The parts of the history that could not be read are missing.
+704|unreadable files: {0}
+705|damaged blocks: {0}
+706|invalid rows: {0}
+707|Save an UNENCRYPTED copy of the history
+708|This folder can't be used for exports: it's GlucoWin's data or program folder. Choose another folder.
+709|This location can't be used safely (a link, a special name or an invalid folder). Choose another folder.

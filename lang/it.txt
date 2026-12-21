@@ -667,3 +667,16 @@
 694|Non è stato possibile verificare questo documento.
 695|Chiudi
 696|Apri la versione pubblicata
+697|GlucoWin ora protegge la registrazione della tua accettazione con il tuo account Windows. Rileggi e accetta di nuovo i Termini su questo PC. Lo storico della glicemia e le impostazioni non cambiano.
+698|Windows non è riuscito a proteggere la registrazione della tua accettazione con il tuo account, quindi non è stata salvata e GlucoWin non può avviarsi. Esci da Windows e rientra, poi riprova, oppure fai clic su Rifiuta ed esci.
+699|Questa copia di GlucoWin è danneggiata: non è stato possibile verificare i Termini e condizioni o l'Informativa sulla privacy integrati.\n\nScarica di nuovo GlucoWin dalla pagina ufficiale.
+700|Salvare una copia dello storico prima di chiudere?
+701|Non è stato possibile leggere nessuna lettura dallo storico su questo PC, quindi non è stata salvata nessuna copia. I file dello storico non sono stati modificati.
+702|Una parte dello storico non è stata letta su questo PC: {0}. La copia sarà INCOMPLETA. I file dello storico non verranno modificati.\n\nSalvare comunque una copia parziale?
+703|Copia PARZIALE salvata: {0} letture. Mancano le parti dello storico che non è stato possibile leggere.
+704|file illeggibili: {0}
+705|blocchi danneggiati: {0}
+706|righe non valide: {0}
+707|Salva una copia NON CIFRATA dello storico
+708|Questa cartella non può essere usata per le esportazioni: è la cartella dei dati o del programma di GlucoWin. Scegli un'altra cartella.
+709|Questa posizione non può essere usata in modo sicuro (un collegamento, un nome speciale o una cartella non valida). Scegli un'altra cartella.

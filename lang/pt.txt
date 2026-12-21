@@ -667,3 +667,16 @@
 694|Não foi possível verificar este documento.
 695|Fechar
 696|Abrir a versão publicada
+697|O GlucoWin agora protege o registro da sua aceitação com sua conta do Windows. Revise e aceite os Termos novamente neste PC. Seu histórico de glicose e suas configurações não mudam.
+698|O Windows não conseguiu proteger o registro da sua aceitação com sua conta, por isso ele não foi salvo e o GlucoWin não pode iniciar. Saia do Windows e entre de novo, e tente outra vez, ou clique em Recusar e sair.
+699|Esta cópia do GlucoWin está danificada: não foi possível verificar os Termos e Condições ou a Política de Privacidade incorporados.\n\nBaixe o GlucoWin novamente da página oficial.
+700|Salvar uma cópia do seu histórico antes de fechar?
+701|Nenhuma leitura pôde ser lida do histórico neste PC, por isso nenhuma cópia foi salva. Os arquivos do histórico não foram alterados.
+702|Parte do histórico não pôde ser lida neste PC: {0}. A cópia ficará INCOMPLETA. Os arquivos do histórico não serão alterados.\n\nSalvar uma cópia parcial mesmo assim?
+703|Cópia PARCIAL salva: {0} leituras. Faltam as partes do histórico que não puderam ser lidas.
+704|arquivos ilegíveis: {0}
+705|blocos danificados: {0}
+706|linhas inválidas: {0}
+707|Salvar uma cópia NÃO CRIPTOGRAFADA do histórico
+708|Esta pasta não pode ser usada para exportações: é a pasta de dados ou do programa do GlucoWin. Escolha outra pasta.
+709|Este local não pode ser usado com segurança (um atalho, um nome especial ou uma pasta inválida). Escolha outra pasta.

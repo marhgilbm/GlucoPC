@@ -669,3 +669,16 @@
 694|Hindi ma-verify ang dokumentong ito.
 695|Isara
 696|Buksan ang nailathalang bersyon
+697|Pinoprotektahan na ngayon ng GlucoWin ang tala ng iyong pagtanggap gamit ang iyong Windows account. Pakibasa at tanggapin muli ang Mga Tuntunin sa PC na ito. Hindi magbabago ang iyong glucose history at mga setting.
+698|Hindi naprotektahan ng Windows ang tala ng iyong pagtanggap gamit ang iyong account, kaya hindi ito na-save at hindi makapagsimula ang GlucoWin. Mag-sign out sa Windows at mag-sign in muli, saka subukang muli, o i-click ang Tanggihan at lumabas.
+699|Sira ang kopyang ito ng GlucoWin: hindi ma-verify ang naka-built-in nitong Mga Tuntunin at Kundisyon o Patakaran sa Privacy.\n\nI-download muli ang GlucoWin mula sa opisyal na pahina.
+700|Mag-save ng kopya ng iyong history bago isara?
+701|Walang nabasang reading mula sa history sa PC na ito, kaya walang na-save na kopya. Hindi binago ang mga file ng history.
+702|May bahagi ng history na hindi nabasa sa PC na ito: {0}. HINDI KUMPLETO ang kopya. Hindi babaguhin ang mga file ng history.\n\nMag-save pa rin ng bahagyang kopya?
+703|Na-save ang BAHAGYANG kopya: {0} reading. Wala rito ang mga bahagi ng history na hindi nabasa.
+704|mga file na hindi mabasa: {0}
+705|mga sirang block: {0}
+706|mga hindi wastong row: {0}
+707|Mag-save ng HINDI NAKA-ENCRYPT na kopya ng history
+708|Hindi magagamit ang folder na ito para sa export: ito ang data o program folder ng GlucoWin. Pumili ng ibang folder.
+709|Hindi ligtas gamitin ang lokasyong ito (isang link, espesyal na pangalan o hindi wastong folder). Pumili ng ibang folder.

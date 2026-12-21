@@ -27,11 +27,25 @@ namespace GlucoPC.Tests
         {
             foreach (var f in Directory.GetFiles(Paths.Dir, "legal-agreements*")) File.Delete(f);
             if (Directory.Exists(LegalFile)) { if (Paths.IsLink(LegalFile)) Directory.Delete(LegalFile); else Directory.Delete(LegalFile, true); }
-            TermsGate.ShowHook = null; TermsGate.MessageHook = null;
+            TermsGate.ShowHook = null; TermsGate.MessageHook = null; TermsGate.AskHook = q => false;
+            HistoryExport.PickHook = n => null; HistoryExport.AskHook = q => false; HistoryExport.MessageHook = m => { };
             Legal.Reset();
         }
 
         static int Events() { List<TermsAcceptance> l; TermsRecord.Load(out l); return l.Count; }
+
+        /// <summary>The decrypted event list of the record on disk.</summary>
+        static string Inner() { return TermsRecord.OpenForTest(File.ReadAllBytes(LegalFile)); }
+        /// <summary>Writes this exact event list as a protected record.</summary>
+        static void WriteInner(string inner) { File.WriteAllBytes(LegalFile, TermsRecord.SealText(inner)); }
+
+        static LegalDoc PrivacyDoc(bool approved = false)
+        {
+            var b = new UTF8Encoding(false).GetBytes("## 1. Privacy\n");
+            var d = new LegalDoc { Kind = "privacy", Version = "1.0", Language = "en", Status = approved ? "approved" : "draft", EffectiveDate = approved ? "2027-01-01" : "", Sha256 = LegalDoc.Hash(b), Bytes = b };
+            d.Verify();
+            return d;
+        }
 
         static void Test_Terms_BuiltInDocumentsMatchManifestAndSource()
         {
@@ -82,7 +96,7 @@ namespace GlucoPC.Tests
             Eq(d.Sha256, a.DocumentSha256, "the record names the exact text");
             Ok(Regex.IsMatch(a.AcceptedAtUtc, @"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$"), "UTC time in ISO 8601");
             // an app update with the same Terms: no new acceptance
-            File.WriteAllText(LegalFile, File.ReadAllText(LegalFile).Replace("\"appVersion\": \"" + Program.Version + "\"", "\"appVersion\": \"2.8.0\""), new UTF8Encoding(false));
+            WriteInner(Inner().Replace("\"appVersion\": \"" + Program.Version + "\"", "\"appVersion\": \"2.8.0\""));
             Eq(TermsGate.Result.Accepted, TermsGate.Evaluate(d), "another app version with the same Terms: no prompt");
             CleanLegal();
         }
@@ -92,7 +106,7 @@ namespace GlucoPC.Tests
             CleanLegal();
             var v1 = TermsDoc("1.0", "## 1. Terms v1\n");
             var first = TermsRecord.Record(v1, true, true);
-            string before = File.ReadAllText(LegalFile);
+            string before = Inner();
             var sameVersionNewText = TermsDoc("1.0", "## 1. Terms v1, changed\n");
             Eq(TermsGate.Result.Reacceptance, TermsGate.Evaluate(sameVersionNewText), "same version, different text: never reused");
             var v11 = TermsDoc("1.1", "## 1. Terms v1.1\n");
@@ -102,7 +116,7 @@ namespace GlucoPC.Tests
             Eq(2, l.Count, "the earlier acceptance is kept");
             Eq(first.AcceptedAtUtc, l[0].AcceptedAtUtc, "the earlier acceptance keeps its own time");
             Eq(v1.Sha256, l[0].DocumentSha256, "the earlier acceptance still names the earlier text");
-            Ok(File.ReadAllText(LegalFile).StartsWith(before.Substring(0, before.LastIndexOf("    }", StringComparison.Ordinal))), "the earlier entry is unchanged byte for byte");
+            Ok(Inner().StartsWith(before.Substring(0, before.LastIndexOf("    }", StringComparison.Ordinal))), "the earlier entry is unchanged byte for byte");
             Eq(TermsGate.Result.Accepted, TermsGate.Evaluate(v11), "the new version is accepted");
             Eq(TermsGate.Result.Reacceptance, TermsGate.Evaluate(sameVersionNewText), "accepting v1.1 does not accept other text");
             CleanLegal();
@@ -113,31 +127,37 @@ namespace GlucoPC.Tests
             var d = TermsDoc("1.0", "## 1. Terms v1\n");
             CleanLegal();
             TermsRecord.Record(d, true, true);
-            string good = File.ReadAllText(LegalFile);
+            string good = Inner();
             var bad = new Dictionary<string, string>
             {
                 { "not JSON", "this is not json" },
                 { "empty object", "{}" },
-                { "other schema", good.Replace("\"schemaVersion\": 1", "\"schemaVersion\": 2") },
+                { "other schema", good.Replace("\"schemaVersion\": 2", "\"schemaVersion\": 3") },
+                { "schema 1 inside the protected file", good.Replace("\"schemaVersion\": 2", "\"schemaVersion\": 1") },
                 { "terms not agreed", good.Replace("\"acceptedTerms\": true", "\"acceptedTerms\": false") },
                 { "safety not acknowledged", good.Replace("\"acknowledgedSafetyNotice\": true", "\"acknowledgedSafetyNotice\": false") },
                 { "other method", good.Replace("explicit_in_app_acceptance", "imported") },
                 { "malformed hash", good.Replace(d.Sha256, d.Sha256.Substring(0, 60)) },
                 { "extra personal field", good.Replace("\"method\":", "\"user\": \"someone\",\n      \"method\":") },
-                { "extra top-level field", good.Replace("\"schemaVersion\": 1,", "\"schemaVersion\": 1, \"note\": \"x\",") },
+                { "extra top-level field", good.Replace("\"schemaVersion\": 2,", "\"schemaVersion\": 2, \"note\": \"x\",") },
+                { "unknown document status", good.Replace("\"documentStatus\": \"draft\"", "\"documentStatus\": \"final\"") },
+                { "impossible effective date", good.Replace("\"effectiveDate\": \"\"", "\"effectiveDate\": \"2026-02-30\"") },
                 { "flag as text", good.Replace("\"acceptedTerms\": true", "\"acceptedTerms\": \"true\"") },
                 { "bad time", good.Replace("Z\"", "\"") },
             };
             foreach (var kv in bad)
             {
-                File.WriteAllText(LegalFile, kv.Value, new UTF8Encoding(false));
+                Ok(kv.Key == "not JSON" || kv.Key == "empty object" || kv.Value != good, "the variant (" + kv.Key + ") really changes the record");
+                WriteInner(kv.Value);
                 Eq(TermsGate.Result.RecordUnreadable, TermsGate.Evaluate(d), "unreadable record (" + kv.Key + ") is never accepted");
+                File.WriteAllText(LegalFile, kv.Value, new UTF8Encoding(false));
+                Ok(TermsGate.Evaluate(d) != TermsGate.Result.Accepted, "unprotected (" + kv.Key + ") is never accepted");
             }
             // too many events
             var many = new List<TermsAcceptance>();
-            List<TermsAcceptance> one; File.WriteAllText(LegalFile, good, new UTF8Encoding(false)); TermsRecord.Load(out one);
+            List<TermsAcceptance> one; WriteInner(good); TermsRecord.Load(out one);
             for (int i = 0; i < TermsRecord.MaxEvents + 1; i++) many.Add(one[0]);
-            File.WriteAllText(LegalFile, TermsRecord.Serialize(many), new UTF8Encoding(false));
+            WriteInner(TermsRecord.Serialize(many));
             Eq(TermsGate.Result.RecordUnreadable, TermsGate.Evaluate(d), "more events than GlucoWin keeps: unreadable");
             // accepting again sets the unreadable record aside, untouched
             File.WriteAllText(LegalFile, "this is not json", new UTF8Encoding(false));
@@ -177,7 +197,10 @@ namespace GlucoPC.Tests
         {
             CleanLegal();
             TermsRecord.Record(TermsDoc("1.0", "## 1. Terms v1\n"), true, true);
-            string json = File.ReadAllText(LegalFile);
+            string disk = File.ReadAllText(LegalFile);
+            Eq("payload,protection,schemaVersion", string.Join(",", Regex.Matches(disk, "\"([A-Za-z0-9_]+)\":").Cast<Match>().Select(m => m.Groups[1].Value).OrderBy(x => x)),
+                "on disk: only the protected envelope");
+            string json = Inner();
             var keys = Regex.Matches(json, "\"([A-Za-z0-9_]+)\":").Cast<Match>().Select(m => m.Groups[1].Value).Distinct().OrderBy(x => x).ToArray();
             Eq("acceptances,acceptedAtUtc,acceptedTerms,acknowledgedSafetyNotice,agreementVersion,appVersion,documentSha256,documentStatus,effectiveDate,event,language,method,schemaVersion",
                 string.Join(",", keys), "only the evidence fields are stored");
@@ -185,7 +208,8 @@ namespace GlucoPC.Tests
                 if (!string.IsNullOrEmpty(s) && s.Length > 2) Ok(json.IndexOf(s, StringComparison.OrdinalIgnoreCase) < 0, "no Windows user, computer, domain or account identifier in the record");
             Ok(!Regex.IsMatch(json, @"\d+\.\d+\.\d+\.\d+"), "no IP address in the record");
             string receipt = TermsRecord.Receipt(TermsRecord.For(TermsDoc("1.0", "## 1. Terms v1\n")));
-            Ok(receipt.Contains("Agreement version: 1.0") && receipt.Contains("not proof of identity"), "the receipt holds the evidence fields and its limits");
+            Ok(receipt.Contains("Agreement version: 1.0") && receipt.Contains("not proof of identity") && receipt.Contains("not a digital signature")
+                && receipt.Contains("cannot be used to accept") && receipt.Contains("Document status: draft"), "the receipt holds the evidence fields and its limits");
             CleanLegal();
         }
 
@@ -203,7 +227,7 @@ namespace GlucoPC.Tests
             CleanLegal();
             var d = TermsDoc("1.0", "## 1. Terms v1\n");
             TermsRecord.Record(d, true, true);
-            string forged = File.ReadAllText(LegalFile);
+            string forged = Inner();
             CleanLegal();
             // a settings file (e.g. imported from another PC) with an acceptance inside it
             var s = new AppSettings();
@@ -279,7 +303,7 @@ namespace GlucoPC.Tests
         {
             CleanLegal();
             var d = TermsDoc("1.0", "## 1. One\n");
-            Legal.SetForTest(d, d);
+            Legal.SetForTest(d, PrivacyDoc());
             var s = DialogSettings();
             int net = Net.Attempts;
             bool shown = false; string msg = null;

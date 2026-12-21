@@ -905,7 +905,8 @@ namespace GlucoPC
             using (var dlg = new SaveFileDialog { Filter = I18n.T("Texto") + " (*.txt)|*.txt", FileName = "GlucoWin-terms-receipt.txt" })
             {
                 if (dlg.ShowDialog(m) != DialogResult.OK) return;
-                try { File.WriteAllText(dlg.FileName, TermsRecord.Receipt(a), new System.Text.UTF8Encoding(true)); }
+                try { SafeExport.WriteText(dlg.FileName, TermsRecord.Receipt(a)); }
+                catch (ExportRefusedException ex) { MessageBox.Show(m, ex.UserMessage, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
                 catch (Exception ex) { MessageBox.Show(m, I18n.T("No se pudo guardar: ") + ex.Message, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
             }
         }
@@ -921,17 +922,31 @@ namespace GlucoPC
         /// <summary>Saves every person's whole history in one CSV (exact times in UTC), for moving to another PC.</summary>
         void BackupHistory()
         {
-            using (var dlg = new SaveFileDialog { Filter = I18n.T("Historial") + " (*.csv)|*.csv", FileName = "GlucoWin-backup-" + DateTime.Now.ToString("yyyy-MM-dd") + ".csv" })
+            var stores = m.HistoryStores();
+            // a store whose file could not be read, or had damaged blocks, does not hold all of the history: say so (GW-02)
+            int unread = stores.Count(x => x.Item3.FilesUnread), damaged = stores.Sum(x => x.Item3.DamagedAtLoad), malformed = stores.Sum(x => x.Item3.MalformedAtLoad);
+            bool partial = unread > 0 || damaged > 0 || malformed > 0;
+            if (partial)
+            {
+                var r = new HistoryReader.Result { Unreadable = unread, DamagedLines = damaged, MalformedRows = malformed };
+                if (MessageBox.Show(m, I18n.T("Parte del historial no se pudo leer en este PC: {0}. La copia estará INCOMPLETA. Los archivos del historial no se modificarán.\n\n¿Guardar una copia parcial de todos modos?", HistoryExport.Missing(r)),
+                    "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+            }
+            using (var dlg = new SaveFileDialog { Filter = I18n.T("Historial") + " (*.csv)|*.csv", Title = I18n.T("Guardar una copia SIN CIFRAR del historial"),
+                FileName = "GlucoWin-backup-" + DateTime.Now.ToString("yyyy-MM-dd") + (partial ? "-partial" : "") + ".csv" })
             {
                 if (dlg.ShowDialog(m) != DialogResult.OK) return;
                 try
                 {
-                    var sets = m.HistoryStores().Select(x => Tuple.Create(x.Item1, x.Item2, x.Item3.Range(0, long.MaxValue))).ToList();
-                    File.WriteAllText(dlg.FileName, HistoryBackup.Build(sets), new System.Text.UTF8Encoding(true));
-                    Log.I("Copia del historial guardada: " + sets.Sum(x => x.Item3.Count) + " lecturas");
-                    MessageBox.Show(m, I18n.T("Copia guardada: {0} lecturas.", sets.Sum(x => x.Item3.Count)) + "\n\n"
+                    var sets = stores.Select(x => Tuple.Create(x.Item1, x.Item2, x.Item3.Range(0, long.MaxValue))).ToList();
+                    int n = sets.Sum(x => x.Item3.Count);
+                    SafeExport.WriteText(dlg.FileName, HistoryBackup.Build(sets));
+                    Log.I("Copia del historial guardada: " + n + " lecturas" + (partial ? ", parcial" : ""));
+                    MessageBox.Show(m, (partial ? I18n.T("Copia PARCIAL guardada: {0} lecturas. Faltan las partes del historial que no se pudieron leer.", n)
+                        : I18n.T("Copia guardada: {0} lecturas.", n)) + "\n\n"
                         + I18n.T("El archivo no está cifrado: guárdalo en un lugar seguro."), "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
+                catch (ExportRefusedException ex) { MessageBox.Show(m, ex.UserMessage, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
                 catch (Exception ex) { MessageBox.Show(m, I18n.T("No se pudo guardar la copia: ") + ex.Message, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
             }
         }
@@ -1069,8 +1084,13 @@ namespace GlucoPC
             using (var dlg = new SaveFileDialog { Filter = I18n.T("Configuración GlucoWin") + " (*.json)|*.json", FileName = "GlucoWin-config.json" })
                 if (dlg.ShowDialog(m) == DialogResult.OK)
                 {
-                    S.Save();
-                    File.Copy(AppSettings.FilePath, dlg.FileName, true);
+                    try
+                    {
+                        S.Save();
+                        SafeExport.Write(dlg.FileName, File.ReadAllBytes(AppSettings.FilePath));
+                    }
+                    catch (ExportRefusedException ex) { MessageBox.Show(m, ex.UserMessage, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+                    catch (Exception ex) { MessageBox.Show(m, I18n.T("No se pudo guardar: ") + ex.Message, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
                 }
         }
 

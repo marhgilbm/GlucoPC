@@ -667,3 +667,16 @@
 694|Bu belge doğrulanamadı.
 695|Kapat
 696|Yayımlanmış sürümü aç
+697|GlucoWin artık onay kaydınızı Windows hesabınızla koruyor. Lütfen Koşulları bu bilgisayarda yeniden inceleyip kabul edin. Glikoz geçmişiniz ve ayarlarınız değişmez.
+698|Windows onay kaydınızı hesabınızla koruyamadı, bu yüzden kaydedilmedi ve GlucoWin başlatılamıyor. Windows oturumunuzu kapatıp yeniden açın ve tekrar deneyin ya da Reddet ve çık'a tıklayın.
+699|GlucoWin'in bu kopyası hasarlı: yerleşik Kullanım Koşulları veya Gizlilik Politikası doğrulanamadı.\n\nGlucoWin'i resmi sayfadan yeniden indirin.
+700|Kapatmadan önce geçmişinizin bir kopyası kaydedilsin mi?
+701|Bu bilgisayardaki geçmişten hiçbir ölçüm okunamadı, bu yüzden kopya kaydedilmedi. Geçmiş dosyaları değiştirilmedi.
+702|Geçmişin bir kısmı bu bilgisayarda okunamadı: {0}. Kopya EKSİK olacak. Geçmiş dosyaları değiştirilmeyecek.\n\nYine de kısmi bir kopya kaydedilsin mi?
+703|KISMİ kopya kaydedildi: {0} ölçüm. Geçmişin okunamayan kısımları eksik.
+704|okunamayan dosyalar: {0}
+705|hasarlı bloklar: {0}
+706|geçersiz satırlar: {0}
+707|Geçmişin ŞİFRELENMEMİŞ bir kopyasını kaydedin
+708|Bu klasör dışa aktarma için kullanılamaz: GlucoWin'in veri veya program klasörüdür. Başka bir klasör seçin.
+709|Bu konum güvenle kullanılamaz (bir bağlantı, özel bir ad veya geçersiz bir klasör). Başka bir klasör seçin.

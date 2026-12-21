@@ -785,15 +785,34 @@ namespace GlucoPC
         }
 
         /// <summary>Reads "time;mg/dL" lines.</summary>
-        internal static void ParsePlain(string text, List<GlucoseValue> list)
+        internal static void ParsePlain(string text, List<GlucoseValue> list) { ParsePlainCounted(text, list); }
+
+        /// <summary>Reads "time;mg/dL" lines into list; returns how many other non-empty lines there were (a first line
+        /// that starts with a letter is a header and does not count). The accepted format is unchanged.</summary>
+        internal static int ParsePlainCounted(string text, List<GlucoseValue> list)
         {
+            int bad = 0;
+            bool first = true;
             foreach (var line in text.Split('\n'))
             {
-                var p = line.TrimEnd('\r').Split(';');
+                string l = line.TrimEnd('\r');
+                if (l.Trim().Length == 0) continue;
+                var p = l.Split(';');
                 long t; int m;
                 if (p.Length >= 2 && long.TryParse(p[0], out t) && int.TryParse(p[1], out m)) list.Add(new GlucoseValue(t, m));
+                else if (!(first && char.IsLetter(l.TrimStart()[0]))) bad++;
+                first = false;
             }
+            return bad;
         }
+
+        /// <summary>Damaged encrypted lines skipped when the history was loaded (a copy of the file as it was is kept).</summary>
+        public int DamagedAtLoad { get; private set; }
+        /// <summary>A history file of this person exists but could not be read, or was set aside unread (another key): what is in memory is not all of it.</summary>
+        public bool FilesUnread { get { return datBroken || csvBroken || setAsideAtLoad; } }
+        bool setAsideAtLoad;
+        /// <summary>Rows of the plain history file that were not readings when it was loaded (a header does not count).</summary>
+        public int MalformedAtLoad { get; private set; }
 
         static string PlainText(IList<GlucoseValue> list, int from, int count)
         {
@@ -855,7 +874,7 @@ namespace GlucoPC
                     // the file was encrypted with another key (copied from another PC or account) or is not ours:
                     // set aside, never overwritten
                     string aside = dat + ".unreadable-" + DateTime.Now.ToString("yyyyMMdd-HHmmss");
-                    try { File.Move(dat, aside); Log.E("Historial cifrado ilegible en este PC (" + ex.Message + "): guardado aparte como " + Path.GetFileName(aside)); datBroken = false; return true; }
+                    try { File.Move(dat, aside); Log.E("Historial cifrado ilegible en este PC (" + ex.Message + "): guardado aparte como " + Path.GetFileName(aside)); datBroken = false; setAsideAtLoad = true; return true; }
                     catch (Exception mx) { datBroken = true; Log.E("Historial cifrado ilegible y no se pudo apartar: " + mx.Message); return false; }
                 }
                 // the key cannot be used right now: the file stays exactly as it is
@@ -868,7 +887,7 @@ namespace GlucoPC
 
         bool ReadCsv(List<GlucoseValue> list)
         {
-            try { ParsePlain(File.ReadAllText(CsvFile), list); csvBroken = false; return true; }
+            try { MalformedAtLoad = ParsePlainCounted(File.ReadAllText(CsvFile), list); csvBroken = false; return true; }
             catch (Exception ex) { csvBroken = true; Log.E("No se pudo leer el historial: " + ex.Message + "; se conserva sin cambios"); return false; }
         }
 
@@ -903,6 +922,7 @@ namespace GlucoPC
                         Current = r;
                     }
                 }
+                DamagedAtLoad = damaged;
                 if (damaged > 0)
                 {
                     // the next save rewrites the file without the damaged blocks: keep a copy of it as it was

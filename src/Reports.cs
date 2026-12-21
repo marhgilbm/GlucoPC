@@ -734,13 +734,14 @@ namespace GlucoPC
                 if (dlg.ShowDialog(owner) != DialogResult.OK) return;
                 try
                 {
-                    System.IO.File.WriteAllText(dlg.FileName, sb.ToString(), new System.Text.UTF8Encoding(true));
+                    SafeExport.WriteText(dlg.FileName, sb.ToString());
                     Log.I("Informe exportado a CSV: " + DayViewTags[DayView] + ", " + (table.Count - 1) + " filas");
                     MessageBox.Show(owner, I18n.T("Informe exportado a:\n{0}", dlg.FileName), "GlucoWin");
                 }
+                catch (ExportRefusedException ex) { MessageBox.Show(owner, ex.UserMessage, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
                 catch (Exception ex)
                 {
-                    Log.E("Export report CSV: " + ex.Message);
+                    Log.E("Export report CSV: " + ex.GetType().Name);
                     MessageBox.Show(owner, I18n.T("No se pudo exportar: ") + ex.Message, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }

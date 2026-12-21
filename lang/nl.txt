@@ -667,3 +667,16 @@
 694|Dit document kon niet worden gecontroleerd.
 695|Sluiten
 696|Gepubliceerde versie openen
+697|GlucoWin beschermt het bewijs van je akkoord nu met je Windows-account. Lees de Voorwaarden opnieuw en ga er op deze pc opnieuw mee akkoord. Je glucosegeschiedenis en instellingen veranderen niet.
+698|Windows kon het bewijs van je akkoord niet met je account beschermen, dus het is niet opgeslagen en GlucoWin kan niet starten. Meld je af bij Windows en weer aan, en probeer het opnieuw, of klik op Weigeren en afsluiten.
+699|Deze kopie van GlucoWin is beschadigd: de ingebouwde Voorwaarden of het ingebouwde Privacybeleid konden niet worden gecontroleerd.\n\nDownload GlucoWin opnieuw van de officiële pagina.
+700|Een kopie van je geschiedenis opslaan voordat je afsluit?
+701|Er kon geen enkele meting uit de geschiedenis op deze pc worden gelezen, dus er is geen kopie opgeslagen. De geschiedenisbestanden zijn niet gewijzigd.
+702|Een deel van de geschiedenis kon op deze pc niet worden gelezen: {0}. De kopie wordt ONVOLLEDIG. De geschiedenisbestanden worden niet gewijzigd.\n\nToch een gedeeltelijke kopie opslaan?
+703|GEDEELTELIJKE kopie opgeslagen: {0} metingen. De delen van de geschiedenis die niet konden worden gelezen, ontbreken.
+704|onleesbare bestanden: {0}
+705|beschadigde blokken: {0}
+706|ongeldige rijen: {0}
+707|Een ONVERSLEUTELDE kopie van de geschiedenis opslaan
+708|Deze map kan niet worden gebruikt voor exports: het is de gegevens- of programmamap van GlucoWin. Kies een andere map.
+709|Deze locatie kan niet veilig worden gebruikt (een koppeling, een speciale naam of een ongeldige map). Kies een andere map.

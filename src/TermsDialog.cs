@@ -50,6 +50,8 @@ namespace GlucoPC
                 add(Lbl(I18n.T("Los Términos y condiciones han cambiado. Lee la versión nueva y acéptala para seguir usando GlucoWin. Tu aceptación anterior se conserva como estaba."), Theme.Base, Theme.Fg));
             else if (why == TermsGate.Result.RecordUnreadable)
                 add(Lbl(I18n.T("No se pudo leer el registro de tu aceptación anterior en este PC, así que hay que aceptar los Términos de nuevo. El registro se guarda aparte; tu configuración y tu historial no cambian."), Theme.Base, Theme.Fg));
+            else if (why == TermsGate.Result.LegacyRecord)
+                add(Lbl(I18n.T("GlucoWin ahora protege el registro de tu aceptación con tu cuenta de Windows. Revisa y acepta los Términos de nuevo en este PC. Tu historial de glucosa y tu configuración no cambian."), Theme.Base, Theme.Fg));
             if (Legal.Preview)
                 add(Box(I18n.T("VERSIÓN DE PRUEBA: estos Términos son un borrador sin validez y no se han publicado. No es una versión para distribuir."), Color.FromArgb(150, 40, 40), Color.White));
 
@@ -154,6 +156,13 @@ namespace GlucoPC
             {
                 TermsRecord.Record(terms, AgreeBox.Checked, SafetyBox.Checked);
             }
+            catch (System.Security.Cryptography.CryptographicException)
+            {
+                // Windows could not protect the record: nothing is saved in plain text instead
+                Log.E("Terms: the acceptance could not be protected with this Windows account");
+                TermsGate.Message(I18n.T("Windows no pudo proteger el registro de tu aceptación con tu cuenta, así que no se ha guardado y GlucoWin no puede iniciarse. Cierra la sesión de Windows y vuelve a entrar, y vuelve a intentarlo, o pulsa Rechazar y salir."));
+                return false;
+            }
             catch (Exception ex)
             {
                 Log.E("Terms: the acceptance could not be saved (" + ex.GetType().Name + ")");
@@ -172,25 +181,7 @@ namespace GlucoPC
             return true;
         }
 
-        /// <summary>Saves every person's history as a backup file, read as it is: no sign-in, no network, no conversion,
-        /// nothing written in GlucoWin's data folder.</summary>
-        void ExportHistory()
-        {
-            using (var dlg = new SaveFileDialog { Filter = I18n.T("Historial") + " (*.csv)|*.csv", FileName = "GlucoWin-backup-" + DateTime.Now.ToString("yyyy-MM-dd") + ".csv" })
-            {
-                if (dlg.ShowDialog(this) != DialogResult.OK) return;
-                try
-                {
-                    var r = HistoryReader.ReadAll(s);
-                    File.WriteAllText(dlg.FileName, HistoryBackup.Build(r.People), new UTF8Encoding(true));
-                    Log.I("History export without accepting the Terms: " + r.Count + " readings");
-                    string msg = I18n.T("Copia guardada: {0} lecturas.", r.Count) + "\n\n" + I18n.T("El archivo no está cifrado: guárdalo en un lugar seguro.");
-                    if (r.Unreadable > 0) msg += "\n\n" + I18n.T("Algunos archivos del historial no se pudieron leer en este PC (por ejemplo, porque se cifraron con otra cuenta de Windows). No se han modificado.");
-                    MessageBox.Show(this, msg, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-                catch (Exception ex) { MessageBox.Show(this, I18n.T("No se pudo guardar la copia: ") + ex.Message, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
-            }
-        }
+        void ExportHistory() { HistoryExport.Run(this, s); }
 
         void Fit()
         {
