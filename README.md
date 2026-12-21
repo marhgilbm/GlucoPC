@@ -28,7 +28,7 @@
 - 📡 **Works with your sensor**: FreeStyle Libre (LibreLinkUp), Dexcom Share, Medtrum and Nightscout (also Juggluco and xDrip+).
 - 👨‍👩‍👧 **Follow several people**: each with their own account, history and alarms.
 - 🔄 **Updates itself**: checks once a day and asks before installing a new version.
-- 🔒 **Private**: your data stays on your PC. GlucoWin reads your readings from the service you sign in to and saves them only on your computer: it never uploads or shares them anywhere else, and sends no usage data. Passwords and your glucose history are encrypted with your Windows account. [Details](#-privacy-policy)
+- 🔒 **Private**: your data stays on your PC. GlucoWin reads your readings from the service you sign in to and saves them only on your computer: it never uploads or shares them anywhere else, and sends no usage data. Passwords and your glucose history are encrypted with your Windows account. It also stays hidden when you share your screen in Teams, Zoom or Discord. [Details](#-privacy-policy)
 - 🌍 **13 languages** and **11 themes**, free and open source.
 
 ---
@@ -362,7 +362,7 @@ Please don't open a public issue for a security problem. Report it privately on 
 
 ## ⚠ Disclaimer
 
-**GlucoWin is not a medical device.** Do not make treatment decisions based only on this data. Always use your meter or your sensor's official app. The LibreLinkUp, Dexcom and Medtrum APIs are unofficial and may change.
+**GlucoWin is not a medical device.** Do not make treatment decisions based only on this data. Always use your meter or your sensor's official app. LibreLinkUp, Dexcom and Medtrum offer no official connection for PCs, so GlucoWin signs in the way their own apps do. The vendors may change or block this at any time, which would stop readings and alarms without warning, and it may break their terms of service. Don't use GlucoWin as your only alarm, especially at night.
 
 ## 📄 License
 

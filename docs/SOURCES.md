@@ -52,7 +52,7 @@ You can use their LibreLinkUp email and password, or create a second LibreLinkUp
 1. **Source**: *LibreLinkUp (FreeStyle Libre)*.
 2. **Email** and **Password**: the LibreLinkUp account from above.
 3. **Server**: *Global (libreview.io)*, unless your account is in Russia: then *Russia (libreview.ru)*. GlucoWin finds your region by itself.
-4. **Accept terms automatically**: leave on. When Abbott updates its terms, GlucoWin accepts them so the connection doesn't stop. Turn it off if you'd rather accept them yourself in the LibreLinkUp app.
+4. **Accept terms and privacy for me**: off by default. When Abbott asks you to accept new terms of use or its privacy policy, the connection pauses until you accept them yourself in the LibreLinkUp app. Turn this on only if you've read them and want GlucoWin to accept future changes on your behalf. (Older versions turned this on by default; after updating it is off for everyone until you turn it on.)
 5. **Patient**: leave *Automatic (the first)* if the account follows only one person. If it follows several, click **Search** and choose who to show.
 6. Click **Save and connect**.
 
@@ -61,6 +61,8 @@ You can use their LibreLinkUp email and password, or create a second LibreLinkUp
 ## Dexcom (Dexcom Share)
 
 GlucoWin signs in with the **sensor wearer's own Dexcom account**, the one used in the Dexcom G6, G7 or ONE app. A Dexcom *Follow* account does **not** work.
+
+> **Your main Dexcom password.** Dexcom's sharing service only accepts the main account, so GlucoWin needs its password. It's stored encrypted with your Windows account and only sent to Dexcom. If you'd rather not enter it, upload your Dexcom data to [Nightscout](#nightscout) and use that instead.
 
 ### Before you start (one time)
 
@@ -171,7 +173,7 @@ To follow more than one person (for example your children), open **People** in t
 
 **Connected, but no new values:**
 - **Dexcom:** Share must be on in the Dexcom app and at least one follower must have accepted.
-- **LibreLinkUp:** open the LibreLinkUp app once. If it asks you to accept new terms, accept them (or turn on **Accept terms automatically**).
+- **LibreLinkUp:** open the LibreLinkUp app once. If it asks you to accept new terms, accept them (or turn on **Accept terms and privacy for me**).
 - **Patient:** if the account follows several people, click **Search** next to **Patient** and choose the right one.
 - **Sensor app:** the sensor wearer's phone must be online for new values to reach the cloud.
 
