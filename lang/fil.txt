@@ -580,3 +580,11 @@
 605|May di-wastong server sa settings: piliin ulit ang server sa Pinagkukunan ng data.
 606|Available na ang GlucoWin {0}, pero hindi naka-sign ang bersyong ito, kaya hindi ito awtomatikong mai-install.\n\nBuksan ang download page para mag-update nang manual?
 607|Hindi mabuksan ng GlucoWin ang key ng iyong naka-encrypt na history gamit ang Windows account na ito, kaya hindi nito mabasa ang mga naka-save mong reading ngayon.\n\nWalang binura: nasa data folder pa rin ang mga file. Habang ganito, sine-save nang hindi naka-encrypt ang mga bagong reading.\n\nKung lumipat ka sa ibang PC o Windows account, i-restore ang backup ng history.
+608|Hinihiling ng LibreLinkUp na tanggapin mo ang mga bago nitong terms of use. Basahin at tanggapin ang mga ito sa LibreLinkUp app, o i-on ang 'Tanggapin ang terms at privacy para sa akin'.
+609|Hinihiling ng LibreLinkUp na tanggapin mo ang privacy policy nito. Basahin at tanggapin ito sa LibreLinkUp app, o i-on ang 'Tanggapin ang terms at privacy para sa akin'.
+610|Tanggapin ang terms at privacy para sa akin
+611|Kapag hiniling ng LibreLinkUp na tanggapin ang mga bagong terms of use o ang privacy policy nito, tatanggapin ito ng GlucoWin para sa iyo. Naka-off: ikaw mismo ang tumanggap sa LibreLinkUp app.
+612|Itago kapag nagse-share ng screen
+613|Hindi lumalabas ang GlucoWin sa Teams, Zoom, Discord, mga recording o screenshot, para walang makakita ng iyong glucose nang hindi sinasadya. I-off ito kung gusto mong ipakita, halimbawa sa live stream.
+614|Walang opisyal na koneksyon para sa PC ang LibreLinkUp, Dexcom at Medtrum: ginagamit ng GlucoWin ang koneksyon ng kanilang mga app, na puwede nilang baguhin o i-block nang walang abiso. Huwag gamitin ang GlucoWin bilang nag-iisa mong alarm.
+615|Pinapayagan lang ng Dexcom ang pag-sign in gamit ang pangunahing account, kaya kailangan ng GlucoWin ang password nito (naka-save nang naka-encrypt sa PC na ito). Kung ayaw mo itong ibigay, gamitin ang Nightscout.

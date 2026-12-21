@@ -578,3 +578,11 @@
 605|Le impostazioni contengono un server non valido: scegli di nuovo il server in Fonte dati.
 606|GlucoWin {0} è disponibile, ma questa versione non è firmata, quindi non verrà installata automaticamente.\n\nAprire la pagina di download per aggiornare a mano?
 607|GlucoWin non riesce ad aprire la chiave della tua cronologia cifrata con questo account Windows, quindi ora non può leggere le letture salvate.\n\nNon è stato cancellato nulla: i file sono ancora nella cartella dei dati. Nel frattempo, le nuove letture vengono salvate senza cifratura.\n\nSe hai cambiato PC o account Windows, ripristina un backup della cronologia.
+608|LibreLinkUp chiede di accettare i nuovi termini d'uso. Leggili e accettali nell'app LibreLinkUp, oppure attiva «Accetta termini e privacy per me».
+609|LibreLinkUp chiede di accettare l'informativa sulla privacy. Leggila e accettala nell'app LibreLinkUp, oppure attiva «Accetta termini e privacy per me».
+610|Accetta termini e privacy per me
+611|Se LibreLinkUp chiede di accettare nuovi termini d'uso o l'informativa sulla privacy, GlucoWin li accetta a tuo nome. Disattivato: accettali tu nell'app LibreLinkUp.
+612|Nascondi durante la condivisione dello schermo
+613|GlucoWin non compare in Teams, Zoom, Discord, registrazioni o screenshot, così nessuno vede la tua glicemia per sbaglio. Disattivalo se vuoi mostrarla, ad esempio in una diretta.
+614|LibreLinkUp, Dexcom e Medtrum non offrono una connessione ufficiale per PC: GlucoWin usa quella delle loro app, che possono cambiarla o bloccarla senza preavviso. Non usare GlucoWin come unico allarme.
+615|Dexcom consente l'accesso solo con l'account principale, quindi GlucoWin ha bisogno della sua password (salvata cifrata su questo PC). Se preferisci non fornirla, usa Nightscout.

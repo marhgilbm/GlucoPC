@@ -578,3 +578,11 @@
 605|Les réglages contiennent un serveur non valide : choisissez de nouveau le serveur dans Source de données.
 606|GlucoWin {0} est disponible, mais cette version n'est pas signée : elle ne sera donc pas installée automatiquement.\n\nOuvrir la page de téléchargement pour mettre à jour manuellement ?
 607|GlucoWin ne peut pas ouvrir la clé de votre historique chiffré avec ce compte Windows : il ne peut donc pas lire vos mesures enregistrées pour le moment.\n\nRien n'a été effacé : les fichiers sont toujours dans le dossier de données. En attendant, les nouvelles mesures sont enregistrées sans chiffrement.\n\nSi vous avez changé de PC ou de compte Windows, restaurez une sauvegarde de l'historique.
+608|LibreLinkUp demande d'accepter ses nouvelles conditions d'utilisation. Lisez-les et acceptez-les dans l'app LibreLinkUp, ou activez « Accepter les conditions et la confidentialité pour moi ».
+609|LibreLinkUp demande d'accepter sa politique de confidentialité. Lisez-la et acceptez-la dans l'app LibreLinkUp, ou activez « Accepter les conditions et la confidentialité pour moi ».
+610|Accepter les conditions et la confidentialité pour moi
+611|Si LibreLinkUp demande d'accepter de nouvelles conditions d'utilisation ou sa politique de confidentialité, GlucoWin les accepte en votre nom. Désactivé : acceptez-les vous-même dans l'app LibreLinkUp.
+612|Masquer lors du partage d'écran
+613|GlucoWin n'apparaît pas dans Teams, Zoom, Discord, les enregistrements ni les captures d'écran, pour que personne ne voie votre glycémie par accident. Désactivez-le si vous voulez la montrer, par exemple en direct.
+614|LibreLinkUp, Dexcom et Medtrum n'offrent pas de connexion officielle pour PC : GlucoWin utilise celle de leurs apps, qu'ils peuvent modifier ou bloquer sans prévenir. N'utilisez pas GlucoWin comme seule alarme.
+615|Dexcom n'autorise la connexion qu'avec le compte principal : GlucoWin a donc besoin de son mot de passe (enregistré chiffré sur ce PC). Si vous préférez ne pas le donner, utilisez Nightscout.

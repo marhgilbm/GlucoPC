@@ -173,14 +173,16 @@ namespace GlucoPC
                 GetToken(data);
                 if (type != "" && token != "")
                 {
-                    if (type != lastType && (type == "pp" || (type == "tou" && s.LibreAutoAcceptTou)))
+                    if (type != lastType && (type == "pp" || type == "tou") && s.LibreAcceptTerms)
                     {
                         Log.I("LibreLinkUp: aceptando paso '" + type + "'");
                         return Check(s, Call(s, "POST", "/auth/continue/" + type, null), type);
                     }
                     token = "";
                     LastError = type == "tou"
-                        ? I18n.T("LibreLinkUp: debes aceptar los nuevos términos de uso (en la app LibreLinkUp o activando 'Aceptar términos automáticamente').")
+                        ? I18n.T("LibreLinkUp pide aceptar sus nuevos términos de uso. Léelos y acéptalos en la app LibreLinkUp, o activa 'Aceptar términos y privacidad por mí'.")
+                        : type == "pp"
+                        ? I18n.T("LibreLinkUp pide aceptar su política de privacidad. Léela y acéptala en la app LibreLinkUp, o activa 'Aceptar términos y privacidad por mí'.")
                         : I18n.T("LibreLinkUp: se requiere una acción en la app LibreLinkUp (") + type + ").";
                     return null;
                 }

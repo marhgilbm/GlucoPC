@@ -16,6 +16,7 @@ namespace GlucoPC
 
         public QuickPanel(MainForm main, bool nearTray)
         {
+            ScreenCapture.Track(this);
             m = main;
             S = main.S;
             Text = "GlucoWin - " + I18n.T("Modo ajuste");

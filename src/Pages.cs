@@ -137,6 +137,7 @@ namespace GlucoPC
             c.Row(I18n.T("Fuente"), I18n.T("El servicio en la nube o servidor del que se leen los datos."), Cmb(srcItems, S.Source, v => { S.Source = v; show(); SrcChanged(true); }));
             c.Row(I18n.T("Intervalo de consulta"), I18n.T("Cada cuánto se piden datos nuevos."), WithUnit(Num(1, 60, S.IntervalMin, 0, v => { S.IntervalMin = (int)v; S.Save(); }), "min"));
             c.Row(I18n.T("Retraso tras un valor nuevo"), I18n.T("Espera antes de pedir el siguiente valor (como en GlucoDataHandler)."), WithUnit(Num(0, 120, S.DelaySec, 0, v => { S.DelaySec = (int)v; S.Save(); }), "s"));
+            c.Note(I18n.T("LibreLinkUp, Dexcom y Medtrum no ofrecen una conexión oficial para PC: GlucoWin usa la de sus apps, que pueden cambiarla o bloquearla sin aviso. No uses GlucoWin como tu única alarma."));
 
             // LibreLinkUp
             int before = p.Controls.Count;
@@ -144,7 +145,7 @@ namespace GlucoPC
             lg.Row(I18n.T("Email"), null, Inp(S.LibreUser, false, v => { S.LibreUser = v.Trim(); S.LibreStateEnc = ""; SrcChanged(true); }));
             lg.Row(I18n.T("Contraseña"), I18n.T("Pulsa el ojo para ver lo que escribes."), Inp(Crypto.Unprotect(S.LibrePassEnc), true, v => { S.LibrePassEnc = Crypto.Protect(v); S.LibreStateEnc = ""; SrcChanged(false); }));
             lg.Row(I18n.T("Servidor"), null, Cmb(new[] { new UiItem("io", I18n.T("Global (libreview.io)")), new UiItem("ru", I18n.T("Rusia (libreview.ru)")) }, S.LibreTld, v => { S.LibreTld = v; S.LibreStateEnc = ""; SrcChanged(false); }));
-            lg.Row(I18n.T("Aceptar términos automáticamente"), I18n.T("Acepta los nuevos términos de uso de LibreLinkUp sin abrir la app."), T(S.LibreAutoAcceptTou, v => { S.LibreAutoAcceptTou = v; SrcChanged(false); }));
+            lg.Row(I18n.T("Aceptar términos y privacidad por mí"), I18n.T("Si LibreLinkUp pide aceptar nuevos términos de uso o su política de privacidad, GlucoWin los acepta en tu nombre. Desactivado: acéptalos tú en la app LibreLinkUp."), T(S.LibreAcceptTerms, v => { S.LibreAcceptTerms = v; SrcChanged(false); }));
             lg.Row(I18n.T("Paciente"), I18n.T("Si sigues a varias personas, elige a quién mostrar."), PatientPicker("libre", () => S.LibrePatientId, v => S.LibrePatientId = v));
             lg.Note(I18n.T("Usa una cuenta de LibreLinkUp (seguidor). Si el sensor es tuyo, invita a una cuenta LibreLinkUp desde la app Libre (Compartir / Apps conectadas)."));
             groups["libre"] = Take(p, before);
@@ -156,6 +157,7 @@ namespace GlucoPC
             dg.Row(I18n.T("Contraseña"), I18n.T("Pulsa el ojo para ver lo que escribes."), Inp(Crypto.Unprotect(S.DexPassEnc), true, v => { S.DexPassEnc = Crypto.Protect(v); SrcChanged(false); }));
             dg.Row(I18n.T("Servidor"), null, Cmb(new[] { new UiItem("eu", I18n.T("Fuera de EE. UU.")), new UiItem("us", I18n.T("EE. UU.")), new UiItem("jp", I18n.T("Japón")) }, S.DexServer, v => { S.DexServer = v; SrcChanged(false); }));
             dg.Note(I18n.T("Cuenta Dexcom del paciente con Share activado y al menos un seguidor. No funciona con una cuenta de seguidor."));
+            dg.Note(I18n.T("Dexcom solo permite entrar con la cuenta principal, así que GlucoWin necesita su contraseña (se guarda cifrada en este PC). Si prefieres no darla, usa Nightscout."));
             groups["dexcom"] = Take(p, before);
 
             // Medtrum
@@ -799,6 +801,9 @@ namespace GlucoPC
             keepU = Cmb(units, S.HistoryUnit, k => keepApply());
             keepU.Width = Theme.S(140);
             d.Row(I18n.T("Guardar el historial"), I18n.T("Las lecturas más antiguas se borran de este PC. Mínimo 8 días."), Flow(keepN, keepU));
+
+            d.Row(I18n.T("Ocultar al compartir pantalla"), I18n.T("GlucoWin no aparece en Teams, Zoom, Discord, grabaciones ni capturas de pantalla, para que nadie vea tu glucosa sin querer. Desactívalo si quieres mostrarla, por ejemplo en un directo."),
+                T(S.HideFromCapture, v => { S.HideFromCapture = v; S.Save(); ScreenCapture.Hide = v; ScreenCapture.ApplyAll(); }));
 
             d.Row(I18n.T("Cifrar el historial en este PC"), I18n.T("Tus lecturas se guardan cifradas con tu cuenta de Windows y solo se pueden leer en este PC. Para pasarlas a otro ordenador, usa la copia de seguridad del historial."),
                 T(S.EncryptHistory, v =>

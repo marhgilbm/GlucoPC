@@ -101,6 +101,7 @@ namespace GlucoPC
             S = s;
             DataStore.Cutoff = S.HistoryCutoff; // history kept as long as the settings say (all people)
             DataStore.Encrypt = S.EncryptHistory; // before any history is loaded: existing plain history is converted on load
+            ScreenCapture.Hide = S.HideFromCapture; ScreenCapture.Track(this);
             allowShow = !(startHidden || s.StartMinimized);
             Engine = new Engine(S);
             Alarms = new AlarmManager(S);
@@ -1748,6 +1749,7 @@ namespace GlucoPC
                 MinimumSize = new Size(Theme.S(520), Theme.S(380)), BackColor = Theme.Bg, KeyPreview = true,
                 Padding = new Padding(Theme.S(14)), Font = Font,
             };
+            ScreenCapture.Track(pop);
             pop.HandleCreated += delegate { Theme.DarkTitle(pop); };
             pop.KeyDown += (s, e) => { if (e.KeyCode == Keys.Escape) pop.Close(); };
 
@@ -1852,6 +1854,7 @@ namespace GlucoPC
             if (range) { cal.RangeStart = dayStart; cal.RangeEnd = dayEnd; }
             var host = new ToolStripControlHost(cal) { Margin = Padding.Empty, Padding = Padding.Empty, AutoSize = false, Size = cal.Size };
             var drop = new ToolStripDropDown { Padding = Padding.Empty, BackColor = cal.BackColor, Renderer = new PlainDropRenderer() };
+            ScreenCapture.Track(drop);
             drop.Items.Add(host);
             cal.Picked += d =>
             {
@@ -2248,6 +2251,7 @@ namespace GlucoPC
 
         public AlarmForm(MainForm m, string type, Reading r, AlarmConfig cfg, string who)
         {
+            ScreenCapture.Track(this);
             Text = "GlucoWin - " + I18n.T("Alarma");
             Icon = Draw.AppIcon;
             TopMost = true;

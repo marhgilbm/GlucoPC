@@ -578,3 +578,11 @@
 605|Ayarlarda geçersiz bir sunucu var: sunucuyu Veri kaynağı bölümünde yeniden seçin.
 606|GlucoWin {0} kullanılabilir, ancak bu sürüm imzalı değil, bu yüzden otomatik olarak yüklenmeyecek.\n\nElle güncellemek için indirme sayfası açılsın mı?
 607|GlucoWin, şifreli geçmişinizin anahtarını bu Windows hesabıyla açamıyor, bu yüzden kayıtlı ölçümlerinizi şu anda okuyamıyor.\n\nHiçbir şey silinmedi: dosyalar hâlâ veri klasöründe. Bu arada yeni ölçümler şifrelenmeden kaydediliyor.\n\nBaşka bir bilgisayara veya Windows hesabına geçtiyseniz bir geçmiş yedeğini geri yükleyin.
+608|LibreLinkUp yeni kullanım koşullarını kabul etmenizi istiyor. Bunları LibreLinkUp uygulamasında okuyup kabul edin veya 'Koşulları ve gizliliği benim yerime kabul et' seçeneğini açın.
+609|LibreLinkUp gizlilik politikasını kabul etmenizi istiyor. Bunu LibreLinkUp uygulamasında okuyup kabul edin veya 'Koşulları ve gizliliği benim yerime kabul et' seçeneğini açın.
+610|Koşulları ve gizliliği benim yerime kabul et
+611|LibreLinkUp yeni kullanım koşullarını veya gizlilik politikasını kabul etmenizi isterse GlucoWin bunları sizin adınıza kabul eder. Kapalı: bunları LibreLinkUp uygulamasında kendiniz kabul edin.
+612|Ekran paylaşımında gizle
+613|GlucoWin Teams, Zoom, Discord, kayıtlar veya ekran görüntülerinde görünmez; böylece kimse glikozunuzu yanlışlıkla görmez. Göstermek isterseniz, örneğin canlı yayında, bunu kapatın.
+614|LibreLinkUp, Dexcom ve Medtrum PC için resmi bir bağlantı sunmuyor: GlucoWin, uygulamalarının bağlantısını kullanır ve bu bağlantı haber verilmeden değiştirilebilir veya engellenebilir. GlucoWin'i tek alarmınız olarak kullanmayın.
+615|Dexcom yalnızca ana hesapla girişe izin verir, bu yüzden GlucoWin'in bu hesabın şifresine ihtiyacı vardır (bu PC'de şifreli olarak saklanır). Vermek istemiyorsanız Nightscout kullanın.

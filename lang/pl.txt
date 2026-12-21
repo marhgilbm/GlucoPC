@@ -578,3 +578,11 @@
 605|Ustawienia zawierają nieprawidłowy serwer: wybierz serwer ponownie w Źródło danych.
 606|GlucoWin {0} jest dostępny, ale ta wersja nie jest podpisana, więc nie zostanie zainstalowana automatycznie.\n\nOtworzyć stronę pobierania, aby zaktualizować ręcznie?
 607|GlucoWin nie może otworzyć klucza zaszyfrowanej historii na tym koncie Windows, więc nie może teraz odczytać zapisanych odczytów.\n\nNic nie zostało usunięte: pliki nadal są w folderze danych. W tym czasie nowe odczyty są zapisywane bez szyfrowania.\n\nJeśli zmieniono komputer lub konto Windows, przywróć kopię zapasową historii.
+608|LibreLinkUp prosi o zaakceptowanie nowych warunków korzystania. Przeczytaj je i zaakceptuj w aplikacji LibreLinkUp albo włącz „Akceptuj warunki i prywatność za mnie”.
+609|LibreLinkUp prosi o zaakceptowanie polityki prywatności. Przeczytaj ją i zaakceptuj w aplikacji LibreLinkUp albo włącz „Akceptuj warunki i prywatność za mnie”.
+610|Akceptuj warunki i prywatność za mnie
+611|Jeśli LibreLinkUp poprosi o zaakceptowanie nowych warunków korzystania lub polityki prywatności, GlucoWin zaakceptuje je w Twoim imieniu. Wyłączone: zaakceptuj je sam w aplikacji LibreLinkUp.
+612|Ukrywaj podczas udostępniania ekranu
+613|GlucoWin nie pojawia się w Teams, Zoom, Discord, nagraniach ani zrzutach ekranu, więc nikt przypadkiem nie zobaczy Twojej glukozy. Wyłącz, jeśli chcesz ją pokazać, np. na transmisji na żywo.
+614|LibreLinkUp, Dexcom i Medtrum nie oferują oficjalnego połączenia dla komputerów: GlucoWin korzysta z połączenia ich aplikacji, które mogą je bez ostrzeżenia zmienić lub zablokować. Nie używaj GlucoWin jako jedynego alarmu.
+615|Dexcom pozwala logować się tylko kontem głównym, więc GlucoWin potrzebuje jego hasła (zapisanego w postaci zaszyfrowanej na tym komputerze). Jeśli wolisz go nie podawać, użyj Nightscout.

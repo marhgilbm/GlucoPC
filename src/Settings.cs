@@ -37,7 +37,9 @@ namespace GlucoPC
         public string LibrePassEnc { get; set; }
         public string LibreTld { get; set; }
         public string LibrePatientId { get; set; }
-        public bool LibreAutoAcceptTou { get; set; }
+        // Opt-in: accepting LibreLinkUp's terms or privacy policy for the user needs their explicit choice. Renamed from
+        // LibreAutoAcceptTou (on by default) so it starts off for everyone, existing installs included.
+        public bool LibreAcceptTerms { get; set; }
         public string LibreVersion { get; set; }
         public string LibreStateEnc { get; set; }
         public string DexUserEnc { get; set; }
@@ -62,7 +64,7 @@ namespace GlucoPC
         public PersonConfig()
         {
             Id = NewId(); Name = ""; Enabled = true; UseAlarms = true; Source = "";
-            LibreUserEnc = ""; LibrePassEnc = ""; LibreTld = "io"; LibrePatientId = ""; LibreAutoAcceptTou = true; LibreVersion = "4.17.0"; LibreStateEnc = "";
+            LibreUserEnc = ""; LibrePassEnc = ""; LibreTld = "io"; LibrePatientId = ""; LibreAcceptTerms = false; LibreVersion = "4.17.0"; LibreStateEnc = "";
             DexUserEnc = ""; DexPassEnc = ""; DexServer = "eu";
             MedUserEnc = ""; MedPassEnc = ""; MedTld = "eu"; MedPatientId = "";
             NsUrl = ""; NsSecretEnc = ""; NsTokenEnc = ""; NsIobCob = true; NsTrustAll = false;
@@ -154,7 +156,9 @@ namespace GlucoPC
         public string LibrePassEnc { get; set; }
         public string LibreTld { get; set; }
         public string LibrePatientId { get; set; }
-        public bool LibreAutoAcceptTou { get; set; }
+        // Opt-in: accepting LibreLinkUp's terms or privacy policy for the user needs their explicit choice. Renamed from
+        // LibreAutoAcceptTou (on by default) so it starts off for everyone, existing installs included.
+        public bool LibreAcceptTerms { get; set; }
         public string LibreVersion { get; set; }
         public string LibreStateEnc { get; set; }
         public string DexUserEnc { get; set; }
@@ -198,6 +202,8 @@ namespace GlucoPC
         /// <summary>Glucose history kept encrypted on this PC (history*.dat, key protected with the Windows account). On by default,
         /// also for settings saved before it existed (they get converted automatically at start-up).</summary>
         public bool EncryptHistory { get; set; }
+        // Keeps GlucoWin's windows out of screen sharing and recordings (on by default, also for existing installs).
+        public bool HideFromCapture { get; set; }
         /// <summary>The one-time notice after converting existing history to encrypted was shown.</summary>
         public bool HistoryEncryptNoticeShown { get; set; }
 
@@ -328,7 +334,7 @@ namespace GlucoPC
         public AppSettings()
         {
             Source = ""; IntervalMin = 1; DelaySec = 10;
-            LibreUserEnc = ""; LibrePassEnc = ""; LibreTld = "io"; LibrePatientId = ""; LibreAutoAcceptTou = true; LibreVersion = "4.17.0"; LibreStateEnc = "";
+            LibreUserEnc = ""; LibrePassEnc = ""; LibreTld = "io"; LibrePatientId = ""; LibreAcceptTerms = false; LibreVersion = "4.17.0"; LibreStateEnc = "";
             DexUserEnc = ""; DexPassEnc = ""; DexServer = "eu";
             MedUserEnc = ""; MedPassEnc = ""; MedTld = "eu"; MedPatientId = "";
             NsUrl = ""; NsSecretEnc = ""; NsTokenEnc = ""; NsIobCob = true; NsTrustAll = false;
@@ -337,7 +343,7 @@ namespace GlucoPC
             TargetMin = 70; TargetMax = 180; ObsoleteMin = 10;
             ColorOk = unchecked((int)0xFF2ECC71); ColorOut = unchecked((int)0xFFF1C40F);
             ColorAlarm = unchecked((int)0xFFFF4D4D); ColorObsolete = unchecked((int)0xFF9E9E9E);
-            ChartHours = 6; StatsHours = 24; DayReport = -1; HistoryKeep = 8; HistoryUnit = "all"; EncryptHistory = true; // new installs keep everything; 8 is the number shown if the user picks Days
+            ChartHours = 6; StatsHours = 24; DayReport = -1; HistoryKeep = 8; HistoryUnit = "all"; EncryptHistory = true; HideFromCapture = true; // new installs keep everything; 8 is the number shown if the user picks Days
             PhoneBoxEnabled = false;
 
             OvEnabled = true; OvX = 20; OvY = 20; OvVertical = false; OvScale = 100; OvOpacity = 100; OvBgOpacity = 35;

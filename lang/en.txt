@@ -580,3 +580,11 @@
 605|The settings contain an invalid server: choose the server again in Data source.
 606|GlucoWin {0} is available, but this version is not signed, so it will not be installed automatically.\n\nOpen the download page to update by hand?
 607|GlucoWin can't open the key of your encrypted history with this Windows account, so it can't read your saved readings right now.\n\nNothing has been deleted: the files are still in the data folder. Meanwhile, new readings are saved unencrypted.\n\nIf you moved to another PC or Windows account, restore a history backup.
+608|LibreLinkUp asks you to accept its new terms of use. Read and accept them in the LibreLinkUp app, or turn on 'Accept terms and privacy for me'.
+609|LibreLinkUp asks you to accept its privacy policy. Read and accept it in the LibreLinkUp app, or turn on 'Accept terms and privacy for me'.
+610|Accept terms and privacy for me
+611|If LibreLinkUp asks you to accept new terms of use or its privacy policy, GlucoWin accepts them on your behalf. Off: accept them yourself in the LibreLinkUp app.
+612|Hide when sharing the screen
+613|GlucoWin doesn't appear in Teams, Zoom, Discord, recordings or screenshots, so nobody sees your glucose by accident. Turn it off if you want to show it, for example on a live stream.
+614|LibreLinkUp, Dexcom and Medtrum offer no official connection for PCs: GlucoWin uses the one their apps use, which they can change or block without notice. Don't use GlucoWin as your only alarm.
+615|Dexcom only allows signing in with the main account, so GlucoWin needs its password (stored encrypted on this PC). If you'd rather not give it, use Nightscout.

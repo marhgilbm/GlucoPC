@@ -32,6 +32,7 @@ namespace GlucoPC
         public OverlayForm(MainForm m)
         {
             main = m;
+            ScreenCapture.Track(this);
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.Manual;
