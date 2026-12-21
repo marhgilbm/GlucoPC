@@ -164,12 +164,69 @@ namespace GlucoPC
             ServicePointManager.Expect100Continue = false;
         }
 
+        /// <summary>Largest response body read (after decompression), so a broken or hostile server cannot exhaust memory.</summary>
+        public const int MaxBody = 32 * 1024 * 1024;
+
+        /// <summary>Sends a request. Redirects are followed only to the same server (and never from https to http),
+        /// at most 5 times, so passwords, tokens and secrets in the headers or the address never go to another server.
+        /// trustAll skips certificate checks for this request only (callers allow it only for local servers).</summary>
         public static HttpResult Request(string method, string url, Dictionary<string, string> headers, string body, CookieContainer cookies, bool trustAll)
         {
             var r = new HttpResult();
             try
             {
+                var cur = new Uri(url);
+                for (int hop = 0; ; hop++)
+                {
+                    using (var resp = Send(method, cur, headers, body, cookies, trustAll))
+                    {
+                        int code = (int)resp.StatusCode;
+                        string loc = resp.Headers[HttpResponseHeader.Location];
+                        if (code >= 300 && code < 400 && !string.IsNullOrEmpty(loc))
+                        {
+                            Uri next;
+                            if (!Uri.TryCreate(cur, loc, out next) || !Safe.RedirectAllowed(cur, next))
+                            { r.Code = -1; r.Error = I18n.T("Redirección a otro servidor bloqueada por seguridad."); return r; }
+                            if (hop >= 5) { r.Code = -1; r.Error = I18n.T("Demasiadas redirecciones."); return r; }
+                            // like browsers: 301/302/303 after a POST continue as a GET without the body
+                            if (code != 307 && code != 308 && method == "POST") { method = "GET"; body = null; }
+                            cur = next;
+                            continue;
+                        }
+                        r.Code = code;
+                        r.Body = ReadBody(resp);
+                        return r;
+                    }
+                }
+            }
+            catch (WebException ex)
+            {
+                var resp = ex.Response as HttpWebResponse;
+                if (resp != null)
+                {
+                    r.Code = (int)resp.StatusCode;
+                    try { r.Body = ReadBody(resp); } catch { }
+                    resp.Close();
+                }
+                else
+                {
+                    r.Code = -1;
+                    r.Error = ex.Message;
+                }
+            }
+            catch (Exception ex)
+            {
+                r.Code = -1;
+                r.Error = ex.Message;
+            }
+            return r;
+        }
+
+        static HttpWebResponse Send(string method, Uri url, Dictionary<string, string> headers, string body, CookieContainer cookies, bool trustAll)
+        {
+            {
                 var req = (HttpWebRequest)WebRequest.Create(url);
+                req.AllowAutoRedirect = false;
                 req.Method = method;
                 req.Timeout = 30000;
                 req.ReadWriteTimeout = 30000;
@@ -201,40 +258,25 @@ namespace GlucoPC
                 {
                     req.ContentLength = 0;
                 }
-                using (var resp = (HttpWebResponse)req.GetResponse())
-                {
-                    r.Code = (int)resp.StatusCode;
-                    r.Body = ReadBody(resp);
-                }
+                return (HttpWebResponse)req.GetResponse();
             }
-            catch (WebException ex)
-            {
-                var resp = ex.Response as HttpWebResponse;
-                if (resp != null)
-                {
-                    r.Code = (int)resp.StatusCode;
-                    try { r.Body = ReadBody(resp); } catch { }
-                    resp.Close();
-                }
-                else
-                {
-                    r.Code = -1;
-                    r.Error = ex.Message;
-                }
-            }
-            catch (Exception ex)
-            {
-                r.Code = -1;
-                r.Error = ex.Message;
-            }
-            return r;
         }
 
         static string ReadBody(HttpWebResponse resp)
         {
             using (var s = resp.GetResponseStream())
             using (var rd = new StreamReader(s, Encoding.UTF8))
-                return rd.ReadToEnd();
+            {
+                var sb = new StringBuilder();
+                var buf = new char[16384];
+                int n;
+                while ((n = rd.Read(buf, 0, buf.Length)) > 0)
+                {
+                    if (sb.Length + n > MaxBody) throw new InvalidDataException(I18n.T("Respuesta del servidor demasiado grande."));
+                    sb.Append(buf, 0, n);
+                }
+                return sb.ToString();
+            }
         }
     }
 

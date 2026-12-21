@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net;
+using System.Net.Sockets;
 using System.Text.RegularExpressions;
 
 namespace GlucoPC
@@ -32,6 +34,60 @@ namespace GlucoPC
             v = (v ?? "").Trim().TrimStart('.').ToLowerInvariant();
             if (v == "") return def;
             return allowed.Contains(v) ? v : null;
+        }
+
+        /// <summary>A redirect may only stay on the same server (same host name, same scheme and port, or an upgrade from
+        /// http to https on the default port); never to another server and never from https to http.</summary>
+        public static bool RedirectAllowed(Uri from, Uri to)
+        {
+            if (from == null || to == null || !to.IsAbsoluteUri) return false;
+            if (to.Scheme != Uri.UriSchemeHttp && to.Scheme != Uri.UriSchemeHttps) return false;
+            if (to.UserInfo != "") return false;
+            if (!string.Equals(from.IdnHost, to.IdnHost, StringComparison.OrdinalIgnoreCase)) return false;
+            if (from.Scheme == to.Scheme) return from.Port == to.Port;
+            return from.Scheme == Uri.UriSchemeHttp && to.Scheme == Uri.UriSchemeHttps && from.IsDefaultPort && to.IsDefaultPort;
+        }
+
+        /// <summary>This PC or an address on the home network, written as an IP address (or "localhost"): 127.x, 10.x,
+        /// 172.16-31.x, 192.168.x, 169.254.x, and IPv6 loopback, link-local and unique-local addresses. Host names other than
+        /// localhost are not trusted as local, because a name can point anywhere.</summary>
+        public static bool IsLocalHost(string host)
+        {
+            if (string.IsNullOrEmpty(host)) return false;
+            if (string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase)) return true;
+            IPAddress ip;
+            if (!IPAddress.TryParse(host.Trim('[', ']'), out ip)) return false;
+            if (IPAddress.IsLoopback(ip)) return true;
+            var b = ip.GetAddressBytes();
+            if (ip.AddressFamily == AddressFamily.InterNetwork)
+                return b[0] == 10 || (b[0] == 172 && b[1] >= 16 && b[1] <= 31) || (b[0] == 192 && b[1] == 168) || (b[0] == 169 && b[1] == 254);
+            if (ip.AddressFamily == AddressFamily.InterNetworkV6)
+                return ip.IsIPv6LinkLocal || ip.IsIPv6SiteLocal || (b[0] & 0xFE) == 0xFC;
+            return false;
+        }
+
+        /// <summary>Checks and tidies a Nightscout (or Juggluco / xDrip+) address. Returns "" when empty, the address without
+        /// a trailing slash when valid (a sub-path such as /nightscout is kept), or null with a message in error.
+        /// Internet servers must use https; plain http is only accepted for this PC and the home network.</summary>
+        public static string NightscoutBase(string raw, out string error)
+        {
+            error = null;
+            string u = (raw ?? "").Trim();
+            if (u == "") return "";
+            if (!u.StartsWith("http://", StringComparison.OrdinalIgnoreCase) && !u.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            {
+                if (u.Contains("://")) { error = I18n.T("La URL de Nightscout no es válida."); return null; }
+                u = "https://" + u;
+            }
+            Uri uri;
+            if (!Uri.TryCreate(u, UriKind.Absolute, out uri) || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
+                || uri.HostNameType == UriHostNameType.Basic || uri.HostNameType == UriHostNameType.Unknown || uri.Host == "")
+            { error = I18n.T("La URL de Nightscout no es válida."); return null; }
+            if (uri.UserInfo != "" || uri.Query != "" || uri.Fragment != "")
+            { error = I18n.T("La URL de Nightscout no puede incluir usuario, contraseña, '?' ni '#': escribe el token en su propio campo."); return null; }
+            if (uri.Scheme == Uri.UriSchemeHttp && !IsLocalHost(uri.Host))
+            { error = I18n.T("Usa https:// para Nightscout en Internet. http:// solo se permite en este PC o en tu red local (p. ej. Juggluco / xDrip+)."); return null; }
+            return uri.GetLeftPart(UriPartial.Path).TrimEnd('/');
         }
 
         static readonly Regex DataName = new Regex("^history(_[A-Za-z0-9_-]{1,40})?\\.(csv|dat)$");

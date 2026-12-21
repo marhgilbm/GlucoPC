@@ -174,7 +174,7 @@ namespace GlucoPC
             ng.Row(I18n.T("API secret"), I18n.T("Pulsa el ojo para ver lo que escribes."), Inp(Crypto.Unprotect(S.NsSecretEnc), true, v => { S.NsSecretEnc = Crypto.Protect(v); SrcChanged(false); }));
             ng.Row(I18n.T("Token de acceso"), I18n.T("Opcional."), Inp(S.NsToken, true, v => { S.NsToken = v.Trim(); SrcChanged(false); }));
             ng.Row(I18n.T("Leer IOB y COB"), null, T(S.NsIobCob, v => { S.NsIobCob = v; SrcChanged(false); }));
-            ng.Row(I18n.T("Aceptar certificados no válidos"), I18n.T("Solo para servidores locales de confianza: desactiva la comprobación de seguridad de la conexión."), T(S.NsTrustAll, v => { S.NsTrustAll = v; SrcChanged(false); }));
+            ng.Row(I18n.T("Aceptar certificados no válidos"), I18n.T("Solo se aplica a servidores en este PC o en tu red local (direcciones como 192.168.1.50): desactiva allí la comprobación del certificado. Nunca se aplica a servidores en Internet."), T(S.NsTrustAll, v => { S.NsTrustAll = v; SrcChanged(false); }));
             ng.Note(I18n.T("Aviso: con una dirección http:// o con 'Aceptar certificados no válidos' activado, otros en tu red pueden ver tu API secret y tu token. Usa https:// siempre que puedas."));
             groups["nightscout"] = Take(p, before);
 
@@ -329,7 +329,7 @@ namespace GlucoPC
                 ng.Row(I18n.T("API secret"), I18n.T("Pulsa el ojo para ver lo que escribes."), Inp(Crypto.Unprotect(pc.NsSecretEnc), true, v => { pc.NsSecretEnc = Crypto.Protect(v); dirty(); }));
                 ng.Row(I18n.T("Token de acceso"), I18n.T("Opcional."), Inp(pc.NsToken, true, v => { pc.NsToken = v.Trim(); dirty(); }));
                 ng.Row(I18n.T("Leer IOB y COB"), null, T(pc.NsIobCob, v => { pc.NsIobCob = v; dirty(); }));
-                ng.Row(I18n.T("Aceptar certificados no válidos"), I18n.T("Solo para servidores locales de confianza: desactiva la comprobación de seguridad de la conexión."), T(pc.NsTrustAll, v => { pc.NsTrustAll = v; dirty(); }));
+                ng.Row(I18n.T("Aceptar certificados no válidos"), I18n.T("Solo se aplica a servidores en este PC o en tu red local (direcciones como 192.168.1.50): desactiva allí la comprobación del certificado. Nunca se aplica a servidores en Internet."), T(pc.NsTrustAll, v => { pc.NsTrustAll = v; dirty(); }));
                 ng.Note(I18n.T("Aviso: con una dirección http:// o con 'Aceptar certificados no válidos' activado, otros en tu red pueden ver tu API secret y tu token. Usa https:// siempre que puedas."));
                 fields["nightscout"] = ng;
 

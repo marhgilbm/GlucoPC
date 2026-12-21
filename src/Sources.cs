@@ -714,11 +714,22 @@ namespace GlucoPC
     {
         public override string Name { get { return "Nightscout"; } }
 
+        /// <summary>The checked server address ("" if none entered); an unsafe address stops the connection with a message.</summary>
         static string Base(AppSettings s)
         {
-            string u = (s.NsUrl ?? "").Trim().TrimEnd('/');
-            if (u != "" && !u.StartsWith("http", StringComparison.OrdinalIgnoreCase)) u = "https://" + u;
+            string err;
+            string u = Safe.NightscoutBase(s.NsUrl, out err);
+            if (u == null) throw new InvalidOperationException(err);
             return u;
+        }
+
+        /// <summary>"Accept invalid certificates" only ever applies to a server on this PC or the home network.</summary>
+        static bool TrustAll(AppSettings s)
+        {
+            if (!s.NsTrustAll) return false;
+            Uri u;
+            string b = Base(s);
+            return b != "" && Uri.TryCreate(b, UriKind.Absolute, out u) && Safe.IsLocalHost(u.Host);
         }
 
         static string Url(AppSettings s, string ep)
@@ -736,7 +747,7 @@ namespace GlucoPC
             return h;
         }
 
-        HttpResult Get(AppSettings s, string ep) { return Http.Request("GET", Url(s, ep), Hdr(s), null, null, s.NsTrustAll); }
+        HttpResult Get(AppSettings s, string ep) { return Http.Request("GET", Url(s, ep), Hdr(s), null, null, TrustAll(s)); }
 
         static float Trend(object o)
         {
@@ -760,7 +771,10 @@ namespace GlucoPC
         public override Reading Fetch(AppSettings s, DataStore st)
         {
             LastError = "";
-            if (Base(s) == "") { LastError = I18n.T("Introduce la URL de Nightscout en Configuración."); return null; }
+            string berr;
+            string nsBase = Safe.NightscoutBase(s.NsUrl, out berr);
+            if (nsBase == null) { LastError = berr; return null; }
+            if (nsBase == "") { LastError = I18n.T("Introduce la URL de Nightscout en Configuración."); return null; }
 
             long from = HistoryFrom(st, 24);
             int minutes = (int)((Gl.Now() - from) / 60000);
