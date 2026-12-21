@@ -28,7 +28,7 @@ namespace GlucoPC
         /// SHA-256). More than one allows rotating to a new key: sign with the new key once both are in a release.</summary>
         internal static string[] TrustedKeys =
         {
-            "RELEASE-PUBLIC-KEY-NOT-SET",
+            "43XNw2uLBFuH7bSNJbbVqK+PDKJsAy1zOwdSKAGACIXWv8PszLeBuF7/zUMkAZeIDPyqZW+RGzWWumUbsxkjTv+zZyERCTDanpc3xDf6sZ0w5PJ1jyzDn3nUDm/Ny1YlOZJYDemT6bb+5QxouM0EGjoZZpjefzfIbillIoQrTSqQqPtFtHUxQPytOAQYs1C73HYVWxky5c8nDhJZY7CmammGmK0OsVfVzuPxXrmPfKaZNRb6R//UoFcTChBj6EvkBVDfFo2gHs0/yWaSBcp6y0cOStkndhyERWITVy/jTbhwGC52NcxchBwKivqYv8ZA8tSLwN7jFC/48+3X1Am8fLusuw+N4Hhq8VB4p9brdH2jLD3ov4pVZwSpV+rqtb+hbYn3Pp2TRyM2FSY5in91IAYL/fuFckzdsCVEwCsy/Qrl6FKtxEyDe6lXtoAE0hLJNv4Mx6TNUJVL9ynviRvi+xj4dbzEtz0/1vSKlwALtPrLRwy994kj69EN4vGmmEw5", // release key created 2026-12-21 (RSA 3072)
         };
 
         /// <summary>Servers a release download may come from or be redirected to (https only).</summary>

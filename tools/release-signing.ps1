@@ -6,6 +6,7 @@
   -Init            Creates the release key (RSA 3072). The private key is saved encrypted with your Windows account
                    (DPAPI) in %APPDATA%\GlucoWin-release-signing\release-key.dpapi; the public key is written to
                    tools\release-public-key.txt and must be put in Updater.TrustedKeys (src\Updater.cs).
+  -PublicKey       Writes the public key of the key on this PC to tools\release-public-key.txt again.
   -Backup <file>   Saves a copy of the private key protected by a passphrase you type (keep it offline, e.g. USB stick).
   -Restore <file>  Restores the key from such a backup on this Windows account.
   -Sign <tag>      For a (draft) release: downloads GlucoWin.exe and its .sha256, checks them, writes
@@ -17,6 +18,7 @@
 #>
 param(
     [switch]$Init,
+    [switch]$PublicKey,
     [string]$Backup,
     [string]$Restore,
     [string]$Sign,
@@ -92,10 +94,18 @@ if ($Init) {
     $rsa = New-Object Security.Cryptography.RSACng(3072)
     Save-PrivateKey $rsa.ToXmlString($true)
     $pub = [Convert]::ToBase64String($rsa.ExportParameters($false).Modulus)
-    Set-Content -Encoding ascii -NoNewline $PubFile $pub
+    [IO.File]::WriteAllText($PubFile, $pub, [Text.Encoding]::ASCII)
     "Release key created and saved (encrypted with this Windows account): $KeyFile"
     "Public key written to $PubFile. Put it in Updater.TrustedKeys (src\Updater.cs)."
     "Now make an offline backup: .\tools\release-signing.ps1 -Backup E:\glucowin-release-key.backup"
+    return
+}
+
+if ($PublicKey) {
+    $rsa = Get-PrivateKey
+    $pub = [Convert]::ToBase64String($rsa.ExportParameters($false).Modulus)
+    [IO.File]::WriteAllText($PubFile, $pub, [Text.Encoding]::ASCII)
+    "Public key written to $PubFile."
     return
 }
 
