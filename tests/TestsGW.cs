@@ -300,7 +300,10 @@ namespace GlucoPC.Tests
             Ok(s.Contains("789aba180854a0ab263f4fc14266b1555fdd39c3d5e1b98ff33eeb6b49347e17"), "the release check pins Terms 1.0");
             Ok(s.Contains("01f962d5675c3e44779f37cb26933f151525dddcc03f9f935cdecfe1c87e8c5a"), "the release check pins the Privacy Policy 1.0");
             Eq("789aba180854a0ab263f4fc14266b1555fdd39c3d5e1b98ff33eeb6b49347e17", LegalDoc.Hash(File.ReadAllBytes(@"legal\terms\v1.0\en.md")), "the approved Terms text is unchanged");
-            Eq("01f962d5675c3e44779f37cb26933f151525dddcc03f9f935cdecfe1c87e8c5a", LegalDoc.Hash(File.ReadAllBytes(@"legal\privacy\v1.0\en.md")), "the approved Privacy Policy text is unchanged");
+            Eq("01f962d5675c3e44779f37cb26933f151525dddcc03f9f935cdecfe1c87e8c5a", LegalDoc.Hash(File.ReadAllBytes(@"legal\privacy\v1.0\en.md")), "the approved Privacy Policy 1.0 text is unchanged");
+            Ok(s.Contains("23f28b6dff07554f6f47ee8b177e1b721c4dd00eea831be66ffb41d3119a4cb5"), "the release check pins the Privacy Policy 1.1");
+            Eq("23f28b6dff07554f6f47ee8b177e1b721c4dd00eea831be66ffb41d3119a4cb5", LegalDoc.Hash(File.ReadAllBytes(@"legal\privacy\v1.1\en.md")), "the approved Privacy Policy 1.1 text is unchanged");
+            Eq("1.1", Legal.Privacy.Version, "the app shows the Privacy Policy 1.1");
         }
 
         // ---------- GW-02: copies of the history say when they are incomplete ----------

@@ -54,7 +54,7 @@ namespace GlucoPC.Tests
             Ok(t.Valid, "the built-in Terms verify against the built-in manifest (" + t.Problem + ")");
             Ok(p.Valid, "the built-in Privacy Policy verifies (" + p.Problem + ")");
             Eq(LegalDoc.Hash(File.ReadAllBytes(@"legal\terms\v1.0\en.md")), t.Sha256, "the built-in Terms are byte for byte the canonical file");
-            Eq(LegalDoc.Hash(File.ReadAllBytes(@"legal\privacy\v1.0\en.md")), p.Sha256, "the built-in Privacy Policy is byte for byte the canonical file");
+            Eq(LegalDoc.Hash(File.ReadAllBytes(@"legal\privacy\v1.1\en.md")), p.Sha256, "the built-in Privacy Policy is byte for byte the canonical file");
             for (int n = 1; n <= 18; n++) Ok(Regex.IsMatch(t.Text, "(?m)^## " + n + @"\. "), "Terms section " + n + " is built in");
             Ok(!t.Text.Contains("Maintainer-only") && !t.Text.Contains("legal review notes"), "no internal maintainer notes are built in");
             Ok(!t.Text.Contains("\r") && !(t.Bytes[0] == 0xEF), "canonical form: LF line endings, no BOM");
