@@ -27,6 +27,20 @@ if ($ListResources) {
 $errors = New-Object System.Collections.Generic.List[string]
 function Fail([string]$msg) { $errors.Add($msg) }
 
+# Every version the owner has approved, with the hash of the exact text approved (GW-05). These never change: a
+# changed text is a new version, added here only after the owner approves it. Editing an approved file, or the
+# manifest's hash for it, fails the check whatever the manifest says.
+$approvedText = @{
+    "terms 1.0 (en)"   = "789aba180854a0ab263f4fc14266b1555fdd39c3d5e1b98ff33eeb6b49347e17"
+    "privacy 1.0 (en)" = "01f962d5675c3e44779f37cb26933f151525dddcc03f9f935cdecfe1c87e8c5a"
+}
+foreach ($k in $approvedText.Keys) {
+    $e = @($docs | Where-Object { "$($_.kind) $($_.version) ($($_.language))" -eq $k })
+    if ($e.Count -ne 1) { Fail "manifest: the approved document $k must stay listed" }
+    elseif ($e[0].status -ne "approved") { Fail "manifest: $k was approved and must stay approved" }
+    elseif ($e[0].sha256 -ne $approvedText[$k]) { Fail "manifest: the hash of the approved $k was changed" }
+}
+
 if ($m.schemaVersion -ne 1) { Fail "manifest: schemaVersion must be 1" }
 foreach ($kind in "terms", "privacy") {
     $cur = @($docs | Where-Object { $_.kind -eq $kind -and $_.current })
@@ -48,6 +62,8 @@ foreach ($d in $docs) {
     if ([Array]::IndexOf($bytes, [byte]13) -ge 0) { Fail "${id}: must use LF line endings (see .gitattributes)" }
     $hash = -join ([Security.Cryptography.SHA256]::Create().ComputeHash($bytes) | ForEach-Object { $_.ToString("x2") })
     if ($hash -ne $d.sha256) { Fail "${id}: SHA-256 $hash does not match the manifest ($($d.sha256)). Approved text must never change; a draft's hash is updated together with its text." }
+    if ($approvedText.ContainsKey($id) -and $hash -ne $approvedText[$id]) { Fail "${id}: the approved text was changed. Approved text must never change; make a new version instead." }
+    if ($d.status -eq "approved" -and -not $approvedText.ContainsKey($id)) { Fail "${id}: is marked approved but is not in the list of owner-approved versions in this script" }
     $text = (New-Object Text.UTF8Encoding($false, $true)).GetString($bytes)
     if ($text -match 'Maintainer-only|implementation and legal review notes') { Fail "${id}: contains internal maintainer notes" }
     if ($d.kind -eq "terms") {
@@ -56,7 +72,8 @@ foreach ($d in $docs) {
     $strict = $d.current -and -not $Preview
     if ($d.status -eq "approved" -or $strict) {
         if ($d.status -ne "approved") { Fail "${id}: is a draft. Production builds need owner-approved text (status approved)." }
-        if ($d.effectiveDate -notmatch '^\d{4}-\d{2}-\d{2}$') { Fail "${id}: effectiveDate must be YYYY-MM-DD" }
+        $dt = [DateTime]::MinValue
+        if ($d.effectiveDate -notmatch '^\d{4}-\d{2}-\d{2}$' -or -not [DateTime]::TryParseExact($d.effectiveDate, "yyyy-MM-dd", [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::None, [ref]$dt)) { Fail "${id}: effectiveDate must be a real date, YYYY-MM-DD" }
         foreach ($bad in 'DRAFT', 'NOT YET IN EFFECT', '(draft)', '[Insert', '[insert', '[owner to confirm', 'TODO', 'TBD') {
             if ($text.Contains($bad)) { Fail "${id}: contains the placeholder or draft marker '$bad'" }
         }
