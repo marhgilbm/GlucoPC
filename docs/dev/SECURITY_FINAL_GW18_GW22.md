@@ -2,7 +2,7 @@
 
 This report records how the five findings of the final planned hardening handoff were handled, which test proves each of the 90 case IDs, and what was not run. It is written for an independent auditor. It is evidence, not a certification: GlucoWin is not claimed to be "100% secure", malware-free, certified or clinically validated, and passing tests are not clinical validation.
 
-- **Baseline:** `c07b88a` (v2.10.3 + VirusTotal link), the audited main. **Branch:** `security-hardening-6`. **Implementation commit:** `361e7e8`; cross-feature fixes and documents: {{FINALCOMMIT}}. **Version:** 2.10.4 (not released).
+- **Baseline:** `c07b88a` (v2.10.3 + VirusTotal link), the audited main. **Branch:** `security-hardening-6`. **Implementation commit:** `361e7e8`; cross-feature fixes and documents: `d115a27`. **Version:** 2.10.4 (not released).
 - **Environment** for every automated result below: the owner's PC, Windows 11 Pro build 26300, .NET Framework 4.8, legacy `csc` (C# 5), run from `tests\run-tests.bat` with a temporary data folder. CI results are added when the branch is pushed.
 - **Not changed:** paid Authenticode signing (deferred by the owner); the RSA-PSS signed update manifest, trusted release key and build provenance; the Public Beta labels; clinical thresholds; approved legal texts (Terms 1.0, Privacy 1.0–1.3 keep their bytes and hashes).
 - **Test data:** synthetic readings, in-process fake providers, loopback-only servers. No real accounts, health data, PhoneBox receiver, installed copy or signing key was used.
@@ -198,9 +198,48 @@ Legend: **PASS** = automated test ran and passed on the environment above. **PAR
 
 ## 4. Test counts, commands and mutation checks
 
-{{COUNTS}}
+Recorded on the owner's PC (Windows 11 Pro build 26300, .NET Framework 4.8) at commit `d115a27`:
 
-{{MUTATIONS}}
+| Suite | Command | Result | Run time |
+|---|---|---|---|
+| C# (app checks) | `tests\run-tests.bat` | **ALL PASSED: 1703 passed, 0 failed**, 202 test methods (27 new in `tests/TestsH8.cs`); 1 BLOCKED: `Test_R07_FileSymlinkIsNeverFollowed` needs Developer Mode, runs in CI | 46 s |
+| Signing script | `powershell -File tests\signing-script-tests.ps1` | **ALL PASSED: 35 passed** | 62 s |
+| Legal documents | `tools\check-legal.ps1` (run by the C# suite) | passed; Terms 1.0 and Privacy 1.0–1.3 hashes unchanged | — |
+| Release build | `build.bat` | `GlucoWin.exe` built, version 2.10.4 | — |
+
+Baseline at `c07b88a` (v2.10.3): 1510 checks, 175 methods, 35 signing-script checks. The runner now refuses fewer than 202 methods or 1700 checks, so a dropped test cannot pass unnoticed. CI runs are added when the branch is pushed.
+
+Coverage notes: one test can cover several case IDs (its name lists them). A case marked PARTIAL counts only the part named as run.
+
+
+**Mutation checks.** Each guard was broken on purpose in a scratch git worktree (never on the branch, never committed), the full C# suite was run, and the worktree was removed. A mutation is *caught* when at least one test fails.
+
+| # | Guard broken | Result | First failing checks |
+|---|---|---|---|
+| M01 | GW-19: blocking rule ignores `FinalizeFailed` | survived: second layer | `Finish` also marks the failed final record pending; see M15, M16 |
+| M15 | GW-19: failed final record not marked pending | caught (1) | GW19-T02 reported as pending |
+| M16 | GW-19: both layers removed | caught (14) | GW19-T02 blocked, no reading taken in, nothing written |
+| M02 | GW-19: polls no longer retry a pending deletion | caught (2) | GW19-T06 |
+| M03 | GW-18: poll doesn't check the committed connection | caught (3) | GW18-T01, T02 |
+| M04 | GW-18: `Add` keeps readings of an unbound poll | caught (1) | GW18-T03 backfill |
+| M05 | GW-18: a new connection doesn't change the version | caught (10) | GW18-T01 … T07 |
+| M14 | GW-18: engine not stopped before a commit (UI path) | survived: second layer | the engine's own binding check (M03, M05) refuses the new connection; the stop is not reachable from a test without the main window, so it is covered by review and WM03/WM05 |
+| M06 | GW-21: a stale copy may write a deleted history | caught (4) | GW19-T05, GW21-T06 |
+| M07 | GW-21: damaged record moved, not copied | caught (4) | GW21-T05 |
+| M08 | GW-21: case-variant files not deleted | caught (2) | GW21-T09 |
+| M13 | GW-21: retention at the start-up call site | survived → **fixed** | the call was untested; it now uses `DataStore.ConvertIdle`, see M13b |
+| M13b | GW-21: shared conversion applies retention | caught (1) | GW21-T01/T10 |
+| M09 | GW-22: no check when a message is sent | caught (8) | GW14-T08, GW22-T01 … T03 |
+| M10 | GW-22: queue not bounded | caught (2) | GW22-T05 |
+| M11 | GW-20: `if (BoundNow) return null` removed in the providers | survived: equivalent | when it binds, `ResolvePatient` already returns no patient, so no reading is taken in either way; only that poll's message differs |
+| M12 | GW-20: exports keep the binding | caught (1) | GW20-T07 |
+| M17 | FD01: imported "old value" time not range-checked | caught (1) | FD01 |
+| M18 | FD01: imported low-alarm threshold not range-checked | caught (1) | FD01 |
+
+Of 19 mutations, 15 were caught and 4 survived: M01 and M14 because a second layer still protects (shown by M15, M16 and M03, M05), M11 because it changes no outcome, and M13, a real test gap, fixed and now caught as M13b.
+
+**Fault injection, separately for the first and the final deletion record:** first record `HistoryIntegrity.ForceTombFailure` (GW19-T01); final record write `ForceFinalTombFailure` (GW19-T02, T04, T06, T08); final record read-back `ForceTombReadbackFailure` (GW19-T03). **Barrier for a snapshot taken during the old engine's life:** GW18-T01 holds the commit open inside `CommitSource` while the old engine polls; GW18-T03 holds the provider call open while the commit completes. **True Windows checks:** none of the WM cases were run (section 3).
+
 
 ## 5. Compatibility, migration and rollback
 
@@ -256,7 +295,7 @@ Run on a **disposable** Windows environment (Windows Sandbox, a VM or a separate
 | Gate | Status |
 |---|---|
 | G1 Five findings | Met: GW-18 … GW-22 fixed with passing tests. |
-| G2 Regression continuity | {{G2}} |
+| G2 Regression continuity | Met: full C# (1703) and signing-script (35) suites pass at `d115a27`; earlier matrices and their NOT RUN items are unchanged in SECURITY_VERIFICATION.md and SECURITY_FOLLOWUP_GW14_GW17.md. To repeat at the release commit and in CI. |
 | G3 Scenario matrix | Met: all 90 IDs recorded above with result and reason. |
 | G4 Real application | **Not met:** WM01 … WM12 NOT RUN (D-4). |
 | G5 Security invariants | Met within the tested scope. |
