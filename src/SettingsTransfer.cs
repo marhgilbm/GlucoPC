@@ -25,14 +25,30 @@ namespace GlucoPC
         {
             s.LibreUserEnc = ""; s.LibrePassEnc = ""; s.LibreStateEnc = ""; s.LibrePatientId = "";
             s.DexUserEnc = ""; s.DexPassEnc = ""; s.MedUserEnc = ""; s.MedPassEnc = ""; s.MedPatientId = "";
-            s.NsSecretEnc = ""; s.NsTokenEnc = "";
+            s.NsSecretEnc = ""; s.NsTokenEnc = ""; s.NsUrl = CleanUrl(s.NsUrl);
         }
 
         static void StripAccess(PersonConfig s)
         {
             s.LibreUserEnc = ""; s.LibrePassEnc = ""; s.LibreStateEnc = ""; s.LibrePatientId = "";
             s.DexUserEnc = ""; s.DexPassEnc = ""; s.MedUserEnc = ""; s.MedPassEnc = ""; s.MedPatientId = "";
-            s.NsSecretEnc = ""; s.NsTokenEnc = "";
+            s.NsSecretEnc = ""; s.NsTokenEnc = ""; s.NsUrl = CleanUrl(s.NsUrl);
+        }
+
+        /// <summary>A Nightscout address without anything that can sign in (GW-16): no user name or password before the
+        /// host, no query (?token=...) and no fragment. Only scheme, host, port and path are kept.</summary>
+        internal static string CleanUrl(string url)
+        {
+            string u = (url ?? "").Trim();
+            if (u == "") return "";
+            int cut = u.IndexOfAny(new[] { '?', '#' });
+            if (cut >= 0) u = u.Substring(0, cut);
+            int scheme = u.IndexOf("://", StringComparison.Ordinal);
+            int start = scheme >= 0 ? scheme + 3 : 0;
+            int slash = u.IndexOf('/', start);
+            int at = u.LastIndexOf('@', slash >= 0 ? slash : u.Length - 1);
+            if (at >= start) u = u.Substring(0, start) + u.Substring(at + 1);
+            return u;
         }
 
         public class Plan
@@ -43,8 +59,14 @@ namespace GlucoPC
             public readonly List<string> Dropped = new List<string>();
             /// <summary>Changes that make GlucoWin less private: the user confirms them before anything is saved.</summary>
             public readonly List<string> Sensitive = new List<string>();
-            /// <summary>People given a new ID because another history on this PC already used theirs.</summary>
+            /// <summary>Other people given a new, empty history (not verifiably the same account as here) (GW-16).</summary>
             public int NewIds;
+            /// <summary>The main person gets a new, empty history; the current one stays on this PC, unused.</summary>
+            public bool NewMainHistory;
+            /// <summary>Connections that keep their history here: verifiably the same account and server.</summary>
+            public int KeptBindings;
+            /// <summary>Connections without sign-in details: they stay unconnected until the user enters them.</summary>
+            public int Unresolved;
         }
 
         /// <summary>Checks and makes safe a settings file the user wants to import. Throws with a message when the file
@@ -84,8 +106,42 @@ namespace GlucoPC
                         a.SoundFile = "";
                     }
 
-            // a person already in these settings keeps their ID (and history), also when renamed: that history is theirs
-            var currentIds = new HashSet<string>((current.People ?? new List<PersonConfig>()).Where(p => p != null && !string.IsNullOrEmpty(p.Id)).Select(p => p.Id), StringComparer.Ordinal);
+            // who each imported connection's readings go to (GW-16). IDs in a file are only hints: a connection keeps the
+            // history it has here only if it is verifiably the same account and server as now. Anything else (another
+            // account, or a file without sign-in details, which exports never contain) gets a new ID no history on this
+            // PC uses, so an import can never attach one person's history to another. Old histories stay on this PC.
+            var reserved = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            Func<string> fresh = () =>
+            {
+                for (int i = 0; i < 20; i++)
+                {
+                    string id = HistoryIds.NewUnused(current, reserved);
+                    reserved.Add(id);
+                    if (!historyExists(HistoryIds.Stem(id) + ".csv")) return id;
+                }
+                throw new IOException("no free history ID");
+            };
+            var curMain = SourceIdentity.MainOf(current);
+            var impMain = new PersonConfig();
+            impMain.CopyFrom(s);
+            if ((impMain.Source ?? "") == "" || SourceIdentity.Verified(curMain, impMain))
+            {
+                // the same account (or no connection at all, which writes nothing): the current history continues
+                s.MainHistoryId = current.MainHistoryId ?? "";
+                if ((impMain.Source ?? "") != "") plan.KeptBindings++;
+            }
+            else
+            {
+                s.MainHistoryId = fresh();
+                plan.NewMainHistory = true;
+            }
+            reserved.Add(s.MainHistoryId);
+            if ((impMain.Source ?? "") != "" && !SourceIdentity.Resolved(impMain)) plan.Unresolved++;
+
+            var currentById = new Dictionary<string, PersonConfig>(StringComparer.OrdinalIgnoreCase);
+            foreach (var p in current.People ?? new List<PersonConfig>())
+                if (p != null && !string.IsNullOrEmpty(p.Id) && !currentById.ContainsKey(p.Id)) currentById[p.Id] = p;
+            var given = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { s.MainHistoryId };
             if (s.People != null)
                 foreach (var p in s.People)
                 {
@@ -99,13 +155,18 @@ namespace GlucoPC
                         p.LibreUserEnc = ""; p.LibrePassEnc = ""; p.LibreStateEnc = ""; p.DexUserEnc = ""; p.DexPassEnc = "";
                         p.MedUserEnc = ""; p.MedPassEnc = ""; p.NsSecretEnc = ""; p.NsTokenEnc = "";
                     }
-                    // a history on this PC that belongs to someone else (not this same person in the current settings) is
-                    // never attached to an imported person who is not in these settings (B04): that person starts a history of their own
-                    if (string.IsNullOrEmpty(p.Id) || (!currentIds.Contains(p.Id) && historyExists(p.HistoryFile)))
+                    PersonConfig same;
+                    bool keep = !string.IsNullOrEmpty(p.Id) && !given.Contains(p.Id) && currentById.TryGetValue(p.Id, out same)
+                        && ((p.Source ?? "") == "" ? (same.Source ?? "") == "" : SourceIdentity.Verified(same, p));
+                    if (keep) { if ((p.Source ?? "") != "") plan.KeptBindings++; }
+                    else
                     {
-                        p.Id = PersonConfig.NewId();
+                        p.Id = fresh();
                         plan.NewIds++;
                     }
+                    given.Add(p.Id);
+                    reserved.Add(p.Id);
+                    if ((p.Source ?? "") != "" && !SourceIdentity.Resolved(p)) plan.Unresolved++;
                 }
 
             // less private than now: confirmed by the user first (B15)

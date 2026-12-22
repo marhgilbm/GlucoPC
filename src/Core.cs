@@ -584,7 +584,14 @@ namespace GlucoPC
             return d.ToString(seconds ? "h:mm:ss" : "h:mm") + " " + (d.Hour < 12 ? I18n.T("a. m.") : I18n.T("p. m."));
         }
         public static string T(long ms) { return T(Local(ms), false); }
-        public static long Now() { return DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(); }
+        /// <summary>Tests only: replaces the clock (never set by GlucoWin itself).</summary>
+        internal static Func<long> Clock;
+        public static long Now() { var c = Clock; return c != null ? c() : DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(); }
+        /// <summary>Latest time a reading can have (31 Dec 9999, the last instant .NET can turn into a date).</summary>
+        public const long MaxTime = 253402300799999L;
+        /// <summary>A measurement time that can be a real one: after 1970 and convertible to a date (GW-14). Check this before
+        /// converting or subtracting times from outside.</summary>
+        public static bool ValidTime(long t) { return t > 0 && t <= MaxTime; }
         public static DateTime Local(long ms) { return DateTimeOffset.FromUnixTimeMilliseconds(ms).LocalDateTime; }
         public static long FromDate(DateTime d)
         {
@@ -620,6 +627,10 @@ namespace GlucoPC
         public string Patient = "";
         public long SensorStart;
         public string Source = "";
+        /// <summary>Which history and which connection it was published for (GW-14): a reading from an older connection,
+        /// a cleared history or a stopped engine is never shown, alarmed or sent. Set by the engine; never saved.</summary>
+        internal DataStore Owner;
+        internal int Generation = -1;
     }
 
     /// <summary>Local glucose history, persisted as CSV (time;mg/dL per line). How long it is kept follows the settings (Cutoff).</summary>
@@ -635,7 +646,30 @@ namespace GlucoPC
         int appended;
         bool rewrite;
         int pruned;
-        public volatile Reading Current;
+        volatile Reading current;
+        /// <summary>The value shown, alarmed and sent as current (GW-14). Never one measured after this PC's "now": a reading
+        /// from the future (a clock set back, a provider ahead) is hidden until the clock reaches it, so it is never
+        /// presented as fresh. Set only through TrySetCurrent (generation-checked) or by loading the history.</summary>
+        public Reading Current
+        {
+            get { var c = current; return c != null && ReadingRules.Live(c, Gl.Now()) ? c : null; }
+            set { current = value; }
+        }
+        /// <summary>The last current value even if its time is ahead of the clock (to compare and to warn, never to show).</summary>
+        internal Reading RawCurrent { get { return current; } }
+
+        /// <summary>Makes r the current value only if no clear, source change or stop happened since gen (GW-14, GW-15): the
+        /// same lock as Clear, so a clear can never be followed by an older poll's value.</summary>
+        internal bool TrySetCurrent(Reading r, int gen)
+        {
+            lock (lck)
+            {
+                if (Closed || Generation != gen || deletionBlocked) return false;
+                r.Owner = this; r.Generation = gen;
+                current = r;
+                return true;
+            }
+        }
         /// <summary>History file (one per person).</summary>
         public string FileName = "history.csv";
 
@@ -660,30 +694,63 @@ namespace GlucoPC
             lock (lck)
             {
                 if (pollStore == this && pollGeneration != Generation) return;
-                // never readings measured before the user deleted this history (GW-09: a poll that downloads the last
-                // hours again does not bring them back), nor ones a day or more in the future (a clock error, D02)
-                long floor = clearedBefore, ceiling = Gl.Now() + 24L * 3600000;
-                foreach (var v in list)
-                    if (Gl.Valid(v.Mgdl) && v.Time > 0 && v.Time > floor && v.Time < ceiling) Insert(v);
+                long now = Gl.Now();
+                foreach (var v in list) if (v != null) AddLocked(v, now);
                 Prune();
             }
         }
 
-        /// <summary>Readings measured up to this time were deleted by the user (0 = never); read from integrity.json.</summary>
+        public enum AddOutcome { Inserted, Duplicate, Rejected, WrongGeneration, Closed }
+
+        /// <summary>Stores one provider reading and says what happened (GW-14). Rejected = invalid, deleted by the user, or
+        /// too far in the future; Duplicate = already stored. Neither says whether it may be shown: see ReadingRules.</summary>
+        public AddOutcome AddOne(GlucoseValue v, int gen)
+        {
+            if (Closed) return AddOutcome.Closed;
+            lock (lck)
+            {
+                if (Closed) return AddOutcome.Closed;
+                if (Generation != gen) return AddOutcome.WrongGeneration;
+                var o = AddLocked(v, Gl.Now());
+                Prune();
+                return o;
+            }
+        }
+
+        AddOutcome AddLocked(GlucoseValue v, long now)
+        {
+            // never readings measured before the user deleted this history (GW-09: a poll that downloads the last hours
+            // again does not bring them back), nor ones a day or more in the future (a clock error, D02)
+            var verdict = ReadingRules.Classify(v.Time, v.Mgdl, now, clearedBefore);
+            if (deletionBlocked || !ReadingRules.Storable(verdict, v.Time, now)) return AddOutcome.Rejected;
+            return Insert(v) ? AddOutcome.Inserted : AddOutcome.Duplicate;
+        }
+
+        /// <summary>Readings measured up to this time were deleted by the user (0 = never): the history's deletion record.</summary>
         long clearedBefore;
+        /// <summary>The deletion cutoff (GW-17): provider readings measured at or before it are never stored or shown.</summary>
+        public long DeletedBefore { get { lock (lck) return clearedBefore; } }
+        /// <summary>A deletion of this history is unfinished, or its record cannot be read (GW-17): its files are not read
+        /// or written, nothing is stored, and no value is shown, until the deletion is finished.</summary>
+        volatile bool deletionBlocked;
+        public bool DeletionBlocked { get { return deletionBlocked; } }
+        /// <summary>Blocked because the deletion record cannot be read (only the user can decide: keep or delete).</summary>
+        volatile bool deletionUnknown;
+        public bool DeletionRecordUnreadable { get { return deletionUnknown; } }
 
         /// <summary>Only reads (a copy for a backup): never writes, converts, moves or sets aside a file, and never
         /// creates the history key.</summary>
         public bool ReadOnly;
 
-        void Insert(GlucoseValue v)
+        bool Insert(GlucoseValue v)
         {
             int idx = vals.Count;
             while (idx > 0 && vals[idx - 1].Time > v.Time) idx--;
-            if (idx > 0 && v.Time - vals[idx - 1].Time < 30000) return;
-            if (idx < vals.Count && vals[idx].Time - v.Time < 30000) return;
+            if (idx > 0 && v.Time - vals[idx - 1].Time < 30000) return false;
+            if (idx < vals.Count && vals[idx].Time - v.Time < 30000) return false;
             vals.Insert(idx, v);
             if (idx == vals.Count - 1) appended++; else rewrite = true;
+            return true;
         }
 
         /// <summary>Index of the first reading at or after t (vals is sorted by time).</summary>
@@ -696,7 +763,11 @@ namespace GlucoPC
 
         void Prune()
         {
-            long lim = Cutoff(Gl.Now());
+            // the age limit counts from "now", but never from more than a day after the newest stored reading: a clock set
+            // far ahead (a wrong date) must not make GlucoWin delete history that is not actually old (GW-14)
+            long now = Gl.Now();
+            if (vals.Count > 0) now = Math.Min(now, vals[vals.Count - 1].Time + 24L * 3600000);
+            long lim = Cutoff(now);
             if (lim <= 0) return;
             int n = LowerBound(lim);
             if (n == 0) return;
@@ -718,33 +789,88 @@ namespace GlucoPC
 
         /// <summary>Deletes this history (asked for by the user): the readings in memory and its files, plain and
         /// encrypted, and (archives) its recovery copies. Readings measured until now are not taken in again from the
-        /// provider; new ones are. The result says what could not be deleted (GW-09).</summary>
-        public HistoryIntegrity.DeleteResult Clear(bool archives) { return Clear(archives, true); }
-
-        /// <summary>keepOut = false when the history is cleared because the account or source changed: then the new
-        /// account's recent readings are downloaded (a poll of the old account still running adds nothing either way).</summary>
-        public HistoryIntegrity.DeleteResult Clear(bool archives, bool keepOut)
+        /// provider; new ones are. The result says what could not be deleted (GW-09).
+        /// GW-17: in this order, each step only if the one before succeeded:
+        /// 1. polls already running are fenced off (new generation) and nothing more is stored or shown;
+        /// 2. the deletion record (cutoff + "pending") is written and read back. If it cannot be, NOTHING is deleted, the
+        ///    readings stay in memory and on disk, and the result says so (MarkerFailed);
+        /// 3. the readings in memory are cleared and the files deleted and checked;
+        /// 4. only when every file is confirmed gone is the record marked finished. Otherwise the history stays blocked
+        ///    (not read, written or shown) and the deletion is finished later, also after a restart.
+        /// The cutoff is "now", or the newest stored reading if that is later (a clock behind the provider); a boundary
+        /// already recorded is never lowered.</summary>
+        public HistoryIntegrity.DeleteResult Clear(bool archives)
         {
-            long now = Gl.Now();
+            long now = Gl.Now(), cut, oldCut;
             lock (lck)
             {
                 NewGeneration();
-                clearedBefore = keepOut ? Math.Max(now, vals.Count > 0 ? vals[vals.Count - 1].Time : 0) : 0;
-                vals.Clear(); appended = 0; rewrite = false; unsavedSince = 0; pruned = 0;
+                oldCut = clearedBefore;
+                // the newest stored reading counts only if it is plausible (not more than a day ahead of this PC's clock):
+                // an invalid future reading on disk must never push the boundary years ahead (GW-17)
+                cut = now;
+                for (int i = vals.Count - 1; i >= 0; i--)
+                    if (vals[i].Time - now <= ReadingRules.StoreAheadMs) { cut = Math.Max(cut, vals[i].Time); break; }
+                var rc = current;
+                if (rc != null && Gl.ValidTime(rc.Time) && rc.Time - now <= ReadingRules.StoreAheadMs) cut = Math.Max(cut, rc.Time);
+                clearedBefore = Math.Max(clearedBefore, cut);
+                deletionBlocked = true;
             }
-            Current = null;
             HistoryIntegrity.DeleteResult r;
             lock (flk)
             {
-                // first what must survive a crash: deleted readings never come back from a later download
-                HistoryIntegrity.SetCleared(Stem, clearedBefore);
-                r = HistoryIntegrity.DeleteHistory(Stem, archives, false);
-                datBroken = csvBroken = false;
-                setAsideAtLoad = false;
-                DamagedAtLoad = MalformedAtLoad = 0;
+                r = HistoryIntegrity.DeleteDurably(Stem, archives, cut, "clear");
+                if (r.MarkerFailed)
+                {
+                    // nothing was deleted: everything stays as it was (the readings, the files, the boundary)
+                    lock (lck) clearedBefore = oldCut;
+                    deletionBlocked = false;
+                }
+                else
+                {
+                    lock (lck) { vals.Clear(); appended = 0; rewrite = false; unsavedSince = 0; pruned = 0; current = null; }
+                    datBroken = csvBroken = false;
+                    setAsideAtLoad = false;
+                    DamagedAtLoad = MalformedAtLoad = 0;
+                    deletionBlocked = r.Pending; deletionUnknown = false;
+                }
             }
-            UpdateState();
+            if (deletionBlocked) Hold("deleting", false); else UpdateState();
             return r;
+        }
+
+        /// <summary>A pending deletion of this history is finished if it can be (at most once a minute). Returns true when the
+        /// history is no longer blocked. A deletion record that cannot be read keeps it blocked (only the user decides).</summary>
+        bool FinishPendingDeletion()
+        {
+            if (!deletionBlocked) return true;
+            long now = Environment.TickCount;
+            if (lastDeleteTry != 0 && now - lastDeleteTry < RecoverEveryMs) return false;
+            lastDeleteTry = now;
+            HistoryIntegrity.TombState st;
+            var t = HistoryIntegrity.ReadTomb(Stem, out st);
+            if (st == HistoryIntegrity.TombState.Unreadable) return false;
+            if (t == null || !t.Pending) { deletionBlocked = false; return true; }
+            var r = HistoryIntegrity.Resume(Stem);
+            if (r != null && r.Complete) { deletionBlocked = false; Log.I("Historial: el borrado pendiente se ha terminado"); return true; }
+            return false;
+        }
+        long lastDeleteTry;
+
+        /// <summary>The user decided about a history whose deletion record could not be read (GW-17). keep = the files are
+        /// read and shown again; the record is replaced with a finished one whose boundary is now (readings measured
+        /// before now are not downloaded again). Otherwise the history is deleted. Returns the deletion result, or null.</summary>
+        public HistoryIntegrity.DeleteResult ResolveUnknownDeletion(bool keep)
+        {
+            if (!keep) return Clear(true);
+            HistoryIntegrity.TombState st;
+            HistoryIntegrity.ReadTomb(Stem, out st);
+            if (st != HistoryIntegrity.TombState.Unreadable) return null;
+            try { HistoryIntegrity.MoveArchiveRecord(Stem); } catch (Exception ex) { Log.E("Registro de borrado ilegible: no se pudo apartar (" + ex.GetType().Name + ")"); return null; }
+            if (!HistoryIntegrity.WriteTomb(Stem, new HistoryIntegrity.Tomb { Cutoff = Gl.Now(), Pending = false, Kind = "clear" })) return null;
+            deletionBlocked = false; deletionUnknown = false;
+            Load();
+            return new HistoryIntegrity.DeleteResult();
         }
 
         public List<GlucoseValue> Range(long from, long to)
@@ -905,7 +1031,8 @@ namespace GlucoPC
             object o;
             // the same lock order as Save (the file lock, then the dictionary only briefly): never one inside the other here
             lock (fileLocks) { if (!fileLocks.TryGetValue(stem, out o)) fileLocks[stem] = o = new object(); }
-            lock (o) r = HistoryIntegrity.DeleteHistory(stem, archives, true);
+            // durable (GW-17): the record first, then the files; the record stays, so this history's ID is never reused
+            lock (o) r = HistoryIntegrity.DeleteDurably(stem, archives, 0, "remove");
             lock (statuses) statuses.Remove(stem);
             var h = StateChanged; if (h != null) try { h(); } catch { }
             return r;
@@ -1080,7 +1207,24 @@ namespace GlucoPC
                 var list = new List<GlucoseValue>();
                 bool hasCsv, hasDat;
                 int damaged = 0;
-                lock (lck) clearedBefore = HistoryIntegrity.ClearedBefore(Stem);
+                bool unknownCut;
+                long cut = HistoryIntegrity.CutoffOf(Stem, out unknownCut);
+                lock (lck) clearedBefore = cut;
+                // a deletion that was started and not confirmed finished (GW-17) is finished before anything is read; if it
+                // cannot be, or its record cannot be read, the files are neither read nor written and nothing is shown
+                if (unknownCut || HistoryIntegrity.DeletionPending(Stem))
+                {
+                    var dr = unknownCut || ReadOnly ? null : HistoryIntegrity.Resume(Stem);
+                    if (dr == null || !dr.Complete)
+                    {
+                        lock (lck) { vals.Clear(); current = null; if (unknownCut) clearedBefore = Math.Max(clearedBefore, Gl.Now()); }
+                        deletionBlocked = true; deletionUnknown = unknownCut;
+                        Log.E("Historial (" + Stem + "): " + (unknownCut ? "el registro de borrado no se puede leer" : "borrado sin terminar") + "; no se lee ni se muestra");
+                        if (!ReadOnly) Hold(unknownCut ? "deletion-unknown" : "deleting", false);
+                        return;
+                    }
+                }
+                deletionBlocked = false; deletionUnknown = false;
                 lock (flk)
                 {
                     hasDat = File.Exists(DatFile);
@@ -1093,7 +1237,7 @@ namespace GlucoPC
                 // deletion, must never make a load drop stored readings and the next save erase them.
                 lock (lck)
                 {
-                    foreach (var v in list.OrderBy(x => x.Time)) if (Gl.Valid(v.Mgdl) && v.Time > 0) Insert(v);
+                    foreach (var v in list.OrderBy(x => x.Time)) if (Gl.Valid(v.Mgdl) && Gl.ValidTime(v.Time)) Insert(v);
                     Prune();
                 }
                 lock (lck)
@@ -1168,6 +1312,7 @@ namespace GlucoPC
         public bool Convert()
         {
             if (Closed || ReadOnly) return false;
+            if (!FinishPendingDeletion()) { Hold(deletionUnknown ? "deletion-unknown" : "deleting", false); return false; } // GW-17
             lock (flk)
             try // everything, also finding the files (a link there throws): any failure holds, nothing is lost
             {
@@ -1257,6 +1402,8 @@ namespace GlucoPC
         public void Save()
         {
             if (Closed || ReadOnly) return;
+            // an unfinished deletion (GW-17): nothing is written into files that are being deleted; finished first if possible
+            if (!FinishPendingDeletion()) { Hold(deletionUnknown ? "deletion-unknown" : "deleting", false); return; }
             try
             {
                 lock (flk)

@@ -380,9 +380,18 @@ namespace GlucoPC
                 if (!Safe.IsPersonId(p.Id) || !ids.Add(p.Id))
                 {
                     if (!string.IsNullOrEmpty(p.Id)) Log.I("Settings: person ID replaced (invalid or duplicate)");
-                    p.Id = PersonConfig.NewId();
+                    // a fresh ID no history on this PC uses (GW-15): never someone else's old history
+                    p.Id = HistoryIds.NewUnused(this, ids);
                     ids.Add(p.Id);
                 }
+            // the main person's history (GW-15): "" = history.csv (as always). Anything unusual, or an ID a person already
+            // uses, gets a new, empty history of its own: never another history attached by mistake
+            if (MainHistoryId == null) MainHistoryId = "";
+            if (MainHistoryId != "" && (!Safe.IsPersonId(MainHistoryId) || ids.Contains(MainHistoryId)))
+            {
+                Log.I("Settings: main history ID replaced (invalid or duplicate)");
+                MainHistoryId = HistoryIds.NewUnused(this, ids);
+            }
             if (MainName == null) MainName = "";
             Alarms.RemoveAll(a => a == null || !AlarmTypes.All.Contains(a.Type));
             foreach (var t in AlarmTypes.All)
@@ -522,11 +531,99 @@ namespace GlucoPC
             return HistoryKeep * (HistoryUnit == "y" ? 8766.0 : HistoryUnit == "m" ? 730.5 : 24.0);
         }
 
+        // ---------- the main person's history and committed connection (GW-15) ----------
+
+        /// <summary>Which history the main person's readings go to: "" = history.csv (every version before 2.10.3), otherwise
+        /// history_&lt;id&gt;.csv. Changes only together with the connection, in the same atomic write of settings.json.</summary>
+        public string MainHistoryId { get; set; }
+
+        /// <summary>The main person's history file.</summary>
+        [System.Web.Script.Serialization.ScriptIgnore]
+        public string MainHistoryFile { get { return string.IsNullOrEmpty(MainHistoryId) ? "history.csv" : "history_" + MainHistoryId + ".csv"; } }
+
+        /// <summary>Set before settings are replaced by an import and GlucoWin restarts: nothing in this process writes
+        /// settings.json any more, so an old poll or the exit cannot overwrite the imported settings (GW-16).</summary>
+        internal volatile bool Frozen;
+
+        /// <summary>Tests: makes writing settings.json fail (a full disk or a locked file).</summary>
+        internal static volatile bool ForceSaveFailure;
+
+        // changes every time the connection is committed: a poll's copy made before cannot bring its session back (GW-15)
+        int sourceVersion;
+        int copyOfVersion = -1;
+        bool sessionChanged;
+
+        /// <summary>A copy of these settings for one poll (GW-15): the provider reads the committed connection from it and
+        /// writes its session into it, never into these settings directly.</summary>
+        internal AppSettings PollCopy()
+        {
+            AppSettings c;
+            lock (saveLock) { c = Json.De<AppSettings>(Json.Ser(this)); c.copyOfVersion = sourceVersion; }
+            c.People = new List<PersonConfig>(); // not needed to poll
+            c.SaveHook = () => { c.sessionChanged = true; };
+            return c;
+        }
+
+        /// <summary>Takes back the session a poll's copy changed, only if the connection is still the one it was copied
+        /// from. Returns true when something was taken.</summary>
+        internal bool AdoptSession(AppSettings c)
+        {
+            if (c == null || !c.sessionChanged) return false;
+            lock (saveLock)
+            {
+                if (c.copyOfVersion != sourceVersion) return false;
+                LibreStateEnc = c.LibreStateEnc;
+                LibreVersion = c.LibreVersion;
+            }
+            Save();
+            return true;
+        }
+
+        /// <summary>Changes the connection (and the history bound to it) and writes settings.json in one atomic step
+        /// (GW-15): after a crash GlucoWin starts with all of the old settings or all of the new ones, never a mix. If the
+        /// write fails, these settings are put back exactly as they were and false is returned.</summary>
+        internal bool CommitSource(Action change)
+        {
+            if (SaveHook != null) throw new InvalidOperationException("not the main settings");
+            lock (saveLock)
+            {
+                string before = Json.Ser(this);
+                try
+                {
+                    change();
+                    if (Frozen) throw new IOException("settings are being replaced");
+                    if (ForceSaveFailure) throw new IOException("settings write failure (test)");
+                    Paths.WriteAtomic(FilePath, new System.Text.UTF8Encoding(false).GetBytes(Json.Ser(this)));
+                    sourceVersion++;
+                    return true;
+                }
+                catch (Exception ex)
+                {
+                    Log.E("Guardar la conexión: no se pudo (" + ex.GetType().Name + "); no ha cambiado nada");
+                    CopyFrom(Json.De<AppSettings>(before));
+                    return false;
+                }
+            }
+        }
+
+        /// <summary>Every saved value of o into these settings (to undo a failed commit).</summary>
+        void CopyFrom(AppSettings o)
+        {
+            if (o == null) return;
+            foreach (var pr in typeof(AppSettings).GetProperties())
+            {
+                if (!pr.CanWrite || !pr.CanRead || pr.GetIndexParameters().Length > 0 || pr.Name == "SaveHook") continue;
+                if (pr.GetCustomAttributes(typeof(System.Web.Script.Serialization.ScriptIgnoreAttribute), true).Length > 0) continue;
+                pr.SetValue(this, pr.GetValue(o, null), null);
+            }
+        }
+
         readonly object saveLock = new object();
         public void Save()
         {
             var hook = SaveHook;
             if (hook != null) { hook(); return; }
+            if (Frozen) return; // settings are being replaced by an import (GW-16)
             try
             {
                 lock (saveLock)

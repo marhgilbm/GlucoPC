@@ -18,45 +18,144 @@ namespace GlucoPC
         const string DonateUrl = "https://www.paypal.com/paypalme/marhgilca"; // its PayPal.Me page: the donor types the amount
         readonly MainForm m;
         AppSettings S { get { return m.S; } }
-        public bool SourceDirty, DataDirty;
+        public bool SourceDirty;
         public Label SourceStatus;
 
         public Pages(MainForm main) { m = main; }
 
         void Changed() { m.SettingsChanged(false); }
-        // while changes are not applied, the main person is not polled: a new account's readings never reach the old history (D01)
-        void SrcChanged(bool clear) { SourceDirty = true; if (clear) DataDirty = true; m.Engine.Paused = true; S.Save(); UpdateSourceStatus(); }
 
-        /// <summary>Applies the source page's changes. When the account or service changed and readings are saved for the
-        /// main person, the user decides (D01): delete them (they belong to the old account) or keep them (the same
-        /// person, e.g. a new email). exiting = GlucoWin is closing (no Cancel then).</summary>
-        public void ApplySource() { ApplySource(false); }
+        // ---------- drafts (GW-15) ----------
+        // The Data source and People pages edit copies. The committed settings, the running connections and the histories
+        // do not change until the user applies ("Save and connect"); closing the window, leaving the page, an import or
+        // a crash never applies a draft. Unrelated settings saved meanwhile write only the committed connection.
 
-        /// <returns>false = the user chose to keep editing (the changes stay unapplied, polling stays paused).</returns>
-        public bool ApplySource(bool exiting)
+        PersonConfig srcDraft;
+        /// <summary>The Data source page's draft of the main person's connection.</summary>
+        PersonConfig D { get { if (srcDraft == null) srcDraft = SourceIdentity.MainOf(S); return srcDraft; } }
+        /// <summary>The draft as settings, for "Search" (patients): its session changes are thrown away.</summary>
+        AppSettings DraftSettings() { var t = new AppSettings(); D.ApplyTo(t); t.SaveHook = () => { }; return t; }
+
+        void SrcChanged() { SourceDirty = true; UpdateSourceStatus(); }
+
+        /// <summary>Unapplied changes on the Data source or People pages.</summary>
+        public bool HasDrafts { get { return SourceDirty || peopleDirty; } }
+
+        /// <summary>Forgets every draft (on exit or before an import): the committed settings stay exactly as they are.</summary>
+        public void DiscardDrafts()
         {
-            if (!SourceDirty && !DataDirty) return true;
-            bool clear = DataDirty;
-            int n = clear ? m.Engine.Store.CountBefore(long.MaxValue) : 0;
-            if (clear && n > 0)
-            {
-                var ans = MessageBox.Show(m, I18n.T("Has cambiado la cuenta o el servicio de la persona principal. Hay {0} lecturas guardadas de la cuenta anterior.\n\nSí: borrarlas de este PC, para no mezclarlas con las de la cuenta nueva (si es otra persona).\nNo: conservarlas (si es la misma persona, por ejemplo con otro email).", n)
-                    + (exiting ? "" : "\n" + I18n.T("Cancelar: no aplicar los cambios todavía.")),
-                    "GlucoWin", exiting ? MessageBoxButtons.YesNo : MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question, exiting ? MessageBoxDefaultButton.Button2 : MessageBoxDefaultButton.Button3);
-                if (ans == DialogResult.Cancel) return false;
-                clear = ans == DialogResult.Yes;
-            }
-            m.SourceReset(clear);
-            SourceDirty = DataDirty = false;
-            UpdateSourceStatus();
+            srcDraft = null; SourceDirty = false;
+            peopleDraft = null; peopleDirty = false;
+        }
+
+        /// <summary>Leaving the Data source page: apply, discard or keep editing. false = stay.</summary>
+        public bool LeaveSource()
+        {
+            if (!SourceDirty) return true;
+            var ans = MessageBox.Show(m, I18n.T("Tienes cambios sin aplicar en Fuente de datos.\n\nSí: aplicarlos ahora.\nNo: descartarlos (se sigue usando la conexión actual).\nCancelar: seguir editando."),
+                "GlucoWin", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button3);
+            if (ans == DialogResult.Cancel) return false;
+            if (ans == DialogResult.Yes) return ApplySource();
+            srcDraft = null; SourceDirty = false;
+            m.RebuildPages();
             return true;
+        }
+
+        /// <summary>Leaving the People page: apply, discard or keep editing. false = stay.</summary>
+        public bool LeavePeople()
+        {
+            if (!peopleDirty) return true;
+            var ans = MessageBox.Show(m, I18n.T("Tienes cambios sin aplicar en Personas.\n\nSí: aplicarlos ahora.\nNo: descartarlos (se siguen usando las conexiones actuales).\nCancelar: seguir editando."),
+                "GlucoWin", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button3);
+            if (ans == DialogResult.Cancel) return false;
+            if (ans == DialogResult.Yes) return ApplyPeople();
+            peopleDraft = null; peopleDirty = false;
+            m.RebuildPages();
+            return true;
+        }
+
+        /// <summary>Closing the window with unapplied changes (GW-15). false = keep the window open.</summary>
+        public bool LeaveDrafts() { return LeaveSource() && LeavePeople(); }
+
+        /// <summary>Applies the Data source page's draft (GW-15). When the person followed may have changed (another
+        /// service, account, server, address or patient) and readings are kept for the current connection, the user
+        /// chooses what happens to them, with a separate history as the default. false = nothing was applied.</summary>
+        public bool ApplySource()
+        {
+            if (!SourceDirty || srcDraft == null) { SourceDirty = false; return true; }
+            var change = SourceIdentity.Compare(SourceIdentity.MainOf(S), srcDraft);
+            // "none" follows no one: nothing will be written, the history stays bound as it is
+            if (change == SourceChange.Identity && (srcDraft.Source ?? "") == "") change = SourceChange.Options;
+            if (change == SourceChange.None) { srcDraft = null; SourceDirty = false; UpdateSourceStatus(); return true; }
+            var choice = HistoryChoice.Separate;
+            if (change == SourceChange.Identity)
+            {
+                int n = m.Engine.Store.CountBefore(long.MaxValue);
+                if ((n > 0 || DataStore.HistoryExists(S.MainHistoryFile)) && !AskHistoryChoice(I18n.T("la persona principal"), n, out choice)) return false;
+            }
+            HistoryIntegrity.DeleteResult del;
+            if (!m.CommitMainSource(srcDraft, change, choice, out del))
+            {
+                MessageBox.Show(m, I18n.T("No se pudo guardar la nueva conexión en el disco, así que no ha cambiado nada. Comprueba que haya espacio en el disco y vuelve a intentarlo."),
+                    "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+            srcDraft = null; SourceDirty = false;
+            UpdateSourceStatus();
+            m.RebuildPages();
+            if (del != null) m.ShowDeleteResult(del);
+            return true;
+        }
+
+        /// <summary>The person followed may have changed (GW-15): what happens to the current history. Never a plain
+        /// Yes/No: a separate history is preselected; continuing it or deleting it each need a second confirmation.
+        /// false = cancelled (nothing is applied).</summary>
+        bool AskHistoryChoice(string who, int readings, out HistoryChoice choice)
+        {
+            choice = HistoryChoice.Separate;
+            using (var f = new Form { Text = "GlucoWin", FormBorderStyle = FormBorderStyle.FixedDialog, MinimizeBox = false, MaximizeBox = false,
+                StartPosition = FormStartPosition.CenterParent, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ShowInTaskbar = false, Font = SystemFonts.MessageBoxFont })
+            {
+                var outer = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, Padding = new Padding(14), WrapContents = false };
+                outer.Controls.Add(new Label { AutoSize = true, MaximumSize = new Size(460, 0), Margin = new Padding(0, 0, 0, 10),
+                    Text = I18n.T("Has cambiado el servicio, la cuenta, el servidor o el paciente de {0}. GlucoWin no puede comprobar si la nueva conexión es de la misma persona.", who)
+                        + "\n\n" + I18n.T("Historial actual: {0} lecturas.", readings) });
+                var sep = new RadioButton { AutoSize = true, MaximumSize = new Size(460, 0), Checked = true, Margin = new Padding(0, 2, 0, 6),
+                    Text = I18n.T("Empezar un historial nuevo para esta conexión. El historial actual se conserva en este PC, pero no se muestra (recomendado).") };
+                var cont = new RadioButton { AutoSize = true, MaximumSize = new Size(460, 0), Margin = new Padding(0, 2, 0, 6),
+                    Text = I18n.T("Es la misma persona: seguir usando el historial actual.") };
+                var del = new RadioButton { AutoSize = true, MaximumSize = new Size(460, 0), Margin = new Padding(0, 2, 0, 6),
+                    Text = I18n.T("Empezar un historial nuevo y borrar el actual de este PC.") };
+                outer.Controls.Add(sep); outer.Controls.Add(cont); outer.Controls.Add(del);
+                var buttons = new FlowLayoutPanel { FlowDirection = FlowDirection.RightToLeft, AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(0, 10, 0, 0) };
+                var cancel = new Button { Text = I18n.T("Cancelar"), AutoSize = true, DialogResult = DialogResult.Cancel };
+                var ok = new Button { Text = I18n.T("Aplicar"), AutoSize = true, DialogResult = DialogResult.OK };
+                buttons.Controls.Add(cancel); buttons.Controls.Add(ok);
+                outer.Controls.Add(buttons);
+                f.Controls.Add(outer);
+                f.AcceptButton = ok; f.CancelButton = cancel;
+                if (f.ShowDialog(m) != DialogResult.OK) return false;
+                if (cont.Checked)
+                {
+                    if (MessageBox.Show(m, I18n.T("Elige esto solo si las dos conexiones son de la misma persona. Si no lo son, las lecturas de dos personas se mezclarían en el mismo historial, en los gráficos, las estadísticas y los informes.\n\n¿Es seguro la misma persona?"),
+                            "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return false;
+                    choice = HistoryChoice.Continue;
+                }
+                else if (del.Checked)
+                {
+                    if (MessageBox.Show(m, I18n.T("¿Borrar de este PC el historial actual ({0} lecturas)? No se puede deshacer. Sus copias de recuperación se conservan.", readings),
+                            "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return false;
+                    choice = HistoryChoice.SeparateAndDelete;
+                }
+                return true;
+            }
         }
 
         public void UpdateSourceStatus()
         {
             if (SourceStatus == null || SourceStatus.IsDisposed) return;
             var r = m.Engine.Store.Current;
-            if (SourceDirty || DataDirty) { SourceStatus.Text = I18n.T("Cambios sin aplicar: pulsa \"Guardar y conectar\"."); SourceStatus.ForeColor = Color.FromArgb(241, 196, 15); }
+            if (SourceDirty) { SourceStatus.Text = I18n.T("Cambios sin aplicar: pulsa \"Guardar y conectar\"."); SourceStatus.ForeColor = Color.FromArgb(241, 196, 15); }
             else if (m.Engine.LastError != "") { SourceStatus.Text = m.Engine.LastError; SourceStatus.ForeColor = Theme.Danger; }
             else if (r != null) { SourceStatus.Text = I18n.T("Conectado · {0} hace {1} ({2})", Gl.Fmt(r.Mgdl, S.UseMmol) + " " + Gl.Unit(S.UseMmol), Gl.Ago(r.Time, Gl.Now()), r.Source); SourceStatus.ForeColor = Theme.Ok; }
             else { SourceStatus.Text = I18n.T("Sin datos todavía"); SourceStatus.ForeColor = Theme.Dim; }
@@ -150,10 +249,10 @@ namespace GlucoPC
                 new UiItem("demo", I18n.T("Demostración (valores de prueba)")) };
             Action show = () =>
             {
-                foreach (var kv in groups) foreach (var ctl in kv.Value) ctl.Visible = kv.Key == (S.Source ?? "");
+                foreach (var kv in groups) foreach (var ctl in kv.Value) ctl.Visible = kv.Key == (D.Source ?? "");
                 p.Fit();
             };
-            c.Row(I18n.T("Fuente"), I18n.T("El servicio en la nube o servidor del que se leen los datos."), Cmb(srcItems, S.Source, v => { S.Source = v; show(); SrcChanged(true); }));
+            c.Row(I18n.T("Fuente"), I18n.T("El servicio en la nube o servidor del que se leen los datos."), Cmb(srcItems, D.Source, v => { D.Source = v; show(); SrcChanged(); }));
             c.Row(I18n.T("Intervalo de consulta"), I18n.T("Cada cuánto se piden datos nuevos."), WithUnit(Num(1, 60, S.IntervalMin, 0, v => { S.IntervalMin = (int)v; S.Save(); }), "min"));
             c.Row(I18n.T("Retraso tras un valor nuevo"), I18n.T("Espera antes de pedir el siguiente valor (como en GlucoDataHandler)."), WithUnit(Num(0, 120, S.DelaySec, 0, v => { S.DelaySec = (int)v; S.Save(); }), "s"));
             c.Note(I18n.T("LibreLinkUp, Dexcom y Medtrum no ofrecen una conexión oficial para PC: GlucoWin usa la de sus apps, que pueden cambiarla o bloquearla sin aviso. No uses GlucoWin como tu única alarma."));
@@ -161,20 +260,20 @@ namespace GlucoPC
             // LibreLinkUp
             int before = p.Controls.Count;
             var lg = p.Section(I18n.T("Cuenta LibreLinkUp"));
-            lg.Row(I18n.T("Email"), null, Inp(S.LibreUser, false, v => { S.LibreUser = v.Trim(); S.LibreStateEnc = ""; SrcChanged(true); }));
-            lg.Row(I18n.T("Contraseña"), I18n.T("Pulsa el ojo para ver lo que escribes."), Inp(Crypto.Unprotect(S.LibrePassEnc), true, v => { S.LibrePassEnc = Crypto.Protect(v); S.LibreStateEnc = ""; SrcChanged(false); }));
-            lg.Row(I18n.T("Servidor"), null, Cmb(new[] { new UiItem("io", I18n.T("Global (libreview.io)")), new UiItem("ru", I18n.T("Rusia (libreview.ru)")) }, S.LibreTld, v => { S.LibreTld = v; S.LibreStateEnc = ""; SrcChanged(false); }));
-            lg.Row(I18n.T("Aceptar términos y privacidad por mí"), I18n.T("Si LibreLinkUp pide aceptar nuevos términos de uso o su política de privacidad, GlucoWin los acepta en tu nombre. Desactivado: acéptalos tú en la app LibreLinkUp."), T(S.LibreAcceptTerms, v => { S.LibreAcceptTerms = v; SrcChanged(false); }));
-            lg.Row(I18n.T("Paciente"), I18n.T("Si sigues a varias personas, elige a quién mostrar."), PatientPicker("libre", () => S.LibrePatientId, v => S.LibrePatientId = v));
+            lg.Row(I18n.T("Email"), null, Inp(D.LibreUser, false, v => { D.LibreUser = v.Trim(); SrcChanged(); }));
+            lg.Row(I18n.T("Contraseña"), I18n.T("Pulsa el ojo para ver lo que escribes."), Inp(Crypto.Unprotect(D.LibrePassEnc), true, v => { D.LibrePassEnc = Crypto.Protect(v); SrcChanged(); }));
+            lg.Row(I18n.T("Servidor"), null, Cmb(new[] { new UiItem("io", I18n.T("Global (libreview.io)")), new UiItem("ru", I18n.T("Rusia (libreview.ru)")) }, D.LibreTld, v => { D.LibreTld = v; SrcChanged(); }));
+            lg.Row(I18n.T("Aceptar términos y privacidad por mí"), I18n.T("Si LibreLinkUp pide aceptar nuevos términos de uso o su política de privacidad, GlucoWin los acepta en tu nombre. Desactivado: acéptalos tú en la app LibreLinkUp."), T(D.LibreAcceptTerms, v => { D.LibreAcceptTerms = v; SrcChanged(); }));
+            lg.Row(I18n.T("Paciente"), I18n.T("Si sigues a varias personas, elige a quién mostrar."), PatientPicker("libre", () => D.LibrePatientId, v => D.LibrePatientId = v, DraftSettings, SrcChanged));
             lg.Note(I18n.T("Usa una cuenta de LibreLinkUp (seguidor). Si el sensor es tuyo, invita a una cuenta LibreLinkUp desde la app Libre (Compartir / Apps conectadas)."));
             groups["libre"] = Take(p, before);
 
             // Dexcom
             before = p.Controls.Count;
             var dg = p.Section(I18n.T("Cuenta Dexcom Share"));
-            dg.Row(I18n.T("Usuario"), I18n.T("Si es un teléfono, incluye el prefijo del país."), Inp(S.DexUser, false, v => { S.DexUser = v.Trim(); SrcChanged(true); }));
-            dg.Row(I18n.T("Contraseña"), I18n.T("Pulsa el ojo para ver lo que escribes."), Inp(Crypto.Unprotect(S.DexPassEnc), true, v => { S.DexPassEnc = Crypto.Protect(v); SrcChanged(false); }));
-            dg.Row(I18n.T("Servidor"), null, Cmb(new[] { new UiItem("eu", I18n.T("Fuera de EE. UU.")), new UiItem("us", I18n.T("EE. UU.")), new UiItem("jp", I18n.T("Japón")) }, S.DexServer, v => { S.DexServer = v; SrcChanged(false); }));
+            dg.Row(I18n.T("Usuario"), I18n.T("Si es un teléfono, incluye el prefijo del país."), Inp(D.DexUser, false, v => { D.DexUser = v.Trim(); SrcChanged(); }));
+            dg.Row(I18n.T("Contraseña"), I18n.T("Pulsa el ojo para ver lo que escribes."), Inp(Crypto.Unprotect(D.DexPassEnc), true, v => { D.DexPassEnc = Crypto.Protect(v); SrcChanged(); }));
+            dg.Row(I18n.T("Servidor"), null, Cmb(new[] { new UiItem("eu", I18n.T("Fuera de EE. UU.")), new UiItem("us", I18n.T("EE. UU.")), new UiItem("jp", I18n.T("Japón")) }, D.DexServer, v => { D.DexServer = v; SrcChanged(); }));
             dg.Note(I18n.T("Cuenta Dexcom del paciente con Share activado y al menos un seguidor. No funciona con una cuenta de seguidor."));
             dg.Note(I18n.T("Dexcom solo permite entrar con la cuenta principal, así que GlucoWin necesita su contraseña (se guarda cifrada en este PC). Si prefieres no darla, usa Nightscout."));
             groups["dexcom"] = Take(p, before);
@@ -182,20 +281,20 @@ namespace GlucoPC
             // Medtrum
             before = p.Controls.Count;
             var mg = p.Section(I18n.T("Cuenta Medtrum EasyFollow"));
-            mg.Row(I18n.T("Usuario"), null, Inp(S.MedUser, false, v => { S.MedUser = v.Trim(); SrcChanged(true); }));
-            mg.Row(I18n.T("Contraseña"), I18n.T("Pulsa el ojo para ver lo que escribes."), Inp(Crypto.Unprotect(S.MedPassEnc), true, v => { S.MedPassEnc = Crypto.Protect(v); SrcChanged(false); }));
-            mg.Row(I18n.T("Servidor"), null, Cmb(new[] { new UiItem("eu", I18n.T("Europa (medtrum.eu)")), new UiItem("com", I18n.T("Global (medtrum.com)")) }, S.MedTld, v => { S.MedTld = v; SrcChanged(false); }));
-            mg.Row(I18n.T("Paciente"), null, PatientPicker("medtrum", () => S.MedPatientId, v => S.MedPatientId = v));
+            mg.Row(I18n.T("Usuario"), null, Inp(D.MedUser, false, v => { D.MedUser = v.Trim(); SrcChanged(); }));
+            mg.Row(I18n.T("Contraseña"), I18n.T("Pulsa el ojo para ver lo que escribes."), Inp(Crypto.Unprotect(D.MedPassEnc), true, v => { D.MedPassEnc = Crypto.Protect(v); SrcChanged(); }));
+            mg.Row(I18n.T("Servidor"), null, Cmb(new[] { new UiItem("eu", I18n.T("Europa (medtrum.eu)")), new UiItem("com", I18n.T("Global (medtrum.com)")) }, D.MedTld, v => { D.MedTld = v; SrcChanged(); }));
+            mg.Row(I18n.T("Paciente"), null, PatientPicker("medtrum", () => D.MedPatientId, v => D.MedPatientId = v, DraftSettings, SrcChanged));
             groups["medtrum"] = Take(p, before);
 
             // Nightscout
             before = p.Controls.Count;
             var ng = p.Section(I18n.T("Servidor Nightscout"));
-            ng.Row("URL", I18n.T("Ej.: https://misitio.herokuapp.com o http://192.168.1.50:17580 (Juggluco / xDrip+)."), Inp(S.NsUrl, false, v => { S.NsUrl = v.Trim(); SrcChanged(true); }));
-            ng.Row(I18n.T("API secret"), I18n.T("Pulsa el ojo para ver lo que escribes."), Inp(Crypto.Unprotect(S.NsSecretEnc), true, v => { S.NsSecretEnc = Crypto.Protect(v); SrcChanged(false); }));
-            ng.Row(I18n.T("Token de acceso"), I18n.T("Opcional."), Inp(S.NsToken, true, v => { S.NsToken = v.Trim(); SrcChanged(false); }));
-            ng.Row(I18n.T("Leer IOB y COB"), null, T(S.NsIobCob, v => { S.NsIobCob = v; SrcChanged(false); }));
-            ng.Row(I18n.T("Aceptar certificados no válidos"), I18n.T("Solo se aplica a servidores en este PC o en tu red local (direcciones como 192.168.1.50): desactiva allí la comprobación del certificado. Nunca se aplica a servidores en Internet."), T(S.NsTrustAll, v => { S.NsTrustAll = v; SrcChanged(false); }));
+            ng.Row("URL", I18n.T("Ej.: https://misitio.herokuapp.com o http://192.168.1.50:17580 (Juggluco / xDrip+)."), Inp(D.NsUrl, false, v => { D.NsUrl = v.Trim(); SrcChanged(); }));
+            ng.Row(I18n.T("API secret"), I18n.T("Pulsa el ojo para ver lo que escribes."), Inp(Crypto.Unprotect(D.NsSecretEnc), true, v => { D.NsSecretEnc = Crypto.Protect(v); SrcChanged(); }));
+            ng.Row(I18n.T("Token de acceso"), I18n.T("Opcional."), Inp(D.NsToken, true, v => { D.NsToken = v.Trim(); SrcChanged(); }));
+            ng.Row(I18n.T("Leer IOB y COB"), null, T(D.NsIobCob, v => { D.NsIobCob = v; SrcChanged(); }));
+            ng.Row(I18n.T("Aceptar certificados no válidos"), I18n.T("Solo se aplica a servidores en este PC o en tu red local (direcciones como 192.168.1.50): desactiva allí la comprobación del certificado. Nunca se aplica a servidores en Internet."), T(D.NsTrustAll, v => { D.NsTrustAll = v; SrcChanged(); }));
             ng.Note(I18n.T("Aviso: con una dirección http:// o con 'Aceptar certificados no válidos' activado, otros en tu red pueden ver tu API secret y tu token. Usa https:// siempre que puedas."));
             groups["nightscout"] = Take(p, before);
 
@@ -207,7 +306,7 @@ namespace GlucoPC
             var st = p.Section(I18n.T("Estado"));
             SourceStatus = new Label { AutoSize = true, MaximumSize = new Size(Theme.S(520), 0), Font = Theme.Base, BackColor = Color.Transparent, Anchor = AnchorStyles.Right };
             st.Row(I18n.T("Conexión"), null, SourceStatus);
-            st.Full(Flow(new FlatBtn(I18n.T("Guardar y conectar"), true, "", delegate { SourceDirty = true; ApplySource(); }),
+            st.Full(Flow(new FlatBtn(I18n.T("Guardar y conectar"), true, "", delegate { if (SourceDirty) ApplySource(); else m.Engine.PollNow(true); }),
                          new FlatBtn(I18n.T("Actualizar ahora"), false, delegate { m.Engine.PollNow(false); })));
             st.Note(I18n.T("Las fuentes locales de Android (Juggluco, xDrip+, AAPS o leer notificaciones) no existen en el PC: usa la nube del fabricante, Nightscout, ")
                 + I18n.T("o el servidor web de Juggluco / xDrip+ en la misma red Wi-Fi."));
@@ -235,7 +334,7 @@ namespace GlucoPC
             c.SelectedIndexChanged += delegate
             {
                 var it = c.SelectedItem as UiItem;
-                if (it != null && it.Key != get()) { set(it.Key); if (changed != null) changed(); else SrcChanged(true); }
+                if (it != null && it.Key != get()) { set(it.Key); if (changed != null) changed(); else SrcChanged(); }
             };
             FlatBtn b = null;
             b = new FlatBtn(I18n.T("Buscar"), false, "", delegate
@@ -273,24 +372,99 @@ namespace GlucoPC
 
         // ------------------------------------------------------------------ several people
         bool peopleDirty;
+        List<PersonConfig> peopleDraft;
+        /// <summary>The People page's draft (GW-15): copies of the committed people, edited until applied.</summary>
+        List<PersonConfig> PD { get { if (peopleDraft == null) peopleDraft = S.People.Select(SourceIdentity.Clone).ToList(); return peopleDraft; } }
 
-        /// <summary>Leaving the People page with unapplied changes: connect them (like "Save and connect").</summary>
-        public void ApplyPeopleIfDirty() { if (peopleDirty) { peopleDirty = false; S.Save(); m.RebuildPeople(); } }
-
-        void ApplyPeople()
+        /// <summary>Applies the People page's draft (GW-15): for each person whose service, account, server or patient
+        /// changed, the user chooses what happens to their history (a separate one by default). The running connections
+        /// are stopped first (a poll still running is fenced off), the people are saved in one atomic write, and only then
+        /// is a history the user chose to delete deleted. false = nothing was applied.</summary>
+        bool ApplyPeople()
         {
-            peopleDirty = false;
-            S.Save();
+            if (!peopleDirty || peopleDraft == null) { peopleDirty = false; return true; }
+            var committed = new Dictionary<string, PersonConfig>(StringComparer.OrdinalIgnoreCase);
+            foreach (var p in S.People) committed[p.Id] = p;
+            var reserved = new HashSet<string>(peopleDraft.Select(x => x.Id), StringComparer.OrdinalIgnoreCase);
+            var plan = new List<PersonConfig>();
+            var toDelete = new List<string>();
+            foreach (var d in peopleDraft)
+            {
+                var c = SourceIdentity.Clone(d);
+                PersonConfig old;
+                if (committed.TryGetValue(d.Id, out old))
+                {
+                    var change = SourceIdentity.Compare(old, d);
+                    if (change == SourceChange.Identity && (d.Source ?? "") == "") change = SourceChange.Options;
+                    if (change == SourceChange.Identity)
+                    {
+                        var run = m.People.FirstOrDefault(x => x.P.Id == old.Id);
+                        int n = run != null ? run.Engine.Store.CountBefore(long.MaxValue) : -1;
+                        var choice = HistoryChoice.Separate;
+                        string who = string.IsNullOrEmpty(d.Name) ? I18n.T("Persona") : d.Name;
+                        if ((n != 0 || DataStore.HistoryExists(old.HistoryFile)) && !AskHistoryChoice(who, n, out choice)) return false;
+                        if (choice != HistoryChoice.Continue)
+                        {
+                            try { c.Id = HistoryIds.NewUnused(S, reserved); }
+                            catch (Exception ex) { Log.E("Nuevo historial: " + ex.GetType().Name); return false; }
+                            reserved.Add(c.Id);
+                            if (choice == HistoryChoice.SeparateAndDelete) toDelete.Add(old.HistoryFile);
+                        }
+                        c.LibreStateEnc = "";
+                    }
+                    else if (change == SourceChange.Credentials) c.LibreStateEnc = "";
+                    else c.LibreStateEnc = old.LibreStateEnc; // the committed session is the newest one
+                    c.LibreVersion = old.LibreVersion;
+                }
+                plan.Add(c);
+            }
+            m.StopPeople();
+            bool ok = S.CommitSource(() => { S.People = plan; });
+            m.RebuildPeople();
+            if (!ok)
+            {
+                MessageBox.Show(m, I18n.T("No se pudo guardar la nueva conexión en el disco, así que no ha cambiado nada. Comprueba que haya espacio en el disco y vuelve a intentarlo."),
+                    "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+            peopleDraft = null; peopleDirty = false;
+            m.RebuildPages(true);
+            if (toDelete.Count > 0)
+            {
+                var all = new HistoryIntegrity.DeleteResult();
+                foreach (var f in toDelete) all.Add(DataStore.DeleteFiles(f, false));
+                m.ShowDeleteResult(all);
+            }
+            return true;
+        }
+
+        /// <summary>"Remove person": applied at once (after confirmation). Their connection stops first, the people are saved
+        /// without them in one atomic write, and only then are their files deleted durably (GW-17); if saving fails
+        /// nothing is deleted.</summary>
+        void RemovePerson(PersonConfig pc, bool archives)
+        {
+            PD.Remove(pc);
+            if (!S.People.Any(p => p.Id == pc.Id)) { m.RebuildPages(); return; } // only in the draft: nothing to delete
+            m.StopPeople();
+            bool ok = S.CommitSource(() => { S.People = S.People.Where(p => p.Id != pc.Id).ToList(); });
             m.RebuildPeople();
             m.RebuildPages(true);
+            if (!ok)
+            {
+                MessageBox.Show(m, I18n.T("No se pudo guardar la nueva conexión en el disco, así que no ha cambiado nada. Comprueba que haya espacio en el disco y vuelve a intentarlo."),
+                    "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            m.ShowDeleteResult(DataStore.DeleteFiles(pc.HistoryFile, archives));
         }
+
 
         public Page People()
         {
             var p = new Page(I18n.T("Personas"), I18n.T("Sigue la glucosa de varias personas a la vez (familia, hijos, pareja...)."));
             var g = p.Section(I18n.T("Varias personas"));
             g.Row(I18n.T("Seguir a varias personas"), S.MultiEnabled ? null : I18n.T("Desactivado: GlucoWin solo muestra a la persona de \"Fuente de datos\"."),
-                T(S.MultiEnabled, v => { S.MultiEnabled = v; ApplyPeople(); }));
+                T(S.MultiEnabled, v => { S.MultiEnabled = v; S.Save(); m.RebuildPeople(); m.RebuildPages(true); }));
             if (!S.MultiEnabled)
             {
                 g.Note(I18n.T("Actívalo para añadir tantas personas como quieras. Cada una tiene su propia cuenta o servidor, su historial y sus alarmas."));
@@ -300,13 +474,13 @@ namespace GlucoPC
             g.Row(I18n.T("Mostrar a todas en el overlay"), I18n.T("Una línea por persona debajo del valor principal."), T(S.MultiOverlay, v => { S.MultiOverlay = v; Changed(); }));
 
             int n = 0;
-            foreach (var person in S.People.ToList())
+            foreach (var person in PD.ToList())
             {
                 var pc = person;
                 n++;
                 string title = string.IsNullOrEmpty(pc.Name) ? I18n.T("Persona {0}", n) : pc.Name;
                 var c = p.Section(title);
-                Action dirty = () => { peopleDirty = true; S.Save(); };
+                Action dirty = () => { peopleDirty = true; };
                 c.Row(I18n.T("Nombre"), null, Inp(pc.Name, false, v => { pc.Name = v.Trim(); dirty(); }));
                 c.Row(I18n.T("Activada"), null, T(pc.Enabled, v => { pc.Enabled = v; dirty(); }));
                 c.Row(I18n.T("Alarmas para esta persona"), I18n.T("Usa los mismos niveles y avisos de la página Alarmas."), T(pc.UseAlarms, v => { pc.UseAlarms = v; dirty(); }));
@@ -355,7 +529,7 @@ namespace GlucoPC
                 fields["nightscout"] = ng;
 
                 // status and actions
-                var run = m.People.FirstOrDefault(x => x.P == pc);
+                var run = peopleDirty ? null : m.People.FirstOrDefault(x => x.P.Id == pc.Id);
                 var stl = new Label { AutoSize = true, MaximumSize = new Size(Theme.S(520), 0), Font = Theme.Base, BackColor = Color.Transparent, Anchor = AnchorStyles.Right };
                 var cur = run == null ? null : run.Engine.Store.Current;
                 if (run == null) { stl.Text = pc.Enabled && !string.IsNullOrEmpty(pc.Source) ? I18n.T("Cambios sin aplicar: pulsa \"Guardar y conectar\".") : I18n.T("Desactivada"); stl.ForeColor = Theme.Dim; }
@@ -365,7 +539,7 @@ namespace GlucoPC
                 var act = p.Section(null);
                 act.Row(I18n.T("Estado"), null, stl);
                 act.Full(Flow(
-                    new FlatBtn(I18n.T("Usar la cuenta de la persona principal"), false, "", delegate { pc.CopyFrom(S); pc.LibrePatientId = ""; pc.MedPatientId = ""; peopleDirty = true; S.Save(); m.RebuildPages(); }),
+                    new FlatBtn(I18n.T("Usar la cuenta de la persona principal"), false, "", delegate { pc.CopyFrom(S); pc.LibrePatientId = ""; pc.MedPatientId = ""; peopleDirty = true; m.RebuildPages(); }),
                     new FlatBtn(I18n.T("Quitar persona"), false, "", delegate
                     {
                         int copies = HistoryIntegrity.Archives(System.IO.Path.GetFileNameWithoutExtension(pc.HistoryFile)).Count;
@@ -382,12 +556,7 @@ namespace GlucoPC
                             if (ans == DialogResult.Cancel) return;
                             archives = ans == DialogResult.Yes;
                         }
-                        S.People.Remove(pc);
-                        ApplyPeople();
-                        // after its engine stopped: only this person's files (GW-09); the result says what is left
-                        var del = DataStore.DeleteFiles(pc.HistoryFile, archives);
-                        if (!del.Complete)
-                            MessageBox.Show(m, I18n.T("{0} archivos del historial no se pudieron borrar y siguen en la carpeta de datos de GlucoWin. Cierra los programas que puedan estar usándolos y vuelve a intentarlo.", del.Failed + del.Refused), "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        RemovePerson(pc, archives);
                     })));
                 act.Note(I18n.T("\"Usar la cuenta de la persona principal\" sirve si sigues a varias personas con la misma cuenta: después pulsa \"Buscar\" y elige el paciente."));
                 show();
@@ -397,8 +566,8 @@ namespace GlucoPC
             add.Full(Flow(
                 new FlatBtn(I18n.T("Añadir persona"), true, "", delegate
                 {
-                    S.People.Add(new PersonConfig { Name = I18n.T("Persona {0}", S.People.Count + 1) });
-                    S.Save();
+                    PD.Add(new PersonConfig { Id = HistoryIds.NewUnused(S, PD.Select(x => x.Id)), Name = I18n.T("Persona {0}", PD.Count + 1) });
+                    peopleDirty = true;
                     m.RebuildPages();
                 }),
                 new FlatBtn(I18n.T("Guardar y conectar"), false, "", delegate { ApplyPeople(); })));
@@ -557,7 +726,7 @@ namespace GlucoPC
         /// <summary>Whose history a file stem is, in words.</summary>
         string HistoryOwner(string stem)
         {
-            if (stem == "history") return string.IsNullOrEmpty(S.MainName) ? I18n.T("Persona principal") : S.MainName;
+            if (stem == HistoryIds.Stem(S.MainHistoryId)) return string.IsNullOrEmpty(S.MainName) ? I18n.T("Persona principal") : S.MainName;
             var p = S.People.FirstOrDefault(x => x != null && "history_" + x.Id == stem);
             return p != null ? (string.IsNullOrEmpty(p.Name) ? I18n.T("Otra persona") : p.Name) : I18n.T("Persona que ya no está en la configuración");
         }
@@ -579,6 +748,20 @@ namespace GlucoPC
         /// marks it as reviewed (the copies stay) or deletes the copies (the histories themselves are never touched).</summary>
         void RecoveryCopies()
         {
+            // a history whose deletion record cannot be read is neither shown nor written until the user decides (GW-17)
+            foreach (var h in m.HistoryStores().Where(x => x.Item3.DeletionRecordUnreadable).ToList())
+            {
+                var a = MessageBox.Show(m, I18n.T("No se puede leer el registro de un borrado del historial de {0}. GlucoWin no sabe si ese historial se estaba borrando, así que no lo muestra ni lo modifica.\n\nSí: conservar el historial y volver a mostrarlo.\nNo: borrar ese historial.\nCancelar: decidir más tarde.", HistoryOwner(h.Item3.StatusName)),
+                    "GlucoWin", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button3);
+                if (a == DialogResult.Cancel) continue;
+                if (a == DialogResult.No && MessageBox.Show(m, I18n.T("¿Borrar el historial de {0} de este PC? No se puede deshacer.", HistoryOwner(h.Item3.StatusName)),
+                        "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) continue;
+                var r = h.Item3.ResolveUnknownDeletion(a == DialogResult.Yes);
+                if (r == null) MessageBox.Show(m, I18n.T("No se pudo cambiar el registro del borrado. Comprueba que haya espacio en el disco y vuelve a intentarlo."), "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                else if (a == DialogResult.No) m.ShowDeleteResult(r);
+                m.RefreshHistoryStatus();
+                m.UpdateAll();
+            }
             var open = HistoryIntegrity.OpenProblems();
             var stems = new SortedSet<string>(HistoryIntegrity.StemsWithArchives().Concat(open.Keys), StringComparer.Ordinal);
             if (stems.Count == 0)
@@ -1058,6 +1241,14 @@ namespace GlucoPC
         {
             // people not followed right now are only read: a backup never converts, rewrites or moves a history file (GW-10)
             var stores = m.HistoryStores(true);
+            // histories no connection uses any more are part of "every history" too (GW-15, GW-17); in the copy they carry an
+            // ID no person has, so a restore never puts them back under someone without the user choosing
+            foreach (var st in HistoryIds.Inactive(S).Names)
+            {
+                var old = new DataStore { FileName = st + ".csv", ReadOnly = true };
+                old.Load();
+                stores.Add(Tuple.Create("prev-" + (st == "history" ? "main" : st.Substring(8)), I18n.T("Historial anterior, sin usar"), old));
+            }
             // a store whose file could not be read, or had damaged blocks, does not hold all of the history: say so (GW-02),
             // also when that was found at an earlier start and not reviewed yet (GW-08)
             int unread = stores.Count(x => x.Item3.FilesUnread), damaged = stores.Sum(x => x.Item3.DamagedAtLoad), malformed = stores.Sum(x => x.Item3.MalformedAtLoad);
@@ -1232,46 +1423,90 @@ namespace GlucoPC
                         S.Save();
                         // never sign-in details, sessions or patient IDs in a file meant to be kept or shared (E06)
                         SafeExport.Write(dlg.FileName, new System.Text.UTF8Encoding(false).GetBytes(SettingsTransfer.ForExport(S)));
-                        MessageBox.Show(m, I18n.T("Configuración guardada. Por seguridad, la copia no incluye usuarios, contraseñas ni pacientes: tendrás que escribirlos otra vez después de importarla."), "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        MessageBox.Show(m, I18n.T("Configuración guardada. Por seguridad, la copia no incluye usuarios, contraseñas, pacientes ni datos de acceso dentro de las direcciones de servidor: tendrás que escribirlos otra vez después de importarla."), "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                     catch (ExportRefusedException ex) { MessageBox.Show(m, ex.UserMessage, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
                     catch (Exception ex) { MessageBox.Show(m, I18n.T("No se pudo guardar: ") + ex.Message, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
                 }
         }
 
+        /// <summary>The most an imported settings file may be: anything larger is refused without reading it all.</summary>
+        internal const int MaxImportBytes = 5 * 1024 * 1024;
+
+        /// <summary>Reads a settings file once, at most MaxImportBytes (GW-16): exactly the bytes checked are the ones used.</summary>
+        internal static string ReadImport(string path)
+        {
+            using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                var buf = new byte[MaxImportBytes + 1];
+                int n = 0, k;
+                while (n < buf.Length && (k = fs.Read(buf, n, buf.Length - n)) > 0) n += k;
+                if (n > MaxImportBytes) throw new InvalidDataException(I18n.T("archivo demasiado grande"));
+                return new System.Text.UTF8Encoding(false, true).GetString(buf, 0, n).TrimStart('\uFEFF');
+            }
+        }
+
         void Import()
         {
+            // unapplied connection changes are never applied or carried over by an import (GW-16)
+            if (HasDrafts && MessageBox.Show(m, I18n.T("Hay cambios de conexión sin aplicar. Si importas una configuración, se descartan.\n\n¿Continuar?"),
+                    "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
             using (var dlg = new OpenFileDialog { Filter = I18n.T("Configuración GlucoWin") + " (*.json)|*.json" })
-                if (dlg.ShowDialog(m) == DialogResult.OK)
+            {
+                if (dlg.ShowDialog(m) != DialogResult.OK) return;
+                SettingsTransfer.Plan plan;
+                try
                 {
-                    try
-                    {
-                        // an imported file is untrusted: check its size and every value that becomes a server or file name
-                        if (new FileInfo(dlg.FileName).Length > 5L * 1024 * 1024) throw new Exception(I18n.T("archivo demasiado grande"));
-                        // read once: exactly the text that is checked here is what gets saved (R-07)
-                        string text = File.ReadAllText(dlg.FileName);
-                        var plan = SettingsTransfer.Prepare(text, S, f => DataStore.HistoryExists(f));
-                        string msg = "";
-                        if (plan.Sensitive.Count > 0)
-                            msg += I18n.T("Esta configuración hace GlucoWin menos privado:") + "\n• " + string.Join("\n• ", plan.Sensitive) + "\n\n";
-                        if (plan.Dropped.Count > 0)
-                            msg += I18n.T("Por seguridad, esto no se importa (puedes volver a elegirlo después):") + "\n• " + string.Join("\n• ", plan.Dropped.Distinct()) + "\n\n";
-                        if (plan.NewIds > 0)
-                            msg += I18n.T("{0} personas empiezan un historial nuevo, porque en este PC ya hay un historial con su identificador.", plan.NewIds) + "\n\n";
-                        if (msg != "" && MessageBox.Show(m, msg + I18n.T("¿Importar la configuración?"), "GlucoWin", MessageBoxButtons.YesNo,
-                                plan.Sensitive.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
-                            return;
-                        // exactly the checked and corrected settings are saved, not the file's own text (B15), in one atomic
-                        // swap, never through a link; the current settings are kept as settings.json.bak, so a bad import can
-                        // be undone by hand. A failure leaves the current settings exactly as they were.
-                        Paths.WriteAtomic(AppSettings.FilePath, new System.Text.UTF8Encoding(false).GetBytes(Json.Ser(plan.Settings)), AppSettings.FilePath + ".bak");
-                        MessageBox.Show(m, I18n.T("Configuración importada. GlucoWin se reiniciará."), "GlucoWin");
-                        Program.Restart = true;
-                        Program.RestartArgs = "/pagina:6"; // reopen the window on General, even if it normally starts as overlay only
-                        m.ExitApp();
-                    }
-                    catch (Exception ex) { MessageBox.Show(m, I18n.T("Archivo no válido: ") + ex.Message, "GlucoWin"); }
+                    // an imported file is untrusted: read once, size-limited; every value that becomes a server or file name is checked
+                    plan = SettingsTransfer.Prepare(ReadImport(dlg.FileName), S, f => DataStore.HistoryExists(f));
                 }
+                catch (Exception ex) { MessageBox.Show(m, I18n.T("Archivo no válido: ") + ex.Message, "GlucoWin"); return; }
+
+                // the plan, always shown: which histories continue, which start empty, what is left out (GW-16)
+                var lines = new List<string>();
+                if (plan.NewMainHistory)
+                    lines.Add(I18n.T("La persona principal empieza un historial nuevo, porque no se puede comprobar que la conexión importada sea la misma cuenta. El historial actual se conserva en este PC, sin usar."));
+                if (plan.NewIds > 0)
+                    lines.Add(I18n.T("{0} personas empiezan un historial nuevo, porque no se puede comprobar que sean la misma cuenta que ahora. Sus historiales actuales se conservan en este PC.", plan.NewIds));
+                if (plan.KeptBindings > 0)
+                    lines.Add(I18n.T("{0} conexiones siguen con su historial actual: son la misma cuenta y el mismo servidor que ahora.", plan.KeptBindings));
+                if (plan.Unresolved > 0)
+                    lines.Add(I18n.T("{0} conexiones no tienen usuario: no se conectan hasta que lo escribas en Fuente de datos o Personas.", plan.Unresolved));
+                string msg = lines.Count > 0 ? string.Join("\n\n", lines) + "\n\n" : "";
+                if (plan.Sensitive.Count > 0)
+                    msg += I18n.T("Esta configuración hace GlucoWin menos privado:") + "\n• " + string.Join("\n• ", plan.Sensitive) + "\n\n";
+                if (plan.Dropped.Count > 0)
+                    msg += I18n.T("Por seguridad, esto no se importa (puedes volver a elegirlo después):") + "\n• " + string.Join("\n• ", plan.Dropped.Distinct()) + "\n\n";
+                if (MessageBox.Show(m, msg + I18n.T("¿Importar la configuración?"), "GlucoWin", MessageBoxButtons.YesNo,
+                        plan.Sensitive.Count > 0 || plan.NewMainHistory || plan.NewIds > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+                    return;
+
+                // no connection may write with the old settings while the new ones are saved, and nothing saves the old
+                // settings over the imported ones afterwards (GW-16): drafts dropped, settings frozen, connections stopped
+                DiscardDrafts();
+                S.Frozen = true;
+                try { m.Engine.Stop(); } catch { }
+                m.StopPeople();
+                try
+                {
+                    // exactly the checked and corrected settings are saved, not the file's own text (B15), in one atomic
+                    // swap, never through a link; the current settings are kept as settings.json.bak. A failure leaves the
+                    // current settings exactly as they were.
+                    Paths.WriteAtomic(AppSettings.FilePath, new System.Text.UTF8Encoding(false).GetBytes(Json.Ser(plan.Settings)), AppSettings.FilePath + ".bak");
+                }
+                catch (Exception ex)
+                {
+                    S.Frozen = false;
+                    m.ReplaceMainEngine();
+                    m.RebuildPeople();
+                    MessageBox.Show(m, I18n.T("No se pudo guardar: ") + ex.Message, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                MessageBox.Show(m, I18n.T("Configuración importada. GlucoWin se reiniciará."), "GlucoWin");
+                Program.Restart = true;
+                Program.RestartArgs = "/pagina:6"; // reopen the window on General, even if it normally starts as overlay only
+                m.ExitApp();
+            }
         }
     }
 }

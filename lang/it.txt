@@ -752,3 +752,39 @@
 779|Indicatore di gestione del glucosio: stima la tua HbA1c di laboratorio dalla media del sensore, in % e mmol/mol. Può differire da un esame di laboratorio. Compare solo con almeno 14 giorni di dati e letture in almeno il 70 % dei loro periodi di 15 minuti; altrimenti compare "Dati insufficienti".
 780|Questa finestra appare perché l'overlay è nascosto e questo allarme viene mostrato solo come animazione.
 781|Solo un display informativo complementare. Non serve per diagnosi, decisioni terapeutiche, monitoraggio principale del glucosio o avvisi di emergenza.
+782|Applica
+783|Configurazione salvata. Per sicurezza, la copia non include utenti, password, pazienti né dati di accesso negli indirizzi dei server: dovrai inserirli di nuovo dopo l'importazione.
+784|La cancellazione non è terminata: GlucoWin riproverà (anche alla prossima apertura) e nel frattempo quella cronologia non viene mostrata né salvata.
+785|La cronologia è stata cancellata mentre l'orologio di questo PC era avanti: fino a quell'ora non vengono salvate nuove letture. Controlla la data e l'ora di Windows.
+786|Scegli questa opzione solo se entrambe le connessioni sono della stessa persona. Altrimenti le letture di due persone si mescolerebbero nella stessa cronologia, nei grafici, nelle statistiche e nei report.\n\nSei sicuro che sia la stessa persona?
+787|Inizia una nuova cronologia per questa connessione. La cronologia attuale resta su questo PC, ma non viene mostrata (consigliato).
+788|Inizia una nuova cronologia e cancella quella attuale da questo PC.
+789|È la stessa persona: continua a usare la cronologia attuale.
+790|Hai cambiato il servizio, l'account, il server o il paziente di {0}. GlucoWin non può verificare se la nuova connessione è della stessa persona.
+791|Ci sono modifiche alla connessione non applicate. Se chiudi GlucoWin ora, vengono scartate e si continua a usare la connessione attuale.\n\nChiudere comunque?
+792|Ci sono modifiche alla connessione non applicate. Se importi una configurazione, vengono scartate.\n\nContinuare?
+793|Cronologia attuale: {0} letture.
+794|Cronologia precedente, non usata
+795|L'orologio di questo PC non coincide con quello della fonte dati: l'ultima lettura sembra venire dal futuro e non viene mostrata. Controlla la data e l'ora di Windows.
+796|La persona principale inizia una nuova cronologia, perché non si può verificare che la connessione importata sia lo stesso account. La cronologia attuale resta su questo PC, non usata.
+797|I file sono stati cancellati, ma non è stato possibile segnare la cancellazione come terminata: verrà controllata alla prossima apertura di GlucoWin.
+798|Non è stato possibile leggere tutta la cartella dei dati: alcuni file potrebbero non essere cancellati.
+799|Non è stato possibile contare le copie di recupero conservate.
+800|Non è stato possibile modificare il registro della cancellazione. Controlla che ci sia spazio sul disco e riprova.
+801|Non è stato possibile verificare che tutti i file siano stati cancellati, perché la cartella dei dati non si è potuta leggere per intero.
+802|Non è stato possibile salvare sul disco il registro della cancellazione, quindi parte della cronologia non è stata cancellata. Controlla che ci sia spazio sul disco e riprova.
+803|Non è stato possibile salvare la nuova connessione sul disco, quindi non è cambiato nulla. Controlla che ci sia spazio sul disco e riprova.
+804|Il registro di una cancellazione della cronologia di {0} non è leggibile. GlucoWin non sa se quella cronologia era in fase di cancellazione, quindi non la mostra né la modifica.\n\nSì: conserva la cronologia e mostrala di nuovo.\nNo: cancella quella cronologia.\nAnnulla: decidi più tardi.
+805|Potrebbero esserci copie di recupero di cronologia danneggiata o illeggibile (non è stato possibile contarle).\n\nSì: cancella la cronologia e le copie di recupero.\nNo: cancella la cronologia e conserva le copie.\nAnnulla: non cancellare nulla.
+806|Vengono conservate {0} copie di recupero.
+807|Vengono cancellate anche {0} cronologie precedenti che nessuna connessione usa più.
+808|Hai modifiche non applicate in Fonte dati.\n\nSì: applicale ora.\nNo: scartale (si continua a usare la connessione attuale).\nAnnulla: continua a modificare.
+809|Hai modifiche non applicate in Persone.\n\nSì: applicale ora.\nNo: scartale (si continuano a usare le connessioni attuali).\nAnnulla: continua a modificare.
+810|il registro di una cancellazione della cronologia non è leggibile; controlla le copie di recupero
+811|la persona principale
+812|una cancellazione della cronologia non è terminata; verrà riprovata
+813|{0} connessioni non hanno un utente: non si collegano finché non lo inserisci in Fonte dati o Persone.
+814|{0} connessioni mantengono la cronologia attuale: sono lo stesso account e lo stesso server di adesso.
+815|{0} persone iniziano una nuova cronologia, perché non si può verificare che siano lo stesso account di adesso. Le loro cronologie attuali restano su questo PC.
+816|Cancellare da questo PC la cronologia attuale ({0} letture)? Non si può annullare. Le sue copie di recupero vengono conservate.
+817|Cancellare da questo PC la cronologia di {0}? Non si può annullare.

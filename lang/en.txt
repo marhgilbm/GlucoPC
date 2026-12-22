@@ -754,3 +754,39 @@
 779|Glucose Management Indicator: estimates your lab HbA1c from the sensor average, in % and mmol/mol. It can differ from a lab result. It is only shown with at least 14 days of data and readings in at least 70 % of their 15-minute periods; otherwise it says "Insufficient Data".
 780|This window appears because the overlay is hidden and this alarm is only shown as an animation.
 781|Supplementary informational display only. Not for diagnosis, treatment decisions, primary monitoring or emergency alerts.
+782|Apply
+783|Settings saved. For security, the copy doesn't include user names, passwords, patients or sign-in details inside server addresses: you'll need to enter them again after importing it.
+784|The deletion hasn't finished: GlucoWin will try again (also when it's opened again), and until then that history is neither shown nor saved.
+785|The history was deleted while this PC's clock was ahead: no new readings are saved until that time. Check the Windows date and time.
+786|Choose this only if both connections belong to the same person. If they don't, two people's readings would be mixed in the same history, in the charts, the statistics and the reports.\n\nAre you sure it's the same person?
+787|Start a new history for this connection. The current history is kept on this PC but isn't shown (recommended).
+788|Start a new history and delete the current one from this PC.
+789|It's the same person: keep using the current history.
+790|You changed the service, account, server or patient of {0}. GlucoWin can't check whether the new connection belongs to the same person.
+791|There are unapplied connection changes. If you close GlucoWin now, they're discarded and the current connection stays in use.\n\nClose anyway?
+792|There are unapplied connection changes. If you import settings, they're discarded.\n\nContinue?
+793|Current history: {0} readings.
+794|Earlier history, unused
+795|This PC's clock doesn't match the data source's: the latest reading seems to be from the future and isn't shown. Check the Windows date and time.
+796|The main person starts a new history, because GlucoWin can't check that the imported connection is the same account. The current history is kept on this PC, unused.
+797|The files were deleted, but the deletion couldn't be marked as finished: it will be checked when GlucoWin is opened again.
+798|The data folder couldn't be read completely: some files may not be deleted.
+799|The recovery copies that are kept couldn't be counted.
+800|The deletion record couldn't be changed. Check there's space on the disk and try again.
+801|GlucoWin couldn't check that all files were deleted, because the data folder couldn't be read completely.
+802|The deletion record couldn't be saved to disk, so part of the history wasn't deleted. Check there's space on the disk and try again.
+803|The new connection couldn't be saved to disk, so nothing has changed. Check there's space on the disk and try again.
+804|The record of a deletion of {0}'s history can't be read. GlucoWin doesn't know whether that history was being deleted, so it doesn't show or change it.\n\nYes: keep the history and show it again.\nNo: delete that history.\nCancel: decide later.
+805|There may be recovery copies of damaged or unreadable history (they couldn't be counted).\n\nYes: delete the history and the recovery copies.\nNo: delete the history and keep the copies.\nCancel: delete nothing.
+806|{0} recovery copies are kept.
+807|{0} earlier histories that no connection uses any more are also deleted.
+808|You have unapplied changes in Data source.\n\nYes: apply them now.\nNo: discard them (the current connection stays in use).\nCancel: keep editing.
+809|You have unapplied changes in People.\n\nYes: apply them now.\nNo: discard them (the current connections stay in use).\nCancel: keep editing.
+810|the record of a history deletion can't be read; check the recovery copies
+811|the main person
+812|a history deletion hasn't finished; it will be retried
+813|{0} connections have no user name: they don't connect until you enter it in Data source or People.
+814|{0} connections keep their current history: they're the same account and server as now.
+815|{0} people start a new history, because GlucoWin can't check that they're the same account as now. Their current histories are kept on this PC.
+816|Delete the current history ({0} readings) from this PC? This can't be undone. Its recovery copies are kept.
+817|Delete {0}'s history from this PC? This can't be undone.

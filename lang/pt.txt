@@ -752,3 +752,39 @@
 779|Indicador de Gestão da Glicose: estima a sua HbA1c de laboratório a partir da média do sensor, em % e mmol/mol. Pode diferir de um resultado de laboratório. Só é mostrado com pelo menos 14 dias de dados e leituras em pelo menos 70 % dos seus períodos de 15 minutos; caso contrário, aparece "Dados insuficientes".
 780|Esta janela aparece porque o overlay está oculto e este alarme só é mostrado como animação.
 781|Apenas um ecrã informativo complementar. Não serve para diagnóstico, decisões de tratamento, monitorização principal da glicose nem alertas de emergência.
+782|Aplicar
+783|Configuração guardada. Por segurança, a cópia não inclui utilizadores, palavras-passe, pacientes nem dados de acesso dentro dos endereços de servidor: terá de os introduzir novamente depois de a importar.
+784|A eliminação não terminou: o GlucoWin vai tentar novamente (também ao voltar a abrir) e, entretanto, esse histórico não é mostrado nem guardado.
+785|O histórico foi eliminado quando o relógio deste PC estava adiantado: até essa hora não são guardadas leituras novas. Verifique a data e a hora do Windows.
+786|Escolha isto apenas se as duas ligações forem da mesma pessoa. Caso contrário, as leituras de duas pessoas misturar-se-iam no mesmo histórico, nos gráficos, nas estatísticas e nos relatórios.\n\nTem a certeza de que é a mesma pessoa?
+787|Começar um histórico novo para esta ligação. O histórico atual é mantido neste PC, mas não é mostrado (recomendado).
+788|Começar um histórico novo e eliminar o atual deste PC.
+789|É a mesma pessoa: continuar a usar o histórico atual.
+790|Alterou o serviço, a conta, o servidor ou o paciente de {0}. O GlucoWin não consegue verificar se a nova ligação é da mesma pessoa.
+791|Há alterações de ligação por aplicar. Se fechar o GlucoWin agora, são descartadas e continua a ser usada a ligação atual.\n\nFechar mesmo assim?
+792|Há alterações de ligação por aplicar. Se importar uma configuração, são descartadas.\n\nContinuar?
+793|Histórico atual: {0} leituras.
+794|Histórico anterior, não usado
+795|O relógio deste PC não coincide com o da fonte de dados: a última leitura parece ser do futuro e não é mostrada. Verifique a data e a hora do Windows.
+796|A pessoa principal começa um histórico novo, porque não é possível verificar que a ligação importada é a mesma conta. O histórico atual é mantido neste PC, sem uso.
+797|Os ficheiros foram eliminados, mas não foi possível marcar a eliminação como terminada: será verificada ao voltar a abrir o GlucoWin.
+798|Não foi possível ler toda a pasta de dados: alguns ficheiros podem não ser eliminados.
+799|Não foi possível contar as cópias de recuperação mantidas.
+800|Não foi possível alterar o registo da eliminação. Verifique se há espaço no disco e tente novamente.
+801|Não foi possível verificar que todos os ficheiros foram eliminados, porque não foi possível ler toda a pasta de dados.
+802|Não foi possível guardar no disco o registo da eliminação, por isso parte do histórico não foi eliminada. Verifique se há espaço no disco e tente novamente.
+803|Não foi possível guardar a nova ligação no disco, por isso nada mudou. Verifique se há espaço no disco e tente novamente.
+804|Não é possível ler o registo de uma eliminação do histórico de {0}. O GlucoWin não sabe se esse histórico estava a ser eliminado, por isso não o mostra nem o altera.\n\nSim: manter o histórico e voltar a mostrá-lo.\nNão: eliminar esse histórico.\nCancelar: decidir mais tarde.
+805|Pode haver cópias de recuperação de histórico danificado ou ilegível (não foi possível contá-las).\n\nSim: eliminar o histórico e as cópias de recuperação.\nNão: eliminar o histórico e manter as cópias.\nCancelar: não eliminar nada.
+806|São mantidas {0} cópias de recuperação.
+807|Também são eliminados {0} históricos anteriores que já nenhuma ligação usa.
+808|Tem alterações por aplicar em Fonte de dados.\n\nSim: aplicá-las agora.\nNão: descartá-las (continua a ser usada a ligação atual).\nCancelar: continuar a editar.
+809|Tem alterações por aplicar em Pessoas.\n\nSim: aplicá-las agora.\nNão: descartá-las (continuam a ser usadas as ligações atuais).\nCancelar: continuar a editar.
+810|não é possível ler o registo de uma eliminação do histórico; reveja as cópias de recuperação
+811|a pessoa principal
+812|uma eliminação do histórico não terminou; será tentada novamente
+813|{0} ligações não têm utilizador: não se ligam até o introduzir em Fonte de dados ou Pessoas.
+814|{0} ligações mantêm o histórico atual: são a mesma conta e o mesmo servidor de agora.
+815|{0} pessoas começam um histórico novo, porque não é possível verificar que são a mesma conta de agora. Os seus históricos atuais são mantidos neste PC.
+816|Eliminar deste PC o histórico atual ({0} leituras)? Não pode ser anulado. As suas cópias de recuperação são mantidas.
+817|Eliminar deste PC o histórico de {0}? Não pode ser anulado.

@@ -752,3 +752,39 @@
 779|Glukoz Yönetim Göstergesi: laboratuvar HbA1c değerinizi sensör ortalamasından % ve mmol/mol olarak tahmin eder. Laboratuvar sonucundan farklı olabilir. Yalnızca en az 14 günlük veri ve 15 dakikalık dönemlerinin en az %70'inde ölçüm olduğunda gösterilir; aksi halde "Yetersiz veri" yazar.
 780|Bu pencere, overlay gizli olduğu ve bu alarm yalnızca animasyonla gösterildiği için açıldı.
 781|Yalnızca tamamlayıcı bir bilgi ekranıdır. Tanı, tedavi kararları, birincil glukoz izleme veya acil durum uyarıları için değildir.
+782|Uygula
+783|Ayarlar kaydedildi. Güvenlik için kopya kullanıcı adlarını, parolaları, hastaları ve sunucu adreslerindeki oturum açma bilgilerini içermez: içe aktardıktan sonra bunları yeniden girmeniz gerekir.
+784|Silme işlemi tamamlanmadı: GlucoWin yeniden deneyecek (yeniden açıldığında da) ve o zamana kadar bu geçmiş gösterilmez ve kaydedilmez.
+785|Geçmiş, bu bilgisayarın saati ileriyken silindi: o saate kadar yeni ölçümler kaydedilmez. Windows tarih ve saatini kontrol edin.
+786|Bunu yalnızca iki bağlantı da aynı kişiye aitse seçin. Aksi halde iki kişinin ölçümleri aynı geçmişte, grafiklerde, istatistiklerde ve raporlarda karışır.\n\nAynı kişi olduğundan emin misiniz?
+787|Bu bağlantı için yeni bir geçmiş başlat. Mevcut geçmiş bu bilgisayarda saklanır ama gösterilmez (önerilen).
+788|Yeni bir geçmiş başlat ve mevcut olanı bu bilgisayardan sil.
+789|Aynı kişi: mevcut geçmişi kullanmaya devam et.
+790|{0} için hizmeti, hesabı, sunucuyu veya hastayı değiştirdiniz. GlucoWin yeni bağlantının aynı kişiye ait olup olmadığını kontrol edemez.
+791|Uygulanmamış bağlantı değişiklikleri var. GlucoWin'i şimdi kapatırsanız bunlar atılır ve mevcut bağlantı kullanılmaya devam eder.\n\nYine de kapatılsın mı?
+792|Uygulanmamış bağlantı değişiklikleri var. Ayarları içe aktarırsanız bunlar atılır.\n\nDevam edilsin mi?
+793|Mevcut geçmiş: {0} ölçüm.
+794|Önceki geçmiş, kullanılmıyor
+795|Bu bilgisayarın saati veri kaynağınınkiyle uyuşmuyor: son ölçüm gelecekten gelmiş gibi görünüyor ve gösterilmiyor. Windows tarih ve saatini kontrol edin.
+796|Ana kişi yeni bir geçmiş başlatır, çünkü içe aktarılan bağlantının aynı hesap olduğu doğrulanamıyor. Mevcut geçmiş bu bilgisayarda kullanılmadan saklanır.
+797|Dosyalar silindi, ancak silme işlemi tamamlandı olarak işaretlenemedi: GlucoWin yeniden açıldığında kontrol edilecek.
+798|Veri klasörünün tamamı okunamadı: bazı dosyalar silinmeyebilir.
+799|Saklanan kurtarma kopyaları sayılamadı.
+800|Silme kaydı değiştirilemedi. Diskte yer olduğunu kontrol edip yeniden deneyin.
+801|Veri klasörünün tamamı okunamadığı için tüm dosyaların silindiği doğrulanamadı.
+802|Silme kaydı diske kaydedilemedi, bu yüzden geçmişin bir kısmı silinmedi. Diskte yer olduğunu kontrol edip yeniden deneyin.
+803|Yeni bağlantı diske kaydedilemedi, bu yüzden hiçbir şey değişmedi. Diskte yer olduğunu kontrol edip yeniden deneyin.
+804|{0} geçmişinin silme kaydı okunamıyor. GlucoWin bu geçmişin silinmekte olup olmadığını bilmediği için onu göstermiyor ve değiştirmiyor.\n\nEvet: geçmişi sakla ve yeniden göster.\nHayır: bu geçmişi sil.\nİptal: daha sonra karar ver.
+805|Hasarlı veya okunamayan geçmişin kurtarma kopyaları olabilir (sayılamadılar).\n\nEvet: geçmişi ve kurtarma kopyalarını sil.\nHayır: geçmişi sil, kopyaları sakla.\nİptal: hiçbir şeyi silme.
+806|{0} kurtarma kopyası saklanıyor.
+807|Artık hiçbir bağlantının kullanmadığı {0} önceki geçmiş de silinir.
+808|Veri kaynağı bölümünde uygulanmamış değişiklikleriniz var.\n\nEvet: şimdi uygula.\nHayır: at (mevcut bağlantı kullanılmaya devam eder).\nİptal: düzenlemeye devam et.
+809|Kişiler bölümünde uygulanmamış değişiklikleriniz var.\n\nEvet: şimdi uygula.\nHayır: at (mevcut bağlantılar kullanılmaya devam eder).\nİptal: düzenlemeye devam et.
+810|bir geçmiş silme kaydı okunamıyor; kurtarma kopyalarını inceleyin
+811|ana kişi
+812|bir geçmiş silme işlemi tamamlanmadı; yeniden denenecek
+813|{0} bağlantının kullanıcı adı yok: Veri kaynağı veya Kişiler bölümüne girene kadar bağlanmazlar.
+814|{0} bağlantı mevcut geçmişini korur: şimdiki ile aynı hesap ve aynı sunucudur.
+815|{0} kişi yeni bir geçmiş başlatır, çünkü şimdiki ile aynı hesap oldukları doğrulanamıyor. Mevcut geçmişleri bu bilgisayarda saklanır.
+816|Mevcut geçmiş ({0} ölçüm) bu bilgisayardan silinsin mi? Bu geri alınamaz. Kurtarma kopyaları saklanır.
+817|{0} geçmişi bu bilgisayardan silinsin mi? Bu geri alınamaz.

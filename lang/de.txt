@@ -752,3 +752,39 @@
 779|Glukose-Management-Indikator: schätzt Ihren Labor-HbA1c aus dem Sensor-Durchschnitt, in % und mmol/mol. Er kann vom Laborwert abweichen. Er wird nur bei mindestens 14 Tagen Daten mit Messwerten in mindestens 70 % ihrer 15-Minuten-Abschnitte angezeigt; sonst steht dort „Nicht genügend Daten“.
 780|Dieses Fenster erscheint, weil das Overlay ausgeblendet ist und dieser Alarm nur als Animation angezeigt wird.
 781|Nur eine ergänzende Informationsanzeige. Nicht für Diagnosen, Behandlungsentscheidungen, die primäre Glukoseüberwachung oder Notfallalarme.
+782|Übernehmen
+783|Einstellungen gespeichert. Aus Sicherheitsgründen enthält die Kopie keine Benutzernamen, Passwörter, Patienten oder Anmeldedaten in Serveradressen: Du musst sie nach dem Import erneut eingeben.
+784|Das Löschen ist nicht abgeschlossen: GlucoWin versucht es erneut (auch beim nächsten Start), und bis dahin wird dieser Verlauf weder angezeigt noch gespeichert.
+785|Der Verlauf wurde gelöscht, als die Uhr dieses PCs vorging: Bis zu diesem Zeitpunkt werden keine neuen Messwerte gespeichert. Prüfe Datum und Uhrzeit von Windows.
+786|Wähle dies nur, wenn beide Verbindungen zur selben Person gehören. Sonst würden die Messwerte von zwei Personen im selben Verlauf, in den Diagrammen, Statistiken und Berichten vermischt.\n\nIst es sicher dieselbe Person?
+787|Einen neuen Verlauf für diese Verbindung beginnen. Der aktuelle Verlauf bleibt auf diesem PC erhalten, wird aber nicht angezeigt (empfohlen).
+788|Einen neuen Verlauf beginnen und den aktuellen von diesem PC löschen.
+789|Es ist dieselbe Person: den aktuellen Verlauf weiter verwenden.
+790|Du hast den Dienst, das Konto, den Server oder den Patienten von {0} geändert. GlucoWin kann nicht prüfen, ob die neue Verbindung zur selben Person gehört.
+791|Es gibt nicht übernommene Verbindungsänderungen. Wenn du GlucoWin jetzt schließt, werden sie verworfen und die aktuelle Verbindung wird weiter verwendet.\n\nTrotzdem schließen?
+792|Es gibt nicht übernommene Verbindungsänderungen. Wenn du Einstellungen importierst, werden sie verworfen.\n\nFortfahren?
+793|Aktueller Verlauf: {0} Messwerte.
+794|Früherer Verlauf, nicht verwendet
+795|Die Uhr dieses PCs stimmt nicht mit der Datenquelle überein: Der letzte Messwert scheint aus der Zukunft zu stammen und wird nicht angezeigt. Prüfe Datum und Uhrzeit von Windows.
+796|Die Hauptperson beginnt einen neuen Verlauf, weil nicht geprüft werden kann, ob die importierte Verbindung dasselbe Konto ist. Der aktuelle Verlauf bleibt ungenutzt auf diesem PC.
+797|Die Dateien wurden gelöscht, aber das Löschen konnte nicht als abgeschlossen markiert werden: Es wird beim nächsten Start von GlucoWin geprüft.
+798|Der Datenordner konnte nicht vollständig gelesen werden: Einige Dateien werden möglicherweise nicht gelöscht.
+799|Die aufbewahrten Wiederherstellungskopien konnten nicht gezählt werden.
+800|Der Löscheintrag konnte nicht geändert werden. Prüfe, ob auf dem Datenträger Platz ist, und versuche es erneut.
+801|Es konnte nicht geprüft werden, ob alle Dateien gelöscht wurden, weil der Datenordner nicht vollständig gelesen werden konnte.
+802|Der Löscheintrag konnte nicht auf dem Datenträger gespeichert werden, daher wurde ein Teil des Verlaufs nicht gelöscht. Prüfe, ob auf dem Datenträger Platz ist, und versuche es erneut.
+803|Die neue Verbindung konnte nicht auf dem Datenträger gespeichert werden, daher hat sich nichts geändert. Prüfe, ob auf dem Datenträger Platz ist, und versuche es erneut.
+804|Der Eintrag über das Löschen des Verlaufs von {0} kann nicht gelesen werden. GlucoWin weiß nicht, ob dieser Verlauf gerade gelöscht wurde, und zeigt ihn deshalb nicht an und ändert ihn nicht.\n\nJa: den Verlauf behalten und wieder anzeigen.\nNein: diesen Verlauf löschen.\nAbbrechen: später entscheiden.
+805|Es kann Wiederherstellungskopien von beschädigtem oder unlesbarem Verlauf geben (sie konnten nicht gezählt werden).\n\nJa: den Verlauf und die Wiederherstellungskopien löschen.\nNein: den Verlauf löschen und die Kopien behalten.\nAbbrechen: nichts löschen.
+806|{0} Wiederherstellungskopien bleiben erhalten.
+807|Außerdem werden {0} frühere Verläufe gelöscht, die keine Verbindung mehr verwendet.
+808|Du hast nicht übernommene Änderungen in Datenquelle.\n\nJa: jetzt übernehmen.\nNein: verwerfen (die aktuelle Verbindung wird weiter verwendet).\nAbbrechen: weiter bearbeiten.
+809|Du hast nicht übernommene Änderungen in Personen.\n\nJa: jetzt übernehmen.\nNein: verwerfen (die aktuellen Verbindungen werden weiter verwendet).\nAbbrechen: weiter bearbeiten.
+810|der Eintrag über ein Löschen des Verlaufs kann nicht gelesen werden; prüfe die Wiederherstellungskopien
+811|die Hauptperson
+812|ein Löschen des Verlaufs ist nicht abgeschlossen; es wird erneut versucht
+813|{0} Verbindungen haben keinen Benutzernamen: Sie verbinden sich erst, wenn du ihn unter Datenquelle oder Personen eingibst.
+814|{0} Verbindungen behalten ihren aktuellen Verlauf: Es sind dasselbe Konto und derselbe Server wie jetzt.
+815|{0} Personen beginnen einen neuen Verlauf, weil nicht geprüft werden kann, ob es dasselbe Konto wie jetzt ist. Ihre aktuellen Verläufe bleiben auf diesem PC erhalten.
+816|Den aktuellen Verlauf ({0} Messwerte) von diesem PC löschen? Das kann nicht rückgängig gemacht werden. Seine Wiederherstellungskopien bleiben erhalten.
+817|Den Verlauf von {0} von diesem PC löschen? Das kann nicht rückgängig gemacht werden.

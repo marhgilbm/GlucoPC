@@ -9,12 +9,20 @@ using System.Threading;
 
 namespace GlucoPC
 {
-    /// <summary>Polls the selected source in the background.</summary>
+    /// <summary>Polls the selected source in the background.
+    ///
+    /// GW-14: a reading becomes the current value (shown, alarmed, sent to PhoneBox) only when ReadingRules says it is
+    /// eligible, it is not older than the current value, and the engine, the history and the connection are still the
+    /// ones it was fetched for (generation). Every listener checks IsLive again when it runs, because the UI runs it later.
+    /// GW-15: the provider works on a copy of the committed settings made for each poll; what it changes there (a session)
+    /// is taken back only if the connection was not changed meanwhile.</summary>
     class Engine
     {
         public readonly AppSettings S;
         public readonly DataStore Store = new DataStore();
         public volatile string LastError = "";
+        /// <summary>The newest reading is too far ahead of this PC's clock to be real (GW-14): the clock or the provider is wrong.</summary>
+        public volatile bool ClockProblem;
         public long LastPoll;
         public event Action Updated;
         public event Action<Reading> NewValue;
@@ -26,17 +34,29 @@ namespace GlucoPC
         readonly AutoResetEvent wake = new AutoResetEvent(false);
         volatile bool run = true;
         volatile bool resetReq;
+        volatile bool pollReq;
 
         /// <summary>Person name for the log ("" = main person).</summary>
         public string Tag = "";
 
-        public Engine(AppSettings s) : this(s, "history.csv", "") { }
+        /// <summary>Tests only: the provider to use instead of the one in the settings (never set by GlucoWin itself).</summary>
+        internal Func<Source> SourceFactory;
+
+        // repeated diagnostics at most every 30 minutes per kind, never with values (GW-14)
+        readonly LimitedLog diag = new LimitedLog(30 * 60000L);
+        // a reading a little ahead of the clock waits here until the clock reaches it (GW-14); only for its generation
+        readonly object pendLock = new object();
+        Reading pending;
+        int pendingGen;
+
+        public Engine(AppSettings s) : this(s, s.MainHistoryFile, "") { }
         public Engine(AppSettings s, string historyFile, string tag)
         {
             S = s;
             Tag = tag ?? "";
             Store.FileName = historyFile;
             Store.Load();
+            CheckClock(Gl.Now());
         }
 
         public void Start()
@@ -45,24 +65,45 @@ namespace GlucoPC
             th.Start();
         }
 
-        public void Stop() { run = false; wake.Set(); Store.Save(); Store.Closed = true; } // a poll still running writes nothing more
+        /// <summary>Stops polling for good: a poll still running is fenced off first (its readings are dropped), then what is
+        /// in memory is saved, then nothing more is written (person removed, connection changed, GlucoWin closing).</summary>
+        public void Stop()
+        {
+            run = false;
+            Store.NewGeneration();
+            lock (pendLock) pending = null;
+            wake.Set();
+            Store.Save();
+            Store.Closed = true;
+        }
+
+        /// <summary>The engine is running (not stopped).</summary>
+        public bool Running { get { return run; } }
 
         /// <summary>Poll immediately; reset = drop session (new credentials/source). A reset also makes a poll that is
         /// still running throw away what it fetched (C09, D01): it belongs to the old settings.</summary>
         public void PollNow(bool reset)
         {
-            if (reset) { resetReq = true; Store.NewGeneration(); authFails = 0; rateLimited = false; }
+            if (reset) { resetReq = true; Store.NewGeneration(); authFails = 0; rateLimited = false; lock (pendLock) pending = null; }
+            pollReq = true;
             wake.Set();
         }
 
-        /// <summary>The source page has changes that are not applied yet ("Guardar y conectar"): no polling meanwhile, so
-        /// readings of a new account never go into the old history before it is cleared (D01).</summary>
+        /// <summary>No polling while set (kept for callers that pause a person, e.g. tests).</summary>
         public volatile bool Paused;
+
+        /// <summary>r may be shown, alarmed or sent now (GW-14): it is this engine's current value, for its current history
+        /// and connection, the engine is running, and r is not ahead of this PC's clock. Checked by every listener when it
+        /// runs, not only when the reading arrived.</summary>
+        public bool IsLive(Reading r)
+        {
+            return r != null && run && !Store.Closed && !Store.DeletionBlocked && ReferenceEquals(r.Owner, Store)
+                && r.Generation == Store.Generation && ReferenceEquals(Store.RawCurrent, r) && ReadingRules.Live(r, Gl.Now());
+        }
 
         // back-off after the provider refused the sign-in details or asked to slow down (C08)
         volatile int authFails;
         volatile bool rateLimited;
-        bool clockWarned;
 
         /// <summary>Minutes until the next attempt is allowed after refusals (0 = the normal interval).</summary>
         internal static long BackoffMs(int authFails, bool rateLimited)
@@ -78,37 +119,79 @@ namespace GlucoPC
             lock (srcLock)
             {
                 string k = S.Source ?? "";
-                if (src == null || srcKey != k) { src = Source.Create(k); srcKey = k; }
+                if (src == null || srcKey != k) { src = SourceFactory != null ? SourceFactory() : Source.Create(k); srcKey = k; }
                 return src;
             }
         }
 
+        static long Mono() { return System.Diagnostics.Stopwatch.GetTimestamp() / (System.Diagnostics.Stopwatch.Frequency / 1000); }
+
         void Loop()
         {
+            long nextPoll = 0; // monotonic: a clock change never stops or floods polling
             while (run)
             {
-                try { Poll(); }
-                catch (Exception ex) { LastError = "Error: " + ex.Message; Log.E(ex.ToString()); FireUpdated(); }
-                long ms = Math.Max(1, S.IntervalMin) * 60000L;
-                long now = Gl.Now();
-                long next = now + ms;
-                var cur = Store.Current;
-                if (cur != null && LastError == "" && now - cur.Time < 30 * 60000)
+                if (pollReq || Mono() >= nextPoll)
                 {
-                    // like GDH: request shortly after the next value is expected
-                    long t = cur.Time + ms + S.DelaySec * 1000L;
-                    while (t < now + 15000) t += ms;
-                    if (t < next) next = t;
+                    pollReq = false;
+                    try { Poll(); }
+                    catch (Exception ex) { LastError = "Error: " + ex.Message; Log.E(ex.ToString()); FireUpdated(); }
+                    nextPoll = Mono() + NextDelayMs();
                 }
-                long back = BackoffMs(authFails, rateLimited);
-                if (back > 0) next = Math.Max(next, now + back);
-                wake.WaitOne((int)Math.Max(5000, Math.Min(next - now, 3600000)));
+                else
+                {
+                    try { PromotePending(Store.Generation); }
+                    catch (Exception ex) { Log.E(ex.ToString()); }
+                }
+                long wait = nextPoll - Mono();
+                Reading p;
+                lock (pendLock) p = pending;
+                if (p != null) wait = Math.Min(wait, Math.Max(100, p.Time - Gl.Now() + 100));
+                if (!run) break;
+                wake.WaitOne((int)Math.Max(50, Math.Min(wait, 3600000)));
             }
+        }
+
+        long NextDelayMs()
+        {
+            long ms = Math.Max(1, S.IntervalMin) * 60000L;
+            long now = Gl.Now();
+            long next = now + ms;
+            var cur = Store.Current;
+            if (cur != null && LastError == "" && now - cur.Time < 30 * 60000)
+            {
+                // like GDH: request shortly after the next value is expected
+                long t = cur.Time + ms + S.DelaySec * 1000L;
+                while (t < now + 15000) t += ms;
+                if (t < next) next = t;
+            }
+            long back = BackoffMs(authFails, rateLimited);
+            if (back > 0) next = Math.Max(next, now + back);
+            return Math.Max(5000, Math.Min(next - now, 3600000));
         }
 
         void FireUpdated() { var h = Updated; if (h != null) h(); }
 
-        void Poll()
+        string Pre { get { return Tag == "" ? "" : "[" + Tag + "] "; } }
+
+        void Diag(string kind, string text) { if (diag.Allow(kind)) Log.I(Pre + text); }
+
+        static string ClockText()
+        {
+            return I18n.T("La hora de este PC no coincide con la de la fuente de datos: la última lectura parece del futuro y no se muestra. Comprueba la fecha y la hora de Windows.");
+        }
+
+        /// <summary>After loading or a clock change: a stored current value ahead of the clock is a clock problem (GW-14).</summary>
+        internal void CheckClock(long now)
+        {
+            var c = Store.RawCurrent;
+            bool bad = c != null && Gl.ValidTime(c.Time) && c.Time - now > ReadingRules.FutureSkewMs;
+            if (bad && !ClockProblem) { LastError = ClockText(); Diag("clock", "La hora de este PC parece atrasada respecto al historial"); }
+            else if (!bad && ClockProblem && LastError == ClockText()) LastError = "";
+            ClockProblem = bad;
+        }
+
+        internal void Poll()
         {
             if (Paused) return;
             if (resetReq)
@@ -116,6 +199,8 @@ namespace GlucoPC
                 resetReq = false;
                 lock (srcLock) { if (src != null) src.Reset(); src = null; }
             }
+            int gen = Store.Generation;
+            PromotePending(gen);
             var so = GetSource();
             if (so == null)
             {
@@ -124,62 +209,125 @@ namespace GlucoPC
                 return;
             }
             so.CredentialsRejected = so.RateLimited = false;
-            int gen = Store.Generation;
+            // the provider gets a copy of the committed settings for this poll only (GW-15)
+            var snap = S.PollCopy();
             Reading r;
             DataStore.BeginPoll(Store, gen); // readings the source adds to the history while fetching are checked too
-            try { r = so.Fetch(S, Store); }
+            try { r = so.Fetch(snap, Store); }
             finally { DataStore.EndPoll(); }
             // stopped (person removed, GlucoWin closing), or the source or history changed meanwhile: what was fetched
             // belongs to the old settings and is never stored, shown or alarmed (C09, D01)
             if (!run || Store.Closed || Store.Generation != gen)
             {
-                Log.I((Tag == "" ? "" : "[" + Tag + "] ") + "Resultado descartado: la fuente o el historial cambiaron durante la consulta");
+                Log.I(Pre + "Resultado descartado: la fuente o el historial cambiaron durante la consulta");
                 return;
             }
+            S.AdoptSession(snap); // only if the connection was not changed meanwhile
             LastPoll = Gl.Now();
             if (so.CredentialsRejected) authFails++; else if (r != null) authFails = 0;
             rateLimited = so.RateLimited;
-            if (r != null && Gl.Valid(r.Mgdl) && r.Time <= 0)
-            {
-                // a reading without a time is never shown as measured now (D02): it could be an old value
-                LastError = I18n.T("La fuente devolvió un valor sin hora de medición: no se muestra.");
-                Log.I((Tag == "" ? "" : "[" + Tag + "] ") + "Fuente " + so.Name + ": valor sin hora, descartado");
-                FireUpdated();
-                return;
-            }
-            if (r != null && Gl.Valid(r.Mgdl))
-            {
-                LastError = "";
-                // a reading keeps the time it was measured (D02): never re-stamped as "now". One that seems to come from
-                // the future means this PC's clock is behind; it is still the same reading, shown once.
-                if (r.Time > Gl.Now() + 120000 && !clockWarned) { clockWarned = true; Log.E("La hora de este PC parece atrasada respecto a la fuente de datos"); }
-                var cur = Store.Current;
-                bool isNew = cur == null || r.Time > cur.Time + 15000 || cur.Source != r.Source;
-                DataStore.BeginPoll(Store, gen);
-                try { Store.Add(new[] { new GlucoseValue(r.Time, r.Mgdl) }); }
-                finally { DataStore.EndPoll(); }
-                Complete(r);
-                if (isNew && Store.Generation == gen && run)
-                {
-                    Store.Current = r;
-                    Store.Save();
-                    Log.I((Tag == "" ? "" : "[" + Tag + "] ") + "Nuevo valor de " + r.Source);
-                    var h = NewValue;
-                    if (h != null) h(r);
-                }
-                else if (!isNew && cur != null)
-                {
-                    if (!float.IsNaN(r.Iob)) cur.Iob = r.Iob;
-                    if (!float.IsNaN(r.Cob)) cur.Cob = r.Cob;
-                }
-            }
-            else
+            if (r == null || !Gl.Valid(r.Mgdl))
             {
                 LastError = string.IsNullOrEmpty(so.LastError) ? I18n.T("Sin datos nuevos.") : so.LastError;
                 long back = BackoffMs(authFails, rateLimited);
                 if (back > 0) LastError += " " + I18n.T("Próximo intento en {0} min.", back / 60000);
-                Log.I((Tag == "" ? "" : "[" + Tag + "] ") + "Fuente " + so.Name + ": " + LastError);
+                Log.I(Pre + "Fuente " + so.Name + ": " + LastError);
+                FireUpdated();
+                return;
             }
+            long now = Gl.Now();
+            var v = ReadingRules.Classify(r.Time, r.Mgdl, now, Store.DeletedBefore);
+            if (v == Verdict.InvalidTime)
+            {
+                // a reading without a (real) time is never shown as measured now (D02): it could be an old value
+                LastError = I18n.T("La fuente devolvió un valor sin hora de medición: no se muestra.");
+                Diag("notime", "Fuente " + so.Name + ": valor sin hora válida, descartado");
+                FireUpdated();
+                return;
+            }
+            // a reading keeps the time it was measured (D02): never re-stamped as "now". Stored by the same rule as the
+            // readings the provider sent with it; whether it may be shown is decided separately below.
+            var added = Store.AddOne(new GlucoseValue(r.Time, r.Mgdl), gen);
+            if (added == DataStore.AddOutcome.WrongGeneration || added == DataStore.AddOutcome.Closed)
+            {
+                Log.I(Pre + "Resultado descartado: la fuente o el historial cambiaron durante la consulta");
+                return;
+            }
+            ClockProblem = v == Verdict.FarFuture;
+            switch (v)
+            {
+                case Verdict.Eligible:
+                    LastError = "";
+                    Offer(r, gen, now);
+                    break;
+                case Verdict.Future:
+                    // drift of up to 2 minutes: shown once this PC's clock reaches the reading's time, never earlier
+                    LastError = "";
+                    lock (pendLock) { pending = r; pendingGen = gen; }
+                    break;
+                case Verdict.FarFuture:
+                    LastError = ClockText();
+                    Diag("future", "La hora de este PC parece atrasada respecto a la fuente de datos: lectura no mostrada");
+                    break;
+                case Verdict.Deleted:
+                    // measured before the user deleted this history: never stored or shown again (GW-09, GW-17)
+                    // a boundary far ahead of this PC's clock was set while the clock was wrong: said, never silent (GW-17)
+                    LastError = Store.DeletedBefore - now > ReadingRules.StoreAheadMs
+                        ? I18n.T("El historial se borró cuando la hora de este PC estaba adelantada: hasta esa hora no se guardan lecturas nuevas. Comprueba la fecha y la hora de Windows.")
+                        : I18n.T("Sin datos nuevos.");
+                    Diag("deleted", "Fuente " + so.Name + ": lectura anterior al borrado del historial, descartada");
+                    break;
+            }
+            CheckClockAfterPoll(now);
+            FireUpdated();
+        }
+
+        void CheckClockAfterPoll(long now)
+        {
+            // a stored current value still ahead of the clock keeps the warning even if this poll's reading was fine
+            var c = Store.RawCurrent;
+            if (c != null && Gl.ValidTime(c.Time) && c.Time - now > ReadingRules.FutureSkewMs && !ClockProblem) { ClockProblem = true; LastError = ClockText(); }
+        }
+
+        /// <summary>An eligible reading: it becomes the current value only if it is newer than the current one (an older
+        /// or replayed reading is history only, never "new"). The same reading again refreshes IOB/COB.</summary>
+        void Offer(Reading r, int gen, long now)
+        {
+            var cur = Store.RawCurrent;
+            bool curLive = cur != null && ReadingRules.Live(cur, now);
+            bool newer = !curLive || r.Time > cur.Time + 15000;
+            bool same = curLive && Math.Abs(r.Time - cur.Time) <= 15000;
+            if (newer || (same && cur.Source != r.Source)) Publish(r, gen); // also the first poll after loading the history
+            else if (same)
+            {
+                if (!float.IsNaN(r.Iob)) cur.Iob = r.Iob;
+                if (!float.IsNaN(r.Cob)) cur.Cob = r.Cob;
+            }
+        }
+
+        void Publish(Reading r, int gen)
+        {
+            Complete(r);
+            if (!run || !Store.TrySetCurrent(r, gen)) { Log.I(Pre + "Resultado descartado: la fuente o el historial cambiaron durante la consulta"); return; }
+            Store.Save();
+            Log.I(Pre + "Nuevo valor de " + r.Source);
+            var h = NewValue;
+            if (h != null && IsLive(r)) h(r);
+        }
+
+        /// <summary>A reading that was a little ahead of the clock becomes current once the clock reaches it (same
+        /// generation, and still eligible then: e.g. not deleted meanwhile).</summary>
+        internal void PromotePending(int gen)
+        {
+            Reading p; int pg;
+            lock (pendLock) { p = pending; pg = pendingGen; }
+            if (p == null) return;
+            long now = Gl.Now();
+            if (pg != gen || Store.Closed || !run) { lock (pendLock) if (pending == p) pending = null; return; }
+            if (p.Time > now) return;
+            lock (pendLock) if (pending == p) pending = null;
+            if (ReadingRules.Classify(p.Time, p.Mgdl, now, Store.DeletedBefore) != Verdict.Eligible) return;
+            Offer(p, gen, now);
             FireUpdated();
         }
 
@@ -264,8 +412,11 @@ namespace GlucoPC
 
         public void Check(Reading r)
         {
-            if (r == null) return;
             long now = Gl.Now();
+            // no current value, or one ahead of this PC's clock (GW-14): nothing is evaluated and conditions from an earlier
+            // reading end (no alarm stays on for a value that is no longer shown). Repeat timers are kept, so a value that
+            // returns soon does not sound again at once.
+            if (r == null || !ReadingRules.Live(r, now)) { Active = new List<string>(); return; }
             var conds = new List<string>();
             long ageMin = (now - r.Time) / 60000;
             if (ageMin >= S.Alarm(AlarmTypes.Obsolete).Threshold) conds.Add(AlarmTypes.Obsolete);

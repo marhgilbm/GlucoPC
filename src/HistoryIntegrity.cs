@@ -227,7 +227,14 @@ namespace GlucoPC
                     bool corrupt;
                     var d = Read(out corrupt) ?? new Doc { Schema = 1, Histories = new List<Entry>() };
                     if (!change(d)) return true;
-                    if (d.Histories.Count > MaxHistories) d.Histories = d.Histories.Skip(d.Histories.Count - MaxHistories).ToList();
+                    // bounded, but an entry with a deletion boundary or a problem not yet reviewed is never dropped for space
+                    // (GW-17): only fully reviewed entries without a boundary, oldest first. If that is not enough, nothing is saved.
+                    while (d.Histories.Count > MaxHistories)
+                    {
+                        int i = d.Histories.FindIndex(x => x.ClearedBefore == 0 && x.Events.All(ev => ev.Acknowledged));
+                        if (i < 0) throw new IOException("integrity record full");
+                        d.Histories.RemoveAt(i);
+                    }
                     string json = Json.Ser(d);
                     if (Encoding.UTF8.GetByteCount(json) > MaxFileBytes) throw new IOException("integrity record too large");
                     Directory.CreateDirectory(Paths.Dir);
@@ -382,71 +389,381 @@ namespace GlucoPC
             throw new IOException("could not move the file aside");
         }
 
-        // ---------- deleting (GW-09) ----------
+        // ---------- deletion records (GW-17) ----------
+        //
+        // Each history the user deleted (or whose person was removed) has its own small record "<history>.deleted.json":
+        // which readings may never be taken in again (Cutoff) and whether the deletion is still unfinished (Pending).
+        // One file per history: no cap on how many there are, and a damaged record affects only its own history. The
+        // record is written and read back BEFORE anything is deleted; if that fails, nothing is deleted. A pending
+        // deletion is finished at the next start (or the next save) before the history's files can be read or written.
+
+        public class Tomb
+        {
+            public int Schema { get; set; }
+            /// <summary>Readings measured at or before this time (unix ms) are never taken in from a provider again (0 = none).</summary>
+            public long Cutoff { get; set; }
+            /// <summary>The deletion is not finished yet: the history's files must not be read, shown or written.</summary>
+            public bool Pending { get; set; }
+            /// <summary>The deletion also covers the history's recovery copies.</summary>
+            public bool Archives { get; set; }
+            /// <summary>"clear" (the user deleted the readings) or "remove" (the person or connection was removed).</summary>
+            public string Kind { get; set; }
+            public string Utc { get; set; }
+        }
+
+        public enum TombState { None, Ok, Unreadable }
+
+        const int MaxTombBytes = 4096;
+        static readonly Regex TombRx = new Regex(@"^(history(?:_[A-Za-z0-9_-]{1,40})?)\.deleted\.json$", RegexOptions.CultureInvariant);
+        static readonly object tombLock = new object();
+
+        public static string TombName(string stem) { return stem + ".deleted.json"; }
+
+        /// <summary>Tests: makes writing deletion records fail (a full disk or a locked file).</summary>
+        internal static volatile bool ForceTombFailure;
+
+        /// <summary>The deletion record of one history. Unreadable = it exists but cannot be trusted (damaged, too big, a
+        /// link, or its folder cannot be read): the history must then be treated as possibly deleted (fail closed).</summary>
+        public static Tomb ReadTomb(string stem, out TombState state)
+        {
+            state = TombState.Unreadable;
+            if (stem == null || !StemRx.IsMatch(stem)) return null;
+            string p;
+            try { p = Paths.Checked(Paths.Get(TombName(stem))); } catch { return null; }
+            var pres = Exists(p);
+            if (pres == Presence.Absent) { state = TombState.None; return null; }
+            if (pres == Presence.Unknown) return null;
+            try
+            {
+                lock (tombLock)
+                {
+                    var fi = new FileInfo(p);
+                    if (fi.Length > MaxTombBytes) return null;
+                    var t = Json.De<Tomb>(new UTF8Encoding(false, true).GetString(File.ReadAllBytes(p)));
+                    if (t == null || t.Schema != 1 || t.Cutoff < 0 || t.Cutoff > Gl.MaxTime || (t.Kind != "clear" && t.Kind != "remove")) return null;
+                    state = TombState.Ok;
+                    return t;
+                }
+            }
+            catch { return null; }
+        }
+
+        /// <summary>Writes a deletion record and reads it back. Returns false when it is not certainly on disk as written.</summary>
+        public static bool WriteTomb(string stem, Tomb t)
+        {
+            if (stem == null || !StemRx.IsMatch(stem) || t == null) return false;
+            try
+            {
+                if (ForceTombFailure) throw new IOException("deletion record write failure (test)");
+                t.Schema = 1;
+                if (t.Utc == null) t.Utc = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
+                string json = Json.Ser(t);
+                lock (tombLock)
+                {
+                    Directory.CreateDirectory(Paths.Dir);
+                    Paths.WriteAtomic(Paths.Get(TombName(stem)), new UTF8Encoding(false).GetBytes(json));
+                }
+                TombState st;
+                var back = ReadTomb(stem, out st);
+                if (st != TombState.Ok || back.Cutoff != t.Cutoff || back.Pending != t.Pending || back.Archives != t.Archives || back.Kind != t.Kind)
+                    throw new IOException("the deletion record does not read back as written");
+                return true;
+            }
+            catch (Exception ex) { Log.E("Registro de borrado: no se pudo guardar (" + ex.GetType().Name + ")"); return false; }
+        }
+
+        /// <summary>Moves a deletion record that cannot be read aside ("...deleted.json.bad-yyyyMMdd-HHmmss"), kept as it was.</summary>
+        public static void MoveArchiveRecord(string stem)
+        {
+            if (stem == null || !StemRx.IsMatch(stem)) throw new IOException("not a history");
+            string src = Paths.Checked(Paths.Get(TombName(stem)));
+            string name = TombName(stem) + ".bad-" + DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
+            for (int i = 0; i <= 99; i++)
+            {
+                string n = i == 0 ? name : name + "-" + i;
+                if (Exists(Paths.Get(n)) != Presence.Absent) continue;
+                lock (tombLock) File.Move(src, Paths.Checked(Paths.Get(n)));
+                return;
+            }
+            throw new IOException("no free name");
+        }
+
+        /// <summary>Readings measured up to this time are never taken in again (0 = none). unknown = a deletion record exists
+        /// but cannot be read: the caller must fail closed (GW-17).</summary>
+        public static long CutoffOf(string stem, out bool unknown)
+        {
+            TombState st;
+            var t = ReadTomb(stem, out st);
+            unknown = st == TombState.Unreadable;
+            long c = ClearedBefore(stem); // older versions kept it only in integrity.json
+            if (t != null) c = Math.Max(c, t.Cutoff);
+            return c;
+        }
+
+        /// <summary>A deletion of this history was started and has not been confirmed finished (or its record cannot be read).</summary>
+        public static bool DeletionPending(string stem)
+        {
+            TombState st;
+            var t = ReadTomb(stem, out st);
+            return st == TombState.Unreadable || (t != null && t.Pending);
+        }
+
+        // ---------- what is on disk (GW-17) ----------
+
+        public enum Presence { Absent, Present, Unknown }
+
+        /// <summary>Whether a file is there. Only "not found" proves absence: a refused access is Unknown, never "deleted".</summary>
+        public static Presence Exists(string path)
+        {
+            try { File.GetAttributes(path); return Presence.Present; }
+            catch (FileNotFoundException) { return Presence.Absent; }
+            catch (DirectoryNotFoundException) { return Presence.Absent; }
+            catch { return Presence.Unknown; }
+        }
+
+        /// <summary>A listing of the data folder that says whether it is complete.</summary>
+        public class Listing
+        {
+            public readonly List<string> Names = new List<string>();
+            public bool Complete = true;
+        }
+
+        /// <summary>Tests: the data folder cannot be listed (access denied).</summary>
+        internal static volatile bool ForceListFailure;
+
+        static Listing ListDataFolder()
+        {
+            var l = new Listing();
+            try
+            {
+                if (ForceListFailure) throw new UnauthorizedAccessException("listing failure (test)");
+                if (!Directory.Exists(Paths.Dir)) return l;
+                foreach (var f in Directory.GetFiles(Paths.Dir)) l.Names.Add(Path.GetFileName(f));
+            }
+            catch { l.Complete = false; }
+            return l;
+        }
+
+        static readonly Regex HistoryFileRx = new Regex(@"^(history(?:_[A-Za-z0-9_-]{1,40})?)\.(csv|dat)$", RegexOptions.CultureInvariant);
+
+        /// <summary>Every history that has anything in the data folder: its own file (plain or encrypted), a recovery copy,
+        /// or a deletion record. Complete = false when the folder could not be listed (then do not assume none exist).</summary>
+        public static Listing HistoryStems()
+        {
+            var all = ListDataFolder();
+            var r = new Listing { Complete = all.Complete };
+            var set = new SortedSet<string>(StringComparer.Ordinal);
+            foreach (var n in all.Names)
+            {
+                var m = HistoryFileRx.Match(n);
+                if (m.Success) { set.Add(m.Groups[1].Value); continue; }
+                m = ArchiveRx.Match(n);
+                if (m.Success) { set.Add(m.Groups[1].Value); continue; }
+                m = TombRx.Match(n);
+                if (m.Success) set.Add(m.Groups[1].Value);
+            }
+            r.Names.AddRange(set);
+            return r;
+        }
+
+        /// <summary>Histories whose own file (not only a recovery copy or a record) is in the data folder.</summary>
+        public static Listing StemsWithFiles()
+        {
+            var all = ListDataFolder();
+            var r = new Listing { Complete = all.Complete };
+            var set = new SortedSet<string>(StringComparer.Ordinal);
+            foreach (var n in all.Names) { var m = HistoryFileRx.Match(n); if (m.Success) set.Add(m.Groups[1].Value); }
+            r.Names.AddRange(set);
+            return r;
+        }
+
+        /// <summary>Recovery copies of one history, saying whether the listing is complete.</summary>
+        public static Listing ArchivesChecked(string stem)
+        {
+            var all = ListDataFolder();
+            var r = new Listing { Complete = all.Complete };
+            if (stem == null || !StemRx.IsMatch(stem)) return r;
+            foreach (var n in all.Names) { var m = ArchiveRx.Match(n); if (m.Success && m.Groups[1].Value == stem) r.Names.Add(n); }
+            r.Names.Sort(StringComparer.Ordinal);
+            return r;
+        }
+
+        // ---------- deleting (GW-09, GW-17) ----------
 
         public class DeleteResult
         {
-            public int Deleted, Failed, Refused, ArchivesKept;
-            public bool Complete { get { return Failed == 0 && Refused == 0; } }
+            /// <summary>Files deleted and confirmed gone.</summary>
+            public int Deleted;
+            /// <summary>Files listed but already gone when deleted (proven absent).</summary>
+            public int AlreadyAbsent;
+            /// <summary>Files that could not be deleted, or are still there afterwards.</summary>
+            public int Failed;
+            /// <summary>Files refused: a link, or a name outside GlucoWin's data folder (left alone, never followed).</summary>
+            public int Refused;
+            /// <summary>Files whose deletion could not be confirmed (access to check them was refused).</summary>
+            public int Unverified;
+            /// <summary>Recovery copies kept because the user chose to keep them; -1 = could not be counted.</summary>
+            public int ArchivesKept;
+            /// <summary>The data folder could not be listed completely: there may be files that were not even seen.</summary>
+            public bool ListingIncomplete;
+            /// <summary>The deletion record could not be written first: NOTHING was deleted.</summary>
+            public bool MarkerFailed;
+            /// <summary>Everything was deleted but the record could not be marked finished (retried at the next start).</summary>
+            public bool FinalizeFailed;
+            /// <summary>The deletion is not finished and will be retried (the history is not shown or written meanwhile).</summary>
+            public bool Pending;
+
+            public bool Complete { get { return Failed == 0 && Refused == 0 && Unverified == 0 && !ListingIncomplete && !MarkerFailed && !FinalizeFailed && !Pending; } }
+            /// <summary>Files the user should know are still there, or may be.</summary>
+            public int Problems { get { return Failed + Refused + Unverified; } }
+
+            public void Add(DeleteResult o)
+            {
+                if (o == null) return;
+                Deleted += o.Deleted; AlreadyAbsent += o.AlreadyAbsent; Failed += o.Failed; Refused += o.Refused; Unverified += o.Unverified;
+                ArchivesKept = ArchivesKept < 0 || o.ArchivesKept < 0 ? -1 : ArchivesKept + o.ArchivesKept;
+                ListingIncomplete |= o.ListingIncomplete; MarkerFailed |= o.MarkerFailed; FinalizeFailed |= o.FinalizeFailed; Pending |= o.Pending;
+            }
         }
 
         /// <summary>The files of one history that a deletion covers: the history itself (csv and dat), temporary files
         /// GlucoWin left from it, and (when archives) its recovery copies. Exact names of this history only: never a
-        /// wildcard that could match another person's files or anything else.</summary>
-        public static List<string> FilesOf(string stem, bool archives)
+        /// wildcard that could match another person's files or anything else. The deletion record is not included.</summary>
+        public static List<string> FilesOf(string stem, bool archives) { return FilesOfChecked(stem, archives).Names; }
+
+        public static Listing FilesOfChecked(string stem, bool archives)
         {
-            var l = new List<string>();
+            var all = ListDataFolder();
+            var l = new Listing { Complete = all.Complete };
             if (stem == null || !StemRx.IsMatch(stem)) return l;
             var tmpRx = new Regex("^~" + Regex.Escape(stem) + @"\.(csv|dat)\.[0-9a-f]{12}\.tmp$", RegexOptions.CultureInvariant);
-            try
+            foreach (var n in all.Names)
             {
-                foreach (var f in Directory.GetFiles(Paths.Dir))
-                {
-                    string n = Path.GetFileName(f);
-                    if (n == stem + ".csv" || n == stem + ".dat" || tmpRx.IsMatch(n)) l.Add(n);
-                }
+                if (n == stem + ".csv" || n == stem + ".dat" || tmpRx.IsMatch(n)) l.Names.Add(n);
+                else if (archives) { var m = ArchiveRx.Match(n); if (m.Success && m.Groups[1].Value == stem) l.Names.Add(n); }
             }
-            catch { }
-            if (archives) l.AddRange(Archives(stem));
+            l.Names.Sort(StringComparer.Ordinal);
             return l;
         }
 
-        /// <summary>Deletes one history's files (see FilesOf). Links are refused, not followed; a file that cannot be
-        /// deleted is counted, never reported as deleted. The record is updated only for what is really gone.
-        /// The shared history key is never deleted here.</summary>
-        public static DeleteResult DeleteHistory(string stem, bool archives, bool forgetAll)
+        /// <summary>Deletes listed files of one history and checks they are gone. Links are refused, not followed; a file is
+        /// counted as deleted only when it is proven absent afterwards.</summary>
+        static void DeleteNames(IEnumerable<string> names, DeleteResult r)
         {
-            var r = new DeleteResult();
-            if (!archives) r.ArchivesKept = Archives(stem).Count;
-            foreach (var n in FilesOf(stem, archives))
+            foreach (var n in names)
             {
                 string p;
                 try { p = Paths.Checked(Paths.Get(n)); }
                 catch { r.Refused++; continue; } // a link or a name outside the folder: left alone
-                try { if (File.Exists(p)) { File.Delete(p); if (File.Exists(p)) r.Failed++; else r.Deleted++; } }
-                catch (Exception ex) { r.Failed++; Log.E("Borrar historial: un archivo no se pudo borrar (" + ex.GetType().Name + ")"); }
+                var before = Exists(p);
+                if (before == Presence.Absent) { r.AlreadyAbsent++; continue; }
+                try { File.Delete(p); }
+                catch (Exception ex) { r.Failed++; Log.E("Borrar historial: un archivo no se pudo borrar (" + ex.GetType().Name + ")"); continue; }
+                var after = Exists(p);
+                if (after == Presence.Absent) r.Deleted++;
+                else if (after == Presence.Present) r.Failed++;
+                else r.Unverified++;
             }
-            Forget(stem, forgetAll && archives && r.Complete);
-            Log.I("Historial borrado (" + stem + "): " + r.Deleted + " archivos" + (r.Failed + r.Refused > 0 ? ", " + (r.Failed + r.Refused) + " no se pudieron borrar" : "")
+        }
+
+        /// <summary>Tests: stops a deletion right after its record was written (as a crash would), so a restart can be checked.</summary>
+        internal static volatile bool CrashAfterMarker;
+
+        /// <summary>Deletes one history durably (GW-17). First the deletion record (cutoff, pending) is written and read back;
+        /// if that fails nothing is deleted. Then the files are deleted and checked; only when everything is confirmed gone
+        /// is the record marked finished. Otherwise it stays pending and the deletion is finished later (Resume).
+        /// cutoff: readings measured up to this time are never taken in again (0 = no cutoff). The caller has already
+        /// stopped anything that could write this history. The shared history key is never deleted here.</summary>
+        public static DeleteResult DeleteDurably(string stem, bool archives, long cutoff, string kind)
+        {
+            var r = new DeleteResult();
+            if (stem == null || !StemRx.IsMatch(stem)) { r.MarkerFailed = true; return r; }
+            TombState st;
+            var old = ReadTomb(stem, out st);
+            // never lower a valid boundary already recorded (a clock set back after an earlier deletion must not reopen it)
+            long keep = st == TombState.Ok ? old.Cutoff : 0;
+            var tomb = new Tomb { Cutoff = Math.Max(keep, Math.Max(0, cutoff)), Pending = true, Archives = archives || (old != null && old.Pending && old.Archives), Kind = kind };
+            if (!WriteTomb(stem, tomb)) { r.MarkerFailed = true; Log.E("Borrar historial (" + stem + "): no se pudo guardar el registro; no se ha borrado nada"); return r; }
+            // also in integrity.json, as before, for older versions (best effort: the record above is the one that counts)
+            if (tomb.Cutoff > 0) SetCleared(stem, tomb.Cutoff);
+            if (CrashAfterMarker) { r.Pending = true; return r; }
+            return Finish(stem, tomb, r);
+        }
+
+        static DeleteResult Finish(string stem, Tomb tomb, DeleteResult r)
+        {
+            var files = FilesOfChecked(stem, tomb.Archives);
+            r.ListingIncomplete = !files.Complete;
+            DeleteNames(files.Names, r);
+            // what is left: listed again, so a file that appeared meanwhile or could not be listed is not missed
+            var again = FilesOfChecked(stem, tomb.Archives);
+            if (!again.Complete) r.ListingIncomplete = true;
+            else if (again.Names.Count > 0 && r.Problems == 0) r.Failed += again.Names.Count;
+            if (!tomb.Archives)
+            {
+                var a = ArchivesChecked(stem);
+                r.ArchivesKept = a.Complete ? a.Names.Count : -1;
+            }
+            if (r.Problems == 0 && !r.ListingIncomplete)
+            {
+                tomb.Pending = false;
+                tomb.Utc = null;
+                if (!WriteTomb(stem, tomb)) r.FinalizeFailed = true;
+                Forget(stem, tomb.Kind == "remove" && tomb.Archives);
+            }
+            else r.Pending = true;
+            Invalidate();
+            Log.I("Historial borrado (" + stem + "): " + r.Deleted + " archivos" + (r.Problems > 0 ? ", " + r.Problems + " no se pudieron borrar o comprobar" : "")
+                + (r.ListingIncomplete ? ", la carpeta no se pudo leer entera" : "") + (r.Pending ? ", pendiente" : "")
                 + (r.ArchivesKept > 0 ? ", " + r.ArchivesKept + " copias de recuperación conservadas" : ""));
             return r;
         }
 
+        /// <summary>Finishes a deletion that was started but not confirmed (a crash, a locked file). Returns null when none is pending.</summary>
+        public static DeleteResult Resume(string stem)
+        {
+            TombState st;
+            var t = ReadTomb(stem, out st);
+            if (st != TombState.Ok || !t.Pending) return null;
+            return Finish(stem, t, new DeleteResult());
+        }
+
+        /// <summary>At start-up, before any history is read: finishes every pending deletion (also of histories no person
+        /// uses any more). Returns how many are still unfinished.</summary>
+        public static int ResumeAll()
+        {
+            int left = 0;
+            foreach (var n in ListDataFolder().Names)
+            {
+                var m = TombRx.Match(n);
+                if (!m.Success) continue;
+                var r = Resume(m.Groups[1].Value);
+                if (r != null && !r.Complete) left++;
+            }
+            return left;
+        }
+
+        /// <summary>Deletes one history's files without a cutoff (kept for callers that remove a history whose readings are
+        /// never downloaded again anyway). Same guarantees as DeleteDurably.</summary>
+        public static DeleteResult DeleteHistory(string stem, bool archives, bool forgetAll)
+        {
+            return DeleteDurably(stem, archives, 0, forgetAll ? "remove" : "clear");
+        }
+
         /// <summary>Deletes only the recovery copies of one history (the user looked at them and does not need them). The
-        /// history itself is never touched. Links are refused, not followed; what could not be deleted is counted.</summary>
+        /// history itself and its deletion boundary are never touched. Links are refused, not followed; what could not be
+        /// deleted or confirmed is counted.</summary>
         public static DeleteResult DeleteArchives(string stem)
         {
             var r = new DeleteResult();
-            foreach (var n in Archives(stem))
-            {
-                string p;
-                try { p = Paths.Checked(Paths.Get(n)); }
-                catch { r.Refused++; continue; }
-                try { if (File.Exists(p)) { File.Delete(p); if (File.Exists(p)) r.Failed++; else r.Deleted++; } }
-                catch (Exception ex) { r.Failed++; Log.E("Borrar copia de recuperación: no se pudo (" + ex.GetType().Name + ")"); }
-            }
+            var a = ArchivesChecked(stem);
+            r.ListingIncomplete = !a.Complete;
+            DeleteNames(a.Names, r);
+            var again = ArchivesChecked(stem);
+            if (!again.Complete) r.ListingIncomplete = true;
+            else if (again.Names.Count > 0 && r.Problems == 0) r.Failed += again.Names.Count;
             Forget(stem, false);
-            Log.I("Copias de recuperación borradas (" + stem + "): " + r.Deleted + (r.Failed + r.Refused > 0 ? ", " + (r.Failed + r.Refused) + " no se pudieron borrar" : ""));
+            Log.I("Copias de recuperación borradas (" + stem + "): " + r.Deleted + (r.Problems > 0 ? ", " + r.Problems + " no se pudieron borrar o comprobar" : ""));
             return r;
         }
     }

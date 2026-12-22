@@ -752,3 +752,39 @@
 779|Indicateur de gestion du glucose : estime votre HbA1c de laboratoire à partir de la moyenne du capteur, en % et en mmol/mol. Il peut différer d'un résultat de laboratoire. Il ne s'affiche qu'avec au moins 14 jours de données et des mesures dans au moins 70 % de leurs périodes de 15 minutes ; sinon, « Données insuffisantes » s'affiche.
 780|Cette fenêtre s'affiche parce que l'overlay est masqué et que cette alarme ne s'affiche que sous forme d'animation.
 781|Affichage informatif complémentaire uniquement. Ne convient pas au diagnostic, aux décisions de traitement, à la surveillance principale du glucose ni aux alertes d'urgence.
+782|Appliquer
+783|Configuration enregistrée. Par sécurité, la copie ne contient ni utilisateurs, ni mots de passe, ni patients, ni identifiants dans les adresses de serveur : vous devrez les saisir à nouveau après l'importation.
+784|La suppression n'est pas terminée : GlucoWin réessaiera (aussi à sa prochaine ouverture) et, en attendant, cet historique n'est ni affiché ni enregistré.
+785|L'historique a été supprimé alors que l'horloge de ce PC avançait : aucune nouvelle mesure n'est enregistrée avant cette heure. Vérifiez la date et l'heure de Windows.
+786|Choisissez ceci uniquement si les deux connexions appartiennent à la même personne. Sinon, les mesures de deux personnes seraient mélangées dans le même historique, les graphiques, les statistiques et les rapports.\n\nÊtes-vous sûr que c'est la même personne ?
+787|Commencer un nouvel historique pour cette connexion. L'historique actuel est conservé sur ce PC, mais n'est pas affiché (recommandé).
+788|Commencer un nouvel historique et supprimer l'actuel de ce PC.
+789|C'est la même personne : continuer avec l'historique actuel.
+790|Vous avez changé le service, le compte, le serveur ou le patient de {0}. GlucoWin ne peut pas vérifier si la nouvelle connexion appartient à la même personne.
+791|Des modifications de connexion ne sont pas appliquées. Si vous fermez GlucoWin maintenant, elles sont abandonnées et la connexion actuelle reste utilisée.\n\nFermer quand même ?
+792|Des modifications de connexion ne sont pas appliquées. Si vous importez une configuration, elles sont abandonnées.\n\nContinuer ?
+793|Historique actuel : {0} mesures.
+794|Ancien historique, inutilisé
+795|L'horloge de ce PC ne correspond pas à celle de la source de données : la dernière mesure semble venir du futur et n'est pas affichée. Vérifiez la date et l'heure de Windows.
+796|La personne principale commence un nouvel historique, car GlucoWin ne peut pas vérifier que la connexion importée est le même compte. L'historique actuel est conservé sur ce PC, inutilisé.
+797|Les fichiers ont été supprimés, mais la suppression n'a pas pu être marquée comme terminée : elle sera vérifiée à la prochaine ouverture de GlucoWin.
+798|Le dossier de données n'a pas pu être lu entièrement : certains fichiers risquent de ne pas être supprimés.
+799|Les copies de récupération conservées n'ont pas pu être comptées.
+800|L'enregistrement de la suppression n'a pas pu être modifié. Vérifiez qu'il y a de l'espace sur le disque et réessayez.
+801|Impossible de vérifier que tous les fichiers ont été supprimés, car le dossier de données n'a pas pu être lu entièrement.
+802|L'enregistrement de la suppression n'a pas pu être écrit sur le disque, donc une partie de l'historique n'a pas été supprimée. Vérifiez qu'il y a de l'espace sur le disque et réessayez.
+803|La nouvelle connexion n'a pas pu être enregistrée sur le disque, donc rien n'a changé. Vérifiez qu'il y a de l'espace sur le disque et réessayez.
+804|L'enregistrement d'une suppression de l'historique de {0} est illisible. GlucoWin ne sait pas si cet historique était en cours de suppression : il ne l'affiche pas et ne le modifie pas.\n\nOui : conserver l'historique et l'afficher à nouveau.\nNon : supprimer cet historique.\nAnnuler : décider plus tard.
+805|Il peut y avoir des copies de récupération d'historique endommagé ou illisible (elles n'ont pas pu être comptées).\n\nOui : supprimer l'historique et les copies de récupération.\nNon : supprimer l'historique et conserver les copies.\nAnnuler : ne rien supprimer.
+806|{0} copies de récupération sont conservées.
+807|{0} anciens historiques qu'aucune connexion n'utilise plus sont aussi supprimés.
+808|Vous avez des modifications non appliquées dans Source de données.\n\nOui : les appliquer maintenant.\nNon : les abandonner (la connexion actuelle reste utilisée).\nAnnuler : continuer à modifier.
+809|Vous avez des modifications non appliquées dans Personnes.\n\nOui : les appliquer maintenant.\nNon : les abandonner (les connexions actuelles restent utilisées).\nAnnuler : continuer à modifier.
+810|l'enregistrement d'une suppression de l'historique est illisible ; vérifiez les copies de récupération
+811|la personne principale
+812|une suppression de l'historique n'est pas terminée ; elle sera réessayée
+813|{0} connexions n'ont pas d'utilisateur : elles ne se connectent pas tant que vous ne l'avez pas saisi dans Source de données ou Personnes.
+814|{0} connexions gardent leur historique actuel : ce sont le même compte et le même serveur qu'aujourd'hui.
+815|{0} personnes commencent un nouvel historique, car GlucoWin ne peut pas vérifier qu'il s'agit du même compte qu'aujourd'hui. Leurs historiques actuels sont conservés sur ce PC.
+816|Supprimer de ce PC l'historique actuel ({0} mesures) ? Cette action est irréversible. Ses copies de récupération sont conservées.
+817|Supprimer de ce PC l'historique de {0} ? Cette action est irréversible.

@@ -754,3 +754,39 @@
 779|Glucose Management Indicator: tinatantya ang iyong lab HbA1c mula sa average ng sensor, sa % at mmol/mol. Maaaring iba ito sa resulta ng lab. Ipinapakita lang ito kapag may hindi bababa sa 14 na araw ng datos at may reading sa hindi bababa sa 70 % ng mga 15-minutong yugto nito; kung hindi, "Kulang ang datos" ang lalabas.
 780|Lumabas ang window na ito dahil nakatago ang overlay at animasyon lang ang paraan ng pagpapakita ng alarm na ito.
 781|Pandagdag na informational display lang. Hindi para sa diagnosis, desisyon sa gamutan, pangunahing pagmo-monitor ng glucose o emergency alert.
+782|I-apply
+783|Na-save ang settings. Para sa seguridad, hindi kasama sa kopya ang mga user name, password, pasyente, o mga sign-in detail sa loob ng mga address ng server: kailangan mong ilagay ulit ang mga ito pagkatapos itong i-import.
+784|Hindi pa tapos ang pagbura: susubukan ulit ng GlucoWin (pati kapag binuksan ulit), at hanggang doon, hindi ipinapakita o sine-save ang history na iyon.
+785|Nabura ang history habang advanced ang orasan ng PC na ito: walang bagong reading na sine-save hanggang sa oras na iyon. Tingnan ang petsa at oras ng Windows.
+786|Piliin lang ito kung iisang tao ang may-ari ng dalawang connection. Kung hindi, maghahalo ang mga reading ng dalawang tao sa iisang history, sa mga chart, sa mga statistics at sa mga report.\n\nSigurado ka bang iisang tao ito?
+787|Magsimula ng bagong history para sa connection na ito. Itatago sa PC na ito ang kasalukuyang history pero hindi ito ipapakita (inirerekomenda).
+788|Magsimula ng bagong history at burahin ang kasalukuyan sa PC na ito.
+789|Iisang tao ito: ituloy ang paggamit sa kasalukuyang history.
+790|Binago mo ang serbisyo, account, server o pasyente ni {0}. Hindi masuri ng GlucoWin kung iisang tao ang may-ari ng bagong connection.
+791|May mga pagbabago sa connection na hindi pa na-apply. Kung isasara mo ang GlucoWin ngayon, itatapon ang mga ito at gagamitin pa rin ang kasalukuyang connection.\n\nIsara pa rin?
+792|May mga pagbabago sa connection na hindi pa na-apply. Kung mag-i-import ka ng settings, itatapon ang mga ito.\n\nItuloy?
+793|Kasalukuyang history: {0} reading.
+794|Dating history, hindi ginagamit
+795|Hindi tugma ang orasan ng PC na ito sa orasan ng pinagkukunan ng data: mukhang galing sa hinaharap ang pinakabagong reading kaya hindi ito ipinapakita. Tingnan ang petsa at oras ng Windows.
+796|Magsisimula ng bagong history ang pangunahing tao, dahil hindi masuri kung iisang account ang na-import na connection. Itatago sa PC na ito ang kasalukuyang history, hindi ginagamit.
+797|Nabura na ang mga file, pero hindi mamarkahan na tapos na ang pagbura: susuriin ito kapag binuksan ulit ang GlucoWin.
+798|Hindi mabasa nang buo ang data folder: maaaring hindi mabura ang ilang file.
+799|Hindi mabilang ang mga recovery copy na itinatago.
+800|Hindi mabago ang record ng pagbura. Tingnan kung may espasyo sa disk at subukan ulit.
+801|Hindi masuri kung nabura ang lahat ng file, dahil hindi mabasa nang buo ang data folder.
+802|Hindi ma-save sa disk ang record ng pagbura, kaya hindi nabura ang bahagi ng history. Tingnan kung may espasyo sa disk at subukan ulit.
+803|Hindi ma-save sa disk ang bagong connection, kaya walang nagbago. Tingnan kung may espasyo sa disk at subukan ulit.
+804|Hindi mabasa ang record ng pagbura ng history ni {0}. Hindi alam ng GlucoWin kung binubura ang history na iyon, kaya hindi nito ito ipinapakita o binabago.\n\nOo: itago ang history at ipakita ulit.\nHindi: burahin ang history na iyon.\nKanselahin: magpasya mamaya.
+805|Maaaring may mga recovery copy ng sira o hindi mabasang history (hindi sila mabilang).\n\nOo: burahin ang history at ang mga recovery copy.\nHindi: burahin ang history at itago ang mga kopya.\nKanselahin: walang buburahin.
+806|Itinatago ang {0} recovery copy.
+807|Buburahin din ang {0} dating history na hindi na ginagamit ng anumang connection.
+808|May mga pagbabago kang hindi pa na-apply sa Pinagkukunan ng data.\n\nOo: i-apply na ngayon.\nHindi: itapon (gagamitin pa rin ang kasalukuyang connection).\nKanselahin: ituloy ang pag-edit.
+809|May mga pagbabago kang hindi pa na-apply sa Mga tao.\n\nOo: i-apply na ngayon.\nHindi: itapon (gagamitin pa rin ang mga kasalukuyang connection).\nKanselahin: ituloy ang pag-edit.
+810|hindi mabasa ang record ng pagbura ng isang history; tingnan ang mga recovery copy
+811|ang pangunahing tao
+812|hindi pa tapos ang pagbura ng isang history; susubukan ulit
+813|{0} connection ang walang user name: hindi sila kokonekta hanggang ilagay mo ito sa Pinagkukunan ng data o Mga tao.
+814|{0} connection ang mananatili sa kasalukuyang history: pareho silang account at server gaya ngayon.
+815|{0} tao ang magsisimula ng bagong history, dahil hindi masuri kung pareho silang account gaya ngayon. Itatago sa PC na ito ang mga kasalukuyang history nila.
+816|Burahin sa PC na ito ang kasalukuyang history ({0} reading)? Hindi na ito maibabalik. Itatago ang mga recovery copy nito.
+817|Burahin sa PC na ito ang history ni {0}? Hindi na ito maibabalik.

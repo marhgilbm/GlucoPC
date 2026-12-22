@@ -752,3 +752,39 @@
 779|Glucose Management Indicator: schat je HbA1c uit het lab op basis van het sensorgemiddelde, in % en mmol/mol. Hij kan afwijken van een labuitslag. Hij wordt alleen getoond met minstens 14 dagen gegevens en metingen in minstens 70 % van hun perioden van 15 minuten; anders staat er "Onvoldoende gegevens".
 780|Dit venster verschijnt omdat de overlay verborgen is en dit alarm alleen als animatie wordt getoond.
 781|Alleen een aanvullende informatieve weergave. Niet voor diagnose, behandelbeslissingen, primaire glucosebewaking of noodmeldingen.
+782|Toepassen
+783|Instellingen opgeslagen. Voor de veiligheid bevat de kopie geen gebruikersnamen, wachtwoorden, patiënten of inloggegevens in serveradressen: je moet ze na het importeren opnieuw invoeren.
+784|Het wissen is niet voltooid: GlucoWin probeert het opnieuw (ook bij de volgende keer openen) en tot die tijd wordt die geschiedenis niet getoond en niet opgeslagen.
+785|De geschiedenis is gewist terwijl de klok van deze pc voorliep: tot dat tijdstip worden geen nieuwe metingen opgeslagen. Controleer de datum en tijd van Windows.
+786|Kies dit alleen als beide verbindingen van dezelfde persoon zijn. Anders worden de metingen van twee personen gemengd in dezelfde geschiedenis, in de grafieken, de statistieken en de rapporten.\n\nWeet je zeker dat het dezelfde persoon is?
+787|Een nieuwe geschiedenis voor deze verbinding beginnen. De huidige geschiedenis blijft op deze pc bewaard, maar wordt niet getoond (aanbevolen).
+788|Een nieuwe geschiedenis beginnen en de huidige van deze pc wissen.
+789|Het is dezelfde persoon: de huidige geschiedenis blijven gebruiken.
+790|Je hebt de dienst, het account, de server of de patiënt van {0} gewijzigd. GlucoWin kan niet controleren of de nieuwe verbinding van dezelfde persoon is.
+791|Er zijn niet-toegepaste verbindingswijzigingen. Als je GlucoWin nu sluit, worden ze verworpen en blijft de huidige verbinding in gebruik.\n\nToch sluiten?
+792|Er zijn niet-toegepaste verbindingswijzigingen. Als je instellingen importeert, worden ze verworpen.\n\nDoorgaan?
+793|Huidige geschiedenis: {0} metingen.
+794|Eerdere geschiedenis, niet gebruikt
+795|De klok van deze pc komt niet overeen met die van de gegevensbron: de laatste meting lijkt uit de toekomst te komen en wordt niet getoond. Controleer de datum en tijd van Windows.
+796|De hoofdpersoon begint een nieuwe geschiedenis, omdat niet te controleren is of de geïmporteerde verbinding hetzelfde account is. De huidige geschiedenis blijft ongebruikt op deze pc bewaard.
+797|De bestanden zijn gewist, maar het wissen kon niet als voltooid worden gemarkeerd: het wordt gecontroleerd als GlucoWin weer wordt geopend.
+798|De gegevensmap kon niet volledig worden gelezen: sommige bestanden worden mogelijk niet gewist.
+799|De bewaarde herstelkopieën konden niet worden geteld.
+800|De wisregistratie kon niet worden gewijzigd. Controleer of er ruimte op de schijf is en probeer het opnieuw.
+801|Er kon niet worden gecontroleerd of alle bestanden zijn gewist, omdat de gegevensmap niet volledig kon worden gelezen.
+802|De wisregistratie kon niet op de schijf worden opgeslagen, dus een deel van de geschiedenis is niet gewist. Controleer of er ruimte op de schijf is en probeer het opnieuw.
+803|De nieuwe verbinding kon niet op de schijf worden opgeslagen, dus er is niets veranderd. Controleer of er ruimte op de schijf is en probeer het opnieuw.
+804|De registratie van het wissen van de geschiedenis van {0} kan niet worden gelezen. GlucoWin weet niet of die geschiedenis werd gewist, dus toont of wijzigt het die niet.\n\nJa: de geschiedenis bewaren en weer tonen.\nNee: die geschiedenis wissen.\nAnnuleren: later beslissen.
+805|Er kunnen herstelkopieën zijn van beschadigde of onleesbare geschiedenis (ze konden niet worden geteld).\n\nJa: de geschiedenis en de herstelkopieën wissen.\nNee: de geschiedenis wissen en de kopieën bewaren.\nAnnuleren: niets wissen.
+806|{0} herstelkopieën blijven bewaard.
+807|Ook {0} eerdere geschiedenissen die geen verbinding meer gebruikt, worden gewist.
+808|Je hebt niet-toegepaste wijzigingen in Gegevensbron.\n\nJa: nu toepassen.\nNee: verwerpen (de huidige verbinding blijft in gebruik).\nAnnuleren: verder bewerken.
+809|Je hebt niet-toegepaste wijzigingen in Personen.\n\nJa: nu toepassen.\nNee: verwerpen (de huidige verbindingen blijven in gebruik).\nAnnuleren: verder bewerken.
+810|de registratie van het wissen van een geschiedenis kan niet worden gelezen; bekijk de herstelkopieën
+811|de hoofdpersoon
+812|het wissen van een geschiedenis is niet voltooid; het wordt opnieuw geprobeerd
+813|{0} verbindingen hebben geen gebruikersnaam: ze maken pas verbinding als je die invoert in Gegevensbron of Personen.
+814|{0} verbindingen houden hun huidige geschiedenis: het zijn hetzelfde account en dezelfde server als nu.
+815|{0} personen beginnen een nieuwe geschiedenis, omdat niet te controleren is of het hetzelfde account is als nu. Hun huidige geschiedenissen blijven op deze pc bewaard.
+816|De huidige geschiedenis ({0} metingen) van deze pc wissen? Dit kan niet ongedaan worden gemaakt. De herstelkopieën blijven bewaard.
+817|De geschiedenis van {0} van deze pc wissen? Dit kan niet ongedaan worden gemaakt.

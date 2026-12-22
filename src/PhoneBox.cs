@@ -13,9 +13,13 @@ namespace GlucoPC
         const string BaseUrl = "http://127.0.0.1:8765";
 
         /// <summary>Pushes the value for a "Pushed value" widget with the key "glucosa" (or "glucosa-2", ...).</summary>
-        public static void PushReading(AppSettings s, Reading r, string key, string person)
+        public static void PushReading(AppSettings s, Reading r, string key, string person) { PushReading(s, r, key, person, null); }
+
+        /// <summary>stillLive: checked again just before sending (GW-14), so a value of an older connection or a cleared
+        /// history that was queued is never sent.</summary>
+        public static void PushReading(AppSettings s, Reading r, string key, string person, Func<bool> stillLive)
         {
-            if (s == null || r == null || !s.PhoneBoxEnabled || !Gl.Valid(r.Mgdl)) return;
+            if (s == null || r == null || !s.PhoneBoxEnabled || !ReadingRules.Live(r, Gl.Now())) return; // never a value ahead of the clock (GW-14)
             // the value disappears from the phone when it is too old to be trusted
             long ttl = Math.Max(5, s.ObsoleteMin) * 60L - (Gl.Now() - r.Time) / 1000;
             if (ttl <= 0) return;
@@ -39,7 +43,7 @@ namespace GlucoPC
                 { "level", level },
                 { "ttl", ttl }
             };
-            Post("/api/push/" + Uri.EscapeDataString(key), Json.Ser(data));
+            Post("/api/push/" + Uri.EscapeDataString(key), Json.Ser(data), stillLive);
         }
 
         /// <summary>Shows an alarm on the phone (toast, vibration, lights up the night screen).</summary>
@@ -73,9 +77,19 @@ namespace GlucoPC
             return path.IndexOf("..", StringComparison.Ordinal) < 0;
         }
 
-        static void Post(string path, string json)
+        static void Post(string path, string json) { Post(path, json, null); }
+
+        /// <summary>Tests only: receives what would be sent (path, json) instead of the network. Never set by GlucoWin.</summary>
+        internal static Action<string, string> SendHook;
+
+        static void Post(string path, string json, Func<bool> stillLive)
         {
-            ThreadPool.QueueUserWorkItem(_ => Send(BaseUrl, path, json));
+            ThreadPool.QueueUserWorkItem(_ =>
+            {
+                if (stillLive != null && !stillLive()) return;
+                var h = SendHook;
+                if (h != null) h(path, json); else Send(BaseUrl, path, json);
+            });
         }
 
         /// <summary>Best effort: true only for a 2xx answer from the agent itself. Redirects are never followed (the

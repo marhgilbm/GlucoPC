@@ -752,3 +752,39 @@
 779|Wskaźnik zarządzania glikemią (GMI): szacuje laboratoryjną HbA1c na podstawie średniej z sensora, w % i mmol/mol. Może różnić się od wyniku z laboratorium. Jest pokazywany tylko przy co najmniej 14 dniach danych i odczytach w co najmniej 70 % ich 15-minutowych okresów; w przeciwnym razie pojawia się „Za mało danych”.
 780|To okno pojawia się, ponieważ nakładka jest ukryta, a ten alarm jest pokazywany tylko jako animacja.
 781|Tylko uzupełniający ekran informacyjny. Nie służy do diagnozy, decyzji o leczeniu, głównego monitorowania glukozy ani alarmów w nagłych wypadkach.
+782|Zastosuj
+783|Ustawienia zapisane. Ze względów bezpieczeństwa kopia nie zawiera nazw użytkowników, haseł, pacjentów ani danych logowania w adresach serwerów: po zaimportowaniu trzeba je wpisać ponownie.
+784|Usuwanie nie zostało ukończone: GlucoWin spróbuje ponownie (także przy następnym uruchomieniu), a do tego czasu ta historia nie jest wyświetlana ani zapisywana.
+785|Historia została usunięta, gdy zegar tego komputera się spieszył: do tej godziny nie są zapisywane nowe odczyty. Sprawdź datę i godzinę w systemie Windows.
+786|Wybierz to tylko wtedy, gdy oba połączenia należą do tej samej osoby. W przeciwnym razie odczyty dwóch osób zostałyby pomieszane w jednej historii, na wykresach, w statystykach i raportach.\n\nCzy na pewno to ta sama osoba?
+787|Rozpocznij nową historię dla tego połączenia. Obecna historia pozostaje na tym komputerze, ale nie jest wyświetlana (zalecane).
+788|Rozpocznij nową historię i usuń obecną z tego komputera.
+789|To ta sama osoba: nadal używaj obecnej historii.
+790|Zmieniono usługę, konto, serwer lub pacjenta dla: {0}. GlucoWin nie może sprawdzić, czy nowe połączenie należy do tej samej osoby.
+791|Są niezastosowane zmiany połączenia. Jeśli teraz zamkniesz GlucoWin, zostaną odrzucone i nadal będzie używane obecne połączenie.\n\nZamknąć mimo to?
+792|Są niezastosowane zmiany połączenia. Jeśli zaimportujesz ustawienia, zostaną odrzucone.\n\nKontynuować?
+793|Obecna historia: {0} odczytów.
+794|Wcześniejsza historia, nieużywana
+795|Zegar tego komputera nie zgadza się z zegarem źródła danych: ostatni odczyt wydaje się pochodzić z przyszłości i nie jest wyświetlany. Sprawdź datę i godzinę w systemie Windows.
+796|Osoba główna rozpoczyna nową historię, ponieważ nie można sprawdzić, czy zaimportowane połączenie to to samo konto. Obecna historia pozostaje na tym komputerze, nieużywana.
+797|Pliki zostały usunięte, ale nie udało się oznaczyć usuwania jako ukończonego: zostanie to sprawdzone przy następnym uruchomieniu GlucoWin.
+798|Nie udało się odczytać całego folderu danych: niektóre pliki mogą nie zostać usunięte.
+799|Nie udało się policzyć zachowanych kopii odzyskiwania.
+800|Nie udało się zmienić zapisu usuwania. Sprawdź, czy na dysku jest miejsce, i spróbuj ponownie.
+801|Nie udało się sprawdzić, czy wszystkie pliki zostały usunięte, ponieważ nie udało się odczytać całego folderu danych.
+802|Nie udało się zapisać na dysku zapisu usuwania, więc część historii nie została usunięta. Sprawdź, czy na dysku jest miejsce, i spróbuj ponownie.
+803|Nie udało się zapisać nowego połączenia na dysku, więc nic się nie zmieniło. Sprawdź, czy na dysku jest miejsce, i spróbuj ponownie.
+804|Nie można odczytać zapisu usuwania historii osoby: {0}. GlucoWin nie wie, czy ta historia była usuwana, więc jej nie wyświetla ani nie zmienia.\n\nTak: zachowaj historię i wyświetl ją ponownie.\nNie: usuń tę historię.\nAnuluj: zdecyduj później.
+805|Mogą istnieć kopie odzyskiwania uszkodzonej lub nieczytelnej historii (nie udało się ich policzyć).\n\nTak: usuń historię i kopie odzyskiwania.\nNie: usuń historię i zachowaj kopie.\nAnuluj: nic nie usuwaj.
+806|Zachowano kopie odzyskiwania: {0}.
+807|Usuwane są też wcześniejsze historie, których nie używa już żadne połączenie: {0}.
+808|Masz niezastosowane zmiany w sekcji Źródło danych.\n\nTak: zastosuj je teraz.\nNie: odrzuć je (nadal będzie używane obecne połączenie).\nAnuluj: edytuj dalej.
+809|Masz niezastosowane zmiany w sekcji Osoby.\n\nTak: zastosuj je teraz.\nNie: odrzuć je (nadal będą używane obecne połączenia).\nAnuluj: edytuj dalej.
+810|nie można odczytać zapisu usuwania historii; sprawdź kopie odzyskiwania
+811|osoba główna
+812|usuwanie historii nie zostało ukończone; zostanie ponowione
+813|Połączenia bez nazwy użytkownika: {0}. Nie połączą się, dopóki nie wpiszesz jej w sekcji Źródło danych lub Osoby.
+814|Połączenia, które zachowują obecną historię: {0}. To to samo konto i ten sam serwer co teraz.
+815|Osoby rozpoczynające nową historię: {0}, ponieważ nie można sprawdzić, czy to to samo konto co teraz. Ich obecne historie pozostają na tym komputerze.
+816|Usunąć z tego komputera obecną historię ({0} odczytów)? Tej operacji nie można cofnąć. Jej kopie odzyskiwania zostaną zachowane.
+817|Usunąć z tego komputera historię osoby: {0}? Tej operacji nie można cofnąć.

@@ -137,14 +137,13 @@ namespace GlucoPC.Tests
             DataStore.Encrypt = true;
             var s = Store("h4keep");
             s.Add(Synth(10)); s.Save();
-            s.Clear(true, true);
+            s.Clear(true);
             s.Add(Synth(10));
             Eq(0, Vals(s).Count, "after the user deletes the history, the same readings are not downloaded again");
+            // a source change now starts a separate history (GW-15), which has no deletion boundary of its own
             var r = Store("h4keep2");
-            r.Add(Synth(10)); r.Save();
-            r.Clear(true, false);
             r.Add(Synth(10));
-            Eq(10, Vals(r).Count, "after a source change, the new account's recent readings are taken in");
+            Eq(10, Vals(r).Count, "after a source change, the new account's recent readings are taken in (in its own history)");
             s.Clear(true); r.Clear(true);
             HistoryIntegrity.DeleteHistory("history_h4keep", true, true);
             HistoryIntegrity.DeleteHistory("history_h4keep2", true, true);
@@ -174,7 +173,7 @@ namespace GlucoPC.Tests
             var s = Store("h4restore");
             var old = Synth(1000, 50);
             s.Add(old); s.Save();
-            s.Clear(true, true); // the user deletes the history
+            s.Clear(true); // the user deletes the history
             s.Merge(old); s.Save(); // ... and then restores a backup on purpose
             Eq(1000, Vals(s).Count, "the restore is taken in");
             var after = LoadNew("h4restore");
@@ -458,8 +457,9 @@ namespace GlucoPC.Tests
             var p = plan.Settings.People;
             Eq("h4same", p[0].Id, "the same person keeps their history");
             Ok(p[1].Id != "h4other", "a person whose ID belongs to another history on this PC gets a new one");
-            Eq("h4free", p[2].Id, "an unused ID is kept");
-            Eq(1, plan.NewIds, "one new ID");
+            // GW-16: an ID in a file is only a hint; a person not in these settings never takes it over, even if unused here
+            Ok(p[2].Id != "h4free", "a person not in these settings gets a new ID, even when the file's ID is unused");
+            Eq(2, plan.NewIds, "two new IDs");
 
             var renamed = new AppSettings { People = new List<PersonConfig> { new PersonConfig { Id = "h4same", Name = "Renamed since" } } };
             var plan2 = SettingsTransfer.Prepare(Json.Ser(renamed), cur, x => taken.Contains(x));

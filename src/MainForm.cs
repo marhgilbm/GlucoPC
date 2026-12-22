@@ -18,7 +18,7 @@ namespace GlucoPC
     partial class MainForm : Form
     {
         public readonly AppSettings S;
-        public readonly Engine Engine;
+        public Engine Engine { get; private set; }
         public readonly AlarmManager Alarms;
         public static bool OpenAdjust;
 
@@ -103,11 +103,16 @@ namespace GlucoPC
             DataStore.Encrypt = S.EncryptHistory; // before any history is loaded: existing plain history is converted on load
             ScreenCapture.Hide = S.HideFromCapture; ScreenCapture.Track(this);
             // the time zone or clock changed while GlucoWin runs: local times (charts, exports, reports) follow it (D07)
-            Microsoft.Win32.SystemEvents.TimeChanged += (s2, e2) => { TimeZoneInfo.ClearCachedData(); SafeInvoke(UpdateAll); };
+            // GW-14: the current values are checked against the new clock (one ahead of it is no longer shown or alarmed)
+            Microsoft.Win32.SystemEvents.TimeChanged += (s2, e2) => { TimeZoneInfo.ClearCachedData(); SafeInvoke(OnClockChanged); };
             // the history's real status (R-01): shown in the tray and General > Data; the plain-text question is asked here
             DataStore.StateChanged += () => SafeInvoke(OnHistoryState);
             DataStore.NeedPlainConsent += () => SafeInvoke(AskPlainFallback);
             allowShow = !(startHidden || s.StartMinimized);
+            // GW-17: deletions that were started and not confirmed finished (a crash, a locked file) are finished before any
+            // history is read; one that still cannot be finished keeps its history blocked (not read, written or shown)
+            try { int left = HistoryIntegrity.ResumeAll(); if (left > 0) Log.E("Borrados de historial pendientes: " + left); }
+            catch (Exception ex) { Log.E("Borrados pendientes: " + ex.GetType().Name); }
             Engine = new Engine(S);
             Alarms = new AlarmManager(S);
             pg = new Pages(this);
@@ -197,9 +202,7 @@ namespace GlucoPC
             if (S.StartWithWindows && (Installer.RunningInstalled || Autostart.PointsAt(Application.ExecutablePath))) Autostart.Set(true);
             Installer.Repair();
 
-            Engine.Updated += () => SafeInvoke(UpdateAll);
-            Engine.NewValue += r => PhoneBox.PushReading(S, r, "glucosa", S.MultiEnabled && S.MainName != "" ? S.MainName : null);
-            Engine.NewValue += r => SafeInvoke(() => { Alarms.Check(r); CheckVisualEnd(); UpdateAll(); });
+            WireMain(Engine);
             Alarms.Fired += OnAlarm;
 
             tick = new System.Windows.Forms.Timer { Interval = 500 };
@@ -226,6 +229,47 @@ namespace GlucoPC
 
             Navigate(0);
             if (!allowShow) CreateHandle();
+        }
+
+        /// <summary>Listeners of the main person's engine (GW-14). Each one checks, when it runs, that this engine is still
+        /// the main one and the reading is still its current value: a value of an older connection, a cleared history or a
+        /// stopped engine never reaches the window, the alarms or PhoneBox, also when it was queued before the change.</summary>
+        void WireMain(Engine e)
+        {
+            e.Updated += () => { if (ReferenceEquals(e, Engine)) SafeInvoke(UpdateAll); };
+            e.NewValue += r =>
+            {
+                if (!ReferenceEquals(e, Engine) || !e.IsLive(r)) return;
+                PhoneBox.PushReading(S, r, "glucosa", S.MultiEnabled && S.MainName != "" ? S.MainName : null, () => ReferenceEquals(e, Engine) && e.IsLive(r));
+            };
+            e.NewValue += r => SafeInvoke(() => { if (!ReferenceEquals(e, Engine) || !e.IsLive(r)) return; Alarms.Check(r); CheckVisualEnd(); UpdateAll(); });
+        }
+
+        /// <summary>The main person's connection changed (GW-15): the old engine is stopped (a poll still running is fenced
+        /// off) and a new one is started on the history now bound to the connection. Alarm conditions of the old one end.</summary>
+        internal void ReplaceMainEngine()
+        {
+            var old = Engine;
+            try { old.Stop(); } catch (Exception ex) { Log.E("Parar la conexión anterior: " + ex.GetType().Name); }
+            var e = new Engine(S);
+            Engine = e;
+            WireMain(e);
+            Alarms.Check(null);
+            CheckVisualEnd();
+            e.Start();
+            UpdateAll();
+        }
+
+        /// <summary>The clock or time zone changed (GW-14): every current value is checked against the new time.</summary>
+        void OnClockChanged()
+        {
+            long now = Gl.Now();
+            Engine.CheckClock(now);
+            foreach (var pr in people.ToArray()) pr.Engine.CheckClock(now);
+            Alarms.Check(Engine.Store.Current);
+            foreach (var pr in people.ToArray()) if (pr.P.UseAlarms) { pr.Sync(S); pr.Alarms.Check(pr.Engine.Store.Current); }
+            CheckVisualEnd();
+            UpdateAll();
         }
 
         void SafeInvoke(Action a)
@@ -286,9 +330,11 @@ namespace GlucoPC
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            pg.ApplySource(true); // no Cancel here: closing never leaves the person unpolled
             if (!exiting && e.CloseReason == CloseReason.UserClosing)
             {
+                // unapplied connection changes are never applied by closing the window (GW-15): the user applies,
+                // discards or keeps editing
+                if (!pg.LeaveDrafts()) { e.Cancel = true; return; }
                 e.Cancel = true;
                 Hide();
                 if (balloonShown) return; balloonShown = true;
@@ -302,7 +348,9 @@ namespace GlucoPC
         {
             exiting = true;
             tick.Stop();
-            try { pg.ApplySource(true); Engine.Stop(); foreach (var pr in people) pr.Engine.Stop(); if (!Program.Restart) S.Save(); AlarmSound.Stop(); } catch { }
+            // drafts are discarded, never applied on the way out (GW-15): the last committed connection stays as it is.
+            // After an import (Program.Restart) the settings are frozen: nothing here writes settings.json (GW-16).
+            try { pg.DiscardDrafts(); Engine.Stop(); foreach (var pr in people) pr.Engine.Stop(); if (!Program.Restart) S.Save(); AlarmSound.Stop(); } catch { }
             tray.Visible = false;
             tray.Dispose();
             UnregisterHotkeys();
@@ -315,8 +363,9 @@ namespace GlucoPC
         public void Navigate(int i)
         {
             if (i == current) return;
-            if (current == 1 && !pg.ApplySource(false)) return; // the user keeps editing the source page
-            if (current == 7) pg.ApplyPeopleIfDirty();
+            // unapplied changes: apply, discard or keep editing; never applied silently (GW-15)
+            if (current == 1 && !pg.LeaveSource()) return;
+            if (current == 7 && !pg.LeavePeople()) return;
             if (pages[i] == null || pages[i].IsDisposed) pages[i] = BuildPage(i);
             if (curTr != null) { content.Controls.Remove(curTr); curTr.Dispose(); curTr = null; }
             bool animate = Anim.Enabled && current >= 0 && Visible && content.Width > 0 && content.Height > 0;
@@ -636,6 +685,15 @@ namespace GlucoPC
         public List<PersonRunner> People { get { return people; } }
 
         /// <summary>Starts/stops the engines of the other people to match the settings.</summary>
+        /// <summary>Stops every other person's connection before their settings are committed (GW-15): a poll still running
+        /// is fenced off by its generation and can no longer write or show a reading.</summary>
+        internal void StopPeople()
+        {
+            foreach (var pr in people) { try { pr.Engine.Stop(); } catch { } }
+            people.Clear();
+            UpdateAll();
+        }
+
         public void RebuildPeople()
         {
             foreach (var pr in people) { try { pr.Engine.Stop(); } catch { } }
@@ -647,8 +705,8 @@ namespace GlucoPC
                     pr.Alarms.SnoozeUntil = Alarms.SnoozeUntil;
                     pr.Engine.Updated += () => SafeInvoke(UpdateAll);
                     // a person no longer in the list (removed while a poll ran) never updates another person's PhoneBox key (D01)
-                    pr.Engine.NewValue += r => { int i = people.IndexOf(pr); if (i >= 0) PhoneBox.PushReading(S, r, "glucosa-" + (i + 2), pr.Name); };
-                    pr.Engine.NewValue += r => SafeInvoke(() => { if (pr.P.UseAlarms && people.Contains(pr)) { pr.Sync(S); pr.Alarms.Check(r); CheckVisualEnd(); } UpdateAll(); });
+                    pr.Engine.NewValue += r => { int i = people.IndexOf(pr); if (i >= 0 && pr.Engine.IsLive(r)) PhoneBox.PushReading(S, r, "glucosa-" + (i + 2), pr.Name, () => people.Contains(pr) && pr.Engine.IsLive(r)); };
+                    pr.Engine.NewValue += r => SafeInvoke(() => { if (!people.Contains(pr) || !pr.Engine.IsLive(r)) return; if (pr.P.UseAlarms) { pr.Sync(S); pr.Alarms.Check(r); CheckVisualEnd(); } UpdateAll(); });
                     pr.Alarms.Fired += (t, r) => OnAlarm(t, r, pr);
                     people.Add(pr);
                     pr.Engine.Start();
@@ -671,6 +729,8 @@ namespace GlucoPC
                 case "unavailable": return I18n.T("no se pudo crear o usar la clave");
                 case "unreadable": return I18n.T("un archivo del historial no se puede leer");
                 case "write": return I18n.T("no se pudo escribir en el disco");
+                case "deleting": return I18n.T("un borrado del historial no ha terminado; se reintentará");
+                case "deletion-unknown": return I18n.T("el registro de un borrado del historial no se puede leer; revisa las copias de recuperación");
                 default: return "?";
             }
         }
@@ -778,6 +838,9 @@ namespace GlucoPC
         /// <summary>Exit chosen by the user: warns first when readings are only in memory.</summary>
         public void RequestExit()
         {
+            // unapplied connection changes are discarded on exit, never applied (GW-15): say so first
+            if (pg.HasDrafts && MessageBox.Show(this, I18n.T("Hay cambios de conexión sin aplicar. Si cierras GlucoWin ahora, se descartan y se sigue usando la conexión actual.\n\n¿Cerrar de todos modos?"),
+                "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
             var waiting = DataStore.Statuses().Where(x => x.UnsavedSince > 0).ToList();
             if (waiting.Count > 0 && MessageBox.Show(this, I18n.T("Algunas lecturas nuevas no se han podido guardar y solo están en memoria. Si cierras GlucoWin ahora, se perderán.\n\n¿Cerrar de todos modos?"),
                 "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
@@ -830,52 +893,107 @@ namespace GlucoPC
         /// <summary>Copies changed display/alarm settings to the other people.</summary>
         void SyncPeople() { foreach (var pr in people) pr.Sync(S); }
 
-        /// <summary>After the source page's changes are applied. clearData = the account or service changed and the user
-        /// agreed: the main person's history from the old account is deleted (its recovery copies are kept), and the
-        /// new account's recent readings are downloaded. A poll of the old account still running adds nothing.</summary>
-        public void SourceReset(bool clearData)
+        /// <summary>Applies the main person's new connection (GW-15). change says how it differs from the committed one;
+        /// choice what happens to the current history when the person followed may have changed (Identity).
+        /// 1. the new connection and the history it writes to are saved together in one atomic write of settings.json; if
+        ///    that fails nothing changes and false is returned (the draft stays for the user to retry or discard);
+        /// 2. the old engine is stopped (a poll still running is fenced off) and a new one starts on the bound history;
+        /// 3. only then, and only if the user chose it, the old history is deleted (durably, reported on its own).</summary>
+        internal bool CommitMainSource(PersonConfig draft, SourceChange change, HistoryChoice choice, out HistoryIntegrity.DeleteResult deleted)
         {
-            S.Save();
-            if (clearData) Engine.Store.Clear(false, false);
-            Engine.Paused = false;
-            Engine.PollNow(true);
-            UpdateAll();
+            deleted = null;
+            string oldStem = HistoryIds.Stem(S.MainHistoryId);
+            string newId = S.MainHistoryId ?? "";
+            if (change == SourceChange.Identity && choice != HistoryChoice.Continue)
+            {
+                try { newId = HistoryIds.NewUnused(S, null); }
+                catch (Exception ex) { Log.E("Nuevo historial: " + ex.GetType().Name); return false; }
+            }
+            bool resetSession = change == SourceChange.Identity || change == SourceChange.Credentials;
+            bool ok = S.CommitSource(() =>
+            {
+                string state = S.LibreStateEnc, version = S.LibreVersion;
+                draft.ApplyTo(S);
+                S.LibreStateEnc = resetSession ? "" : state; // the session of another account is never kept
+                S.LibreVersion = version;
+                S.MainHistoryId = newId;
+            });
+            if (!ok) return false;
+            Log.I(HistoryIds.Stem(newId) != oldStem ? "Conexión cambiada: historial nuevo" : "Conexión cambiada: mismo historial");
+            ReplaceMainEngine();
+            if (choice == HistoryChoice.SeparateAndDelete && HistoryIds.Stem(newId) != oldStem)
+                deleted = DataStore.DeleteFiles(oldStem + ".csv", false);
+            RefreshHistoryStatus();
+            return true;
         }
 
-        /// <summary>"Delete history" in General > Data: every person's history on this PC (GW-09), and, if the user says
-        /// so, the recovery copies of damaged or unreadable history. Readings already measured are not downloaded again.
-        /// Says exactly what could not be deleted.</summary>
+        /// <summary>"Delete history" in General > Data: every history on this PC (GW-09, GW-17), the ones in use and the ones
+        /// no connection uses any more, and, if the user says so, the recovery copies of damaged or unreadable history.
+        /// Readings already measured are not downloaded again. Says exactly what was, was not, or may not have been deleted.</summary>
         internal void DeleteAllHistory()
         {
             var stores = HistoryStores();
             var stems = new HashSet<string>(stores.Select(x => x.Item3.StatusName), StringComparer.Ordinal);
-            // recovery copies of people no longer in the settings are part of "all history" too
-            var orphans = HistoryIntegrity.StemsWithArchives().Where(x => !stems.Contains(x)).ToList();
-            int copies = stems.Concat(orphans).Sum(x => HistoryIntegrity.Archives(x).Count);
+            var inactive = HistoryIds.Inactive(S);
+            var withArchives = HistoryIntegrity.HistoryStems();
+            int copies = 0;
+            bool copiesKnown = withArchives.Complete;
+            foreach (var st in stems.Concat(withArchives.Names.Where(x => !stems.Contains(x))))
+            {
+                var a = HistoryIntegrity.ArchivesChecked(st);
+                if (!a.Complete) copiesKnown = false;
+                copies += a.Names.Count;
+            }
             string q = I18n.T("¿Borrar todo el historial de glucosa guardado en este PC ({0} personas)?\n\nLas lecturas ya medidas no se volverán a descargar; las nuevas se guardarán a partir de ahora. Las copias que hayas exportado y las copias de seguridad de Windows o de la nube no se borran.", stores.Count);
+            if (inactive.Names.Count > 0) q += "\n\n" + I18n.T("También se borran {0} historiales anteriores que ya no usa ninguna conexión.", inactive.Names.Count);
+            if (!inactive.Complete || !withArchives.Complete) q += "\n\n" + I18n.T("No se ha podido leer entera la carpeta de datos: puede que algunos archivos no se borren.");
             bool archives;
-            if (copies == 0)
+            if (copiesKnown && copies == 0)
             {
                 if (MessageBox.Show(this, q, "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
                 archives = true;
             }
             else
             {
-                var r = MessageBox.Show(this, q + "\n\n" + I18n.T("También hay {0} copias de recuperación de historial dañado o ilegible.\n\nSí: borrar el historial y las copias de recuperación.\nNo: borrar el historial y conservar las copias.\nCancelar: no borrar nada.", copies),
-                    "GlucoWin", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button3);
+                // a count that could not be made is never taken as "none": the user still chooses (GW-17)
+                string c = copiesKnown
+                    ? I18n.T("También hay {0} copias de recuperación de historial dañado o ilegible.\n\nSí: borrar el historial y las copias de recuperación.\nNo: borrar el historial y conservar las copias.\nCancelar: no borrar nada.", copies)
+                    : I18n.T("Puede haber copias de recuperación de historial dañado o ilegible (no se han podido contar).\n\nSí: borrar el historial y las copias de recuperación.\nNo: borrar el historial y conservar las copias.\nCancelar: no borrar nada.");
+                var r = MessageBox.Show(this, q + "\n\n" + c, "GlucoWin", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button3);
                 if (r == DialogResult.Cancel) return;
                 archives = r == DialogResult.Yes;
             }
-            int failed = 0;
-            foreach (var st in stores) { var d = st.Item3.Clear(archives); failed += d.Failed + d.Refused; }
-            if (archives) foreach (var o in orphans) { var d = HistoryIntegrity.DeleteHistory(o, true, true); failed += d.Failed + d.Refused; }
+            var total = new HistoryIntegrity.DeleteResult();
+            foreach (var st in stores) total.Add(st.Item3.Clear(archives));
+            // histories no connection uses (their own files), and the recovery copies of ones that only left copies
+            var others = new SortedSet<string>(inactive.Names, StringComparer.Ordinal);
+            if (archives) foreach (var s in HistoryIntegrity.StemsWithArchives()) if (!stems.Contains(s)) others.Add(s);
+            foreach (var o in others) total.Add(DataStore.DeleteFiles(o + ".csv", archives));
+            if (!inactive.Complete || !withArchives.Complete) total.ListingIncomplete = true;
             Engine.PollNow(false);
             UpdateAll();
             RefreshHistoryStatus();
-            if (failed > 0)
-                MessageBox.Show(this, I18n.T("{0} archivos del historial no se pudieron borrar y siguen en la carpeta de datos de GlucoWin. Cierra los programas que puedan estar usándolos y vuelve a intentarlo.", failed), "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            else
-                MessageBox.Show(this, I18n.T("Historial borrado."), "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ShowDeleteResult(total);
+        }
+
+        /// <summary>What a deletion did, in words, without paths or readings (GW-17): never "deleted" unless it was confirmed.</summary>
+        internal void ShowDeleteResult(HistoryIntegrity.DeleteResult r)
+        {
+            var lines = new List<string>();
+            if (r.MarkerFailed)
+                lines.Add(I18n.T("No se pudo guardar en el disco el registro del borrado, así que parte del historial no se ha borrado. Comprueba que haya espacio en el disco y vuelve a intentarlo."));
+            if (r.Problems > 0)
+                lines.Add(I18n.T("{0} archivos del historial no se pudieron borrar y siguen en la carpeta de datos de GlucoWin. Cierra los programas que puedan estar usándolos y vuelve a intentarlo.", r.Problems));
+            if (r.ListingIncomplete)
+                lines.Add(I18n.T("No se pudo comprobar que se hayan borrado todos los archivos, porque la carpeta de datos no se pudo leer entera."));
+            if (r.Pending)
+                lines.Add(I18n.T("El borrado no ha terminado: GlucoWin lo reintentará (también al volver a abrirlo) y, mientras tanto, ese historial no se muestra ni se guarda."));
+            else if (r.FinalizeFailed)
+                lines.Add(I18n.T("Los archivos se han borrado, pero no se pudo marcar el borrado como terminado: se comprobará al volver a abrir GlucoWin."));
+            if (lines.Count == 0) lines.Add(I18n.T("Historial borrado."));
+            if (r.ArchivesKept > 0) lines.Add(I18n.T("Se conservan {0} copias de recuperación.", r.ArchivesKept));
+            else if (r.ArchivesKept < 0) lines.Add(I18n.T("No se pudieron contar las copias de recuperación que se conservan."));
+            MessageBox.Show(this, string.Join("\n\n", lines), "GlucoWin", MessageBoxButtons.OK, r.Complete ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
         }
 
         void OnTick(object sender, EventArgs e)

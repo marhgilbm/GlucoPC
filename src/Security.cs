@@ -178,6 +178,7 @@ namespace GlucoPC
         {
             var bad = new List<string>();
             Check(bad, "", s.LibreTld, s.MedTld, s.DexServer);
+            if (!string.IsNullOrEmpty(s.MainHistoryId) && !IsPersonId(s.MainHistoryId)) bad.Add("MainHistoryId");
             var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             if (s.People != null)
                 for (int i = 0; i < s.People.Count; i++)
