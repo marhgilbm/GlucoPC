@@ -684,13 +684,18 @@ namespace GlucoPC
         public void NewGeneration() { System.Threading.Interlocked.Increment(ref generation); }
         [ThreadStatic] static DataStore pollStore;
         [ThreadStatic] static int pollGeneration;
+        [ThreadStatic] static Func<bool> pollBound;
         /// <summary>The calling thread is polling for this store from this generation: its Adds are dropped once it changes.</summary>
-        internal static void BeginPoll(DataStore s, int gen) { pollStore = s; pollGeneration = gen; }
-        internal static void EndPoll() { pollStore = null; }
+        internal static void BeginPoll(DataStore s, int gen) { BeginPoll(s, gen, null); }
+        /// <summary>bound: also checked at every Add (GW-18): false once the connection the poll was made for is no longer committed.</summary>
+        internal static void BeginPoll(DataStore s, int gen, Func<bool> bound) { pollStore = s; pollGeneration = gen; pollBound = bound; }
+        internal static void EndPoll() { pollStore = null; pollBound = null; }
 
         public void Add(IEnumerable<GlucoseValue> list)
         {
             if (Closed) return;
+            var b = pollBound;
+            if (pollStore == this && b != null && !b()) return;
             lock (lck)
             {
                 if (pollStore == this && pollGeneration != Generation) return;
@@ -761,8 +766,13 @@ namespace GlucoPC
             return lo;
         }
 
+        /// <summary>GW-21: a history no connection uses any more, read to convert or back it up: the retention setting is not
+        /// applied to it (it is never trimmed just because GlucoWin read it; only the user deletes it).</summary>
+        internal bool NoRetention;
+
         void Prune()
         {
+            if (NoRetention) return;
             // the age limit counts from "now", but never from more than a day after the newest stored reading: a clock set
             // far ahead (a wrong date) must not make GlucoWin delete history that is not actually old (GW-14)
             long now = Gl.Now();
@@ -846,7 +856,10 @@ namespace GlucoPC
                     datBroken = csvBroken = false;
                     setAsideAtLoad = false;
                     DamagedAtLoad = MalformedAtLoad = 0;
-                    deletionBlocked = r.Pending; deletionUnknown = false;
+                    // GW-19: blocked while the deletion is not certainly finished, also when only marking it finished failed
+                    deletionBlocked = r.Pending || r.FinalizeFailed; deletionUnknown = false;
+                    lastDeleteTry = Environment.TickCount;
+                    loadedEpoch = EpochOf(Stem); // this copy started the deletion: it may write again once it is finished
                 }
             }
             if (deletionBlocked) Hold("deleting", false); else UpdateState();
@@ -861,15 +874,48 @@ namespace GlucoPC
             long now = Environment.TickCount;
             if (lastDeleteTry != 0 && now - lastDeleteTry < RecoverEveryMs) return false;
             lastDeleteTry = now;
-            HistoryIntegrity.TombState st;
-            var t = HistoryIntegrity.ReadTomb(Stem, out st);
-            if (st == HistoryIntegrity.TombState.Unreadable) return false;
-            if (t == null || !t.Pending) { deletionBlocked = false; return true; }
-            var r = HistoryIntegrity.Resume(Stem);
-            if (r != null && r.Complete) { deletionBlocked = false; Log.I("Historial: el borrado pendiente se ha terminado"); return true; }
-            return false;
+            // GW-19: the record on disk decides, read under this history's file lock (the same lock as deleting and saving):
+            // finished = unblocked; pending = the deletion is finished first (no new file was written meanwhile, since the
+            // history was blocked); unreadable = stays blocked until the user decides
+            lock (flk)
+            {
+                HistoryIntegrity.TombState st;
+                var t = HistoryIntegrity.ReadTomb(Stem, out st);
+                if (st == HistoryIntegrity.TombState.Unreadable) return false;
+                if (t == null || !t.Pending) { deletionBlocked = false; loadedEpoch = EpochOf(Stem); return true; }
+                var r = HistoryIntegrity.Resume(Stem);
+                if (r != null && r.Complete) { deletionBlocked = false; loadedEpoch = EpochOf(Stem); Log.I("Historial: el borrado pendiente se ha terminado"); return true; }
+                return false;
+            }
         }
         long lastDeleteTry;
+
+        /// <summary>GW-19: a deletion that is not finished is retried (at most once a minute) also while every new reading is
+        /// refused and nothing calls Save: a file that was locked and is free again is finished without a restart.</summary>
+        internal void RetryPendingDeletion()
+        {
+            if (!deletionBlocked || Closed || ReadOnly) return;
+            if (FinishPendingDeletion()) UpdateState();
+        }
+
+        // ---------- GW-19, GW-21: copies of a history in memory that a deletion has made stale ----------
+        // Every deletion of a history (started) changes its epoch. A copy of the history that was read before (a background
+        // encryption conversion, an export, a stopped engine) never writes its files again: what it holds may include
+        // readings the user deleted, and writing them would bring them back.
+        static readonly Dictionary<string, int> epochs = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        static int EpochOf(string stem) { lock (epochs) { int e; return epochs.TryGetValue(stem ?? "", out e) ? e : 0; } }
+        int loadedEpoch;
+
+        /// <summary>A deletion of this history has started (its record is written): readings carried in memory are dropped,
+        /// and every copy read before can no longer write its files.</summary>
+        internal static void DeletionStarted(string stem)
+        {
+            DropCarried(stem);
+            lock (epochs) { int e; epochs.TryGetValue(stem ?? "", out e); epochs[stem ?? ""] = e + 1; }
+        }
+
+        /// <summary>This copy was read before a deletion of its history started: it must not write (GW-19, GW-21).</summary>
+        bool Stale { get { return EpochOf(Stem) != loadedEpoch; } }
 
         /// <summary>The user decided about a history whose deletion record could not be read (GW-17). keep = the files are
         /// read and shown again; the record is replaced with a finished one whose boundary is the newest kept reading
@@ -880,7 +926,10 @@ namespace GlucoPC
             HistoryIntegrity.TombState st;
             HistoryIntegrity.ReadTomb(Stem, out st);
             if (st != HistoryIntegrity.TombState.Unreadable) return null;
-            try { HistoryIntegrity.MoveArchiveRecord(Stem); } catch (Exception ex) { Log.E("Registro de borrado ilegible: no se pudo apartar (" + ex.GetType().Name + ")"); return null; }
+            // GW-21: a copy of the damaged record is kept first; the record itself is then replaced in one atomic write, so an
+            // interruption leaves either the damaged record (still blocked) or the new one, never no record at all
+            try { HistoryIntegrity.PreserveDamagedRecord(Stem); } catch (Exception ex) { Log.E("Registro de borrado ilegible: no se pudo copiar (" + ex.GetType().Name + ")"); return null; }
+            if (HistoryIntegrity.CrashAfterRecordCopy) return null;
             if (!HistoryIntegrity.WriteTomb(Stem, new HistoryIntegrity.Tomb { Cutoff = Gl.Now(), Pending = false, Kind = "clear" })) return null;
             deletionBlocked = false; deletionUnknown = false;
             Load();
@@ -972,7 +1021,7 @@ namespace GlucoPC
             lock (lck)
             {
                 Closed = true;
-                if (!ReadOnly && !deletionBlocked && (appended > 0 || rewrite) && vals.Count > 0)
+                if (!ReadOnly && !deletionBlocked && !Stale && (appended > 0 || rewrite) && vals.Count > 0) // never readings a deletion covers (GW-19)
                     left = rewrite || appended > vals.Count ? new List<GlucoseValue>(vals) : vals.GetRange(vals.Count - appended, appended);
             }
             if (left == null) return;
@@ -1254,6 +1303,7 @@ namespace GlucoPC
         {
             try
             {
+                loadedEpoch = EpochOf(Stem); // GW-19, GW-21: a deletion that starts after this makes this copy stale
                 var list = new List<GlucoseValue>();
                 bool hasCsv, hasDat;
                 int damaged = 0;
@@ -1380,6 +1430,9 @@ namespace GlucoPC
             lock (flk)
             try // everything, also finding the files (a link there throws): any failure holds, nothing is lost
             {
+                // GW-19, GW-21: rechecked under the file lock: a deletion that started meanwhile, or a copy read before one
+                if (deletionBlocked) return false;
+                if (Stale) { Log.I("Historial (" + Stem + "): copia anterior a un borrado; no se escribe"); return false; }
                 Recover();
                 string problem = EncryptionProblem();
                 if (problem != null) { Hold(problem, true); return false; }
@@ -1472,6 +1525,9 @@ namespace GlucoPC
             {
                 lock (flk)
                 {
+                    // GW-19, GW-21: rechecked under the file lock: a deletion that started meanwhile, or a copy read before one
+                    if (deletionBlocked) return;
+                    if (Stale) { Log.I("Historial (" + Stem + "): copia anterior a un borrado; no se escribe"); return; }
                     Recover();
                     string problem = EncryptionProblem();
                     bool toDat = Encrypt && problem == null;

@@ -424,6 +424,10 @@ namespace GlucoPC
 
         /// <summary>Tests: makes writing deletion records fail (a full disk or a locked file).</summary>
         internal static volatile bool ForceTombFailure;
+        /// <summary>Tests (GW-19): only the record that marks a deletion finished cannot be written.</summary>
+        internal static volatile bool ForceFinalTombFailure;
+        /// <summary>Tests (GW-19): the record marking a deletion finished is written but cannot be read back (its write succeeded).</summary>
+        internal static volatile bool ForceTombReadbackFailure;
 
         /// <summary>The deletion record of one history. Unreadable = it exists but cannot be trusted (damaged, too big, a
         /// link, or its folder cannot be read): the history must then be treated as possibly deleted (fail closed).</summary>
@@ -466,6 +470,7 @@ namespace GlucoPC
             try
             {
                 if (ForceTombFailure) throw new IOException("deletion record write failure (test)");
+                if (ForceFinalTombFailure && !t.Pending) throw new IOException("final deletion record write failure (test)");
                 t.Schema = 1;
                 if (t.Utc == null) t.Utc = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
                 string json = Json.Ser(t);
@@ -474,6 +479,7 @@ namespace GlucoPC
                     Directory.CreateDirectory(Paths.Dir);
                     Paths.WriteAtomic(Paths.Get(TombName(stem)), new UTF8Encoding(false).GetBytes(json));
                 }
+                if (ForceTombReadbackFailure && !t.Pending) throw new IOException("deletion record read-back failure (test)");
                 TombState st;
                 var back = ReadTomb(stem, out st);
                 if (st != TombState.Ok || back.Cutoff != t.Cutoff || back.Pending != t.Pending || back.Archives != t.Archives || back.Kind != t.Kind)
@@ -483,8 +489,10 @@ namespace GlucoPC
             catch (Exception ex) { Log.E("Registro de borrado: no se pudo guardar (" + ex.GetType().Name + ")"); return false; }
         }
 
-        /// <summary>Moves a deletion record that cannot be read aside ("...deleted.json.bad-yyyyMMdd-HHmmss"), kept as it was.</summary>
-        public static void MoveArchiveRecord(string stem)
+        /// <summary>Keeps a copy of a deletion record that cannot be read ("...deleted.json.bad-yyyyMMdd-HHmmss"), byte for
+        /// byte, and checks it. GW-21: the record itself stays where it is until the caller replaces it in one atomic write,
+        /// so an interruption never leaves the history with no record at all (which would look as if it was never deleted).</summary>
+        public static void PreserveDamagedRecord(string stem)
         {
             if (stem == null || !StemRx.IsMatch(stem)) throw new IOException("not a history");
             string src = Paths.Checked(Paths.Get(TombName(stem)));
@@ -493,11 +501,21 @@ namespace GlucoPC
             {
                 string n = i == 0 ? name : name + "-" + i;
                 if (Exists(Paths.Get(n)) != Presence.Absent) continue;
-                lock (tombLock) File.Move(src, Paths.Checked(Paths.Get(n)));
+                string dst = Paths.Checked(Paths.Get(n));
+                lock (tombLock)
+                {
+                    byte[] orig = File.ReadAllBytes(src);
+                    File.Copy(src, dst, false);
+                    if (!orig.SequenceEqual(File.ReadAllBytes(dst))) throw new IOException("the copy of the deletion record differs");
+                }
                 return;
             }
             throw new IOException("no free name");
         }
+
+        /// <summary>Tests (GW-21): the repair of a damaged record stops after the copy was kept and before the record is
+        /// replaced, as a crash or power cut there would.</summary>
+        internal static volatile bool CrashAfterRecordCopy;
 
         /// <summary>Readings measured up to this time are never taken in again (0 = none). unknown = a deletion record exists
         /// but cannot be read: the caller must fail closed (GW-17).</summary>
@@ -548,7 +566,11 @@ namespace GlucoPC
             try
             {
                 if (ForceListFailure) throw new UnauthorizedAccessException("listing failure (test)");
-                if (!Directory.Exists(Paths.Dir)) return l;
+                // GW-21: only "not found" proves there is no data folder; a folder that cannot be checked (access refused,
+                // an offline drive) is an incomplete listing, never "empty"
+                var dir = Exists(Paths.Dir);
+                if (dir == Presence.Absent) return l;
+                if (dir == Presence.Unknown) { l.Complete = false; return l; }
                 foreach (var f in Directory.GetFiles(Paths.Dir)) l.Names.Add(Path.GetFileName(f));
             }
             catch { l.Complete = false; }
@@ -695,7 +717,9 @@ namespace GlucoPC
             long keep = st == TombState.Ok ? old.Cutoff : 0;
             var tomb = new Tomb { Cutoff = Math.Max(keep, Math.Max(0, cutoff)), Pending = true, Archives = archives || (old != null && old.Pending && old.Archives), Kind = kind };
             if (!WriteTomb(stem, tomb)) { r.MarkerFailed = true; Log.E("Borrar historial (" + stem + "): no se pudo guardar el registro; no se ha borrado nada"); return r; }
-            DataStore.DropCarried(stem); // readings of this history still waiting in memory are deleted too
+            // readings of this history still waiting in memory are deleted too, and every other copy of it in memory (a
+            // background conversion, a stopped engine) may no longer write its files (GW-19, GW-21)
+            DataStore.DeletionStarted(stem);
             // also in integrity.json, as before, for older versions (best effort: the record above is the one that counts)
             if (tomb.Cutoff > 0) SetCleared(stem, tomb.Cutoff);
             if (CrashAfterMarker) { r.Pending = true; return r; }
@@ -707,10 +731,28 @@ namespace GlucoPC
             var files = FilesOfChecked(stem, tomb.Archives);
             r.ListingIncomplete = !files.Complete;
             DeleteNames(files.Names, r);
+            // GW-21: the history's own files by their exact names too. Windows names ignore letter case, so a file listed as
+            // "HISTORY_x.CSV" (copied in by hand) is the file GlucoWin reads as "history_x.csv": it is deleted and checked by
+            // that name, never left behind unnoticed (nothing else is matched: an unrelated name is never touched)
+            foreach (var own in new[] { stem + ".csv", stem + ".dat" })
+            {
+                if (files.Names.Contains(own)) continue;
+                string p;
+                try { p = Paths.Checked(Paths.Get(own)); } catch { continue; }
+                if (Exists(p) == Presence.Absent) continue;
+                DeleteNames(new[] { own }, r);
+            }
             // what is left: listed again, so a file that appeared meanwhile or could not be listed is not missed
             var again = FilesOfChecked(stem, tomb.Archives);
             if (!again.Complete) r.ListingIncomplete = true;
             else if (again.Names.Count > 0 && r.Problems == 0) r.Failed += again.Names.Count;
+            if (r.Problems == 0)
+                foreach (var own in new[] { stem + ".csv", stem + ".dat" })
+                {
+                    Presence pr;
+                    try { pr = Exists(Paths.Checked(Paths.Get(own))); } catch { pr = Presence.Unknown; }
+                    if (pr == Presence.Present) r.Failed++; else if (pr == Presence.Unknown) r.Unverified++;
+                }
             if (!tomb.Archives)
             {
                 var a = ArchivesChecked(stem);
@@ -720,8 +762,15 @@ namespace GlucoPC
             {
                 tomb.Pending = false;
                 tomb.Utc = null;
-                if (!WriteTomb(stem, tomb)) r.FinalizeFailed = true;
-                Forget(stem, tomb.Kind == "remove" && tomb.Archives);
+                if (WriteTomb(stem, tomb)) Forget(stem, tomb.Kind == "remove" && tomb.Archives);
+                else
+                {
+                    // GW-19: the files are gone but the record may still say "pending" (or may not read back): the deletion is
+                    // NOT finished. The history stays blocked (nothing new is written into it, so a later retry can never
+                    // delete readings taken in after the deletion) until a retry reads the record as finished or finishes it.
+                    r.FinalizeFailed = true;
+                    r.Pending = true;
+                }
             }
             else r.Pending = true;
             Invalidate();

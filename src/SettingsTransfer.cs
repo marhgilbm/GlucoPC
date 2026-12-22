@@ -23,15 +23,15 @@ namespace GlucoPC
 
         static void StripAccess(AppSettings s)
         {
-            s.LibreUserEnc = ""; s.LibrePassEnc = ""; s.LibreStateEnc = ""; s.LibrePatientId = "";
-            s.DexUserEnc = ""; s.DexPassEnc = ""; s.MedUserEnc = ""; s.MedPassEnc = ""; s.MedPatientId = "";
+            s.LibreUserEnc = ""; s.LibrePassEnc = ""; s.LibreStateEnc = ""; s.LibrePatientId = ""; s.LibreBoundEnc = "";
+            s.DexUserEnc = ""; s.DexPassEnc = ""; s.MedUserEnc = ""; s.MedPassEnc = ""; s.MedPatientId = ""; s.MedBoundEnc = "";
             s.NsSecretEnc = ""; s.NsTokenEnc = ""; s.NsUrl = CleanUrl(s.NsUrl);
         }
 
         static void StripAccess(PersonConfig s)
         {
-            s.LibreUserEnc = ""; s.LibrePassEnc = ""; s.LibreStateEnc = ""; s.LibrePatientId = "";
-            s.DexUserEnc = ""; s.DexPassEnc = ""; s.MedUserEnc = ""; s.MedPassEnc = ""; s.MedPatientId = "";
+            s.LibreUserEnc = ""; s.LibrePassEnc = ""; s.LibreStateEnc = ""; s.LibrePatientId = ""; s.LibreBoundEnc = "";
+            s.DexUserEnc = ""; s.DexPassEnc = ""; s.MedUserEnc = ""; s.MedPassEnc = ""; s.MedPatientId = ""; s.MedBoundEnc = "";
             s.NsSecretEnc = ""; s.NsTokenEnc = ""; s.NsUrl = CleanUrl(s.NsUrl);
         }
 
@@ -88,11 +88,11 @@ namespace GlucoPC
             if (!LibreSource.VersionOk(s.LibreVersion)) s.LibreVersion = "4.17.0";
 
             // protected values made by another Windows account or PC cannot be used here (B03): cleared, not kept
-            if (Foreign(s.LibreUserEnc, s.LibrePassEnc, s.LibreStateEnc, s.DexUserEnc, s.DexPassEnc, s.MedUserEnc, s.MedPassEnc, s.NsSecretEnc, s.NsTokenEnc))
+            if (Foreign(s.LibreUserEnc, s.LibrePassEnc, s.LibreStateEnc, s.DexUserEnc, s.DexPassEnc, s.MedUserEnc, s.MedPassEnc, s.NsSecretEnc, s.NsTokenEnc, s.LibreBoundEnc, s.MedBoundEnc))
             {
                 plan.Dropped.Add(I18n.T("Usuarios y contraseñas guardados en otro PC o cuenta de Windows"));
                 s.LibreUserEnc = ""; s.LibrePassEnc = ""; s.LibreStateEnc = ""; s.DexUserEnc = ""; s.DexPassEnc = "";
-                s.MedUserEnc = ""; s.MedPassEnc = ""; s.NsSecretEnc = ""; s.NsTokenEnc = "";
+                s.MedUserEnc = ""; s.MedPassEnc = ""; s.NsSecretEnc = ""; s.NsTokenEnc = ""; s.LibreBoundEnc = ""; s.MedBoundEnc = "";
             }
 
             // pictures and sounds: only files GlucoWin saved in its own folder on this PC (B11, B16)
@@ -133,6 +133,7 @@ namespace GlucoPC
             else
             {
                 s.MainHistoryId = fresh();
+                s.LibreBoundEnc = ""; s.MedBoundEnc = ""; // GW-20: a new history binds its patient again
                 plan.NewMainHistory = true;
             }
             reserved.Add(s.MainHistoryId);
@@ -148,12 +149,12 @@ namespace GlucoPC
                     if (p == null) continue;
                     p.LibreAcceptTerms = false; p.NsTrustAll = false;
                     if (!LibreSource.VersionOk(p.LibreVersion)) p.LibreVersion = "4.17.0";
-                    if (Foreign(p.LibreUserEnc, p.LibrePassEnc, p.LibreStateEnc, p.DexUserEnc, p.DexPassEnc, p.MedUserEnc, p.MedPassEnc, p.NsSecretEnc, p.NsTokenEnc))
+                    if (Foreign(p.LibreUserEnc, p.LibrePassEnc, p.LibreStateEnc, p.DexUserEnc, p.DexPassEnc, p.MedUserEnc, p.MedPassEnc, p.NsSecretEnc, p.NsTokenEnc, p.LibreBoundEnc, p.MedBoundEnc))
                     {
                         string item = I18n.T("Usuarios y contraseñas guardados en otro PC o cuenta de Windows");
                         if (!plan.Dropped.Contains(item)) plan.Dropped.Add(item);
                         p.LibreUserEnc = ""; p.LibrePassEnc = ""; p.LibreStateEnc = ""; p.DexUserEnc = ""; p.DexPassEnc = "";
-                        p.MedUserEnc = ""; p.MedPassEnc = ""; p.NsSecretEnc = ""; p.NsTokenEnc = "";
+                        p.MedUserEnc = ""; p.MedPassEnc = ""; p.NsSecretEnc = ""; p.NsTokenEnc = ""; p.LibreBoundEnc = ""; p.MedBoundEnc = "";
                     }
                     PersonConfig same;
                     bool keep = !string.IsNullOrEmpty(p.Id) && !given.Contains(p.Id) && currentById.TryGetValue(p.Id, out same)
@@ -162,6 +163,7 @@ namespace GlucoPC
                     else
                     {
                         p.Id = fresh();
+                        p.LibreBoundEnc = ""; p.MedBoundEnc = "";
                         plan.NewIds++;
                     }
                     given.Add(p.Id);

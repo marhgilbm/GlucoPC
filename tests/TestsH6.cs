@@ -123,8 +123,8 @@ namespace GlucoPC.Tests
 
                 PhoneBox.SendHook = (p, j) => { lock (sent) sent.Add(p); };
                 var ps = new AppSettings { PhoneBoxEnabled = true }; ps.EnsureDefaults(); ps.PhoneBoxEnabled = true;
-                PhoneBox.PushReading(ps, Rd(now + 60000, 120), "glucosa", "");
-                PhoneBox.PushReading(ps, Rd(now - 60000, 120), "glucosa", ""); // control: a live one is sent
+                PhoneBox.PushReading(ps, Rd(now + 60000, 120), "glucosa", "", () => true);
+                PhoneBox.PushReading(ps, Rd(now - 60000, 120), "glucosa", "", () => true); // control: a live one is sent
                 Ok(WaitFor(() => { lock (sent) return sent.Count >= 1; }, 3000), "GW14-T02: control push arrives");
                 Thread.Sleep(200);
                 lock (sent) Eq(1, sent.Count, "GW14-T02: the future reading is never pushed to PhoneBox");
@@ -402,7 +402,7 @@ namespace GlucoPC.Tests
             Eq(SourceChange.Identity, SourceIdentity.Compare(n1, n4), "GW15-T04: a new API secret on the same address too");
             Ok(!SourceIdentity.Verified(n1, n2), "GW15-T04/GW16: an import with another token does not keep the history");
             var n5 = SourceIdentity.Clone(n1); n5.NsTokenEnc = ""; n5.NsSecretEnc = "";
-            Ok(SourceIdentity.Verified(n1, n5), "GW16: a cleaned import (no secrets) of the same address still keeps it");
+            Ok(!SourceIdentity.Verified(n1, n5), "GW20-T01: a cleaned import (no secrets) of the same address no longer keeps the history (an address proves nothing)");
             Ok(SourceIdentity.Verified(n1, SourceIdentity.Clone(n1)), "GW16: the same address and token keep it");
             var n3 = SourceIdentity.Clone(n1); n3.NsUrl = "https://other.example.test";
             Eq(SourceChange.Identity, SourceIdentity.Compare(n1, n3), "GW15-T04: another address is another site");

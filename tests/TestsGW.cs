@@ -498,7 +498,7 @@ namespace GlucoPC.Tests
                 Ok(!d.FilesUnread && d.DamagedAtLoad == 0, "a store without problems says so");
                 d.Closed = true;
                 string pages = File.ReadAllText(@"src\Pages.cs");
-                Ok(Regex.IsMatch(pages, @"FilesUnread\)") && pages.Contains("DamagedAtLoad") && pages.Contains("-partial"), "the full backup warns about an incomplete history");
+                Ok(Regex.IsMatch(pages, @"FilesUnread \|\| x\.Item3\.DeletionBlocked\)") && pages.Contains("DamagedAtLoad") && pages.Contains("-partial"), "the full backup warns about an incomplete history");
             }
             finally
             {

@@ -37,6 +37,10 @@ namespace GlucoPC
         public string LibrePassEnc { get; set; }
         public string LibreTld { get; set; }
         public string LibrePatientId { get; set; }
+        /// <summary>GW-20: the patient the provider bound when none was chosen (the account's only one then), protected. Readings
+        /// are taken in only for this patient; if the account's only patient becomes another one, nothing is taken in until
+        /// the user picks the patient again. "" = not bound yet.</summary>
+        public string LibreBoundEnc { get; set; }
         // Opt-in: accepting LibreLinkUp's terms or privacy policy for the user needs their explicit choice. Renamed from
         // LibreAutoAcceptTou (on by default) so it starts off for everyone, existing installs included.
         public bool LibreAcceptTerms { get; set; }
@@ -53,6 +57,8 @@ namespace GlucoPC
         public string MedPassEnc { get; set; }
         public string MedTld { get; set; }
         public string MedPatientId { get; set; }
+        /// <summary>GW-20: as LibreBoundEnc, for Medtrum.</summary>
+        public string MedBoundEnc { get; set; }
         public string NsUrl { get; set; }
         public string NsSecretEnc { get; set; }
         public string NsTokenEnc { get; set; }
@@ -64,9 +70,9 @@ namespace GlucoPC
         public PersonConfig()
         {
             Id = NewId(); Name = ""; Enabled = true; UseAlarms = true; Source = "";
-            LibreUserEnc = ""; LibrePassEnc = ""; LibreTld = "io"; LibrePatientId = ""; LibreAcceptTerms = false; LibreVersion = "4.17.0"; LibreStateEnc = "";
+            LibreUserEnc = ""; LibrePassEnc = ""; LibreTld = "io"; LibrePatientId = ""; LibreBoundEnc = ""; LibreAcceptTerms = false; LibreVersion = "4.17.0"; LibreStateEnc = "";
             DexUserEnc = ""; DexPassEnc = ""; DexServer = "eu";
-            MedUserEnc = ""; MedPassEnc = ""; MedTld = "eu"; MedPatientId = "";
+            MedUserEnc = ""; MedPassEnc = ""; MedTld = "eu"; MedPatientId = ""; MedBoundEnc = "";
             NsUrl = ""; NsSecretEnc = ""; NsTokenEnc = ""; NsIobCob = true; NsTrustAll = false;
         }
 
@@ -100,10 +106,15 @@ namespace GlucoPC
         public void ApplyTo(AppSettings s) { foreach (var x in Map) x[1].SetValue(s, x[0].GetValue(this, null), null); }
 
         /// <summary>Reads back what a source may change by itself (session, app version).</summary>
-        public void ReadBack(AppSettings s) { LibreStateEnc = s.LibreStateEnc; LibreVersion = s.LibreVersion; }
+        public void ReadBack(AppSettings s)
+        {
+            LibreStateEnc = s.LibreStateEnc; LibreVersion = s.LibreVersion;
+            if (string.IsNullOrEmpty(LibreBoundEnc)) LibreBoundEnc = s.LibreBoundEnc ?? ""; // GW-20, never replaced here
+            if (string.IsNullOrEmpty(MedBoundEnc)) MedBoundEnc = s.MedBoundEnc ?? "";
+        }
 
         /// <summary>Copies the source settings of the main person (same account, another patient).</summary>
-        public void CopyFrom(AppSettings s) { foreach (var x in Map) x[0].SetValue(this, x[1].GetValue(s, null), null); LibreStateEnc = ""; }
+        public void CopyFrom(AppSettings s) { foreach (var x in Map) x[0].SetValue(this, x[1].GetValue(s, null), null); LibreStateEnc = ""; LibreBoundEnc = ""; MedBoundEnc = ""; }
     }
 
     static class AlarmTypes
@@ -156,6 +167,10 @@ namespace GlucoPC
         public string LibrePassEnc { get; set; }
         public string LibreTld { get; set; }
         public string LibrePatientId { get; set; }
+        /// <summary>GW-20: the patient the provider bound when none was chosen (the account's only one then), protected. Readings
+        /// are taken in only for this patient; if the account's only patient becomes another one, nothing is taken in until
+        /// the user picks the patient again. "" = not bound yet.</summary>
+        public string LibreBoundEnc { get; set; }
         // Opt-in: accepting LibreLinkUp's terms or privacy policy for the user needs their explicit choice. Renamed from
         // LibreAutoAcceptTou (on by default) so it starts off for everyone, existing installs included.
         public bool LibreAcceptTerms { get; set; }
@@ -172,6 +187,8 @@ namespace GlucoPC
         public string MedPassEnc { get; set; }
         public string MedTld { get; set; }
         public string MedPatientId { get; set; }
+        /// <summary>GW-20: as LibreBoundEnc, for Medtrum.</summary>
+        public string MedBoundEnc { get; set; }
         public string NsUrl { get; set; }
         public string NsSecretEnc { get; set; }
         public string NsTokenEnc { get; set; }
@@ -336,9 +353,9 @@ namespace GlucoPC
         public AppSettings()
         {
             Source = ""; IntervalMin = 1; DelaySec = 10;
-            LibreUserEnc = ""; LibrePassEnc = ""; LibreTld = "io"; LibrePatientId = ""; LibreAcceptTerms = false; LibreVersion = "4.17.0"; LibreStateEnc = "";
+            LibreUserEnc = ""; LibrePassEnc = ""; LibreTld = "io"; LibrePatientId = ""; LibreBoundEnc = ""; LibreAcceptTerms = false; LibreVersion = "4.17.0"; LibreStateEnc = "";
             DexUserEnc = ""; DexPassEnc = ""; DexServer = "eu";
-            MedUserEnc = ""; MedPassEnc = ""; MedTld = "eu"; MedPatientId = "";
+            MedUserEnc = ""; MedPassEnc = ""; MedTld = "eu"; MedPatientId = ""; MedBoundEnc = "";
             NsUrl = ""; NsSecretEnc = ""; NsTokenEnc = ""; NsIobCob = true; NsTrustAll = false;
 
             UseMmol = false; ShowOtherUnit = false; FiveMinDelta = true; RelativeTime = true;
@@ -552,13 +569,36 @@ namespace GlucoPC
         int sourceVersion;
         int copyOfVersion = -1;
         bool sessionChanged;
+        // GW-18: changes only when the main person's connection or history is committed (not another person's). An engine
+        // is bound to the version it was made for: a poll of an older version never fetches, stores or shows anything.
+        int mainVersion;
+        int copyOfMain = -1;
+
+        /// <summary>The version of the main person's committed connection and history (GW-18).</summary>
+        internal int MainVersion { get { lock (saveLock) return mainVersion; } }
+        /// <summary>For a poll's copy: the main connection version it was made from (-1 = not a copy).</summary>
+        internal int CopyOfMain { get { return copyOfMain; } }
+
+        /// <summary>The main person's connection and history as text (GW-18): what an engine is bound to.</summary>
+        string MainBinding()
+        {
+            // the stored values themselves (protected ones as stored, never re-protected), in a fixed order
+            var sb = new System.Text.StringBuilder(MainHistoryId ?? "");
+            foreach (var n in PersonConfig.SourceFields.OrderBy(x => x, StringComparer.Ordinal))
+            {
+                var pr = typeof(AppSettings).GetProperty(n);
+                if (pr == null || pr.GetCustomAttributes(typeof(System.Web.Script.Serialization.ScriptIgnoreAttribute), true).Length > 0) continue;
+                sb.Append('\n').Append(n).Append('=').Append(Convert.ToString(pr.GetValue(this, null), System.Globalization.CultureInfo.InvariantCulture));
+            }
+            return sb.ToString();
+        }
 
         /// <summary>A copy of these settings for one poll (GW-15): the provider reads the committed connection from it and
         /// writes its session into it, never into these settings directly.</summary>
         internal AppSettings PollCopy()
         {
             AppSettings c;
-            lock (saveLock) { c = Json.De<AppSettings>(Json.Ser(this)); c.copyOfVersion = sourceVersion; }
+            lock (saveLock) { c = Json.De<AppSettings>(Json.Ser(this)); c.copyOfVersion = sourceVersion; c.copyOfMain = mainVersion; }
             c.People = new List<PersonConfig>(); // not needed to poll
             c.SaveHook = () => { c.sessionChanged = true; };
             return c;
@@ -574,6 +614,9 @@ namespace GlucoPC
                 if (c.copyOfVersion != sourceVersion) return false;
                 LibreStateEnc = c.LibreStateEnc;
                 LibreVersion = c.LibreVersion;
+                // GW-20: the patient a provider bound (only ever set when none was bound: see Source.ResolvePatient)
+                if (string.IsNullOrEmpty(LibreBoundEnc)) LibreBoundEnc = c.LibreBoundEnc ?? "";
+                if (string.IsNullOrEmpty(MedBoundEnc)) MedBoundEnc = c.MedBoundEnc ?? "";
             }
             Save();
             return true;
@@ -588,6 +631,7 @@ namespace GlucoPC
             lock (saveLock)
             {
                 string before = Json.Ser(this);
+                string mainBefore = MainBinding();
                 var people = People; // the running people point at these objects
                 string peopleBefore = Json.Ser(people);
                 try
@@ -597,6 +641,7 @@ namespace GlucoPC
                     if (ForceSaveFailure) throw new IOException("settings write failure (test)");
                     Paths.WriteAtomic(FilePath, new System.Text.UTF8Encoding(false).GetBytes(Json.Ser(this)));
                     sourceVersion++;
+                    if (MainBinding() != mainBefore) mainVersion++;
                     return true;
                 }
                 catch (Exception ex)

@@ -249,8 +249,20 @@ namespace GlucoPC
         /// off) and a new one is started on the history now bound to the connection. Alarm conditions of the old one end.</summary>
         internal void ReplaceMainEngine()
         {
-            var old = Engine;
-            try { old.Stop(); } catch (Exception ex) { Log.E("Parar la conexión anterior: " + ex.GetType().Name); }
+            StopMainEngine();
+            StartMainEngine();
+        }
+
+        /// <summary>Fences and stops the main engine (GW-18): a poll still running can no longer fetch, store, show or send
+        /// anything, and what it had in memory is saved (or carried to the next copy of the same history).</summary>
+        void StopMainEngine()
+        {
+            try { Engine.Stop(); } catch (Exception ex) { Log.E("Parar la conexión anterior: " + ex.GetType().Name); }
+        }
+
+        /// <summary>A new main engine on the connection and history committed now.</summary>
+        void StartMainEngine()
+        {
             var e = new Engine(S);
             Engine = e;
             WireMain(e);
@@ -880,16 +892,31 @@ namespace GlucoPC
             return l;
         }
 
+        /// <summary>The history files on this PC that no connection uses (GW-21). complete = false when the data folder could
+        /// not be listed completely (then there may be others).</summary>
+        internal List<string> InactiveHistoryFiles(out bool complete)
+        {
+            var ina = HistoryIds.Inactive(S);
+            complete = ina.Complete;
+            return ina.Names.Select(st => st + ".csv").ToList();
+        }
+        internal List<string> InactiveHistoryFiles() { bool c; return InactiveHistoryFiles(out c); }
+
         /// <summary>History files of people not followed right now are kept in the same form (encrypted or not) as the rest.</summary>
         void ConvertIdleHistories()
         {
             var running = new HashSet<string>(people.Select(x => x.P.Id));
             var idle = S.People.Where(p => !running.Contains(p.Id)).Select(p => p.HistoryFile).ToList();
+            // GW-21: also the histories no connection uses any more (an old connection's, one left after an import): they
+            // are kept on this PC, so they are kept in the same form as the rest. A deletion that starts meanwhile wins.
+            // The retention setting is not applied to those (NoRetention): they are never trimmed just because they were read.
+            var inactive = new HashSet<string>(InactiveHistoryFiles().Where(f => !idle.Contains(f)));
+            idle.AddRange(inactive);
             if (idle.Count == 0) return;
             System.Threading.ThreadPool.QueueUserWorkItem(delegate
             {
                 foreach (var f in idle)
-                    try { new DataStore { FileName = f }.Load(); }
+                    try { new DataStore { FileName = f, NoRetention = inactive.Contains(f) }.Load(); }
                     catch (Exception ex) { Log.E("Historial de persona: " + ex.Message); }
             });
         }
@@ -899,10 +926,13 @@ namespace GlucoPC
 
         /// <summary>Applies the main person's new connection (GW-15). change says how it differs from the committed one;
         /// choice what happens to the current history when the person followed may have changed (Identity).
-        /// 1. the new connection and the history it writes to are saved together in one atomic write of settings.json; if
-        ///    that fails nothing changes and false is returned (the draft stays for the user to retry or discard);
-        /// 2. the old engine is stopped (a poll still running is fenced off) and a new one starts on the bound history;
-        /// 3. only then, and only if the user chose it, the old history is deleted (durably, reported on its own).</summary>
+        /// 1. GW-18: the old engine is stopped first (a poll still running is fenced off): no poll can pair the new connection
+        ///    with the old history, or the old connection with the new one;
+        /// 2. the new connection and the history it writes to are saved together in one atomic write of settings.json; if
+        ///    that fails nothing changes, a new engine restarts on the old committed connection and history (readings it
+        ///    could not write are carried to it), and false is returned (the draft stays for the user to retry or discard);
+        /// 3. a new engine starts on the new connection and its bound history;
+        /// 4. only then, and only if the user chose it, the old history is deleted (durably, reported on its own).</summary>
         internal bool CommitMainSource(PersonConfig draft, SourceChange change, HistoryChoice choice, out HistoryIntegrity.DeleteResult deleted)
         {
             deleted = null;
@@ -914,17 +944,27 @@ namespace GlucoPC
                 catch (Exception ex) { Log.E("Nuevo historial: " + ex.GetType().Name); return false; }
             }
             bool resetSession = change == SourceChange.Identity || change == SourceChange.Credentials;
+            StopMainEngine();
             bool ok = S.CommitSource(() =>
             {
                 string state = S.LibreStateEnc, version = S.LibreVersion;
+                string libreBound = S.LibreBoundEnc, medBound = S.MedBoundEnc;
                 draft.ApplyTo(S);
                 S.LibreStateEnc = resetSession ? "" : state; // the session of another account is never kept
                 S.LibreVersion = version;
+                // GW-20: the patient the provider bound is the committed one's; another person (or one not proven the same)
+                // starts unbound, and the provider binds it again before any reading is taken in
+                S.LibreBoundEnc = change == SourceChange.Identity ? "" : libreBound;
+                S.MedBoundEnc = change == SourceChange.Identity ? "" : medBound;
                 S.MainHistoryId = newId;
             });
-            if (!ok) return false;
+            if (!ok)
+            {
+                StartMainEngine(); // the old committed connection and history, never the draft
+                return false;
+            }
             Log.I(HistoryIds.Stem(newId) != oldStem ? "Conexión cambiada: historial nuevo" : "Conexión cambiada: mismo historial");
-            ReplaceMainEngine();
+            StartMainEngine();
             if (choice == HistoryChoice.SeparateAndDelete && HistoryIds.Stem(newId) != oldStem)
                 deleted = DataStore.DeleteFiles(oldStem + ".csv", false);
             RefreshHistoryStatus();
@@ -2568,12 +2608,20 @@ namespace GlucoPC
         }
 
         // ------------------------------------------------------------------ alarms
-        void OnAlarm(string type, Reading r) { OnAlarm(type, r, null); }
+        void OnAlarm(string type, Reading r) { OnAlarm(type, r, null, false); }
+        void OnAlarm(string type, Reading r, PersonRunner who) { OnAlarm(type, r, who, false); }
 
-        /// <summary>who = another followed person, or null for the main person.</summary>
-        void OnAlarm(string type, Reading r, PersonRunner who)
+        /// <summary>who = another followed person, or null for the main person. test = the "Test" button: the alarm is shown
+        /// and heard here, but never sent to PhoneBox (GW-22: no surprise message about a reading that may not be real).</summary>
+        void OnAlarm(string type, Reading r, PersonRunner who, bool test)
         {
-            PhoneBox.Notify(S, type, r, who != null ? who.Name : null);
+            if (!test)
+            {
+                // GW-22: sent only if, when it goes out, the reading still belongs to the engine that raised the alarm
+                var e = who != null ? who.Engine : Engine;
+                if (who != null) PhoneBox.Notify(S, type, r, who.Name, () => e.IsLive(r));
+                else PhoneBox.Notify(S, type, r, null, () => ReferenceEquals(e, Engine) && e.IsLive(r));
+            }
             var cfg = S.Alarm(type);
             string mode = AlarmMode(S, cfg);
             string name = who != null ? who.Name : (S.MultiEnabled && people.Count > 0 && S.MainName != "" ? S.MainName : null);
@@ -2653,7 +2701,7 @@ namespace GlucoPC
         public void TestAlarm(string type)
         {
             var r = Engine.Store.Current ?? new Reading { Time = Gl.Now(), Mgdl = 120, Rate = 0 };
-            OnAlarm(type, r);
+            OnAlarm(type, r, null, true);
         }
     }
 

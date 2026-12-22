@@ -107,12 +107,15 @@ namespace GlucoPC
                 || N(a.LibreVersion) != N(b.LibreVersion) ? SourceChange.Options : SourceChange.None;
         }
 
-        /// <summary>The same person for certain, as far as these settings can tell: the same resolved account and server. For
-        /// Nightscout, b's secret and token, if it has any, must also be a's (blank ones, as in a cleaned export, are no change).</summary>
+        /// <summary>The same account as far as these settings can tell: the same resolved account and server. This is not proof
+        /// of the same person (GW-20), only that nothing in the settings says otherwise.
+        /// Nightscout (GW-20): an address says nothing about whose data it gives (a local xDrip or Juggluco address can be
+        /// reused by another phone, a site can be handed over), so it counts only when b carries the same secret or token
+        /// as a, and it is not blank: a cleaned export, which has none, or a site without one, is never "the same".</summary>
         public static bool Verified(PersonConfig a, PersonConfig b)
         {
             if (a == null || b == null) return false;
-            if ((b.Source ?? "") == "nightscout" && Secrets(b) != "\n" && Secrets(a) != Secrets(b)) return false;
+            if ((b.Source ?? "") == "nightscout" && (Secrets(b) == "\n" || Secrets(a) != Secrets(b))) return false;
             return Resolved(a) && Resolved(b) && Key(a) == Key(b) && Key(a) != "";
         }
 

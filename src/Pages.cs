@@ -415,6 +415,9 @@ namespace GlucoPC
                     else if (change == SourceChange.Credentials) c.LibreStateEnc = "";
                     else c.LibreStateEnc = old.LibreStateEnc; // the committed session is the newest one
                     c.LibreVersion = old.LibreVersion;
+                    // GW-20: the patient bound by the provider stays only while the person followed is not in question
+                    c.LibreBoundEnc = change == SourceChange.Identity ? "" : old.LibreBoundEnc;
+                    c.MedBoundEnc = change == SourceChange.Identity ? "" : old.MedBoundEnc;
                 }
                 plan.Add(c);
             }
@@ -1067,7 +1070,10 @@ namespace GlucoPC
                 {
                     S.PhoneBoxEnabled = v;
                     S.Save();
-                    if (v) PhoneBox.PushReading(S, m.Engine.Store.Current, "glucosa", S.MultiEnabled && S.MainName != "" ? S.MainName : null);
+                    // GW-22: sent only if, when it goes out, this is still the main engine's current value and PhoneBox is still on
+                    var e = m.Engine;
+                    var cur = e.Store.Current;
+                    if (v && cur != null) PhoneBox.PushReading(S, cur, "glucosa", S.MultiEnabled && S.MainName != "" ? S.MainName : null, () => ReferenceEquals(e, m.Engine) && e.IsLive(cur));
                 }));
 
             var t = p.Section(I18n.T("Barra de notificaciones"));
@@ -1132,6 +1138,15 @@ namespace GlucoPC
                     int failed = 0;
                     Cursor.Current = Cursors.WaitCursor;
                     foreach (var st in m.HistoryStores()) if (!st.Item3.Convert()) failed++;
+                    // GW-21: also the histories no connection uses any more; a folder that could not be listed counts as not done
+                    bool listed;
+                    foreach (var f in m.InactiveHistoryFiles(out listed))
+                    {
+                        var ds = new DataStore { FileName = f, NoRetention = true };
+                        ds.Load();
+                        if (!ds.Convert()) failed++;
+                    }
+                    if (!listed) failed++;
                     Cursor.Current = Cursors.Default;
                     if (failed > 0)
                         MessageBox.Show(m, I18n.T("No se pudo cambiar el historial de {0} personas. Se reintentará al abrir GlucoWin; tus lecturas se conservan.", failed), "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -1244,15 +1259,18 @@ namespace GlucoPC
             var stores = m.HistoryStores(true);
             // histories no connection uses any more are part of "every history" too (GW-15, GW-17); in the copy they carry an
             // ID no person has, so a restore never puts them back under someone without the user choosing
-            foreach (var st in HistoryIds.Inactive(S).Names)
+            var inactive = HistoryIds.Inactive(S);
+            foreach (var st in inactive.Names)
             {
-                var old = new DataStore { FileName = st + ".csv", ReadOnly = true };
+                var old = new DataStore { FileName = st + ".csv", ReadOnly = true, NoRetention = true }; // all of it (GW-21)
                 old.Load();
                 stores.Add(Tuple.Create("prev-" + (st == "history" ? "main" : st.Substring(8)), I18n.T("Historial anterior, sin usar"), old));
             }
             // a store whose file could not be read, or had damaged blocks, does not hold all of the history: say so (GW-02),
-            // also when that was found at an earlier start and not reviewed yet (GW-08)
-            int unread = stores.Count(x => x.Item3.FilesUnread), damaged = stores.Sum(x => x.Item3.DamagedAtLoad), malformed = stores.Sum(x => x.Item3.MalformedAtLoad);
+            // also when that was found at an earlier start and not reviewed yet (GW-08). GW-21: so is a history whose
+            // deletion is unfinished or whose deletion record cannot be read (its files are not read), and a data folder that
+            // could not be listed completely (there may be histories that were not even seen)
+            int unread = stores.Count(x => x.Item3.FilesUnread || x.Item3.DeletionBlocked) + (inactive.Complete ? 0 : 1), damaged = stores.Sum(x => x.Item3.DamagedAtLoad), malformed = stores.Sum(x => x.Item3.MalformedAtLoad);
             int gaps = stores.Sum(x => HistoryIntegrity.Open(x.Item3.StatusName).Count);
             if (stores.Sum(x => x.Item3.CountBefore(long.MaxValue)) == 0)
             {

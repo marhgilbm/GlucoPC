@@ -50,9 +50,18 @@ namespace GlucoPC
         int pendingGen;
 
         public Engine(AppSettings s) : this(s, s.MainHistoryFile, "") { }
+        // GW-18: the version of the main connection this engine was made for (another person's settings never change it).
+        // A poll for any other version fetches, stores and shows nothing: the provider, its settings and the history always
+        // belong to one committed connection.
+        readonly int boundMain;
+
+        /// <summary>The committed connection is still the one this engine was made for (GW-18).</summary>
+        public bool Bound { get { return S.MainVersion == boundMain; } }
+
         public Engine(AppSettings s, string historyFile, string tag)
         {
             S = s;
+            boundMain = s.MainVersion;
             Tag = tag ?? "";
             Store.FileName = historyFile;
             Store.Load();
@@ -96,7 +105,7 @@ namespace GlucoPC
         /// runs, not only when the reading arrived.</summary>
         public bool IsLive(Reading r)
         {
-            return r != null && run && !Store.Closed && !Store.DeletionBlocked && ReferenceEquals(r.Owner, Store)
+            return r != null && run && Bound && !Store.Closed && !Store.DeletionBlocked && ReferenceEquals(r.Owner, Store)
                 && r.Generation == Store.Generation && ReferenceEquals(Store.RawCurrent, r) && ReadingRules.Live(r, Gl.Now());
         }
 
@@ -113,11 +122,14 @@ namespace GlucoPC
             return ms;
         }
 
-        public Source GetSource()
+        public Source GetSource() { return GetSource(S.Source); }
+
+        /// <summary>The provider for this source key (GW-18: the key of the settings copy the poll fetches with).</summary>
+        Source GetSource(string key)
         {
             lock (srcLock)
             {
-                string k = S.Source ?? "";
+                string k = key ?? "";
                 if (src == null || srcKey != k) { src = SourceFactory != null ? SourceFactory() : Source.Create(k); srcKey = k; }
                 return src;
             }
@@ -198,9 +210,19 @@ namespace GlucoPC
                 resetReq = false;
                 lock (srcLock) { if (src != null) src.Reset(); src = null; }
             }
+            Store.RetryPendingDeletion(); // GW-19: an unfinished deletion is retried even when no reading is stored
             int gen = Store.Generation;
             PromotePending(gen);
-            var so = GetSource();
+            // the provider gets a copy of the committed settings for this poll only (GW-15), made first: the provider is
+            // chosen from this copy, and the copy must be of the connection this engine is bound to (GW-18). A copy of a
+            // newer connection (committed while this engine was being stopped) is never fetched with this history.
+            var snap = S.PollCopy();
+            if (snap.CopyOfMain != boundMain || !run)
+            {
+                Log.I(Pre + "Consulta no hecha: la conexión cambió");
+                return;
+            }
+            var so = GetSource(snap.Source);
             if (so == null)
             {
                 LastError = I18n.T("Elige una fuente de datos en Configuración.");
@@ -208,20 +230,25 @@ namespace GlucoPC
                 return;
             }
             so.CredentialsRejected = so.RateLimited = false;
-            // the provider gets a copy of the committed settings for this poll only (GW-15)
-            var snap = S.PollCopy();
+            so.BoundNow = false;
             Reading r;
-            DataStore.BeginPoll(Store, gen); // readings the source adds to the history while fetching are checked too
+            DataStore.BeginPoll(Store, gen, () => run && Bound); // readings the source adds while fetching are checked too
             try { r = so.Fetch(snap, Store); }
             finally { DataStore.EndPoll(); }
-            // stopped (person removed, GlucoWin closing), or the source or history changed meanwhile: what was fetched
-            // belongs to the old settings and is never stored, shown or alarmed (C09, D01)
-            if (!run || Store.Closed || Store.Generation != gen)
+            // stopped (person removed, GlucoWin closing), or the source, connection or history changed meanwhile: what was
+            // fetched belongs to the old settings and is never stored, shown or alarmed (C09, D01, GW-18)
+            if (!run || !Bound || Store.Closed || Store.Generation != gen)
             {
                 Log.I(Pre + "Resultado descartado: la fuente o el historial cambiaron durante la consulta");
                 return;
             }
-            S.AdoptSession(snap); // only if the connection was not changed meanwhile
+            bool adopted = S.AdoptSession(snap); // only if the connection was not changed meanwhile
+            if (so.BoundNow)
+            {
+                // GW-20: the account's only patient was bound and nothing was taken in; once the binding is saved, poll again
+                so.BoundNow = false;
+                if (adopted) { Log.I(Pre + "Fuente " + so.Name + ": paciente vinculado"); pollReq = true; return; }
+            }
             LastPoll = Gl.Now();
             if (so.CredentialsRejected) authFails++; else if (r != null) authFails = 0;
             rateLimited = so.RateLimited;
