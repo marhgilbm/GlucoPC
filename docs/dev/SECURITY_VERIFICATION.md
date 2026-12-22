@@ -235,10 +235,10 @@ Recorded on the owner's PC, Windows 11 Pro (build 26300), .NET Framework 4.8:
 
 Mutation checks for the owner-decision items: GMI rule forced to "enough": 5 checks fail; the earlier 14 × 24 h window: 1 fails; the stand-in window not closed when the alarm ends: 2 fail; a second window allowed: 3 fail. All pass with the code as committed.
 
-Hardening 5 (v2.10.3 candidate, `d4d245c`), same PC:
+Hardening 5 (v2.10.3 candidate, `d4d245c` plus the independent-review fixes `1f9e7dd`), same PC:
 
-- C# suite: **ALL PASSED: 1434 passed, 0 failed**, 169 test methods; 1 BLOCKED (`Test_R07_FileSymlinkIsNeverFollowed` needs Developer Mode; runs in CI).
+- C# suite: **ALL PASSED: 1487 passed, 0 failed**, 174 test methods (1434 / 169 before the review fixes); 1 BLOCKED (`Test_R07_FileSymlinkIsNeverFollowed` needs Developer Mode; runs in CI).
 - PowerShell signing-script suite: **ALL PASSED: 35 passed**. Legal documents check passed.
-- Mutation checks for GW-14 … GW-17: see SECURITY_FOLLOWUP_GW14_GW17.md section 4 (every mutation caught, the generation check by its second layer).
+- Mutation checks for GW-14 … GW-17: see SECURITY_FOLLOWUP_GW14_GW17.md section 4 (every mutation caught, the generation check by its second layer), including one per review fix (F1 … F6). Independent review: six findings (three medium, three low, none high), all fixed; see section 7 there.
 
 CI runs: added when the branch is pushed.
