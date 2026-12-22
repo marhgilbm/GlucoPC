@@ -227,11 +227,14 @@ namespace GlucoPC
                     bool corrupt;
                     var d = Read(out corrupt) ?? new Doc { Schema = 1, Histories = new List<Entry>() };
                     if (!change(d)) return true;
-                    // bounded, but an entry with a deletion boundary or a problem not yet reviewed is never dropped for space
-                    // (GW-17): only fully reviewed entries without a boundary, oldest first. If that is not enough, nothing is saved.
+                    // bounded, but a problem not yet reviewed is never dropped for space, nor a deletion boundary that only this
+                    // file holds (GW-17). First fully reviewed entries without a boundary, then fully reviewed ones whose boundary is
+                    // safely in the history's deletion record (the copy here is only for older versions), oldest first. If that is
+                    // not enough, nothing is saved.
                     while (d.Histories.Count > MaxHistories)
                     {
                         int i = d.Histories.FindIndex(x => x.ClearedBefore == 0 && x.Events.All(ev => ev.Acknowledged));
+                        if (i < 0) i = d.Histories.FindIndex(x => x.Events.All(ev => ev.Acknowledged) && TombHolds(x.Stem, x.ClearedBefore));
                         if (i < 0) throw new IOException("integrity record full");
                         d.Histories.RemoveAt(i);
                     }
@@ -446,6 +449,14 @@ namespace GlucoPC
                 }
             }
             catch { return null; }
+        }
+
+        /// <summary>The history's deletion record is readable and holds a boundary at least this late (so a copy elsewhere may go).</summary>
+        static bool TombHolds(string stem, long cut)
+        {
+            TombState st;
+            var t = ReadTomb(stem, out st);
+            return st == TombState.Ok && t != null && t.Cutoff >= cut;
         }
 
         /// <summary>Writes a deletion record and reads it back. Returns false when it is not certainly on disk as written.</summary>
@@ -684,6 +695,7 @@ namespace GlucoPC
             long keep = st == TombState.Ok ? old.Cutoff : 0;
             var tomb = new Tomb { Cutoff = Math.Max(keep, Math.Max(0, cutoff)), Pending = true, Archives = archives || (old != null && old.Pending && old.Archives), Kind = kind };
             if (!WriteTomb(stem, tomb)) { r.MarkerFailed = true; Log.E("Borrar historial (" + stem + "): no se pudo guardar el registro; no se ha borrado nada"); return r; }
+            DataStore.DropCarried(stem); // readings of this history still waiting in memory are deleted too
             // also in integrity.json, as before, for older versions (best effort: the record above is the one that counts)
             if (tomb.Cutoff > 0) SetCleared(stem, tomb.Cutoff);
             if (CrashAfterMarker) { r.Pending = true; return r; }

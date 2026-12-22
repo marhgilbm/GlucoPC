@@ -86,7 +86,9 @@ namespace GlucoPC
         {
             ThreadPool.QueueUserWorkItem(_ =>
             {
-                if (stillLive != null && !stillLive()) return;
+                // a check that fails for any reason counts as "no longer current": nothing is sent, and the worker never crashes
+                try { if (stillLive != null && !stillLive()) return; }
+                catch { return; }
                 var h = SendHook;
                 if (h != null) h(path, json); else Send(BaseUrl, path, json);
             });

@@ -73,8 +73,7 @@ namespace GlucoPC
             Store.NewGeneration();
             lock (pendLock) pending = null;
             wake.Set();
-            Store.Save();
-            Store.Closed = true;
+            Store.Close(); // saves; readings that cannot be written go to the next copy of this history, not lost
         }
 
         /// <summary>The engine is running (not stopped).</summary>

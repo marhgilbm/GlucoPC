@@ -746,8 +746,8 @@ namespace GlucoPC
         {
             int idx = vals.Count;
             while (idx > 0 && vals[idx - 1].Time > v.Time) idx--;
-            if (idx > 0 && v.Time - vals[idx - 1].Time < 30000) return false;
-            if (idx < vals.Count && vals[idx].Time - v.Time < 30000) return false;
+            if (idx > 0 && v.Time - vals[idx - 1].Time < SameReadingMs) return false;
+            if (idx < vals.Count && vals[idx].Time - v.Time < SameReadingMs) return false;
             vals.Insert(idx, v);
             if (idx == vals.Count - 1) appended++; else rewrite = true;
             return true;
@@ -797,8 +797,28 @@ namespace GlucoPC
         /// 3. the readings in memory are cleared and the files deleted and checked;
         /// 4. only when every file is confirmed gone is the record marked finished. Otherwise the history stays blocked
         ///    (not read, written or shown) and the deletion is finished later, also after a restart.
-        /// The cutoff is "now", or the newest stored reading if that is later (a clock behind the provider); a boundary
-        /// already recorded is never lowered.</summary>
+        /// The cutoff is the newest reading the history held (provider time; "now" if it held none): readings GlucoWin never
+        /// stored were not deleted, and a PC clock that is ahead must not hide new ones. A boundary already recorded is never lowered.</summary>
+        /// <summary>The newest reading this history holds, in the provider's time (0 = none). Only a plausible one counts (not
+        /// more than a day ahead of this PC's clock): an invalid future reading on disk never pushes a boundary years ahead.</summary>
+        long NewestStored(long now)
+        {
+            long n = 0;
+            for (int i = vals.Count - 1; i >= 0; i--)
+                if (vals[i].Time - now <= ReadingRules.StoreAheadMs) { n = vals[i].Time; break; }
+            var rc = current;
+            if (rc != null && Gl.ValidTime(rc.Time) && rc.Time - now <= ReadingRules.StoreAheadMs) n = Math.Max(n, rc.Time);
+            return n;
+        }
+
+        /// <summary>Readings less than this apart are the same reading (a provider may report one with slightly different times).</summary>
+        internal const long SameReadingMs = 30000;
+
+        /// <summary>The deletion cutoff: the newest reading GlucoWin had (the readings it deleted), in the provider's time, so a
+        /// PC clock that is ahead never blocks new readings; "now" only when the history held none. It covers the same-reading
+        /// window after that reading, so the same reading sent again with a slightly later time is not taken in again.</summary>
+        long NewestKnown(long now) { long n = NewestStored(now); return n > 0 ? n + SameReadingMs : now; }
+
         public HistoryIntegrity.DeleteResult Clear(bool archives)
         {
             long now = Gl.Now(), cut, oldCut;
@@ -806,13 +826,7 @@ namespace GlucoPC
             {
                 NewGeneration();
                 oldCut = clearedBefore;
-                // the newest stored reading counts only if it is plausible (not more than a day ahead of this PC's clock):
-                // an invalid future reading on disk must never push the boundary years ahead (GW-17)
-                cut = now;
-                for (int i = vals.Count - 1; i >= 0; i--)
-                    if (vals[i].Time - now <= ReadingRules.StoreAheadMs) { cut = Math.Max(cut, vals[i].Time); break; }
-                var rc = current;
-                if (rc != null && Gl.ValidTime(rc.Time) && rc.Time - now <= ReadingRules.StoreAheadMs) cut = Math.Max(cut, rc.Time);
+                cut = NewestKnown(now);
                 clearedBefore = Math.Max(clearedBefore, cut);
                 deletionBlocked = true;
             }
@@ -858,8 +872,8 @@ namespace GlucoPC
         long lastDeleteTry;
 
         /// <summary>The user decided about a history whose deletion record could not be read (GW-17). keep = the files are
-        /// read and shown again; the record is replaced with a finished one whose boundary is now (readings measured
-        /// before now are not downloaded again). Otherwise the history is deleted. Returns the deletion result, or null.</summary>
+        /// read and shown again; the record is replaced with a finished one whose boundary is the newest kept reading
+        /// (or now, if none). Otherwise the history is deleted. Returns the deletion result, or null.</summary>
         public HistoryIntegrity.DeleteResult ResolveUnknownDeletion(bool keep)
         {
             if (!keep) return Clear(true);
@@ -870,6 +884,16 @@ namespace GlucoPC
             if (!HistoryIntegrity.WriteTomb(Stem, new HistoryIntegrity.Tomb { Cutoff = Gl.Now(), Pending = false, Kind = "clear" })) return null;
             deletionBlocked = false; deletionUnknown = false;
             Load();
+            // the boundary written above is temporary: the kept files' newest reading (provider time) replaces it, so a PC
+            // clock that is ahead does not hide new readings; "now" stays only if the files held none
+            long newest;
+            lock (lck) newest = NewestStored(Gl.Now());
+            if (newest > 0)
+            {
+                newest += SameReadingMs;
+                if (HistoryIntegrity.WriteTomb(Stem, new HistoryIntegrity.Tomb { Cutoff = newest, Pending = false, Kind = "clear" })) lock (lck) clearedBefore = newest;
+                else Log.E("Historial (" + Stem + "): no se pudo ajustar el registro de borrado");
+            }
             return new HistoryIntegrity.DeleteResult();
         }
 
@@ -934,6 +958,32 @@ namespace GlucoPC
         /// <summary>The engine that owned this store stopped (people changed, or GlucoWin is closing): a poll still running
         /// must not write any more, because a new store may already own the file, or the person was removed.</summary>
         public volatile bool Closed;
+
+        // readings a closed history could not write (disk full, file locked, key unavailable): kept for this run and taken
+        // over by the next copy of the same history that is opened, e.g. after a connection change, instead of being lost
+        static readonly Dictionary<string, List<GlucoseValue>> carried = new Dictionary<string, List<GlucoseValue>>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>Saves what it can, then closes for good: nothing more is written by this copy. Readings that could not
+        /// be written stay in memory for this run and go to the next copy of the same history (its first save writes them).</summary>
+        internal void Close()
+        {
+            Save();
+            List<GlucoseValue> left = null;
+            lock (lck)
+            {
+                Closed = true;
+                if (!ReadOnly && !deletionBlocked && (appended > 0 || rewrite) && vals.Count > 0)
+                    left = rewrite || appended > vals.Count ? new List<GlucoseValue>(vals) : vals.GetRange(vals.Count - appended, appended);
+            }
+            if (left == null) return;
+            lock (carried) { List<GlucoseValue> l; if (carried.TryGetValue(Stem, out l)) l.AddRange(left); else carried[Stem] = left; }
+        }
+
+        /// <summary>The history was deleted: readings carried for it are dropped too.</summary>
+        internal static void DropCarried(string stem) { lock (carried) carried.Remove(stem ?? ""); }
+
+        /// <summary>How many readings are waiting to be taken over by this history (tests).</summary>
+        internal static int CarriedCount(string stem) { lock (carried) { List<GlucoseValue> l; return carried.TryGetValue(stem ?? "", out l) ? l.Count : 0; } }
 
         // ---------- what is really happening to the history (shown in General > Data and the tray) ----------
 
@@ -1235,6 +1285,18 @@ namespace GlucoPC
                 // readings already on disk are all taken in: the "deleted before" and "too far in the future" limits apply
                 // to new downloads only (Add), never to what is stored. A clock that is behind, or a backup restored after a
                 // deletion, must never make a load drop stored readings and the next save erase them.
+                // readings an earlier copy of this history could not write (Close): taken over, after the deletion cutoff only;
+                // a read-only copy (export, backup) includes them but leaves them for the copy that writes
+                List<GlucoseValue> extra = null;
+                lock (carried)
+                {
+                    List<GlucoseValue> l;
+                    if (carried.TryGetValue(Stem, out l)) { extra = new List<GlucoseValue>(l); if (!ReadOnly) carried.Remove(Stem); }
+                }
+                int onDisk = list.Count;
+                if (extra != null) list.AddRange(extra.Where(v => v != null && v.Time > clearedBefore));
+                bool fromMemory = list.Count > onDisk;
+                long oldestFromMemory = fromMemory ? list.Skip(onDisk).Min(v => v.Time) : 0;
                 lock (lck)
                 {
                     foreach (var v in list.OrderBy(x => x.Time)) if (Gl.Valid(v.Mgdl) && Gl.ValidTime(v.Time)) Insert(v);
@@ -1249,6 +1311,8 @@ namespace GlucoPC
                     unsavedSince = 0;
                     pruned = Math.Max(0, list.Count - vals.Count);
                     if (pruned > Math.Max(500, vals.Count / 10)) rewrite = true;
+                    // taken over from memory: not on disk yet, so the next save writes the whole file and they count as unsaved
+                    if (fromMemory && !ReadOnly) { rewrite = true; unsavedSince = oldestFromMemory; }
                     if (vals.Count > 0)
                     {
                         var last = vals[vals.Count - 1];

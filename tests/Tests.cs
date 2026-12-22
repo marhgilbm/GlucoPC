@@ -13,7 +13,7 @@ namespace GlucoPC.Tests
         static int pass, fail;
         static readonly List<Action> All = new List<Action>();
 
-        const int MinMethods = 169, MinChecks = 1400;
+        const int MinMethods = 174, MinChecks = 1480;
 
         [STAThread]
         static int Main()

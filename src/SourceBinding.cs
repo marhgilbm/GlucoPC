@@ -7,8 +7,9 @@
 // leaves either the old pair or the new pair, never a new connection writing into the old history.
 //
 // Nothing here proves two accounts are the same person: a name, an email alone or a profile ID is not proof. A change of
-// password or token on the same account and server is not a change of person; anything else is "unknown", and the user
-// decides, with the separate history as the default.
+// password on the same account and server is not a change of person; anything else is "unknown", and the user decides,
+// with the separate history as the default. Nightscout is the exception: its address can be reused by another phone or
+// person (a local xDrip or Juggluco address), so a new API secret or token there is "unknown" too (GW15-T04).
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -22,7 +23,7 @@ namespace GlucoPC
         None,
         /// <summary>Only options that do not say who is followed (IOB/COB, certificate option, terms option...).</summary>
         Options,
-        /// <summary>Only the password, API secret or token of the same account on the same server.</summary>
+        /// <summary>Only the password of the same account on the same server (never a Nightscout secret or token: see Compare).</summary>
         Credentials,
         /// <summary>The service, account, server, address or selected patient changed: possibly another person.</summary>
         Identity,
@@ -100,14 +101,18 @@ namespace GlucoPC
         public static SourceChange Compare(PersonConfig a, PersonConfig b)
         {
             if (Key(a) != Key(b)) return SourceChange.Identity;
-            if (Secrets(a) != Secrets(b)) return SourceChange.Credentials;
+            // a Nightscout secret or token decides whose data the same address gives: a change may be another person
+            if (Secrets(a) != Secrets(b)) return (b.Source ?? "") == "nightscout" ? SourceChange.Identity : SourceChange.Credentials;
             return a.LibreAcceptTerms != b.LibreAcceptTerms || a.NsIobCob != b.NsIobCob || a.NsTrustAll != b.NsTrustAll
                 || N(a.LibreVersion) != N(b.LibreVersion) ? SourceChange.Options : SourceChange.None;
         }
 
-        /// <summary>The same person for certain, as far as these settings can tell: the same resolved account and server.</summary>
+        /// <summary>The same person for certain, as far as these settings can tell: the same resolved account and server. For
+        /// Nightscout, b's secret and token, if it has any, must also be a's (blank ones, as in a cleaned export, are no change).</summary>
         public static bool Verified(PersonConfig a, PersonConfig b)
         {
+            if (a == null || b == null) return false;
+            if ((b.Source ?? "") == "nightscout" && Secrets(b) != "\n" && Secrets(a) != Secrets(b)) return false;
             return Resolved(a) && Resolved(b) && Key(a) == Key(b) && Key(a) != "";
         }
 

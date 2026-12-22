@@ -704,8 +704,12 @@ namespace GlucoPC
                     var pr = new PersonRunner(S, p);
                     pr.Alarms.SnoozeUntil = Alarms.SnoozeUntil;
                     pr.Engine.Updated += () => SafeInvoke(UpdateAll);
-                    // a person no longer in the list (removed while a poll ran) never updates another person's PhoneBox key (D01)
-                    pr.Engine.NewValue += r => { int i = people.IndexOf(pr); if (i >= 0 && pr.Engine.IsLive(r)) PhoneBox.PushReading(S, r, "glucosa-" + (i + 2), pr.Name, () => people.Contains(pr) && pr.Engine.IsLive(r)); };
+                    // a person no longer in the list (removed while a poll ran) never updates another person's PhoneBox key (D01).
+                    // This runs on the poll thread and the send check on a worker: neither reads the list the window changes. The
+                    // position is fixed for this runner's life (the list is only rebuilt whole), and a person is always stopped
+                    // before leaving it, so IsLive is false from then on.
+                    int slot = people.Count;
+                    pr.Engine.NewValue += r => { if (pr.Engine.IsLive(r)) PhoneBox.PushReading(S, r, "glucosa-" + (slot + 2), pr.Name, () => pr.Engine.IsLive(r)); };
                     pr.Engine.NewValue += r => SafeInvoke(() => { if (!people.Contains(pr) || !pr.Engine.IsLive(r)) return; if (pr.P.UseAlarms) { pr.Sync(S); pr.Alarms.Check(r); CheckVisualEnd(); } UpdateAll(); });
                     pr.Alarms.Fired += (t, r) => OnAlarm(t, r, pr);
                     people.Add(pr);

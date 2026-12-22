@@ -149,9 +149,9 @@ namespace GlucoPC.Tests
                 e.Poll();
                 var before = e.Store.Current;
                 Ok(before != null, "GW14-T04: a normal reading is current");
-                long cut = now;
                 e.Store.Clear(true);
-                Ok(e.Store.DeletedBefore >= cut, "GW14-T03: the floor is set by the deletion");
+                long cut = e.Store.DeletedBefore;
+                Eq(now - 300000 + DataStore.SameReadingMs, cut, "GW14-T03: the floor is the newest deleted reading (provider time), plus the same-reading window");
                 int fired = 0; e.NewValue += r => fired++;
                 var old = Rd(cut, 130); old.Iob = 9f;
                 src.F = (a, b) => old;
@@ -187,10 +187,20 @@ namespace GlucoPC.Tests
                 Eq(1, fired, "GW14-T05: the same reading polled twice is published once (no repeated alarm)");
                 Eq(1, Vals(e.Store).Count, "GW14-T05: and stored once");
                 Ok(Math.Abs(e.Store.Current.Iob - 1.5f) < 0.01f, "GW14-T05: a legitimate refresh updates IOB");
-                // a rejected reading (before the deletion floor) cannot change IOB/COB of the current value
+                // rejected readings (invalid value, too far in the future) are polled and cannot change IOB/COB of the current value
                 var cur = e.Store.RawCurrent;
-                var rejected = Rd(e.Store.DeletedBefore, 120); rejected.Iob = 7f;
-                Ok(ReadingRules.Classify(rejected.Time, 120, now, e.Store.DeletedBefore) != Verdict.Eligible || e.Store.DeletedBefore == 0, "GW14-T05: setup");
+                var badValue = Rd(now - 30000, 5); badValue.Iob = 7f;
+                Eq(Verdict.InvalidValue, ReadingRules.Classify(badValue.Time, badValue.Mgdl, now, e.Store.DeletedBefore), "GW14-T05: setup, an invalid value");
+                src.F = (a, b) => badValue;
+                e.Poll();
+                var farAhead = Rd(now + 30 * 3600000L, 120); // beyond what is ever stored farAhead.Iob = 7f; farAhead.Cob = 40f;
+                src.F = (a, b) => farAhead;
+                e.Poll();
+                Eq(1, fired, "GW14-T05: rejected readings are not published");
+                Ok(e.Store.Current != null && Math.Abs(e.Store.Current.Iob - 1.5f) < 0.01f, "GW14-T05: nor change IOB of the current value");
+                Ok(e.Store.Current != null && !(e.Store.Current.Cob > 39f), "GW14-T05: nor COB");
+                Ok(e.Store.Current != null && e.Store.Current.Mgdl == 120 && e.Store.Current.Time == now - 60000, "GW14-T05: the current value stays the valid one");
+                Eq(1, Vals(e.Store).Count, "GW14-T05: neither rejected reading is stored");
                 var older = Rd(now - 30 * 60000, 200); older.Iob = 7f;
                 src.F = (a, b) => older;
                 e.Poll();
@@ -307,7 +317,7 @@ namespace GlucoPC.Tests
                 int fired = 0; eb.NewValue += r => fired++;
                 eb.Poll();
                 Eq(1, fired, "GW14-T10: a fresh valid reading is published after the problem");
-                Ok(!eb.ClockProblem || eb.Store.RawCurrent.Time <= now, "GW14-T10: the warning does not stick to a fixed clock");
+                Ok(!eb.ClockProblem, "GW14-T10: the clock warning ends once a valid reading arrives (it does not stick)");
                 Eq(2, Vals(eb.Store).Count, "GW14-T10: the earlier (stored) reading is not lost");
                 var lim = new LimitedLog(60000);
                 Ok(lim.Allow("x") && !lim.Allow("x") && lim.Allow("y"), "GW14-T10: repeated diagnostics are rate-limited per kind");
@@ -387,7 +397,13 @@ namespace GlucoPC.Tests
             Eq(SourceChange.Identity, SourceIdentity.Compare(a, d), "GW15-T04: another followed patient is another person");
             var n1 = H6Person("nightscout", "https://ns.example.test", "tok1");
             var n2 = SourceIdentity.Clone(n1); n2.NsTokenEnc = Crypto.Protect("tok2");
-            Eq(SourceChange.Credentials, SourceIdentity.Compare(n1, n2), "GW15-T04: the same address with a new token is the same site");
+            Eq(SourceChange.Identity, SourceIdentity.Compare(n1, n2), "GW15-T04: the same address with a new token may be another person (isolation default)");
+            var n4 = SourceIdentity.Clone(n1); n4.NsSecretEnc = Crypto.Protect("secret-2");
+            Eq(SourceChange.Identity, SourceIdentity.Compare(n1, n4), "GW15-T04: a new API secret on the same address too");
+            Ok(!SourceIdentity.Verified(n1, n2), "GW15-T04/GW16: an import with another token does not keep the history");
+            var n5 = SourceIdentity.Clone(n1); n5.NsTokenEnc = ""; n5.NsSecretEnc = "";
+            Ok(SourceIdentity.Verified(n1, n5), "GW16: a cleaned import (no secrets) of the same address still keeps it");
+            Ok(SourceIdentity.Verified(n1, SourceIdentity.Clone(n1)), "GW16: the same address and token keep it");
             var n3 = SourceIdentity.Clone(n1); n3.NsUrl = "https://other.example.test";
             Eq(SourceChange.Identity, SourceIdentity.Compare(n1, n3), "GW15-T04: another address is another site");
             var e = SourceIdentity.Clone(a); e.LibrePassEnc = Crypto.Protect("pw2");

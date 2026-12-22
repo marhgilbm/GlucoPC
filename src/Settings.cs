@@ -588,6 +588,8 @@ namespace GlucoPC
             lock (saveLock)
             {
                 string before = Json.Ser(this);
+                var people = People; // the running people point at these objects
+                string peopleBefore = Json.Ser(people);
                 try
                 {
                     change();
@@ -601,6 +603,9 @@ namespace GlucoPC
                 {
                     Log.E("Guardar la conexión: no se pudo (" + ex.GetType().Name + "); no ha cambiado nada");
                     CopyFrom(Json.De<AppSettings>(before));
+                    // the same person objects again, if their saved values are unchanged: the running people stay attached to
+                    // the settings, and a session they read back is saved (not written into copies that nothing saves)
+                    try { if (people != null && Json.Ser(people) == peopleBefore) People = people; } catch { }
                     return false;
                 }
             }
