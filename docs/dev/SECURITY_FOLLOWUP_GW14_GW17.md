@@ -145,7 +145,7 @@ PASS = executed in this cycle and passed. NOT RUN = not executed (reason given).
 
 ## 4. Test counts and mutation checks
 
-- C# suite: **ALL PASSED: 1487 passed, 0 failed**, 174 test methods (minimums raised to 174 / 1480). Before the review fixes: 1434 passed, 169 methods. 1 BLOCKED: file symbolic link needs Developer Mode; it runs in CI.
+- C# suite: **ALL PASSED: 1510 passed, 0 failed**, 175 test methods (minimums raised to 174 / 1480), including the Privacy Policy 1.3 test. Before the review fixes: 1434 passed, 169 methods. 1 BLOCKED: file symbolic link needs Developer Mode; it runs in CI.
 - Signing-script suite: **ALL PASSED: 35 passed**.
 - Legal documents check: passed (approved texts unchanged).
 - Baseline at `b87804b`: 1216 passed, 147 methods.
@@ -183,7 +183,7 @@ Mutation checks: each fix was broken on purpose, the suite was run, and the code
 ## 6. Residual risks
 
 1. **Readings GlucoWin never stored can arrive after a deletion.** The boundary is the newest reading GlucoWin had, so if polling was failing for a while before the user deleted, readings measured in that gap (never on this PC) can be downloaded afterwards. This is the price of not trusting the PC clock (finding F2); normally polling runs every minute and the gap is under one reading. An empty history still uses "now", so deleting an empty history while the clock is far ahead can block readings until the clock catches up; a warning is shown when the boundary is more than a day ahead.
-2. **Unused histories accumulate** after account changes until the user deletes them ("Delete history" includes them, and backups include them). The Privacy Policy 1.3 draft discloses this.
+2. **Unused histories accumulate** after account changes until the user deletes them ("Delete history" includes them, and backups include them). Privacy Policy 1.3 (approved by the owner, effective 2026-12-21, current from v2.10.3) discloses this.
 3. **The UI flows are not automated** (dialogs, prompts on close and navigation). They are covered by reading the code, and by tests of the functions they call.
 4. **Identity cannot be proved.** Two different people sharing one account with the same patient selection look the same. That is inherent to the providers.
 5. **Readings not yet written still live in memory only.** They now survive a connection change, but not closing GlucoWin or a crash; the exit question warns, as before.

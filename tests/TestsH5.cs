@@ -211,7 +211,7 @@ namespace GlucoPC.Tests
             const string h12 = "184019b00dde2cac09ded99897bc94b403c049ea9dc6ce75eaa318240e68fe2b";
             Eq(h12, LegalDoc.Hash(File.ReadAllBytes(@"legal\privacy\v1.2\en.md")), "the approved Privacy Policy 1.2 text");
             string m = File.ReadAllText(@"legal\manifest.json");
-            Ok(Regex.IsMatch(m, "\"version\": \"1.2\", \"language\": \"en\", \"status\": \"approved\", \"effectiveDate\": \"2026-12-21\", \"current\": true"), "1.2 is approved and current");
+            Ok(Regex.IsMatch(m, "\"version\": \"1.2\", \"language\": \"en\", \"status\": \"approved\", \"effectiveDate\": \"2026-12-21\", \"current\": false"), "1.2 stays listed, approved, no longer current (1.3 replaced it)");
             Ok(Regex.IsMatch(m, "\"version\": \"1.1\", \"language\": \"en\", \"status\": \"approved\", \"effectiveDate\": \"2026-12-21\", \"current\": false"), "1.1 stays listed, approved, no longer current");
             Ok(Regex.IsMatch(m, "\"version\": \"1.0\", \"language\": \"en\", \"status\": \"approved\", \"effectiveDate\": \"2026-12-21\", \"current\": false"), "1.0 stays listed");
             // every approved version keeps its own page and exact text on the website
@@ -222,7 +222,6 @@ namespace GlucoPC.Tests
                 Eq(v[1], LegalDoc.Hash(File.ReadAllBytes(@"docs\privacy\v" + v[0] + @"\en.md")), "the website's exact text of Privacy " + v[0]);
                 Ok(File.ReadAllText(@"docs\privacy\v" + v[0] + @"\index.html").Contains("data-sha256=\"" + v[1] + "\""), "the page of Privacy " + v[0] + " shows that text");
             }
-            Ok(File.ReadAllText(@"docs\privacy\index.html").Contains("data-sha256=\"" + h12 + "\""), "the Privacy page shows version 1.2");
             string t = File.ReadAllText(@"legal\privacy\v1.2\en.md");
             Ok(!t.Contains("DRAFT FOR OWNER APPROVAL") && !t.Contains("(draft)") && !t.Contains("[set when approved]"), "no draft markers are left");
         }

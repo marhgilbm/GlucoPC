@@ -168,6 +168,21 @@ namespace GlucoPC.Tests
             finally { H6Reset(); }
         }
 
+        static void Test_H7_PrivacyPolicy13()
+        {
+            const string h13 = "d76767c6ee35c17a99bc8d5b89db617c92703f3202e447170f0bf943e0c6a832";
+            Eq(h13, LegalDoc.Hash(File.ReadAllBytes(@"legal\privacy\v1.3\en.md")), "the approved Privacy Policy 1.3 text");
+            string m = File.ReadAllText(@"legal\manifest.json");
+            Ok(System.Text.RegularExpressions.Regex.IsMatch(m, "\"version\": \"1.3\", \"language\": \"en\", \"status\": \"approved\", \"effectiveDate\": \"2026-12-21\", \"current\": true"), "1.3 is approved and current");
+            Eq(1, System.Text.RegularExpressions.Regex.Matches(m, "\"kind\": \"privacy\"[^}]*\"current\": true").Count, "exactly one current Privacy Policy");
+            Eq(h13, Legal.Privacy.Sha256, "the app has 1.3 built in");
+            Eq(h13, LegalDoc.Hash(File.ReadAllBytes(@"docs\privacy\v1.3\en.md")), "the website's exact text of Privacy 1.3");
+            Ok(File.ReadAllText(@"docs\privacy\index.html").Contains("data-sha256=\"" + h13 + "\""), "the Privacy page shows version 1.3");
+            foreach (var v in new[] { "1.0", "1.1", "1.2" }) Ok(File.Exists(@"docs\privacy\v" + v + @"\index.html"), "earlier version " + v + " keeps its page");
+            string t = File.ReadAllText(@"legal\privacy\v1.3\en.md");
+            Ok(!t.Contains("DRAFT") && !t.Contains("(draft)") && !t.Contains("to be set on approval") && !t.Contains("\r"), "no draft markers, canonical line endings");
+        }
+
         static void Test_H7_F6_FailedCommitKeepsPeopleObjects()
         {
             try

@@ -5,6 +5,7 @@
     { "kind": "terms", "version": "1.0", "language": "en", "status": "approved", "effectiveDate": "2026-12-21", "current": true, "path": "legal/terms/v1.0/en.md", "sha256": "789aba180854a0ab263f4fc14266b1555fdd39c3d5e1b98ff33eeb6b49347e17" },
     { "kind": "privacy", "version": "1.0", "language": "en", "status": "approved", "effectiveDate": "2026-12-21", "current": false, "path": "legal/privacy/v1.0/en.md", "sha256": "01f962d5675c3e44779f37cb26933f151525dddcc03f9f935cdecfe1c87e8c5a" },
     { "kind": "privacy", "version": "1.1", "language": "en", "status": "approved", "effectiveDate": "2026-12-21", "current": false, "path": "legal/privacy/v1.1/en.md", "sha256": "23f28b6dff07554f6f47ee8b177e1b721c4dd00eea831be66ffb41d3119a4cb5" },
-    { "kind": "privacy", "version": "1.2", "language": "en", "status": "approved", "effectiveDate": "2026-12-21", "current": true, "path": "legal/privacy/v1.2/en.md", "sha256": "184019b00dde2cac09ded99897bc94b403c049ea9dc6ce75eaa318240e68fe2b" }
+    { "kind": "privacy", "version": "1.2", "language": "en", "status": "approved", "effectiveDate": "2026-12-21", "current": false, "path": "legal/privacy/v1.2/en.md", "sha256": "184019b00dde2cac09ded99897bc94b403c049ea9dc6ce75eaa318240e68fe2b" },
+    { "kind": "privacy", "version": "1.3", "language": "en", "status": "approved", "effectiveDate": "2026-12-21", "current": true, "path": "legal/privacy/v1.3/en.md", "sha256": "d76767c6ee35c17a99bc8d5b89db617c92703f3202e447170f0bf943e0c6a832" }
   ]
 }
