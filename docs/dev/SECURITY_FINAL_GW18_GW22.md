@@ -285,10 +285,10 @@ Run on a **disposable** Windows environment (Windows Sandbox, a VM or a separate
 
 ## 9. Owner decisions
 
-- **D-1 (GW20-T08):** a connection from before 2.10.4 with *Automatic* patient binds the account's sole patient automatically at its first poll, instead of asking. Recommendation: accept (the history is kept, nothing is taken in until the binding is saved, and any later change of patient is refused).
-- **D-2 (GW22-T06):** the Test alarm no longer sends to PhoneBox at all. Recommendation: accept.
-- **D-3 (FC01, P1, NOT RUN):** accept the DNS-rebinding scenario as untested for this release, relying on the local-address rule, or hold the release until a lab test exists. Recommendation: accept with follow-up.
-- **D-4 (G4):** the 12 manual Windows cases are NOT RUN. Run the checklist in section 6 in a disposable environment before authorizing, or explicitly accept the risk.
+- **D-1 (GW20-T08):** a connection from before 2.10.4 with *Automatic* patient binds the account's sole patient automatically at its first poll, instead of asking. Recommendation: accept (the history is kept, nothing is taken in until the binding is saved, and any later change of patient is refused). **Owner: accepted (2026-12-21).**
+- **D-2 (GW22-T06):** the Test alarm no longer sends to PhoneBox at all. Recommendation: accept. **Owner: accepted (2026-12-21).**
+- **D-3 (FC01, P1, NOT RUN):** accept the DNS-rebinding scenario as untested for this release, relying on the local-address rule, or hold the release until a lab test exists. Recommendation: accept with follow-up. **Owner: release, with a follow-up lab test (2026-12-21).**
+- **D-4 (G4):** the 12 manual Windows cases are NOT RUN. Run the checklist in section 6 in a disposable environment before authorizing, or explicitly accept the risk. **Owner: run the checklist before releasing (2026-12-21).** The release waits for the owner's WM01 … WM12 results.
 
 ## 10. Release gates
 
@@ -297,10 +297,10 @@ Run on a **disposable** Windows environment (Windows Sandbox, a VM or a separate
 | G1 Five findings | Met: GW-18 … GW-22 fixed with passing tests. |
 | G2 Regression continuity | Met: full C# (1703) and signing-script (35) suites pass at `d115a27`; earlier matrices and their NOT RUN items are unchanged in SECURITY_VERIFICATION.md and SECURITY_FOLLOWUP_GW14_GW17.md. To repeat at the release commit and in CI. |
 | G3 Scenario matrix | Met: all 90 IDs recorded above with result and reason. |
-| G4 Real application | **Not met:** WM01 … WM12 NOT RUN (D-4). |
+| G4 Real application | **Not met:** WM01 … WM12 NOT RUN; the owner runs the checklist (section 6) before release (D-4). |
 | G5 Security invariants | Met within the tested scope. |
 | G6 Artifact integrity | At release: CI for the exact tag, both EXEs, checksum, size, manifest and RSA-PSS signature verified against the trusted key. |
 | G7 Documentation | Met; no new legal version. |
-| G8 Owner decision | Pending: D-1 … D-4 and release authorization. |
+| G8 Owner decision | D-1 … D-4 decided (2026-12-21); release authorization waits for the WM checklist (G4). |
 
 **Recommendation:** once G4 is met or accepted and G8 is given, move from intensive hardening to the maintenance policy in the handoff (section 11): full CI and diff review every release, focused tests for new trust or data paths, monthly security review, and reopening only for new evidence.
