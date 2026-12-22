@@ -1,8 +1,9 @@
-# GlucoWin — security verification (hardening 4, v2.10.2 candidate)
+# GlucoWin — security verification (hardening 4 and 5, v2.10.3 candidate)
 
 This file records how each item of the v2.10.1 comprehensive security hardening handoff was handled: what was changed, what already existed, which test proves it, and what remains. It is evidence for the owner's release decision, not a certification. GlucoWin is not claimed to be "100% secure", malware-free, certified or clinically validated.
 
-- Baseline: `c75af70` (v2.10.1 + VirusTotal link). Branch: `security-hardening-4`.
+- Hardening 4 (v2.10.2): baseline `c75af70` (v2.10.1 + VirusTotal link), branch `security-hardening-4`, released as v2.10.2.
+- Hardening 5 (v2.10.3 candidate, GW-14 … GW-17): baseline `b87804b`, branch `security-hardening-5`. Scenario-by-scenario evidence for GW14-T01 … GW17-T13 is in [SECURITY_FOLLOWUP_GW14_GW17.md](SECURITY_FOLLOWUP_GW14_GW17.md); this file summarises it in sections 3, 4 and 7.
 - Test families: `tests/Tests*.cs` (C#, run by `tests\run-tests.bat`) and `tests/signing-script-tests.ps1` (PowerShell). Both run in GitHub Actions before any release file is built.
 - Results on the owner's PC (Windows 11 Pro 26300) are given in the final section. CI results are added when the branch is pushed.
 
@@ -46,15 +47,15 @@ flowchart LR
 
 **Network.** Unchanged from v2.10.1: the chosen provider (fixed hosts, or the user's Nightscout); `127.0.0.1` PhoneBox; `api.github.com`, `github.com`, `objects.githubusercontent.com` / `release-assets.githubusercontent.com` for updates. Changes in this cycle: connections to this PC never use a proxy (C05); one overall 120-second limit per request including redirects and body (C07); update downloads limited to 10 minutes (C07).
 
-**Files written in the data folder.** `settings.json` (+`.bak`), `history.*` / `history_<id>.*`, `history.key` (+ `.unusable-<time>` after a user reset), `integrity.json` (+`.bak`), recovery copies `history*.(csv|dat).(damaged|unreadable|malformed|key-reset|context)-<time>[-n]`, `legal-agreements*.json`, `log.txt` (+`.old`), `instance.lock` (new), `fondos\<random>.<ext>` and `sonidos\<random>.<ext>` (new). Temporary files `~<name>.<12 hex>.tmp` only. Nothing in the data folder is followed if it is a link.
+**Files written in the data folder.** `settings.json` (+`.bak`), `history.*` / `history_<id>.*`, `history.key` (+ `.unusable-<time>` after a user reset), `integrity.json` (+`.bak`), deletion records `history*.deleted.json` (v2.10.3: one per deleted history, a cutoff time and whether the deletion finished, no readings; an unreadable one is moved aside as `.deleted.json.bad-<time>`), recovery copies `history*.(csv|dat).(damaged|unreadable|malformed|key-reset|context)-<time>[-n]`, `legal-agreements*.json`, `log.txt` (+`.old`), `instance.lock` (new), `fondos\<random>.<ext>` and `sonidos\<random>.<ext>` (new). Temporary files `~<name>.<12 hex>.tmp` only. Nothing in the data folder is followed if it is a link.
 
 **Processes and other locations.** Install folder `%LOCALAPPDATA%\Programs\GlucoWin` (staged copy, F04); temp `GlucoWin-update-<32 hex>` (updater) and `GlucoWin-uninstalled-<8 hex>.exe` (old program after uninstall, removed after a day); HKCU Run key (start with Windows); Explorer opened with a full path; the browser with fixed URLs. No new privileges, services or scheduled tasks.
 
 **Build and dependencies.** .NET Framework 4.8 system libraries only; no NuGet or third-party packages. GitHub Actions pinned by full commit SHA. The trusted release public key in `src/Updater.cs` is unchanged.
 
-**Formats and migration.** History file format unchanged, except that new encrypted files carry one encrypted "context" line naming their history (A04); older files without it are still read, so upgrading converts nothing. Settings format unchanged (exported settings simply omit secrets). Downgrade to 2.10.1: history, settings and acceptance record are all still read; the new `integrity.json`, `instance.lock` and media folders are ignored by older versions.
+**Formats and migration.** History file format unchanged, except that new encrypted files carry one encrypted "context" line naming their history (A04); older files without it are still read, so upgrading converts nothing. Settings format unchanged (exported settings simply omit secrets). Downgrade to 2.10.1: history, settings and acceptance record are all still read; the new `integrity.json`, `instance.lock` and media folders are ignored by older versions. v2.10.3 adds `MainHistoryId` to the settings (the main person's history file; empty = `history.csv`, so upgrades convert nothing). Downgrading from 2.10.3 to 2.10.2 ignores `MainHistoryId` and the deletion records: a main person moved to a separate history shows the original `history.csv` again until 2.10.3 is reinstalled, and boundaries mirrored in `integrity.json` still block replays. Nothing is deleted by a downgrade.
 
-## 4. Audit findings (GW-08 … GW-13)
+## 4. Audit findings (GW-08 … GW-17)
 
 | ID | Disposition | Where | Tests | Notes |
 |---|---|---|---|---|
@@ -64,6 +65,10 @@ flowchart LR
 | GW-11 Background image and media import | **Fixed** | `Media.cs` (new), `Ui.cs`, `Overlay.cs`, `Engine.cs` AlarmSound, `Pages.cs` | `Test_H4_GW11_KindsAndPaths`, `Test_H4_GW11_ImportCopiesCheckedBytes` | Real type by content, size/dimension/frame limits, copied once into GlucoWin's folder under a random name; network paths never opened or played; unplayable sound → built-in tone. |
 | GW-12 Privacy statement accuracy | Fixed (owner approved 2026-12-21) | `legal/privacy/v1.2/en.md` (new version folder), `legal/manifest.json`, `tools/check-legal.ps1` pin | `Test_H5_GW12_PrivacyPolicy12`, `Test_GW05_ReleaseCheckPinsApprovedHashes`, `Test_Terms_BuiltInDocumentsMatchManifestAndSource` | Privacy 1.2 (SHA-256 `184019b0…68fe2b`) is current and built in; 1.0 and 1.1 bytes unchanged and still published. 1.2 describes the integrity record, recovery copies, media copies, export stripping, uninstall data choice, local connections without proxy and DPAPI limits. |
 | GW-13 Regulatory wording | Fixed (owner approved 2026-12-21) | README.md, README.es.md, LEEME.md, docs/index.html, docs/SOURCES.md, docs/PHONEBOX(.es).md, SECURITY.md, legal page footer, About section (key 781, 13 languages) | `Test_H5_GW13_IntendedUseWording` | "Not a medical device" replaced by the approved intended-use wording; the official-app and alarm warnings stay. Approved Terms/Privacy texts untouched. Not a classification finding; qualified review still advised. |
+| GW-14 Live-reading eligibility | **Fixed** (v2.10.3) | `ReadingRules.cs` (new), `Engine.cs` Poll/Offer/Publish/IsLive/CheckClock, `Core.cs` DataStore.Current/TrySetCurrent/AddOne/Prune, `PhoneBox.cs`, `MainForm.cs` listeners, AlarmManager | `Test_H6_GW14_*` (GW14-T01 … T10) | One rule set for stored and live; future, invalid, deleted and older-generation readings never shown, alarmed or sent; every listener rechecks at delivery; clock changes said, never pruning. |
+| GW-15 Transactional source change, patient isolation | **Fixed** (v2.10.3) | `SourceBinding.cs` (new), `Settings.cs` MainHistoryId/CommitSource/PollCopy/AdoptSession/Frozen, `Pages.cs` drafts and apply, `MainForm.cs` CommitMainSource/ReplaceMainEngine | `Test_H6_GW15_*` (GW15-T01 … T12) | Drafts are never applied implicitly; a possible change of person gets a separate history by default; connection and history ID written in one atomic replace; old polls fenced; same rules for other people. |
+| GW-16 Import never rebinds history | **Fixed** (v2.10.3) | `SettingsTransfer.cs` binding plan and CleanUrl, `Security.cs`, `Pages.cs` Import/ReadImport | `Test_H6_GW16_*` (GW16-T01 … T10), `Test_H4_B04_ImportNeverTakesAnotherHistory` (updated) | IDs in a file are hints; only a verified same account keeps its history; plan always shown; single bounded read; drafts discarded, settings frozen and engines stopped before the write; exported addresses without sign-in parts. |
+| GW-17 Durable deletion | **Fixed** (v2.10.3) | `HistoryIntegrity.cs` deletion records/DeleteDurably/Resume/checked listings, `Core.cs` Clear/Load/ResolveUnknownDeletion, `MainForm.cs` DeleteAllHistory/ShowDeleteResult, `Pages.cs` RecoveryCopies/RemovePerson | `Test_H6_GW17_*` (GW17-T01 … T13), updated `Test_H4_ClearKeepOut` | Record before deletion (abort if it fails); pending survives restart and blocks the history; never "deleted" unless confirmed; boundaries never lowered nor set by implausible future readings; unreadable record needs the user's decision; copies and key kept unless chosen. Privacy Policy 1.3 drafted for the owner (not current). |
 
 ## 5. Scenario coverage
 
@@ -229,5 +234,11 @@ Recorded on the owner's PC, Windows 11 Pro (build 26300), .NET Framework 4.8:
 - Baseline at `c75af70` for comparison: 840 passed (117 methods); 23 passed.
 
 Mutation checks for the owner-decision items: GMI rule forced to "enough": 5 checks fail; the earlier 14 × 24 h window: 1 fails; the stand-in window not closed when the alarm ends: 2 fail; a second window allowed: 3 fail. All pass with the code as committed.
+
+Hardening 5 (v2.10.3 candidate, `d4d245c`), same PC:
+
+- C# suite: **ALL PASSED: 1434 passed, 0 failed**, 169 test methods; 1 BLOCKED (`Test_R07_FileSymlinkIsNeverFollowed` needs Developer Mode; runs in CI).
+- PowerShell signing-script suite: **ALL PASSED: 35 passed**. Legal documents check passed.
+- Mutation checks for GW-14 … GW-17: see SECURITY_FOLLOWUP_GW14_GW17.md section 4 (every mutation caught, the generation check by its second layer).
 
 CI runs: added when the branch is pushed.
