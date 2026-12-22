@@ -110,7 +110,7 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 | 🏷️ **New name and logo** | GlucoPC is now GlucoWin, with its own logo, so it isn't mistaken for the original. An installed GlucoPC moves over by itself, with all its settings and history ([Coming from GlucoPC](#coming-from-glucopc)). |
 | 📦 **Built-in installer** | Installs into your user folder and appears in Windows' installed apps; no scripts that antivirus tools flag. |
 | 🔄 **Automatic updates** | A daily check that asks first, then downloads, verifies and installs the new version by itself, and reopens on the Dashboard. |
-| 🔒 **Security** | Signed automatic updates, encrypted glucose history with backup and restore, encrypted usernames and tokens, safer Nightscout and server checks, and no glucose values, passwords or names in log files. |
+| 🔒 **Security** | Signed automatic updates, encrypted glucose history with backup and restore, encrypted usernames and tokens, safer Nightscout and server checks, a separate history when you change account, history deletion that says exactly what it did, and no glucose values, passwords or names in log files. |
 | 📖 **[Data source setup guide](docs/SOURCES.md)** | Step-by-step setup for every supported service, including Ottai via Nightscout. |
 
 **Languages**
@@ -135,6 +135,9 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 - **Alert type per alarm**: *Sound and animation*, *Sound only* or *Animation only (no sound)*. The animation lasts as long as the alarm.
 - **Notification mode (no sound)**: one switch turns **all** alarms into animation only, from the *Alarms* page or the tray icon.
 - **9 alarm animations**: flashing, siren, hazard stripes, scanner, red heartbeat, earthquake, rainbow, neon border and interference.
+- **Animation-only alarms still show when the overlay is off**, or if you turn it off during an alarm: a silent alarm window opens instead, and closes when the alarm ends.
+- **Only current readings alarm**: a reading timed in the future (for example a wrong PC clock), an older reading downloaded later, or one from a connection you've just changed never sounds an alarm or reaches your phone. A clock problem is shown as a warning.
+- The **no data** alarm counts from the first reading: it doesn't sound for a connection that has never delivered one.
 
 ### Dashboard and statistics
 
@@ -142,7 +145,7 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 - **History chart** from 3 hours to 1 year, or all of it; hover to see each reading's value and time.
 - **Statistics** over its own choice of range:
   - a **time-in-range ring** (very high, high, in range, low, very low);
-  - **average, GMI** (in % and mmol/mol), **variability (CV)**, **standard deviation** and number of readings, each with an ⓘ explanation.
+  - **average, GMI** (in % and mmol/mol), **variability (CV)**, **standard deviation** and number of readings, each with an ⓘ explanation. The GMI appears only with at least 14 days of readings covering 70 % of the time; otherwise it says "Insufficient Data".
 - **Readings by day or by date range**: every reading between the dates you pick, with a theme-coloured calendar.
 - **GMI by day**: a line graph of the GMI for each day of a date range, each from the 14 days of readings up to that day ("Insufficient Data" when there aren't enough readings).
 - **Average by hour of day**: a bar for each hour of the day with the average glucose of that hour over a date range, coloured like the values over your target band; hover a bar for its average and number of readings.
@@ -161,6 +164,12 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 - **Data sources**: LibreLinkUp, Dexcom Share, Medtrum EasyFollow, Nightscout (also the Juggluco / xDrip+ web server) and a demo mode. **[Step-by-step setup guide](docs/SOURCES.md)** (also covers Ottai).
 - **History kept as long as you want**: unlimited by default, or any number of days (minimum 8), months or years (*General → Data*).
 - **Several people at once** (optional): family, children, partner… each with their own account or server, history and alarms, shown in the Dashboard, the overlay (one line per person) and the tray icon.
+- **Changing a connection never mixes two people's readings**:
+  - Changes on **Data source** and **People** apply only when you click **Save and connect**. Closing the window or leaving the page asks you first, and your current connection keeps working (and alarming) while you edit.
+  - If you change the service, account, server, patient, or a Nightscout address, API secret or token, GlucoWin asks what to do with the current history: **start a new history** (recommended; the old one stays on your PC, unused), **keep using it** only if you confirm it's the same person, or **start a new one and delete the old one** (confirmed separately).
+  - A new password for the same account keeps the history, with no question.
+- **Delete history** (*General → Data*) deletes the readings of everyone on this PC, including histories no connection uses any more, and tells you exactly what was deleted. If a file is in use, it says so and finishes the job later, even after a restart. Deleted readings aren't downloaded again.
+- **Settings backup** (*General → Data → Settings backup*): the exported file contains no passwords, tokens or sign-in details. Importing one lists what will change before anything is saved, and an imported connection uses an existing history only if it's the same account and server.
 - **See your glucose on an Android phone** (optional): sends glucose and alarms to an old phone turned into a display with [PhoneBox](https://github.com/ersinkoc/phonebox). [How to set it up →](docs/PHONEBOX.md)
 
 ### Look, languages and everyday use
@@ -393,6 +402,8 @@ It sends no analytics or usage data. Settings, encrypted credentials and glucose
 - **Send to phone** passes them to PhoneBox running on your own PC.
 
 **Restoring a backup** (*General → Data → Restore…*) first shows each person in the file, how many readings, and where they'll go. Nothing changes until you confirm, unclear matches must be chosen or skipped, and only missing readings are added.
+
+**Deleting history** (*General → Data → Delete history*) removes the readings from this PC. For each deleted history GlucoWin keeps one small file (`.deleted.json`) with the time up to which readings were deleted, so the service doesn't send them back; it contains no readings. When you change account and start a new history, the earlier one stays on the PC, unused, until you delete it: *Delete history* and history backups include it.
 
 **Screen sharing:** by default GlucoWin asks Windows to keep its windows out of screen sharing, recordings and screenshots (Teams, Zoom, Discord and similar; Windows 10 version 2004 or later). This is best effort: it depends on Windows and on how the other program captures the screen, so it isn't guaranteed to hide GlucoWin every time. Turn it off in *General → Data → Hide when sharing the screen*.
 

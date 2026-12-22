@@ -26,6 +26,15 @@ GlucoWin doesn't talk to your sensor directly. It reads your glucose from the **
 
 Your password is stored encrypted with your Windows account. It never leaves your PC except to sign in to the service you chose.
 
+**Changing the connection later:** nothing changes until you click **Save and connect**. If you leave the page or close GlucoWin first, it asks whether to apply or discard your changes, and your current connection keeps working meanwhile.
+
+If you change the source, account, server, patient, or a Nightscout address, API secret or token, and there are readings in the current history, GlucoWin asks what to do with it:
+- **Start a new history for this connection** (recommended): the current history stays on your PC, unused.
+- **It's the same person: keep using the current history**: choose this only if both connections are really the same person. GlucoWin asks you to confirm.
+- **Start a new history and delete the current one from this PC**: GlucoWin asks you to confirm separately.
+
+A new password for the same account keeps the history, without asking.
+
 **Optional settings** (under **Connection**):
 - **Polling interval**: how often GlucoWin asks for a new value. 1 minute is the default.
 - **Delay after a new value**: how long GlucoWin waits after a new value before asking again. The default is fine for most people.
@@ -138,7 +147,7 @@ Then find the phone's **Wi-Fi IP address**, usually under the phone's Wi-Fi sett
 
 **Good to know:**
 - **Same network:** the PC and the phone must be on the **same Wi-Fi network**.
-- **Fixed address:** if the phone's IP address changes, update the URL. Your router can usually reserve a fixed address for the phone.
+- **Fixed address:** if the phone's IP address changes, update the URL. Because another phone could have that address, GlucoWin then asks what to do with the history: if it's still your phone, choose **It's the same person: keep using the current history**. Your router can usually reserve a fixed address for the phone, so this doesn't happen.
 - **Security:** this is a plain `http://` connection, so others on the same network could see the secret. Use it only on a home network you trust.
 
 ---
@@ -160,7 +169,7 @@ Choose **Demo (test values)** and click **Save and connect**. GlucoWin makes up 
 
 ## Several people
 
-To follow more than one person (for example your children), open **People** in the left menu and turn it on. Each person gets the same fields as above, with their own account or server.
+To follow more than one person (for example your children), open **People** in the left menu and turn it on. Each person gets the same fields as above, with their own account or server. Changes on this page also apply only when you click **Save and connect**, and changing a person's account asks about their history in the same way (see [Changing the connection later](#the-same-first-steps-for-every-source)).
 
 ---
 

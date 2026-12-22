@@ -110,7 +110,7 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 | 🏷️ **Nombre y logo nuevos** | GlucoPC ahora se llama GlucoWin y tiene su propio logo, para que no se confunda con el original. Un GlucoPC instalado se traslada solo, con toda su configuración y su historial ([Si vienes de GlucoPC](#si-vienes-de-glucopc)). |
 | 📦 **Instalador integrado** | Se instala en tu carpeta de usuario y aparece en las aplicaciones instaladas de Windows; sin scripts que los antivirus marquen. |
 | 🔄 **Actualizaciones automáticas** | Una comprobación diaria que pregunta primero, y luego descarga, verifica e instala la versión nueva por sí sola, y vuelve a abrirse en el Panel. |
-| 🔒 **Seguridad** | Actualizaciones automáticas firmadas, historial de glucosa cifrado con copia de seguridad y restauración, usuarios y tokens cifrados, comprobaciones más seguras de Nightscout y de los servidores, y ningún valor de glucosa, contraseña ni nombre en los registros. |
+| 🔒 **Seguridad** | Actualizaciones automáticas firmadas, historial de glucosa cifrado con copia de seguridad y restauración, usuarios y tokens cifrados, comprobaciones más seguras de Nightscout y de los servidores, un historial aparte cuando cambias de cuenta, un borrado del historial que dice exactamente qué hizo, y ningún valor de glucosa, contraseña ni nombre en los registros. |
 | 📖 **[Guía de configuración de fuentes](docs/SOURCES.md)** | Configuración paso a paso de cada servicio compatible, incluido Ottai mediante Nightscout (en inglés). |
 
 **Idiomas**
@@ -135,6 +135,9 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 - **Tipo de aviso por alarma**: *Sonido y animación*, *Solo sonido* o *Solo animación (sin sonido)*. La animación dura mientras siga la alarma.
 - **Modo notificación (sin sonido)**: un solo ajuste cambia **todas** las alarmas a solo animación, desde *Alarmas* o el icono de la bandeja.
 - **9 animaciones de alarma**: parpadeo, sirena, franjas de peligro, escáner, latido rojo, terremoto, arcoíris, borde de neón e interferencia.
+- **Las alarmas de solo animación se ven aunque el overlay esté apagado**, o si lo apagas durante una alarma: se abre en su lugar una ventana de alarma sin sonido, que se cierra cuando termina la alarma.
+- **Solo avisan las lecturas actuales**: una lectura con hora en el futuro (por ejemplo, por un reloj del PC mal puesto), una lectura antigua descargada más tarde o una de una conexión que acabas de cambiar nunca hace sonar una alarma ni llega al móvil. Un problema con el reloj se muestra como aviso.
+- La alarma **sin datos** cuenta desde la primera lectura: no suena para una conexión que todavía no ha recibido ninguna.
 
 ### Panel y estadísticas
 
@@ -142,7 +145,7 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 - **Gráfico del historial** de 3 horas a 1 año, o todo; pasa el ratón para ver el valor y la hora de cada lectura.
 - **Estadísticas** con su propio periodo a elegir:
   - un **anillo de tiempo en rango** (muy alta, alta, en rango, baja, muy baja);
-  - **media, GMI** (en % y mmol/mol), **variabilidad (CV)**, **desviación estándar** y número de lecturas, cada una con su explicación ⓘ.
+  - **media, GMI** (en % y mmol/mol), **variabilidad (CV)**, **desviación estándar** y número de lecturas, cada una con su explicación ⓘ. El GMI solo aparece con al menos 14 días de lecturas que cubran el 70 % del tiempo; si no, dice "Datos insuficientes".
 - **Lecturas por día o por intervalo de fechas**: todas las lecturas entre las fechas que elijas, con un calendario en los colores del tema.
 - **GMI por día**: un gráfico de líneas con el GMI de cada día de un intervalo de fechas, calculado con los 14 días de lecturas hasta ese día ("Datos insuficientes" si no hay lecturas suficientes).
 - **Media por hora del día**: una barra por cada hora del día con la media de la glucosa de esa hora en un intervalo de fechas, en los colores de los valores sobre tu rango objetivo; pasa el ratón por una barra para ver su media y el número de lecturas.
@@ -161,6 +164,12 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 - **Fuentes de datos**: LibreLinkUp, Dexcom Share, Medtrum EasyFollow, Nightscout (también el servidor web de Juggluco / xDrip+) y modo demostración. **[Guía de configuración paso a paso](docs/SOURCES.md)** (en inglés; incluye Ottai).
 - **Historial durante el tiempo que quieras**: ilimitado por defecto, o los días (mínimo 8), meses o años que elijas (*General → Datos*).
 - **Varias personas a la vez** (opcional): familia, hijos, pareja… cada una con su propia cuenta o servidor, su historial y sus alarmas, en el Panel, en el overlay (una línea por persona) y en el icono de la bandeja.
+- **Cambiar una conexión nunca mezcla las lecturas de dos personas**:
+  - Los cambios en **Fuente de datos** y **Personas** solo se aplican al pulsar **Guardar y conectar**. Si cierras la ventana o sales de la página, GlucoWin pregunta antes, y la conexión actual sigue funcionando (y avisando) mientras editas.
+  - Si cambias el servicio, la cuenta, el servidor, el paciente, o la dirección, el API secret o el token de Nightscout, GlucoWin pregunta qué hacer con el historial actual: **empezar un historial nuevo** (recomendado; el anterior se queda en tu PC, sin usar), **seguir usándolo** solo si confirmas que es la misma persona, o **empezar uno nuevo y borrar el anterior** (se confirma aparte).
+  - Una contraseña nueva para la misma cuenta mantiene el historial, sin preguntar.
+- **Borrar historial** (*General → Datos*) borra las lecturas de todas las personas de este PC, también los historiales que ya no usa ninguna conexión, y te dice exactamente qué se borró. Si un archivo está en uso, lo dice y termina más tarde, incluso después de reiniciar. Las lecturas borradas no se vuelven a descargar.
+- **Copia de la configuración** (*General → Datos*): el archivo exportado no contiene contraseñas, tokens ni datos de inicio de sesión. Al importarlo, GlucoWin muestra qué va a cambiar antes de guardar nada, y una conexión importada solo usa un historial existente si es la misma cuenta y el mismo servidor.
 - **Ver la glucosa en un móvil Android** (opcional): envía la glucosa y las alarmas a un móvil viejo convertido en pantalla con [PhoneBox](https://github.com/ersinkoc/phonebox). [Cómo se hace →](docs/PHONEBOX.es.md)
 
 ### Aspecto, idiomas y uso diario
@@ -387,6 +396,8 @@ No envía analíticas ni datos de uso. La configuración, las credenciales cifra
 - **Enviar al móvil** las pasa a PhoneBox, que se ejecuta en tu propio PC.
 
 **Restaurar una copia** (*General → Datos → Restaurar…*) muestra primero cada persona del archivo, cuántas lecturas tiene y a dónde irán. No cambia nada hasta que confirmas, las coincidencias dudosas hay que elegirlas u omitirlas, y solo se añaden las lecturas que falten.
+
+**Borrar el historial** (*General → Datos → Borrar historial*) quita las lecturas de este PC. Por cada historial borrado, GlucoWin guarda un archivo pequeño (`.deleted.json`) con la hora hasta la que se borraron las lecturas, para que el servicio no las vuelva a enviar; no contiene lecturas. Cuando cambias de cuenta y empiezas un historial nuevo, el anterior se queda en el PC, sin usar, hasta que lo borres: *Borrar historial* y las copias del historial lo incluyen.
 
 **Compartir pantalla:** de forma predeterminada, GlucoWin pide a Windows que deje sus ventanas fuera de las pantallas compartidas, grabaciones y capturas (Teams, Zoom, Discord y similares; Windows 10 versión 2004 o posterior). Es un esfuerzo razonable, no una garantía: depende de Windows y de cómo capture la pantalla el otro programa, así que no siempre ocultará GlucoWin. Se desactiva en *General → Datos → Ocultar al compartir pantalla*.
 
