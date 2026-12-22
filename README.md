@@ -168,8 +168,9 @@ This app was created by talking with **Claude** (Anthropic), without writing the
   - Changes on **Data source** and **People** apply only when you click **Save and connect**. Closing the window or leaving the page asks you first, and your current connection keeps working (and alarming) while you edit.
   - If you change the service, account, server, patient, or a Nightscout address, API secret or token, GlucoWin asks what to do with the current history: **start a new history** (recommended; the old one stays on your PC, unused), **keep using it** only if you confirm it's the same person, or **start a new one and delete the old one** (confirmed separately).
   - A new password for the same account keeps the history, with no question.
-- **Delete history** (*General → Data*) deletes the readings of everyone on this PC, including histories no connection uses any more, and tells you exactly what was deleted. If a file is in use, it says so and finishes the job later, even after a restart. Deleted readings aren't downloaded again.
-- **Settings backup** (*General → Data → Settings backup*): the exported file contains no passwords, tokens or sign-in details. Importing one lists what will change before anything is saved, and an imported connection uses an existing history only if it's the same account and server.
+  - **LibreLinkUp and Medtrum** remember which person the account follows. If that account's only person changes to someone else, GlucoWin stops taking in readings and asks you to choose the patient again; it never adds them to the first person's history.
+- **Delete history** (*General → Data*) deletes the readings of everyone on this PC, including histories no connection uses any more, and tells you exactly what was deleted. If a file is in use, it says so and finishes the job later, even after a restart. Until the deletion has fully finished, that history takes in no new readings and can't be restored into, so nothing new is lost when GlucoWin completes it. Deleted readings aren't downloaded again.
+- **Settings backup** (*General → Data → Settings backup*): the exported file contains no passwords, tokens or sign-in details. Importing one lists what will change before anything is saved, and an imported connection uses an existing history only if it's the same account and server (for Nightscout, also the same API secret or token: an exported file contains none, so importing it starts a new history).
 - **See your glucose on an Android phone** (optional): sends glucose and alarms to an old phone turned into a display with [PhoneBox](https://github.com/ersinkoc/phonebox). [How to set it up →](docs/PHONEBOX.md)
 
 ### Look, languages and everyday use
@@ -177,7 +178,7 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 - **11 themes** (dark and light), customisable colours, font and **backgrounds**, animations across the app.
 - **Neon Mecha theme**: a futuristic control-panel look (purple and neon green, cut corners, hexagons, warning stripes, animated boot screen and scanner page transitions). It also restyles the overlay.
 - **13 languages**, with your Windows language detected automatically: English, español, português, français, Deutsch, italiano, Nederlands, polski, Türkçe, русский, 中文, 日本語, Filipino.
-- **Tray icon** showing the value: click for quick *adjust mode*, right-click for the menu.
+- **Tray icon** showing the value: click for quick *adjust mode*, right-click for the menu. A value older than *Old value after* is grey in the icon and the quick panel, and marked ⌛ in the tooltip.
 - **Starts with Windows**, updates itself, and needs nothing else installed.
 
 ## 📸 Screenshots
@@ -309,6 +310,8 @@ None of these on its own proves a file has no malware.
 GlucoWin closes the running copy, replaces the installed version and opens the new one. Your settings, accounts, history and start-up choice are kept. Check the version in **General → About**.
 
 > Opening a `GlucoWin.exe` that is the same version as the installed one (or older) doesn't ask anything: it just opens the installed GlucoWin. GlucoWin never replaces a newer version with an older one.
+
+> **Don't run an older version on the same data.** Versions before 2.10.4 don't know about the newer history and patient records, and could show or add readings to the wrong history. If you must go back, first make a history backup (*General → Data*), and run the older version with a separate data folder. GlucoWin can't stop an older program from ignoring these records.
 
 ### Coming from GlucoPC
 

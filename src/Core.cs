@@ -1502,9 +1502,20 @@ namespace GlucoPC
 
         /// <summary>Adds readings (from a restored backup) and saves them. Returns how many were new; check Saved
         /// afterwards to know whether they are on disk.</summary>
+        /// <summary>Brings a history that is not in use now into the current form, encrypted or not (GW-21). inactive = no
+        /// connection uses it: the retention setting is never applied to it, so reading it never trims it. True when it is
+        /// in the current form afterwards.</summary>
+        internal static bool ConvertIdle(string file, bool inactive)
+        {
+            var ds = new DataStore { FileName = file, NoRetention = inactive };
+            ds.Load();
+            return ds.Convert();
+        }
+
         public int Merge(IEnumerable<GlucoseValue> list)
         {
-            if (Closed || ReadOnly) return 0;
+            // GW19-T08: a restore never goes into a deletion that is still pending (it waits until the deletion finishes)
+            if (Closed || ReadOnly || deletionBlocked) return 0;
             int added = MergeIn(list);
             Save();
             return added;

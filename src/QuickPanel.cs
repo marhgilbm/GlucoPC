@@ -89,9 +89,20 @@ namespace GlucoPC
         void UpdateValue()
         {
             var r = m.Engine.Store.Current;
-            if (r == null) { value.Text = I18n.T("Sin datos"); value.ForeColor = MainForm.Dim; return; }
-            value.Text = Gl.Fmt(r.Mgdl, S.UseMmol) + " " + Gl.Unit(S.UseMmol) + "  " + Gl.ArrowChar(r.Rate) + "  " + Gl.FmtDelta(r.Delta, S.UseMmol) + "  ·  " + Gl.Ago(r.Time, Gl.Now());
-            value.ForeColor = Draw.ValueColor(S, r.Mgdl);
+            if (r == null) { Strike(false); value.Text = I18n.T("Sin datos"); value.ForeColor = MainForm.Dim; return; }
+            long now = Gl.Now();
+            bool old = now - r.Time >= S.ObsoleteMin * 60000L;
+            value.Text = Gl.Fmt(r.Mgdl, S.UseMmol) + " " + Gl.Unit(S.UseMmol) + "  " + Gl.ArrowChar(r.Rate) + "  " + Gl.FmtDelta(r.Delta, S.UseMmol) + "  ·  " + Gl.Ago(r.Time, now);
+            // FA02: an old value is grey and struck through, as on the dashboard, so it never reads as fresh
+            value.ForeColor = old ? Draw.C(S.ColorObsolete) : Draw.ValueColor(S, r.Mgdl);
+            Strike(old);
+        }
+
+        void Strike(bool on)
+        {
+            var f = value.Font;
+            if (f.Strikeout == on) return;
+            value.Font = new Font(f, on ? f.Style | FontStyle.Strikeout : f.Style & ~FontStyle.Strikeout);
         }
 
         protected override void OnFormClosed(FormClosedEventArgs e)

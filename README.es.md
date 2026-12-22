@@ -168,8 +168,9 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
   - Los cambios en **Fuente de datos** y **Personas** solo se aplican al pulsar **Guardar y conectar**. Si cierras la ventana o sales de la página, GlucoWin pregunta antes, y la conexión actual sigue funcionando (y avisando) mientras editas.
   - Si cambias el servicio, la cuenta, el servidor, el paciente, o la dirección, el API secret o el token de Nightscout, GlucoWin pregunta qué hacer con el historial actual: **empezar un historial nuevo** (recomendado; el anterior se queda en tu PC, sin usar), **seguir usándolo** solo si confirmas que es la misma persona, o **empezar uno nuevo y borrar el anterior** (se confirma aparte).
   - Una contraseña nueva para la misma cuenta mantiene el historial, sin preguntar.
-- **Borrar historial** (*General → Datos*) borra las lecturas de todas las personas de este PC, también los historiales que ya no usa ninguna conexión, y te dice exactamente qué se borró. Si un archivo está en uso, lo dice y termina más tarde, incluso después de reiniciar. Las lecturas borradas no se vuelven a descargar.
-- **Copia de la configuración** (*General → Datos*): el archivo exportado no contiene contraseñas, tokens ni datos de inicio de sesión. Al importarlo, GlucoWin muestra qué va a cambiar antes de guardar nada, y una conexión importada solo usa un historial existente si es la misma cuenta y el mismo servidor.
+  - **LibreLinkUp y Medtrum** recuerdan a qué persona sigue la cuenta. Si la única persona de esa cuenta pasa a ser otra, GlucoWin deja de guardar lecturas y te pide elegir el paciente de nuevo; nunca las añade al historial de la primera persona.
+- **Borrar historial** (*General → Datos*) borra las lecturas de todas las personas de este PC, también los historiales que ya no usa ninguna conexión, y te dice exactamente qué se borró. Si un archivo está en uso, lo dice y termina más tarde, incluso después de reiniciar. Hasta que el borrado termina del todo, ese historial no guarda lecturas nuevas ni admite restauraciones, así que no se pierde nada nuevo cuando GlucoWin lo completa. Las lecturas borradas no se vuelven a descargar.
+- **Copia de la configuración** (*General → Datos*): el archivo exportado no contiene contraseñas, tokens ni datos de inicio de sesión. Al importarlo, GlucoWin muestra qué va a cambiar antes de guardar nada, y una conexión importada solo usa un historial existente si es la misma cuenta y el mismo servidor (en Nightscout, también el mismo API secret o token: un archivo exportado no lleva ninguno, así que al importarlo se empieza un historial nuevo).
 - **Ver la glucosa en un móvil Android** (opcional): envía la glucosa y las alarmas a un móvil viejo convertido en pantalla con [PhoneBox](https://github.com/ersinkoc/phonebox). [Cómo se hace →](docs/PHONEBOX.es.md)
 
 ### Aspecto, idiomas y uso diario
@@ -177,7 +178,7 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 - **11 temas** (oscuros y claros), colores, tipo de letra y **fondos personalizables**, animaciones en toda la app.
 - **Tema Neón Mecha**: estilo de panel de control futurista (morado y verde neón, esquinas cortadas, hexágonos, franjas de peligro, pantalla de arranque animada y transiciones de escáner). También cambia el overlay.
 - **13 idiomas**, con el idioma de Windows detectado automáticamente: español, English, português, français, Deutsch, italiano, Nederlands, polski, Türkçe, русский, 中文, 日本語, Filipino.
-- **Icono en la bandeja** con el valor: clic para el *modo ajuste* rápido, clic derecho para el menú.
+- **Icono en la bandeja** con el valor: clic para el *modo ajuste* rápido, clic derecho para el menú. Un valor más antiguo que *Valor antiguo tras* sale gris en el icono y en el panel rápido, y con ⌛ en la descripción emergente.
 - **Arranca con Windows**, se actualiza sola y no necesita instalar nada más.
 
 ## 📸 Capturas
@@ -303,6 +304,8 @@ Ninguna de ellas demuestra por sí sola que un archivo no tenga malware.
 GlucoWin cierra la copia abierta, sustituye la versión instalada y abre la nueva. Tu configuración, tus cuentas, tu historial y tu elección de arranque con Windows se conservan. Puedes comprobar la versión en **General → Acerca de**.
 
 > Si abres un `GlucoWin.exe` de la misma versión que la instalada (o más antigua), no pregunta nada: simplemente abre el GlucoWin instalado. GlucoWin nunca sustituye una versión más nueva por una más antigua.
+
+> **No uses una versión antigua con los mismos datos.** Las versiones anteriores a la 2.10.4 no conocen los nuevos registros de historiales y pacientes, y podrían mostrar o añadir lecturas en el historial equivocado. Si tienes que volver atrás, haz antes una copia del historial (*General → Datos*) y usa la versión antigua con otra carpeta de datos. GlucoWin no puede impedir que un programa antiguo ignore estos registros.
 
 ### Si vienes de GlucoPC
 

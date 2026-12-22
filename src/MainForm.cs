@@ -916,7 +916,7 @@ namespace GlucoPC
             System.Threading.ThreadPool.QueueUserWorkItem(delegate
             {
                 foreach (var f in idle)
-                    try { new DataStore { FileName = f, NoRetention = inactive.Contains(f) }.Load(); }
+                    try { DataStore.ConvertIdle(f, inactive.Contains(f)); }
                     catch (Exception ex) { Log.E("Historial de persona: " + ex.Message); }
             });
         }
@@ -1098,22 +1098,27 @@ namespace GlucoPC
             UpdateTray();
         }
 
+        /// <summary>The tray tooltip's sign for a value older than "Old value after" (FA02): it has no strike-through.</summary>
+        internal const string OldMark = "\u231B";
+
         void UpdateTray()
         {
             if (exiting) return;
             var r = Engine.Store.Current;
             long now = Gl.Now();
+            // FA02: a value older than "Old value after" is marked with an hourglass, so an old number never reads as fresh
+            Func<Reading, string> mark = x => x != null && now - x.Time >= S.ObsoleteMin * 60000L ? OldMark : "";
             string txt = r == null ? I18n.T("GlucoWin: sin datos") :
-                "GlucoWin " + Gl.Fmt(r.Mgdl, S.UseMmol) + " " + Gl.ArrowChar(r.Rate) + " " + Gl.FmtDelta(r.Delta, S.UseMmol) + " (" + Gl.Ago(r.Time, now) + ")";
+                "GlucoWin " + mark(r) + Gl.Fmt(r.Mgdl, S.UseMmol) + " " + Gl.ArrowChar(r.Rate) + " " + Gl.FmtDelta(r.Delta, S.UseMmol) + " (" + Gl.Ago(r.Time, now) + ")";
             if (Engine.LastError != "" && r == null) txt = "GlucoWin: " + Engine.LastError;
             if (people.Count > 0)
             {
                 // short form for everyone: the tooltip only holds 63 characters
-                var sb = new System.Text.StringBuilder(r == null ? "GlucoWin: --" : (S.MainName != "" ? S.MainName : "GlucoWin") + " " + Gl.Fmt(r.Mgdl, S.UseMmol) + Gl.ArrowChar(r.Rate));
+                var sb = new System.Text.StringBuilder(r == null ? "GlucoWin: --" : (S.MainName != "" ? S.MainName : "GlucoWin") + " " + mark(r) + Gl.Fmt(r.Mgdl, S.UseMmol) + Gl.ArrowChar(r.Rate));
                 foreach (var pr in people)
                 {
                     var c = pr.Engine.Store.Current;
-                    sb.Append(" · ").Append(pr.Name).Append(' ').Append(c == null ? "--" : Gl.Fmt(c.Mgdl, S.UseMmol) + Gl.ArrowChar(c.Rate));
+                    sb.Append(" · ").Append(pr.Name).Append(' ').Append(c == null ? "--" : mark(c) + Gl.Fmt(c.Mgdl, S.UseMmol) + Gl.ArrowChar(c.Rate));
                 }
                 txt = sb.ToString();
             }

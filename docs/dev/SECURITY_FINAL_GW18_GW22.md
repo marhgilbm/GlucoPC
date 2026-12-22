@@ -1,0 +1,267 @@
+# GlucoWin — final planned security verification: GW-18 … GW-22 (v2.10.4 candidate)
+
+This report records how the five findings of the final planned hardening handoff were handled, which test proves each of the 90 case IDs, and what was not run. It is written for an independent auditor. It is evidence, not a certification: GlucoWin is not claimed to be "100% secure", malware-free, certified or clinically validated, and passing tests are not clinical validation.
+
+- **Baseline:** `c07b88a` (v2.10.3 + VirusTotal link), the audited main. **Branch:** `security-hardening-6`. **Implementation commit:** `361e7e8`; cross-feature fixes and documents: {{FINALCOMMIT}}. **Version:** 2.10.4 (not released).
+- **Environment** for every automated result below: the owner's PC, Windows 11 Pro build 26300, .NET Framework 4.8, legacy `csc` (C# 5), run from `tests\run-tests.bat` with a temporary data folder. CI results are added when the branch is pushed.
+- **Not changed:** paid Authenticode signing (deferred by the owner); the RSA-PSS signed update manifest, trusted release key and build provenance; the Public Beta labels; clinical thresholds; approved legal texts (Terms 1.0, Privacy 1.0–1.3 keep their bytes and hashes).
+- **Test data:** synthetic readings, in-process fake providers, loopback-only servers. No real accounts, health data, PhoneBox receiver, installed copy or signing key was used.
+
+## 1. Summary
+
+| Finding | Status | Main code |
+|---|---|---|
+| GW-18 Fence the old engine before a commit (P1) | **Fixed** | `Settings.cs` (MainVersion, CopyOfMain, MainBinding, CommitSource), `Engine.cs` (boundMain, Bound, IsLive, Poll, GetSource(key)), `Core.cs` (BeginPoll with a bound check, Add), `MainForm.cs` (CommitMainSource: stop → commit → start) |
+| GW-19 A pending deletion never eats new data (P1) | **Fixed** | `HistoryIntegrity.cs` (Finish: a failed or unconfirmed final record = pending; ForceFinalTombFailure/ForceTombReadbackFailure test hooks), `Core.cs` (Clear, FinishPendingDeletion under the file lock, RetryPendingDeletion, Merge), `Engine.cs` (Poll retries), `Pages.cs` (restore counts refused readings as not saved) |
+| GW-20 Bind the patient actually followed (P2) | **Fixed** | `Sources.cs` (ResolvePatient, NoPatient, BoundNow; LibreLinkUp and Medtrum), `Settings.cs` (LibreBoundEnc, MedBoundEnc; AdoptSession never replaces a binding), `SourceBinding.cs` (Nightscout needs a matching secret), `SettingsTransfer.cs` (bindings never exported or trusted from a file) |
+| GW-21 Every history, truthfully (P2) | **Fixed** | `MainForm.cs` (InactiveHistoryFiles, ConvertIdleHistories), `Pages.cs` (encryption toggle, BackupHistory), `Core.cs` (NoRetention, deletion epochs, Stale), `HistoryIntegrity.cs` (PreserveDamagedRecord copies, never moves; exact-name sweep; listing unknown ≠ empty) |
+| GW-22 One check for every PhoneBox message (P2) | **Fixed** | `PhoneBox.cs` (one guarded path, dispatch-time check, TTL at dispatch, MaxQueued = 4), `MainForm.cs` / `Pages.cs` (every call passes a live check; the test alarm never sends) |
+| FA02 Old values on every surface (prior D02-c deferral) | **Fixed** | `MainForm.cs` (tray tooltip ⌛ for old values, main and each person), `QuickPanel.cs` (grey and struck through, as on the dashboard). Uses the existing *Old value after* setting; no threshold changed. |
+| GW19-T08 Restore into a pending deletion | **Fixed** (found while testing) | `Core.cs` Merge refuses; `Pages.cs` reports those readings as not saved instead of "already there". |
+
+No legal text changed. Privacy Policy 1.3 still describes the behaviour (section 7 below), so no new version is proposed.
+
+## 2. Rules as implemented
+
+### GW-18: engine lifetime and synchronization
+
+- **Binding.** `AppSettings` keeps a counter `MainVersion`. It increases only when a successful `CommitSource` changes the main *binding*: the main history ID plus the stored value of every connection field (`PersonConfig.SourceFields`, i.e. source, accounts, protected passwords, tokens, server, patient, bound patient). Display, alarm and people-only commits do not change it, so the engine is not needlessly replaced.
+- **An engine is bound for its whole life.** `Engine` records `MainVersion` when it is created (`boundMain`). `Bound` is true only while they are equal. `IsLive(r)` requires `Bound`, so the dashboard, tray, overlay, alarms and PhoneBox drop values of an engine whose connection is no longer committed, even when the work was already queued.
+- **One snapshot per poll.** A poll takes `S.PollCopy()` (which records the version it copied, `CopyOfMain`) and refuses to run if that copy is not of the engine's own binding. The provider is created from the snapshot's source, never from the live settings. Readings pass three checks: `DataStore.Add` drops a poll's readings once `Bound` is false (also backfill returned after the commit); the post-fetch check; and `IsLive` at every listener. A provider session is adopted only into the binding it came from.
+- **Order in the app.** `CommitMainSource` stops the main engine, commits (atomic settings write), and starts a new engine. If the commit fails, the old committed connection is started again; the draft is never activated. People are stopped and started the same way (unchanged from v2.10.3).
+- **Locks.** `saveLock` (settings) is never held during network calls or dialogs. Lock order where both are taken: settings → history file lock (`flk`) → history memory lock (`lck`). No network call is made under any of them.
+
+### GW-19: the deletion state machine
+
+States of one history's deletion record (`<stem>.deleted.json`): *none* → *pending* (written before any file is touched) → files deleted and checked → *finished* (written and read back). Unknown (unreadable record) is never treated as "never deleted".
+
+- A failed **first** record: nothing is deleted, readings stay, the result says so.
+- A failed or unconfirmed **final** record: the result is `Pending` and `FinalizeFailed`, and the store stays blocked (`deletionBlocked = r.Pending || r.FinalizeFailed`: two independent layers). While blocked, `AddOne`, `Add`, `Merge` (restore) and `Save` take in or write nothing.
+- **Retry.** Every poll calls `RetryPendingDeletion` (at most once a minute) even when every reading is refused, so a lock that goes away is noticed without a restart. Under the file lock it reads the record: *finished* → unblock without deleting again; *pending* → resume the deletion. Every start resumes pending deletions before any history is read.
+- **Cutoff.** A repeated deletion never lowers the boundary, also with the clock set back.
+- **Restore.** After a finished deletion an explicit restore is kept (also after restart) while provider replays stay refused. During a pending deletion a restore takes nothing in and the summary counts those readings as not saved.
+- **Stale copies.** Starting a deletion increases that history's epoch; a copy loaded earlier (a background conversion, an export) can no longer save, convert or carry its readings forward.
+
+### GW-20: patient binding and identity limits
+
+- **LibreLinkUp and Medtrum** with *Automatic* patient: the first poll that sees exactly one patient saves that patient's ID, protected with DPAPI (`LibreBoundEnc` / `MedBoundEnc`), and takes in **no** readings in that poll. Later polls use the bound patient only if it is still in the account's list. If the account's only patient is someone else, nothing is taken in and the user is told to choose. An explicitly chosen patient is followed as before. With several patients and none chosen, nothing is followed.
+- A renewed session never replaces an existing binding. A binding this PC cannot decrypt (another PC or Windows account) is not trusted: it is bound again.
+- **Nightscout and Dexcom** have no stable patient identifier. A Nightscout history is kept only when the same address **and** the same secret or token are present; a file with no secret (every export) starts a new history. Dexcom is bound to its account as before. These are configuration matches, not proof of the same human.
+- **Legacy (GW20-T08).** A connection from before 2.10.4 has no binding: its history is kept, and the first poll binds the account's sole patient before any new reading joins it. *Owner decision recorded below:* this binds automatically rather than asking.
+- Exports never contain a binding; imports drop foreign or unreadable bindings and list that; a new history after an import binds again.
+
+### GW-21: inventory semantics
+
+- **Active** histories: the main and each person's. **Inactive**: `history_*.csv/.dat` files no connection uses (listed by `HistoryIds.Inactive`, which says whether the listing was complete). **Recovery copies**, **deletion records** and **integrity events** keep their own rules.
+- Turning encryption on converts active **and** inactive plain-text histories; inactive ones are read with `NoRetention`, so the retention setting never trims a history no connection uses. Failures count as not converted.
+- A backup counts a history as missing when its files could not be read, when a deletion is unfinished, or when the folder listing was incomplete; the file is then named `-partial` (rule from v2.10.2).
+- A folder that cannot be listed is *unknown*, never empty; only "not found" proves absence.
+- A damaged deletion record is **copied** (bytes verified) and replaced atomically; the original stays in place until the replacement is written, so there is never a moment without a record.
+- Deletion removes the history's own files by their exact names, including letter-case variants Windows treats as the same file; unrelated similar names are never touched.
+
+### GW-22: PhoneBox
+
+- `PushReading` and `Notify` require a `Func<bool> stillLive`; there is no unguarded overload, and a null check refuses to send. The worker checks *PhoneBox on* and `stillLive()` when it sends, builds the message then (so the time to live is computed at dispatch), and drops expired values.
+- At most 4 messages wait at once; more are dropped and logged. Requests keep the 3 s timeouts, no redirects, no proxy, two allowed paths.
+- The **Test** alarm never sends to PhoneBox. A request already sent cannot be recalled.
+
+## 3. Results for every case ID
+
+Legend: **PASS** = automated test ran and passed on the environment above. **PARTIAL** = the automated part passed, a named part was not run. **NOT RUN** = no execution; reason and risk given. **N/A** = does not apply, reason given. "Auto" and "Manual" columns are separate: no manual (UI/OS) case was executed.
+
+### GW-18
+
+| ID | Result | Auto evidence | Manual |
+|---|---|---|---|
+| GW18-T01 | PASS | `H8_GW18_T01_T02_OldEngineNeverFetchesTheNewConnection` (barrier inside the commit; old engine fetches 0 times, writes nothing; new engine control fetches with the new account into the new history) | WM03 NOT RUN |
+| GW18-T02 | PASS | same test (polls before and after the commit refuse; provider created from the poll's own snapshot) | — |
+| GW18-T03 | PASS | `H8_GW18_T03_InFlightOldPollIsRejected` (backfill, current value and session returned after the commit are all rejected; nothing on disk) | — |
+| GW18-T04 | PASS | `H8_GW18_T04_T05_T08_SwitchAndFailedCommit` (new history holds only the new account's readings); `H6_GW15_*` (provider switch) | WM03 NOT RUN |
+| GW18-T05 | PASS | same test (forced settings-save failure: version unchanged, old pair intact in memory and on disk, restarted engine polls the old connection); `R07_SettingsSaveIsAtomic` | — |
+| GW18-T06 | PARTIAL | atomic settings write (`R07_SettingsSaveIsAtomic`, GW18-T05 disk check: old pair or new pair, never a mix). A real process kill at each stage was not run. | WM05 NOT RUN |
+| GW18-T07 | PASS | `H8_GW18_T07_ConcurrentSavesCommitsAndPolls` (3 threads × 15 rounds, 20 s bound: no deadlock, no exception; unrelated commits keep the engine bound; a main change unbinds it and its value is no longer live) | — |
+| GW18-T08 | PASS | same test as T04 (a reading kept in memory because its file was locked stays with its own history and is written there later, never into the new one); `H7_F1_UnsavedReadingsSurviveClose` | — |
+
+### GW-19
+
+| ID | Result | Auto evidence |
+|---|---|---|
+| GW19-T01 | PASS | `H8_GW19_T01_T02_FinalRecordFailureKeepsHistoryBlocked` (first record fails: nothing deleted, history keeps working); `H6_GW17_T01_T02_MarkerAndCrash` |
+| GW19-T02 | PASS | same test (only the final record fails: pending, blocked, no reading taken in or written; retry finishes; a reading saved afterwards survives a restart) |
+| GW19-T03 | PASS | `H8_GW19_T03_T04_ReadBackFailureAndRestart` (record written but not read back: blocked; retry reads it as finished and unblocks without deleting; later readings survive) |
+| GW19-T04 | PARTIAL | same test (close while pending, crash after the first record): each restart finishes the deletion before reading. Simulated in-process; a real power cut was not run (WM05). |
+| GW19-T05 | PASS | `H8_GW19_T05_ConcurrentSaveAndClear` (save/convert loop on one copy, clear ×2 on another: no deadlock, nothing before the cutoff comes back) |
+| GW19-T06 | PASS | `H8_GW19_T06_RetryWhileEveryReadingIsRefused` (the next poll finishes the deletion with no Save and no restart) |
+| GW19-T07 | PASS | `H8_GW19_T07_CutoffNeverLowered` (clock set back two days, repeated deletion: boundary not lowered, replay refused); `H7_F2_DeletionWithClockAhead`; `H6_GW17_T05_T06_T07_Cutoffs`; damaged record: GW21-T05 |
+| GW19-T08 | PASS | `H8_GW19_T08_RestoreAfterAndDuringDeletion` (restore after a finished deletion kept across restart, provider replay refused; restore into a pending deletion takes nothing in, reported as not saved; same restore works once finished). **Fix made** (see section 1). |
+
+### GW-20
+
+| ID | Result | Auto evidence |
+|---|---|---|
+| GW20-T01 | PASS | `H8_GW20_T01_T02_T07_NightscoutAndImports` (cleaned Nightscout import never keeps the history); `H6_GW16_*` (updated expectation: an address alone proves nothing) |
+| GW20-T02 | PASS | same test (another token → new history; no secret → never "verified"; same address and token → kept) |
+| GW20-T03 | PASS | `H8_GW20_T03_LibreSolePatientChange` (bind poll takes nothing in; protected binding; A's readings then taken in; sole patient B: nothing stored or shown, error shown; A back next to B: only A) |
+| GW20-T04 | PARTIAL | `H8_GW20_T04_MedtrumSolePatientChange` (same scenario through the Medtrum binding). The patient-list refresh after a real session expiry was not exercised against Medtrum's service. |
+| GW20-T05 | PASS | `H8_GW20_T05_T06_PatientResolution` (several patients and none chosen; chosen patient gone; duplicate names; unreadable binding); `H4_D01_PatientIsNeverGuessed` |
+| GW20-T06 | PASS | same test (password refresh = credentials change, not a new person; a renewed session never replaces a binding) |
+| GW20-T07 | PASS | `H8_GW20_T01_T02_T07_NightscoutAndImports` (foreign binding dropped and listed; new history; exports never contain it) |
+| GW20-T08 | PASS (owner decision) | the T03/T04 tests start from a pre-2.10.4 history with no binding: it is kept, and the sole patient is bound before any new reading joins it. Automatic binding instead of a question: owner decision D-1 below. |
+
+### GW-21
+
+| ID | Result | Auto evidence |
+|---|---|---|
+| GW21-T01 | PASS | `H8_GW21_T01_T10_InactiveHistoryConversion` (30-day plain inactive history found, converted, no plain copy left, all 30 readings kept) |
+| GW21-T02 | PARTIAL | `H8_GW21_T02_UnreadableInactiveKept` (unreadable inactive file: never a silent success, bytes kept, no plain text written); `SEC04_KeyUnusableKeepsEverything`, `R01_*`. A locked file during conversion was not combined with an unusable key. |
+| GW21-T03 | PASS | `H8_GW21_T03_T04_BackupAndListingTruth` (unfinished deletion not read for a backup; counted as missing); `GW02_*` |
+| GW21-T04 | PARTIAL | same test (listing failure = incomplete for inventory and deletion; only "not found" proves absence). Real permission denial and an offline portable folder were simulated with a hook, not created (WM06/WM11). |
+| GW21-T05 | PASS | `H8_GW21_T05_DamagedRecordRepairHasNoGap` (interrupted after the copy: record still in place, byte-exact copy kept, still blocked after restart; completed repair unblocks, readings kept) |
+| GW21-T06 | PASS | `H8_GW21_T06_StaleCopyNeverResurrects` (a background copy loaded before a deletion cannot convert, save or carry readings back) |
+| GW21-T07 | PASS | `H8_GW21_T07_T09_ExactDeletionScope` (similar names untouched); `H6_GW17_T08_T12_Scope` (archives, temp files) |
+| GW21-T08 | PASS | `R05_RestoreWritesOnlyChosenHistory`, `R05_AssignNeedsEveryDecision`, `H8_GW19_T08_*` (a restore into a blocked history is reported as not saved); `GW02_PartialHistoryIsNeverCalledComplete` |
+| GW21-T09 | PASS | `H8_GW21_T07_T09_ExactDeletionScope` (a `.CSV` case variant is deleted and reported truthfully); links: `R07_JunctionIsNeverFollowed`, `R07_FileSymlinkIsNeverFollowed` (blocked here, runs on CI) |
+| GW21-T10 | PASS | `H8_GW21_T01_T10_InactiveHistoryConversion` (conversion never applies retention; control: retention applies to a history in use); `SEC04_TurnOff` |
+
+### GW-22
+
+| ID | Result | Auto evidence |
+|---|---|---|
+| GW22-T01 | PASS | `H8_GW22_T01_T04_DispatchTimeChecks` (PhoneBox turned off while queued: nothing sent) |
+| GW22-T02 | PASS | same test (alarm queued, connection changes before dispatch: nothing sent) |
+| GW22-T03 | PASS | `H8_GW22_T03_T05_QueueBoundAndStoppedPeople` (person's engine stopped while queued: nothing sent under any slot) |
+| GW22-T04 | PASS | `H8_GW22_T01_T04_DispatchTimeChecks` (expired while queued: not sent; still valid: sent with the time to live left at dispatch) |
+| GW22-T05 | PASS | `H8_GW22_T03_T05_QueueBoundAndStoppedPeople` (at most 4 wait; drains; nothing after turning off). A request already sent cannot be recalled. |
+| GW22-T06 | PASS | `H8_GW22_T06_TestAlarmNeverSent` (test alarm never sends; every PhoneBox call in the app passes a live check) |
+| GW22-T07 | PASS | `H8_GW22_T07_T08_AgentHangsOrAnswers` (agent that never answers: failure, bounded time; other paths refused); `R02_PhoneBoxRedirectsNotFollowed`, `H7_F5_SendCheckNeverCrashes` |
+| GW22-T08 | PASS | same test (valid push reaches only the loopback mock, on the push path, exactly the message); `R02_PhoneBoxNormalPostWorks` |
+
+### Cross-feature scenarios (FA01 … FF06)
+
+| ID | Pri | Result | Evidence / reason |
+|---|---|---|---|
+| FA01 | P1 | PARTIAL | No reading → "No data", never a number (`H8_FA02_*`); no glucose alarm before any reading (owner decision D04-a) and only the "no recent data" alarm for an old reading (`H8_FA02_OldValuesMarkedOnEverySurface`); `H6_GW14_T01_InvalidTimes`. Every surface on screen: WM02 NOT RUN. |
+| FA02 | P1 | PARTIAL (fixed) | **Fix:** tray tooltip ⌛ and quick panel grey/struck-through for old values; tray icon and overlay already grey (`H8_FA02_OldValuesMarkedOnEverySurface`, `H6_GW14_T05_T06_*`). The check is by source inspection; seeing it on screen is WM02 NOT RUN. |
+| FA03 | P1 | PASS | `H6_GW14_T01_T02_*`, `H6_GW14_T07_ClockChanges`, `H4_Review_ClockBehindKeepsHistory`, `H7_F2_*`, `H8_GW19_T07_*`. Times are UTC milliseconds, so DST and time-zone changes do not alter stored data; display under a real zone change is WM10 NOT RUN. |
+| FA04 | P1 | PASS | `H6_GW14_T08_GenerationFencing`, `H4_PollGenerationDiscard`, `H8_GW18_T03_*`, `H8_GW22_T01_T04_*` (barriers before store, after fetch and at dispatch) |
+| FA05 | P2 | PARTIAL | `H6_GW15_T08_T09_*`, `H6_GW15_T10_PeopleBinding`, `H8_GW20_T03/T04`. Alarm snooze/repeat state across a change of person is not separately tested (WM09). |
+| FA06 | P2 | PARTIAL | `H5_D05_GmiNeedsEnoughData`, `SEC07_*`. Reports under other locales and time units not tested. |
+| FB01 | P1 | PASS | `R07_WriteAtomicReplacesAndKeepsBackup`, `R07_SettingsSaveIsAtomic`, `R01_WriteFailureKeepsReadings`, `GW01_ProtectionFailureSavesNothing`, `H8_GW19_T03_*` (replace succeeded, read-back failed). Real full disk not created. |
+| FB02 | P1 | NOT RUN (partial auto) | DPAPI binding to the account: `GW01_RecordIsProtectedOnDisk`; one writer per data folder: `H4_A10_OneCopyPerDataFolder`. A second Windows account / RDP session was not available (WM11). |
+| FB03 | P1 | PARTIAL | `R07_JunctionIsNeverFollowed`, `R07_FileSymlinkIsNeverFollowed` (CI only), `R07_HardLinkedHistoryIsNotChangedInPlace`, `H4_F09_PurgeNeverFollowsLinks`, `H8_GW21_T07_T09_*` (case). A file swapped between check and use was not raced. |
+| FB04 | P1 | PASS | `R05_*`, `H6_GW17_T11_T13_RestoreAndStress`, `H8_GW19_T08_*` (fix), `H6_GW16_*` |
+| FB05 | P2 | PASS (documented limits) | `SEC04_DamagedAndTampered`, `H6_GW17_T09_T10_CapsAndCorruption`. Not claimed: detection of a whole-file rollback or of a valid block moved between files. |
+| FB06 | P2 | PARTIAL | `H7_F1_*`, `R01_*`, `SEC04_ConversionFailureKeepsPlain`, `R07_CleanTempOnlyOldPlainFiles`. Real power loss and sleep: WM05/WM10 NOT RUN. |
+| FC01 | P1 | NOT RUN | No fake-DNS lab was built (no public probing allowed). Existing control: the relaxed-certificate option applies only to local addresses (`SEC02_LocalHosts`), and redirects are checked against the same rule. Owner decision D-3. |
+| FC02 | P1 | PARTIAL | Size limit `SEC09_ResponseSizeLimit`; hanging agent bounded (`H8_GW22_T07`); backoff `H4_C08_Backoff`. A slow-drip provider response was not timed. |
+| FC03 | P1 | PASS | `SEC02_RedirectRule`, `SEC02_HttpRedirectsAgainstFakeServers`, `R02_PhoneBoxRedirectsNotFollowed` |
+| FC04 | P1 | PASS | `H4_C06_ServerValuesAreChecked`, `H4_A12_HeaderRule`, `H4_E08_LogMessagesAreOneLine`, `H4_D01_*`, `H8_GW20_*` |
+| FC05 | P2 | PARTIAL | `H4_C08_Backoff`. Simultaneous reconnect after sleep not run (WM10/WM12). |
+| FC06 | P2 | PASS (documented limit) | `H8_FC06_SecretsInsideAnAddress` (password, query, fragment removed from exports and logs), `SEC05_*`, `H4_E06_ExportHasNoAccess`. A secret placed in the *path* of an address is not recognized. |
+| FD01 | P1 | PASS | `H8_FD01_CraftedSettingsFiles` (duplicate keys, forged history, 5000-deep nesting refused quickly, wrong types/values/shapes refused, current settings unchanged, 5 MiB read bound); `H6_GW16_*`, `SEC09_ImportChecks` |
+| FD02 | P1 | PASS | `SEC07_CsvCells`, `SEC07_HistoryExportWithFormulaName`, `SEC04_RestoreValidation`, `R05_*` |
+| FD03 | P1 | PASS | `H4_GW11_KindsAndPaths`, `H4_GW11_ImportCopiesCheckedBytes`, `GW02_SafeExportRefusesUnsafePlaces` |
+| FD04 | P2 | PARTIAL | `H6_GW15_T01_T02_T03_*`, `Terms_DeclineStartsNothing`, `R05_AssignNeedsEveryDecision`. Cancelling each real dialog: WM03/WM04 NOT RUN. |
+| FD05 | P2 | PARTIAL | `Consent_HiddenFromScreenSharingByDefault`. Real capture tools and DPI changes: WM10 NOT RUN. Best effort only. |
+| FD06 | P2 | PARTIAL | `GW02_EveryExportUsesTheSafeWriter`, `H8_GW19_T05_*`, `H8_GW18_T07_*` |
+| FE01 | P1 | PASS | `SEC01_*`, signing-script tests (35); the released bytes are verified independently at release (gate G6). |
+| FE02 | P1 | PARTIAL | `H4_F04_StagedInstall`, `H4_F05_OnlyTheUpdaterCopyAutoUpdates`. A real interrupted update: WM11 NOT RUN. |
+| FE03 | P1 | PARTIAL | `H6_GW15_T11_T12_ImportFreezeAndMigration`, `R01_ExistingEncryptedHistoryStillReadable`, `GW01_LegacyRecordNeedsFreshAcceptance`, legacy binding (GW20-T08). A real upgrade from 2.10.2/2.10.3: WM11 NOT RUN. |
+| FE04 | P1 | PASS (documentation) | README "Don't run an older version on the same data" (EN/ES); updater never installs an older version (`SEC01_ManifestContents`). An older program cannot be constrained by newer records; that is stated, not claimed. |
+| FE05 | P2 | PARTIAL | `H4_F09_PurgeNeverFollowsLinks`. A real uninstall: WM11 NOT RUN. |
+| FE06 | P2 | PASS (review) | Workflows: pinned actions, minimal permissions, tag rules (G12, v2.10.2). Signing key never in CI. Secret scanning is a GitHub setting not changed here. |
+| FF01 | P1 | PASS | `Terms_GateComesFirstAtStartup`, `Terms_DeclineStartsNothing`, `Terms_UnreadableRecordFailsClosed`, `Terms_SaveFailureIsNotAcceptance`, `GW01_*` |
+| FF02 | P1 | PASS | `Terms_SettingsCannotCarryAcceptance`, `Terms_LegalFilesKeepTheirBytesInGit`, `GW05_ReleaseCheckPinsApprovedHashes`, legal check |
+| FF03 | P1 | PASS | `H8_GW22_T01_*` (sharing turned off while queued), `Consent_*`, `H6_GW16_*` (no weaker connection or consent from a file), `R01_*` (encryption) |
+| FF04 | P2 | PASS (review) | Section 7: README, guide and Privacy 1.3 match the behaviour; no new legal version needed. |
+| FF05 | P2 | PASS (review) | The diff adds no endpoint, process start, registry key or dependency (`git diff c07b88a` reviewed for `http`, `Process.Start`, `Registry`, `DllImport`). |
+| FF06 | P2 | PARTIAL | Offline, no PhoneBox agent: `R02_PhoneBoxOfflineIsQuick`. Shutdown/low resources: WM12 NOT RUN. |
+
+### Manual Windows acceptance (WM01 … WM12)
+
+**All NOT RUN.** Reason: no disposable Windows environment was available. Windows Sandbox is not installed on the owner's PC, no VM exists, and creating a second Windows account or changing system settings on the owner's PC was not authorized. Running the candidate in the owner's own session could hand over to, or signal, the installed GlucoWin, which the handoff forbids. Section 6 is the owner-run checklist. **P1 UI and crash-recovery behaviour is covered by automated and source evidence only; per gate G4 that is not a manual pass.**
+
+| ID | Result | Affected P1 controls (automated evidence meanwhile) |
+|---|---|---|
+| WM01 | NOT RUN | Terms gate (`Terms_*`) |
+| WM02 | NOT RUN | FA01/FA02 (`H8_FA02_*`, `H6_GW14_*`) |
+| WM03 | NOT RUN | GW-18, GW-15 (`H8_GW18_*`, `H6_GW15_*`) |
+| WM04 | NOT RUN | GW-16, FD01 (`H6_GW16_*`, `H8_FD01_*`) |
+| WM05 | NOT RUN | GW18-T06, GW19-T04 |
+| WM06 | NOT RUN | GW-19 (`H8_GW19_*`) |
+| WM07 | NOT RUN | GW-21 (`H8_GW21_*`) |
+| WM08 | NOT RUN | GW21-T05 |
+| WM09 | NOT RUN | GW-22, D04-c (`H8_GW22_*`, `H5_D04c_*`) |
+| WM10 | NOT RUN | FA03, FD05 |
+| WM11 | NOT RUN | FB02, FE02, FE03, FE05 |
+| WM12 | NOT RUN | resource growth, retries |
+
+## 4. Test counts, commands and mutation checks
+
+{{COUNTS}}
+
+{{MUTATIONS}}
+
+## 5. Compatibility, migration and rollback
+
+- **Data format changes:** two new settings fields per connection, `LibreBoundEnc` and `MedBoundEnc` (DPAPI-protected patient ID, empty by default). No history or record format changed. Older versions ignore the new fields.
+- **Migration:** none run at upgrade. A connection with *Automatic* patient binds at its first poll (one poll takes in nothing). Inactive plain-text histories are converted the next time encryption conversion runs (at start when encryption is on).
+- **Reversibility:** clearing a binding (choosing the patient again, or changing the connection) re-binds. Converted histories stay readable by 2.9.0 and later.
+- **Rollback:** going back to 2.10.3 keeps settings and histories readable, but 2.10.3 ignores the bindings, so it can again take in a different sole patient. README now warns against running an older version on the same data, and explains how to do it safely: back up history first, then use a separate data folder.
+- **Upgrade guide:** update through the app or by hand as before; nothing to do. After the update, GlucoWin may show one poll without a new value while it records the patient.
+
+## 6. Owner-run Windows checklist (WM01 … WM12)
+
+Run on a **disposable** Windows environment (Windows Sandbox, a VM or a separate Windows account), never on the PC with your real GlucoWin data. Use the demo source or a fake Nightscout, never real accounts. Copy `GlucoWin.exe` from the draft release into the environment, set `GLUCOWIN_DATA` to an empty folder, and start it there. Note PASS/FAIL per line with the date.
+
+1. **WM01** Start fresh: decline the Terms (nothing starts), start again and accept; start minimized. Check the Public Beta notice and privacy links.
+2. **WM02** Demo source: let a value get older than *Old value after* (General). Dashboard, overlay, quick panel and tray icon are grey; the tray tooltip shows ⌛. Stop the source: "No data", never a number. With two people, each line shows its own state.
+3. **WM03** Change the data source, then *Cancel*, then *Discard*, then *Save and connect*; once choose "same person", once "new history". Repeat on *People*. No reading appears in the wrong history.
+4. **WM04** Export settings, import them back, cancel; import a file with a colliding person ID, apply, restart. The preview matches what changed.
+5. **WM05** While *Save and connect* is running, end GlucoWin in Task Manager; reopen. Either the old or the new connection is active, not a mix.
+6. **WM06** Open the history file in another program that locks it (PowerShell `[IO.File]::Open(...,'Open','Read','None')`), delete the history, release the lock. GlucoWin reports pending, then finishes without a restart; new readings appear afterwards.
+7. **WM07** Turn encryption off, change the connection so an unused history exists, turn encryption on. No `.csv` history is left in the data folder. Make a history backup and restore it to a chosen person.
+8. **WM08** Write `{ damaged` into a `*.deleted.json`, restart, use the recovery dialog. The damaged record is kept as a `.bad-*` copy; the history is not treated as never deleted until you confirm.
+9. **WM09** Hide the overlay and trigger the Test alarm: the visual alarm window appears, sound plays, nothing reaches PhoneBox (no PhoneBox running, or a fake one that logs).
+10. **WM10** Sleep and resume; change the time zone; set the clock back and forward. Timestamps stay correct, the clock warning shows, no history is lost. Check screen-share hiding with the Snipping Tool at two DPI settings.
+11. **WM11** Install, update from 2.10.3 to 2.10.4, interrupt an update, uninstall keeping data, uninstall deleting data; if available, log in as a second Windows account and confirm it cannot read the first account's settings.
+12. **WM12** Leave the demo source running for several hours with the network off and on. Task Manager: memory and CPU stay flat; `log.txt` has no glucose values or secrets.
+
+## 7. Documentation and legal
+
+- **README (EN/ES):** patient binding for LibreLinkUp/Medtrum; Nightscout import needs the same secret; a deletion that hasn't finished takes in nothing and can't be restored into; old values in the tray and quick panel; warning against running an older version on the same data.
+- **docs/SOURCES.md:** the remembered patient for LibreLinkUp and Medtrum.
+- **Privacy Policy 1.3** remains accurate: patient IDs were already stored protected and already excluded from exports; unused histories are kept until deleted and are now encrypted like the others ("encrypted by default"). No new version proposed. Terms 1.0 and Privacy 1.0–1.3 bytes unchanged (legal check).
+
+## 8. Residual risks
+
+- **Local compromise:** malware or an administrator running as the user can read the data.
+- **Identity limits:** Nightscout and Dexcom have no stable patient identifier; a configuration match is not proof of the same person.
+- **History cryptography:** damage is detected; a whole-file rollback or a valid block moved between files is not.
+- **External copies:** CSV exports, backups and PhoneBox messages already sent are outside GlucoWin's control.
+- **Older versions** ignore the new records.
+- **Not executed:** all WM cases, FC01 (DNS rebinding), slow-drip timing (FC02), second account (FB02), real power loss and sleep.
+- **Availability:** providers can change or stop their services; GlucoWin is not a medical device and never the only alarm.
+- **Authenticode:** not signed by a paid certificate; Windows warnings remain.
+
+## 9. Owner decisions
+
+- **D-1 (GW20-T08):** a connection from before 2.10.4 with *Automatic* patient binds the account's sole patient automatically at its first poll, instead of asking. Recommendation: accept (the history is kept, nothing is taken in until the binding is saved, and any later change of patient is refused).
+- **D-2 (GW22-T06):** the Test alarm no longer sends to PhoneBox at all. Recommendation: accept.
+- **D-3 (FC01, P1, NOT RUN):** accept the DNS-rebinding scenario as untested for this release, relying on the local-address rule, or hold the release until a lab test exists. Recommendation: accept with follow-up.
+- **D-4 (G4):** the 12 manual Windows cases are NOT RUN. Run the checklist in section 6 in a disposable environment before authorizing, or explicitly accept the risk.
+
+## 10. Release gates
+
+| Gate | Status |
+|---|---|
+| G1 Five findings | Met: GW-18 … GW-22 fixed with passing tests. |
+| G2 Regression continuity | {{G2}} |
+| G3 Scenario matrix | Met: all 90 IDs recorded above with result and reason. |
+| G4 Real application | **Not met:** WM01 … WM12 NOT RUN (D-4). |
+| G5 Security invariants | Met within the tested scope. |
+| G6 Artifact integrity | At release: CI for the exact tag, both EXEs, checksum, size, manifest and RSA-PSS signature verified against the trusted key. |
+| G7 Documentation | Met; no new legal version. |
+| G8 Owner decision | Pending: D-1 … D-4 and release authorization. |
+
+**Recommendation:** once G4 is met or accepted and G8 is given, move from intensive hardening to the maintenance policy in the handoff (section 11): full CI and diff review every release, focused tests for new trust or data paths, monthly security review, and reopening only for new evidence.

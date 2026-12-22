@@ -290,6 +290,39 @@ namespace GlucoPC.Tests
             finally { H8Reset(); H6Gone("h8b3", "h8b4", "h8b4c"); }
         }
 
+        static void Test_H8_GW19_T08_RestoreAfterAndDuringDeletion()
+        {
+            long now = H6Now; Gl.Clock = () => now;
+            try
+            {
+                var old = Enumerable.Range(0, 10).Select(i => new GlucoseValue(now - (20 - i) * 300000L, 100 + i)).ToList();
+                // complete deletion, then an explicit restore of the user's backup: kept, also after a restart
+                var s = Store("h8b8"); s.Add(old); s.Save();
+                s.Clear(false);
+                Eq(10, s.Merge(old), "GW19-T08: an explicit restore after a finished deletion is taken in");
+                Ok(s.Saved, "GW19-T08: and saved");
+                HistoryIntegrity.ResumeAll();
+                Eq(10, Vals(LoadNew("h8b8")).Count, "GW19-T08: it survives a restart");
+                s.Add(new[] { new GlucoseValue(old[0].Time - 150000, 150) }); // measured before the deletion, not near a kept reading
+                Ok(Vals(s).All(x => x.Mgdl != 150), "GW19-T08: while a provider's replay of deleted readings is still refused");
+                // pending deletion: a restore does not get in, and the restore says so
+                var p = Store("h8b8p"); p.Add(old); p.Save();
+                HistoryIntegrity.ForceFinalTombFailure = true;
+                p.Clear(false);
+                HistoryIntegrity.ForceFinalTombFailure = false;
+                Ok(p.DeletionBlocked, "GW19-T08: setup, the deletion is pending");
+                Eq(0, p.Merge(old), "GW19-T08: a restore cannot bypass a pending deletion");
+                Eq(0, Vals(p).Count, "GW19-T08: nothing is taken in");
+                Ok(!File.Exists(Dat("h8b8p")) && !File.Exists(Csv("h8b8p")), "GW19-T08: nor written");
+                string pages = File.ReadAllText(@"src\Pages.cs");
+                Ok(pages.Contains("if (a == 0 && st.DeletionBlocked) { notSaved += g.Value.Count; continue; }"), "GW19-T08/GW21-T08: the restore counts those readings as not saved, never as already there");
+                DataStore.RecoverEveryMs = 0;
+                p.RetryPendingDeletion();
+                Eq(10, p.Merge(old), "GW19-T08: once the deletion has finished, the same restore is taken in");
+            }
+            finally { H8Reset(); H6Gone("h8b8", "h8b8p"); }
+        }
+
         static void Test_H8_GW19_T05_ConcurrentSaveAndClear()
         {
             long now = H6Now; Gl.Clock = () => now;
@@ -497,9 +530,7 @@ namespace GlucoPC.Tests
                 Ok(HistoryIds.Inactive(settings).Names.Contains("history_h8d1"), "GW21-T01: it is found as a history no connection uses");
                 DataStore.Encrypt = true;
                 DataStore.Cutoff = n => n - 8L * 24 * 3600000; // keep 8 days
-                var conv = new DataStore { FileName = "history_h8d1.csv", NoRetention = true };
-                conv.Load();
-                Ok(conv.Convert(), "GW21-T01: it is converted when encryption is on");
+                Ok(DataStore.ConvertIdle("history_h8d1.csv", true), "GW21-T01: it is converted when encryption is on (the same call GlucoWin makes at start and from the switch)");
                 Ok(File.Exists(Dat("h8d1")) && !File.Exists(Csv("h8d1")), "GW21-T01: no plain copy is left");
                 DataStore.Cutoff = cut;
                 Eq(30, Vals(H8ReadAll("h8d1")).Count, "GW21-T01/T10: every reading is there, the retention setting was not applied to it");
@@ -519,10 +550,8 @@ namespace GlucoPC.Tests
                 byte[] junk = System.Text.Encoding.UTF8.GetBytes("not a GlucoWin file\n");
                 File.WriteAllBytes(Dat("h8d2"), junk);
                 DataStore.ResetRun();
-                var conv = new DataStore { FileName = "history_h8d2.csv", NoRetention = true };
-                conv.Load();
-                bool converted = conv.Convert();
-                Ok(!converted || conv.FilesUnread || HistoryIntegrity.Open("history_h8d2").Count > 0, "GW21-T02: an unreadable unused history is never a silent success (not converted, or an open problem the user sees)");
+                bool converted = DataStore.ConvertIdle("history_h8d2.csv", true);
+                Ok(!converted || HistoryIntegrity.Open("history_h8d2").Count > 0, "GW21-T02: an unreadable unused history is never a silent success (not converted, or an open problem the user sees)");
                 bool kept = File.Exists(Dat("h8d2")) && File.ReadAllBytes(Dat("h8d2")).SequenceEqual(junk)
                     || HistoryIntegrity.Archives("history_h8d2").Any(n => File.ReadAllBytes(Path.Combine(Paths.Dir, n)).SequenceEqual(junk));
                 Ok(kept, "GW21-T02: its bytes are kept exactly (in place or as a recovery copy)");
@@ -725,6 +754,93 @@ namespace GlucoPC.Tests
             string pages = File.ReadAllText(@"src\Pages.cs");
             var calls = System.Text.RegularExpressions.Regex.Matches(pages + mf, @"PhoneBox\.(PushReading|Notify)\(([^;]*)\);").Cast<System.Text.RegularExpressions.Match>().ToList();
             Ok(calls.Count >= 5 && calls.All(m => m.Groups[2].Value.Contains("=>")), "GW22-T06: every PhoneBox call in the app passes a live check (" + calls.Count + " calls)");
+        }
+
+        // ================================================================== FA02 (closes the D02-c deferral)
+
+        static void Test_H8_FA02_OldValuesMarkedOnEverySurface()
+        {
+            string mf = File.ReadAllText(@"src\MainForm.cs"), qp = File.ReadAllText(@"src\QuickPanel.cs"), ov = File.ReadAllText(@"src\Overlay.cs");
+            Ok(mf.Contains("\"GlucoWin \" + mark(r) + Gl.Fmt(") && mf.Contains("mark(c) + Gl.Fmt(c.Mgdl"), "FA02: the tray tooltip marks an old value, the main one and each person's");
+            Ok(mf.Contains("old ? Draw.C(S.ColorObsolete) : Draw.ValueColor(S, r.Mgdl)"), "FA02: the tray icon greys an old value");
+            Ok(qp.Contains("old ? Draw.C(S.ColorObsolete) : Draw.ValueColor(S, r.Mgdl)") && qp.Contains("Strike(old)"), "FA02: the quick panel greys and strikes through an old value");
+            Ok(ov.Contains("now - r.Time >= S.ObsoleteMin * 60000L"), "FA02: the overlay uses the same 'Old value after' rule");
+            Ok(qp.Contains("if (r == null) { Strike(false); value.Text = I18n.T(\"Sin datos\")"), "FA01: no reading shows 'No data', never a number");
+            Ok(MainForm.OldMark.Length == 1 && MainForm.OldMark[0] == '\u231B', "FA02: the tooltip sign is one character (the tooltip holds 63)");
+            // FA01: no reading yet, or none any more: no glucose alarm (owner decision D04-a); an old reading gives only the
+            // "no recent data" alarm, never a low or high one (thresholds unchanged)
+            long now = H6Now; Gl.Clock = () => now;
+            try
+            {
+                var al = new AlarmManager(H6Settings("h8fa1"));
+                al.Check(null);
+                Eq(0, al.Active.Count, "FA01: no reading has arrived: no alarm");
+                al.Check(Rd(now - 120 * 60000L, 50));
+                Ok(al.Active.Count > 0 && al.Active.All(a => a == AlarmTypes.Obsolete), "FA01/FA02: an old very low reading gives only the 'no recent data' alarm (" + string.Join(",", al.Active) + ")");
+                al.Check(Rd(now - 60000, 50));
+                Ok(al.Active.Contains(AlarmTypes.VeryLow), "FA01 control: a live very low reading does alarm");
+            }
+            finally { H8Reset(); }
+        }
+
+        // ================================================================== FD01 / FC06
+
+        static void Test_H8_FD01_CraftedSettingsFiles()
+        {
+            var cur = new AppSettings(); cur.EnsureDefaults();
+            cur.Source = "libre"; cur.LibreUserEnc = Crypto.Protect("a@example.test"); cur.LibrePassEnc = Crypto.Protect("pw"); cur.MainHistoryId = "h8fd1";
+            string before = Json.Ser(cur);
+            Func<string, string> tryPrep = t =>
+            {
+                try { var p = SettingsTransfer.Prepare(t, cur, x => x == "history_h8fd1.csv"); return "ok:" + p.NewMainHistory + ":" + p.Settings.MainHistoryId; }
+                catch (Exception ex) { return "refused:" + ex.GetType().Name; }
+            };
+            // duplicate keys: the reader's real behaviour decides, and the rules then apply to the value it kept
+            string dup = "{\"Source\":\"libre\",\"MainHistoryId\":\"h8fd1\",\"LibreUserEnc\":\"\",\"MainHistoryId\":\"h8fd1\",\"TargetMax\":180}";
+            string r1 = tryPrep(dup);
+            Ok(r1.StartsWith("refused:") || r1.StartsWith("ok:True:"), "FD01: duplicate keys naming this PC's history never keep it without the same account (" + r1 + ")");
+            // forged binding: a file claiming this PC's history for another account
+            var forged = Json.De<AppSettings>(before); forged.LibreUserEnc = Crypto.Protect("b@example.test");
+            string r2 = tryPrep(Json.Ser(forged));
+            Ok(r2.StartsWith("ok:True:") && !r2.EndsWith(":h8fd1"), "FD01: a forged history binding gets a new history (" + r2 + ")");
+            // extreme nesting: refused, bounded
+            string deep = "{\"x\":" + new string('[', 5000) + new string(']', 5000) + "}";
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            string r3 = tryPrep(deep);
+            Ok(r3.StartsWith("refused:") && sw.ElapsedMilliseconds < 5000, "FD01: extreme nesting is refused quickly (" + r3 + ", " + sw.ElapsedMilliseconds + " ms)");
+            // invalid types and values
+            Ok(tryPrep("{\"TargetMax\":\"lots\"}").StartsWith("refused:"), "FD01: a wrong type is refused");
+            Ok(tryPrep("{\"TargetMax\":99999}").StartsWith("refused:"), "FD01: an out-of-range value is refused");
+            string shape = tryPrep("{\"People\":{\"a\":1}}");
+            Ok(shape.StartsWith("refused:") || shape.StartsWith("ok:"), "FD01: a wrong shape is refused or read as no people, never as an invented person (" + shape + ")");
+            if (shape.StartsWith("ok:"))
+            {
+                var pp = SettingsTransfer.Prepare("{\"People\":{\"a\":1}}", cur, x => false).Settings.People;
+                Ok(pp == null || pp.Count == 0, "FD01: read as an empty list, like an export with no people (the preview lists any removal)");
+            }
+            Ok(tryPrep("{\"Alarms\":[{\"Type\":\"low\",\"Threshold\":1,\"RepeatMin\":15,\"SoundSec\":30}]}").StartsWith("refused:"), "FD01: an alarm threshold no setting allows is refused");
+            Ok(tryPrep("{\"ObsoleteMin\":100000}").StartsWith("refused:"), "FD01: an 'old value' time no setting allows is refused (old values would look fresh)");
+            Ok(tryPrep(Json.Ser(cur)).StartsWith("ok:"), "FD01 control: the current settings themselves are accepted");
+            var full = new AppSettings(); full.EnsureDefaults();
+            foreach (var t in new[] { AlarmTypes.VeryLow, AlarmTypes.Low, AlarmTypes.High, AlarmTypes.VeryHigh, AlarmTypes.Obsolete, AlarmTypes.Rising, AlarmTypes.Falling }) full.Alarm(t);
+            Eq(0, Safe.SettingsProblems(full).Count, "FD01 control: default settings with every alarm pass the range checks");
+            Ok(tryPrep("[1,2,3]").StartsWith("refused:") && tryPrep("").StartsWith("refused:"), "FD01: not a settings object: refused");
+            var b0 = (Dictionary<string, object>)Json.Parse(before);
+            var b1 = (Dictionary<string, object>)Json.Parse(Json.Ser(cur));
+            var changed = b0.Keys.Union(b1.Keys).Where(k => !b0.ContainsKey(k) || !b1.ContainsKey(k) || Json.Ser(b0[k]) != Json.Ser(b1[k])).ToList();
+            Ok(changed.Count == 0, "FD01: nothing in the current settings changed, whatever the file (changed: " + string.Join(", ", changed) + ")");
+            Ok(Pages.MaxImportBytes > 0 && Pages.MaxImportBytes <= 5 * 1024 * 1024, "FD01: the file read is bounded (" + Pages.MaxImportBytes + " bytes)");
+        }
+
+        static void Test_H8_FC06_SecretsInsideAnAddress()
+        {
+            var s = new AppSettings(); s.EnsureDefaults();
+            s.Source = "nightscout"; s.NsUrl = "https://user:hunter2@ns.example.test/api/?token=tok-secret-1#frag-secret"; s.NsTokenEnc = Crypto.Protect("tok-2");
+            string exp = SettingsTransfer.ForExport(s);
+            Ok(!exp.Contains("hunter2") && !exp.Contains("tok-secret-1") && !exp.Contains("frag-secret") && !exp.Contains("tok-2"), "FC06: an exported address loses its password, query and fragment");
+            Ok(exp.Contains("ns.example.test"), "FC06 control: the server itself is kept");
+            string red = Safe.Redact("GET https://user:hunter2@ns.example.test/api/v1/entries?token=tok-secret-1");
+            Ok(!red.Contains("hunter2") && !red.Contains("tok-secret-1"), "FC06: the log never keeps them either (" + red + ")");
         }
 
         static void Test_H8_GW22_T07_T08_AgentHangsOrAnswers()

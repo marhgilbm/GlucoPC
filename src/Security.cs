@@ -190,7 +190,41 @@ namespace GlucoPC
                     else if (!string.IsNullOrEmpty(p.Id) && !ids.Add(p.Id)) bad.Add(who + "Id (duplicate)");
                     Check(bad, who, p.LibreTld, p.MedTld, p.DexServer);
                 }
+            // FD01: numbers only within the ranges the settings pages allow (glucose values with 2 mg/dL of room for the
+            // rounding of mmol/L), so an imported file can never, for example, make old values look fresh or silence an
+            // alarm with an impossible threshold. Refused as a whole: nothing is applied.
+            Range(bad, "TargetMin", s.TargetMin, 40, 200, 2);
+            Range(bad, "TargetMax", s.TargetMax, 100, 400, 2);
+            Range(bad, "ObsoleteMin", s.ObsoleteMin, 2, 60, 0);
+            Range(bad, "IntervalMin", s.IntervalMin, 1, 60, 0);
+            Range(bad, "DelaySec", s.DelaySec, 0, 120, 0);
+            Range(bad, "OvChartHours", s.OvChartHours, 1, 24, 0);
+            Range(bad, "OvFxLowLevel", s.OvFxLowLevel, 40, 180, 2);
+            Range(bad, "OvFxHighLevel", s.OvFxHighLevel, 120, 450, 2);
+            if (s.Alarms != null)
+                foreach (var a in s.Alarms)
+                {
+                    if (a == null) continue;
+                    string w = "Alarms[" + (a.Type ?? "") + "].";
+                    switch (a.Type)
+                    {
+                        case AlarmTypes.VeryLow: case AlarmTypes.Low: Range(bad, w + "Threshold", a.Threshold, 40, 150, 2); break;
+                        case AlarmTypes.High: case AlarmTypes.VeryHigh: Range(bad, w + "Threshold", a.Threshold, 120, 500, 2); break;
+                        case AlarmTypes.Obsolete: Range(bad, w + "Threshold", a.Threshold, 5, 180, 0); break;
+                        case AlarmTypes.Falling: case AlarmTypes.Rising:
+                            Range(bad, w + "Threshold", a.Threshold, 5, 60, 2); Range(bad, w + "Border", a.Border, 40, 400, 2); break;
+                        default: bad.Add(w + "Type"); continue;
+                    }
+                    Range(bad, w + "RepeatMin", a.RepeatMin, 1, 240, 0);
+                    Range(bad, w + "SoundSec", a.SoundSec, 3, 600, 0);
+                    if (!string.IsNullOrEmpty(a.Mode) && a.Mode != "both" && a.Mode != "sound" && a.Mode != "visual") bad.Add(w + "Mode");
+                }
             return bad;
+        }
+
+        static void Range(List<string> bad, string name, int v, int min, int max, int room)
+        {
+            if (v < min - room || v > max + room) bad.Add(name);
         }
 
         static void Check(List<string> bad, string who, string libre, string med, string dex)

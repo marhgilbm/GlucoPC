@@ -1,9 +1,10 @@
-# GlucoWin — security verification (hardening 4 and 5, v2.10.3 candidate)
+# GlucoWin — security verification (hardening 4, 5 and 6, v2.10.4 candidate)
 
 This file records how each item of the v2.10.1 comprehensive security hardening handoff was handled: what was changed, what already existed, which test proves it, and what remains. It is evidence for the owner's release decision, not a certification. GlucoWin is not claimed to be "100% secure", malware-free, certified or clinically validated.
 
 - Hardening 4 (v2.10.2): baseline `c75af70` (v2.10.1 + VirusTotal link), branch `security-hardening-4`, released as v2.10.2.
 - Hardening 5 (v2.10.3 candidate, GW-14 … GW-17): baseline `b87804b`, branch `security-hardening-5`. Scenario-by-scenario evidence for GW14-T01 … GW17-T13 is in [SECURITY_FOLLOWUP_GW14_GW17.md](SECURITY_FOLLOWUP_GW14_GW17.md); this file summarises it in sections 3, 4 and 7.
+- Hardening 6 (v2.10.4 candidate, GW-18 … GW-22, the final planned cycle): baseline `c07b88a` (v2.10.3), branch `security-hardening-6`. Evidence for all 90 case IDs (GW18-T01 … GW22-T08, FA01 … FF06, WM01 … WM12) is in [SECURITY_FINAL_GW18_GW22.md](SECURITY_FINAL_GW18_GW22.md); this file summarises it in sections 4 and 7.
 - Test families: `tests/Tests*.cs` (C#, run by `tests\run-tests.bat`) and `tests/signing-script-tests.ps1` (PowerShell). Both run in GitHub Actions before any release file is built.
 - Results on the owner's PC (Windows 11 Pro 26300) are given in the final section. CI results are added when the branch is pushed.
 
@@ -55,7 +56,7 @@ flowchart LR
 
 **Formats and migration.** History file format unchanged, except that new encrypted files carry one encrypted "context" line naming their history (A04); older files without it are still read, so upgrading converts nothing. Settings format unchanged (exported settings simply omit secrets). Downgrade to 2.10.1: history, settings and acceptance record are all still read; the new `integrity.json`, `instance.lock` and media folders are ignored by older versions. v2.10.3 adds `MainHistoryId` to the settings (the main person's history file; empty = `history.csv`, so upgrades convert nothing). Downgrading from 2.10.3 to 2.10.2 ignores `MainHistoryId` and the deletion records: a main person moved to a separate history shows the original `history.csv` again until 2.10.3 is reinstalled, and boundaries mirrored in `integrity.json` still block replays. Nothing is deleted by a downgrade.
 
-## 4. Audit findings (GW-08 … GW-17)
+## 4. Audit findings (GW-08 … GW-22)
 
 | ID | Disposition | Where | Tests | Notes |
 |---|---|---|---|---|
@@ -69,6 +70,12 @@ flowchart LR
 | GW-15 Transactional source change, patient isolation | **Fixed** (v2.10.3) | `SourceBinding.cs` (new), `Settings.cs` MainHistoryId/CommitSource/PollCopy/AdoptSession/Frozen, `Pages.cs` drafts and apply, `MainForm.cs` CommitMainSource/ReplaceMainEngine | `Test_H6_GW15_*` (GW15-T01 … T12) | Drafts are never applied implicitly; a possible change of person gets a separate history by default; connection and history ID written in one atomic replace; old polls fenced; same rules for other people. |
 | GW-16 Import never rebinds history | **Fixed** (v2.10.3) | `SettingsTransfer.cs` binding plan and CleanUrl, `Security.cs`, `Pages.cs` Import/ReadImport | `Test_H6_GW16_*` (GW16-T01 … T10), `Test_H4_B04_ImportNeverTakesAnotherHistory` (updated) | IDs in a file are hints; only a verified same account keeps its history; plan always shown; single bounded read; drafts discarded, settings frozen and engines stopped before the write; exported addresses without sign-in parts. |
 | GW-17 Durable deletion | **Fixed** (v2.10.3) | `HistoryIntegrity.cs` deletion records/DeleteDurably/Resume/checked listings, `Core.cs` Clear/Load/ResolveUnknownDeletion, `MainForm.cs` DeleteAllHistory/ShowDeleteResult, `Pages.cs` RecoveryCopies/RemovePerson | `Test_H6_GW17_*` (GW17-T01 … T13), updated `Test_H4_ClearKeepOut` | Record before deletion (abort if it fails); pending survives restart and blocks the history; never "deleted" unless confirmed; boundaries never lowered nor set by implausible future readings; unreadable record needs the user's decision; copies and key kept unless chosen. Privacy Policy 1.3 approved by the owner and current (effective 2026-12-21, SHA-256 `d76767c6…a832`); 1.0 to 1.2 unchanged and still listed. |
+| GW-18 Fence the old engine before a commit | **Fixed** (v2.10.4) | `Settings.cs` MainVersion/CommitSource, `Engine.cs` Bound/Poll, `Core.cs` BeginPoll/Add, `MainForm.cs` CommitMainSource | `Test_H8_GW18_*` | Stop → commit → start; an engine never fetches, stores or shows anything for a newer connection. |
+| GW-19 Pending deletion never eats new data | **Fixed** (v2.10.4) | `HistoryIntegrity.cs` Finish, `Core.cs` Clear/FinishPendingDeletion/RetryPendingDeletion/Merge, `Engine.cs` Poll, `Pages.cs` restore | `Test_H8_GW19_*` | A failed or unconfirmed final record keeps the history blocked; polls retry; restore refused while pending. |
+| GW-20 Bind the patient actually followed | **Fixed** (v2.10.4) | `Sources.cs` ResolvePatient, `Settings.cs` LibreBoundEnc/MedBoundEnc, `SourceBinding.cs`, `SettingsTransfer.cs` | `Test_H8_GW20_*` | Legacy single-patient connections bind automatically at the first poll (owner decision D-1). |
+| GW-21 Every history, truthfully | **Fixed** (v2.10.4) | `MainForm.cs` InactiveHistoryFiles/ConvertIdleHistories, `Pages.cs`, `Core.cs` NoRetention/epochs, `HistoryIntegrity.cs` PreserveDamagedRecord/exact-name sweep | `Test_H8_GW21_*` | Unused histories converted without retention; damaged records copied, never moved. |
+| GW-22 One check for every PhoneBox message | **Fixed** (v2.10.4) | `PhoneBox.cs`, `MainForm.cs`, `Pages.cs` | `Test_H8_GW22_*` | Dispatch-time check, TTL at dispatch, queue of 4; the Test alarm never sends (owner decision D-2). |
+| FA02 Old values on every surface (D02-c) | **Fixed** (v2.10.4) | `MainForm.cs` tray tooltip, `QuickPanel.cs` | `Test_H8_FA02_OldValuesMarkedOnEverySurface` | Closes the D02-c deferral; no threshold changed. On-screen check is WM02 (not run). |
 
 ## 5. Scenario coverage
 
@@ -141,7 +148,7 @@ flowchart LR
 | ID | Disposition | Where / test | Result and limits |
 |---|---|---|---|
 | D01 | Fixed | `Source.PickPatient`; `Test_H4_D01_PatientIsNeverGuessed`; source change clears or keeps history only on the user's answer | **Behaviour change:** an account with several patients and none chosen now shows an error instead of the first patient. |
-| D02 | Fixed | Readings without a time are rejected; future times no longer re-stamped as "now"; `Test_H4_PollGenerationDiscard` | D02-c (a "stale" marker in tray and quick panel) **Owner/deferred**. |
+| D02 | Fixed | Readings without a time are rejected; future times no longer re-stamped as "now"; `Test_H4_PollGenerationDiscard` | D02-c (a "stale" marker in tray and quick panel) **Owner/deferred**. Closed in v2.10.4 (FA02: tray tooltip ⌛, quick panel grey and struck through). |
 | D03 | Fixed | `NightscoutSource.EntryMg`; `Test_H4_D03_NightscoutEntryRange` | Units and thresholds unchanged. |
 | D04 | Fixed | Unplayable sound → built-in tone (D04-b). D04-c: a visual-only alarm (per-alarm mode or the general silent setting) opens the alarm window, silently and with a note, when the overlay is off, also if the overlay is turned off during the alarm (`MainForm.NeedsVisualFallback`, `ShowVisualFallback`); `Test_H5_D04c_VisualAlarmFallback` | D04-a: owner decided no alarm when no reading has ever arrived (unchanged). |
 | D05 | Fixed (owner decision) | The Statistics GMI is shown only with at least 14 days and readings in at least 70 % of the window's 15-minute periods, the rule the GMI by day report already used; otherwise "Insufficient data" (`Stats.GmiSufficient`, `MainForm.StatsFor`); `Test_H5_D05_GmiNeedsEnoughData` | No new threshold; the GMI formula is unchanged. The window is the chosen range, from the first stored reading at the earliest. |
@@ -240,5 +247,7 @@ Hardening 5 (v2.10.3 candidate, `d4d245c` plus the independent-review fixes `1f9
 - C# suite: **ALL PASSED: 1510 passed, 0 failed**, 175 test methods (1434 / 169 before the review fixes); 1 BLOCKED (`Test_R07_FileSymlinkIsNeverFollowed` needs Developer Mode; runs in CI).
 - PowerShell signing-script suite: **ALL PASSED: 35 passed**. Legal documents check passed.
 - Mutation checks for GW-14 … GW-17: see SECURITY_FOLLOWUP_GW14_GW17.md section 4 (every mutation caught, the generation check by its second layer), including one per review fix (F1 … F6). Independent review: six findings (three medium, three low, none high), all fixed; see section 7 there.
+
+{{VERCOUNTS}}
 
 CI runs: added when the branch is pushed.

@@ -1142,9 +1142,7 @@ namespace GlucoPC
                     bool listed;
                     foreach (var f in m.InactiveHistoryFiles(out listed))
                     {
-                        var ds = new DataStore { FileName = f, NoRetention = true };
-                        ds.Load();
-                        if (!ds.Convert()) failed++;
+                        if (!DataStore.ConvertIdle(f, true)) failed++;
                     }
                     if (!listed) failed++;
                     Cursor.Current = Cursors.Default;
@@ -1329,6 +1327,8 @@ namespace GlucoPC
                         var st = stores[g.Key].Item3;
                         int a = st.Merge(g.Value);
                         mapped += g.Value.Count;
+                        // a pending deletion takes nothing in (GW19-T08): those readings are reported as not saved
+                        if (a == 0 && st.DeletionBlocked) { notSaved += g.Value.Count; continue; }
                         // only readings that really reached the disk count as restored
                         if (st.Saved) added += a; else notSaved += a;
                     }
