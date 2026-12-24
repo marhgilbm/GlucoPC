@@ -842,3 +842,5 @@
 855|En periodos de menos de 2 días también se muestra cuántas horas del periodo tienen lecturas, por ejemplo 3 de 24 h: una hora cuenta si tiene al menos una lectura.
 856|Exportar a PDF
 857|Creado con GlucoWin el {0}. Solo informativo, no validado clínicamente: tu app del MCG, receptor o glucómetro sigue siendo la referencia.
+858|Página {0} de {1}
+859|{0}: datos

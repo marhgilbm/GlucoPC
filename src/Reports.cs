@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
+using System.Drawing.Text;
 using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
@@ -737,22 +739,32 @@ namespace GlucoPC
             }
         }
 
-        /// <summary>Saves the report as drawn (the graph, as on screen; larger when enlarged) as a one-page PDF, with the
-        /// report's name, dates and person above it and the informational-use note below it.</summary>
+        /// <summary>Saves the report as a PDF: page 1 the graph (always white with print colours, whatever the theme, at print
+        /// resolution), with the report's name, dates and person above it and the informational-use note below it; then the
+        /// report's data table (the CSV's rows) from page 2 on.</summary>
         void ExportReportPdf()
         {
             var ci = CultureInfo.CurrentCulture;
             var owner = (IWin32Window)dayCard.FindForm() ?? this;
-            if (ReportTable(ci) == null) { MessageBox.Show(owner, I18n.T("No hay lecturas para exportar."), "GlucoWin"); return; }
+            var table = ReportTable(ci);
+            if (table == null) { MessageBox.Show(owner, I18n.T("No hay lecturas para exportar."), "GlucoWin"); return; }
             string dates = dayStart == dayEnd ? dayStart.ToString("yyyy-MM-dd") : dayStart.ToString("yyyy-MM-dd") + "_" + dayEnd.ToString("yyyy-MM-dd");
             using (var dlg = new SaveFileDialog { Filter = "PDF (*.pdf)|*.pdf", Title = I18n.T("Guardar una copia SIN CIFRAR del informe"), FileName = "GlucoWin-" + DayViewTags[DayView] + "-" + dates + ".pdf" })
             {
                 if (dlg.ShowDialog(owner) != DialogResult.OK) return;
                 try
                 {
-                    using (var page = ReportImage(ci))
-                        SafeExport.Write(dlg.FileName, ReportPdf.Build(page, ci));
-                    Log.I("Informe exportado a PDF: " + DayViewTags[DayView]);
+                    byte[] pdf;
+                    var old = Cursor.Current; Cursor.Current = Cursors.WaitCursor;
+                    try
+                    {
+                        var data = new TablePages(table, I18n.T("{0}: datos", DayViewName(DayView)), I18n.T("Página {0} de {1}"));
+                        int total = 1 + data.Count;
+                        pdf = ReportPdf.Build(total, i => i == 0 ? ReportImage(ci) : data.Render(i - 1, total), b => b.Dispose(), ci);
+                    }
+                    finally { Cursor.Current = old; }
+                    SafeExport.Write(dlg.FileName, pdf);
+                    Log.I("Informe exportado a PDF: " + DayViewTags[DayView] + ", " + (table.Count - 1) + " filas");
                     MessageBox.Show(owner, I18n.T("Informe exportado a:\n{0}", dlg.FileName), "GlucoWin");
                 }
                 catch (ExportRefusedException ex) { MessageBox.Show(owner, ex.UserMessage, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
@@ -764,41 +776,63 @@ namespace GlucoPC
             }
         }
 
-        /// <summary>The report's graph as painted on the card (no hover label, no buttons), with a header and footer drawn
-        /// into the picture so every language prints as shown.</summary>
+        /// <summary>Page 1: the report's graph as painted on the card (no hover label, no buttons) with print colours, drawn
+        /// k times larger than on screen so text and lines stay sharp on paper; the header and footer are in the picture too.</summary>
         Bitmap ReportImage(CultureInfo ci)
         {
             int w = dayCard.Width, h = dayCard.Height;
+            int k = Math.Max(2, Math.Min(4, 3300 / Math.Max(1, w))); // about 3300 pixels across: sharp on Letter or A4
+            float dpi = 96f * Theme.D; // the screen's: fonts get the same size in card units as on screen
+            int top = Math.Max(0, Math.Min(h - 1, dayTop - Theme.S(8)));
+            int bottom = Math.Max(top + 1, h - Theme.S(12)); // above the card's rounded bottom edge (the graph ends 14 px above it)
+            int pad = Theme.S(18), head = Theme.S(64), ph = 0;
+            string note = I18n.T("Creado con GlucoWin el {0}. Solo informativo, no validado clínicamente: tu app del MCG, receptor o glucómetro sigue siendo la referencia.", DateTime.Now.ToString("g", ci));
+            string when = dayStart == dayEnd ? dayStart.ToString("D", ci) : dayStart.ToString("d", ci) + " \u2013 " + dayEnd.ToString("d", ci);
+            if (!string.IsNullOrEmpty(S.MainName)) when = S.MainName + " \u00b7 " + when;
+            Bitmap page = null;
             int hx = dayHoverX; Point hp = dayHoverPt; float rv = dayReveal;
             dayHoverX = -1; dayHoverPt = new Point(-1, -1); dayReveal = 1;
-            var card = new Bitmap(w, h);
-            try { using (var g = Graphics.FromImage(card)) { g.Clear(Color.FromArgb(255, Theme.Card)); PaintDayCardBody(g); } }
-            finally { dayHoverX = hx; dayHoverPt = hp; dayReveal = rv; }
-            using (card)
+            Printing = true;
+            try
             {
-                int top = Math.Max(0, Math.Min(h - 1, dayTop - Theme.S(8)));
-                h = Math.Max(top + 1, h - Theme.S(12)); // above the card's rounded bottom edge (the graph ends 14 px above it)
-                int pad = Theme.S(18), head = Theme.S(64);
-                string note = I18n.T("Creado con GlucoWin el {0}. Solo informativo, no validado clínicamente: tu app del MCG, receptor o glucómetro sigue siendo la referencia.", DateTime.Now.ToString("g", ci));
-                var flags = TextFormatFlags.WordBreak | TextFormatFlags.NoPadding;
-                int noteH;
-                using (var mg = Graphics.FromImage(card))
-                    noteH = TextRenderer.MeasureText(mg, note, Theme.Small, new Size(w - 2 * pad, int.MaxValue), flags).Height;
-                var page = new Bitmap(w, head + (h - top) + noteH + pad * 2);
-                using (var g = Graphics.FromImage(page))
+                Theme.Print(() =>
                 {
-                    g.Clear(Color.FromArgb(255, Theme.Card));
-                    g.DrawImage(card, new Rectangle(0, head, w, h - top), new Rectangle(0, top, w, h - top), GraphicsUnit.Pixel);
-                    // the card's own rounded edge is cut by the crop: one plain frame round the whole page instead
-                    using (var pen = new Pen(Theme.Border)) g.DrawRectangle(pen, 0, 0, page.Width - 1, page.Height - 1);
-                    Txt(g, DayViewName(DayView), Theme.Section, Theme.Fg, pad, Theme.S(14));
-                    string when = dayStart == dayEnd ? dayStart.ToString("D", ci) : dayStart.ToString("d", ci) + " \u2013 " + dayEnd.ToString("d", ci);
-                    if (!string.IsNullOrEmpty(S.MainName)) when = S.MainName + " \u00b7 " + when;
-                    Txt(g, when, Theme.Base, Theme.Dim, pad, Theme.S(40));
-                    TextRenderer.DrawText(g, note, Theme.Small, new Rectangle(pad, head + (h - top) + pad, w - 2 * pad, noteH + 2), Theme.Dim, flags);
-                }
-                return page;
+                    using (var card = new Bitmap(w * k, h * k, PixelFormat.Format24bppRgb))
+                    {
+                        card.SetResolution(dpi, dpi); // fonts measured as on screen; the scaling below makes everything k times larger
+                        using (var g = Graphics.FromImage(card))
+                        {
+                            g.Clear(Color.White);
+                            g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+                            g.ScaleTransform(k, k);
+                            PaintDayCardBody(g);
+                        }
+                        float noteH;
+                        using (var mg = Graphics.FromImage(card))
+                            noteH = mg.MeasureString(note, Theme.Small, w - 2 * pad, StringFormat.GenericTypographic).Height;
+                        ph = head + (bottom - top) + (int)Math.Ceiling(noteH) + pad * 2;
+                        page = new Bitmap(w * k, ph * k, PixelFormat.Format24bppRgb);
+                        page.SetResolution(dpi, dpi);
+                        using (var g = Graphics.FromImage(page))
+                        {
+                            g.Clear(Color.White);
+                            g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+                            g.DrawImage(card, new Rectangle(0, head * k, w * k, (bottom - top) * k), new Rectangle(0, top * k, w * k, (bottom - top) * k), GraphicsUnit.Pixel);
+                            g.ScaleTransform(k, k);
+                            // no frame: a clean white page; the card's own side edges are painted over
+                            g.FillRectangle(Brushes.White, 0, head, Theme.S(3), bottom - top);
+                            g.FillRectangle(Brushes.White, w - Theme.S(3), head, Theme.S(3), bottom - top);
+                            Txt(g, DayViewName(DayView), Theme.Section, Theme.Fg, pad, Theme.S(14));
+                            Txt(g, when, Theme.Base, Theme.Dim, pad, Theme.S(40));
+                            using (var b = new SolidBrush(Theme.Dim))
+                                g.DrawString(note, Theme.Small, b, new RectangleF(pad, head + (bottom - top) + pad, w - 2 * pad, noteH + 2), StringFormat.GenericTypographic);
+                        }
+                    }
+                });
             }
+            catch { if (page != null) page.Dispose(); throw; }
+            finally { Printing = false; dayHoverX = hx; dayHoverPt = hp; dayReveal = rv; }
+            return page;
         }
     }
 }

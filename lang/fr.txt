@@ -828,3 +828,5 @@
 855|Pour les périodes de moins de 2 jours, on voit aussi combien d'heures de la période ont des mesures, par exemple 3 h sur 24 : une heure compte si elle a au moins une mesure.
 856|Exporter en PDF
 857|Créé avec GlucoWin le {0}. À titre informatif uniquement, non validé cliniquement : votre application CGM, votre récepteur ou votre lecteur reste la référence.
+858|Page {0} sur {1}
+859|{0} : données

@@ -828,3 +828,5 @@
 855|Dla okresów krótszych niż 2 dni pokazuje też, ile godzin okresu ma odczyty, na przykład 3 z 24 godz.: godzina liczy się, jeśli ma co najmniej jeden odczyt.
 856|Eksportuj do PDF
 857|Utworzono w GlucoWin {0}. Wyłącznie informacyjnie, bez walidacji klinicznej: punktem odniesienia pozostaje aplikacja CGM, odbiornik lub glukometr.
+858|Strona {0} z {1}
+859|{0}: dane

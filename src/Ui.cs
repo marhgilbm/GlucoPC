@@ -20,6 +20,27 @@ namespace GlucoPC
         public static readonly Color Warn = Color.FromArgb(241, 196, 15);
         public static bool IsDark { get { return Bg.GetBrightness() < 0.5f; } }
 
+        /// <summary>Runs draw with fixed print colours (white page, near-black text, readable grey labels, visible grid lines),
+        /// whatever the theme, and puts the theme back afterwards, also after an error. For the report PDF.</summary>
+        public static void Print(Action draw)
+        {
+            Color bg = Bg, side = Side, card = Card, border = Border, input = Input, fg = Fg, dim = Dim, acc = Accent, accd = AccentDark;
+            int alpha = CardAlpha; bool mecha = Mecha;
+            try
+            {
+                Bg = Side = Card = Color.White; Input = Color.FromArgb(242, 243, 245);
+                Border = Color.FromArgb(196, 201, 209); Fg = Color.FromArgb(17, 17, 17); Dim = Color.FromArgb(64, 70, 80);
+                Accent = Color.FromArgb(37, 99, 235); AccentDark = Color.FromArgb(29, 78, 216);
+                CardAlpha = 255; Mecha = false;
+                draw();
+            }
+            finally
+            {
+                Bg = bg; Side = side; Card = card; Border = border; Input = input; Fg = fg; Dim = dim; Accent = acc; AccentDark = accd;
+                CardAlpha = alpha; Mecha = mecha;
+            }
+        }
+
         public static float D { get { return OverlayForm.Dpi; } }
         public static int S(float v) { return (int)Math.Round(v * D); }
 

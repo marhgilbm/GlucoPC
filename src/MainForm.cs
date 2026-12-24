@@ -1596,8 +1596,12 @@ namespace GlucoPC
             if (mechaTimer != null) mechaTimer.Enabled = need;
         }
 
+        /// <summary>True while the report is drawn for the PDF: text is smoothed in grey and scales with the page.</summary>
+        static bool Printing;
+
         static void Txt(Graphics g, string s, Font f, Color c, float x, float y)
         {
+            if (Printing) { using (var b = new SolidBrush(c)) g.DrawString(s, f, b, x, y, StringFormat.GenericTypographic); return; }
             TextRenderer.DrawText(g, s, f, new Point((int)x, (int)y), c, TextFormatFlags.NoPadding);
         }
 
@@ -2515,7 +2519,7 @@ namespace GlucoPC
             var rc = new RectangleF(Theme.S(16), top, dayCard.Width - Theme.S(36), dayCard.Height - top - Theme.S(14));
             if (dayReveal < 1) g.SetClip(new RectangleF(0, 0, rc.X + Theme.S(50) + (rc.Width - Theme.S(50)) * dayReveal, dayCard.Height));
             // every reading is drawn (no averaging); a long range is drawn once into a picture so hovering stays smooth
-            if (vals.Count > 3000)
+            if (vals.Count > 3000 && !Printing)
             {
                 string key = from + "|" + to + "|" + vals.Count + "|" + storeKey + "|" + rc + "|" + Theme.Fg.ToArgb() + "|"
                     + S.UseMmol + "|" + S.TargetMin + "|" + S.TargetMax;

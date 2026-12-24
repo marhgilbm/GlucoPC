@@ -828,3 +828,5 @@
 855|Em períodos de menos de 2 dias mostra também quantas horas do período têm leituras, por exemplo 3 de 24 h: uma hora conta se tiver pelo menos uma leitura.
 856|Exportar para PDF
 857|Criado com o GlucoWin em {0}. Apenas informativo, não validado clinicamente: o seu app de CGM, recetor ou medidor continua a ser a referência.
+858|Página {0} de {1}
+859|{0}: dados

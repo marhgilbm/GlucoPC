@@ -828,3 +828,5 @@
 855|2 günden kısa dönemlerde, dönemin kaç saatinde okuma olduğu da gösterilir, örneğin 24 saatin 3 saati: en az bir okuması olan saat sayılır.
 856|PDF olarak dışa aktar
 857|GlucoWin ile {0} tarihinde oluşturuldu. Yalnızca bilgi amaçlıdır, klinik olarak doğrulanmamıştır: CGM uygulamanız, alıcınız veya ölçüm cihazınız referans olmaya devam eder.
+858|Sayfa {0} / {1}
+859|{0}: veriler
