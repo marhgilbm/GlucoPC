@@ -508,7 +508,7 @@
 534|Moyenne sur 14 jours
 535|Toutes les mesures d'une journée, de minuit à minuit, sans moyenne. Choisissez le jour avec les flèches ou le calendrier, où les jours avec des mesures ont un point.
 536|Toutes les mesures entre la date de début et la date de fin, incluses, sans moyenne. Choisissez deux fois la même date pour voir un seul jour.
-537|Chaque point est le GMI (indicateur de gestion du glucose) de ce jour, calculé à partir de la moyenne des mesures des 14 jours jusqu'à ce jour inclus. Un jour doit avoir des mesures sur au moins 70 % de ces 14 jours ; sinon il est omis et, si aucun jour ne convient, la carte affiche « Données insuffisantes ».
+537|Chaque point est le GMI (indicateur de gestion du glucose) de ce jour, calculé à partir de la moyenne des mesures des 14 jours jusqu'à ce jour inclus. Un jour doit avoir des mesures couvrant au moins 70 % du temps de ces 14 jours ; sinon il est omis et, si aucun jour ne convient, la carte affiche « Données insuffisantes ». Aujourd'hui ne compte que jusqu'à maintenant et est marqué comme partiel.
 538|Dans la cible par jour
 539|Pour chaque jour de la période, une barre empilée : sous la cible en bas, dans votre plage cible ({0}) au milieu et au-dessus en haut. Survolez une barre pour voir les pourcentages et le nombre de mesures.
 540|Pourcentage de mesures dans la cible ({0})
@@ -749,7 +749,7 @@
 776|Le patient choisi n'apparaît plus sur ce compte : choisissez-le de nouveau dans Source de données (Rechercher).
 777|Dexcom : réponse non valide.
 778|GlucoWin est déjà ouvert dans une autre session Windows de ce compte (par exemple via le Bureau à distance). Fermez-le d'abord là-bas.
-779|Indicateur de gestion du glucose : estime votre HbA1c de laboratoire à partir de la moyenne du capteur, en % et en mmol/mol. Il peut différer d'un résultat de laboratoire. Il ne s'affiche qu'avec au moins 14 jours de données et des mesures dans au moins 70 % de leurs périodes de 15 minutes ; sinon, « Données insuffisantes » s'affiche.
+779|Indicateur de gestion du glucose : estime votre HbA1c de laboratoire à partir de la moyenne du capteur, en % et en mmol/mol. Il peut différer d'un résultat de laboratoire. Il ne s'affiche que si la période couvre au moins 14 jours civils et que les mesures couvrent au moins 70 % de son temps ; sinon, « Données insuffisantes » s'affiche.
 780|Cette fenêtre s'affiche parce que l'overlay est masqué et que cette alarme ne s'affiche que sous forme d'animation.
 781|Affichage informatif complémentaire uniquement. Ne convient pas au diagnostic, aux décisions de traitement, à la surveillance principale du glucose ni aux alertes d'urgence.
 782|Appliquer
@@ -794,3 +794,8 @@
 821|Plage cible non valide
 822|Le minimum doit être inférieur au maximum. Cette modification n'est pas enregistrée tant que vous ne la corrigez pas.
 823|La plage cible enregistrée n'est pas valide : le minimum n'est pas inférieur au maximum. Corrigez-la ici ; en attendant, aucun pourcentage par plage n'est affiché.
+824|Part du temps avec données
+825|Sans données : {0} de la période
+826|(aujourd'hui, partiel)
+827|Couverture : {0}
+828|Couverture (%)

@@ -508,7 +508,7 @@
 534|14-Tage-Mittelwert
 535|Alle Messwerte eines Tages, von Mitternacht bis Mitternacht, ohne Mittelwerte. Wähle den Tag mit den Pfeilen oder im Kalender, wo Tage mit Messwerten einen Punkt haben.
 536|Alle Messwerte zwischen Start- und Enddatum, beide eingeschlossen, ohne Mittelwerte. Wähle zweimal dasselbe Datum, um einen einzelnen Tag zu sehen.
-537|Jeder Punkt ist der GMI (Glukose-Management-Indikator) des Tages, berechnet aus dem Mittelwert der Messwerte der 14 Tage bis einschließlich dieses Tages. Ein Tag braucht Messwerte in mindestens 70 % dieser 14 Tage; sonst wird er ausgelassen, und wenn kein Tag genügt, steht dort „Nicht genügend Daten".
+537|Jeder Punkt ist der GMI (Glukose-Management-Indikator) des Tages, berechnet aus dem Mittelwert der Messwerte der 14 Tage bis einschließlich dieses Tages. Ein Tag braucht Messwerte, die mindestens 70 % der Zeit dieser 14 Tage abdecken; sonst wird er ausgelassen, und wenn kein Tag genügt, steht dort „Nicht genügend Daten". Heute zählt nur bis jetzt und wird als unvollständig markiert.
 538|Im Zielbereich pro Tag
 539|Für jeden Tag des Zeitraums ein gestapelter Balken: unter dem Zielbereich unten, in deinem Zielbereich ({0}) in der Mitte und darüber oben. Fahre über einen Balken, um die Prozentwerte und die Anzahl der Messwerte zu sehen.
 540|Anteil der Messwerte im Zielbereich ({0})
@@ -749,7 +749,7 @@
 776|Der gewählte Patient erscheint nicht mehr in diesem Konto: Wähle ihn unter Datenquelle (Suchen) erneut.
 777|Dexcom: ungültige Antwort.
 778|GlucoWin ist bereits in einer anderen Windows-Sitzung dieses Kontos geöffnet (zum Beispiel über Remotedesktop). Schließe es zuerst dort.
-779|Glukose-Management-Indikator: schätzt Ihren Labor-HbA1c aus dem Sensor-Durchschnitt, in % und mmol/mol. Er kann vom Laborwert abweichen. Er wird nur bei mindestens 14 Tagen Daten mit Messwerten in mindestens 70 % ihrer 15-Minuten-Abschnitte angezeigt; sonst steht dort „Nicht genügend Daten“.
+779|Glukose-Management-Indikator: schätzt Ihren Labor-HbA1c aus dem Sensor-Durchschnitt, in % und mmol/mol. Er kann vom Laborwert abweichen. Er wird nur angezeigt, wenn der Zeitraum mindestens 14 Kalendertage umfasst und Messwerte mindestens 70 % seiner Zeit abdecken; sonst steht dort „Nicht genügend Daten“.
 780|Dieses Fenster erscheint, weil das Overlay ausgeblendet ist und dieser Alarm nur als Animation angezeigt wird.
 781|Nur eine ergänzende Informationsanzeige. Nicht für Diagnosen, Behandlungsentscheidungen, die primäre Glukoseüberwachung oder Notfallalarme.
 782|Übernehmen
@@ -794,3 +794,8 @@
 821|Ungültiger Zielbereich
 822|Das Minimum muss kleiner als das Maximum sein. Diese Änderung wird erst gespeichert, wenn du sie korrigierst.
 823|Der gespeicherte Zielbereich ist ungültig: Das Minimum ist nicht kleiner als das Maximum. Korrigiere ihn hier; bis dahin werden keine Anteile pro Bereich angezeigt.
+824|Anteil der Zeit mit Daten
+825|Keine Daten: {0} des Zeitraums
+826|(heute, unvollständig)
+827|Abdeckung: {0}
+828|Abdeckung (%)

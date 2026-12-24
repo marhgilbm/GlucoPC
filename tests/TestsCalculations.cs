@@ -204,7 +204,8 @@ namespace GlucoPC.Tests
         static readonly string[] CalcTexts = {
             "Nota", "(en curso)", "(continúa después del periodo)", "Rango objetivo no válido",
             "El mínimo debe ser menor que el máximo. Este cambio no se guarda hasta corregirlo.",
-            "El rango objetivo guardado no es válido: el mínimo no es menor que el máximo. Corrígelo aquí; mientras tanto no se muestran porcentajes por rango." };
+            "El rango objetivo guardado no es válido: el mínimo no es menor que el máximo. Corrígelo aquí; mientras tanto no se muestran porcentajes por rango.",
+            "Porcentaje del tiempo con datos", "Sin datos: {0} del periodo", "(hoy, parcial)", "Cobertura: {0}", "Cobertura (%)" };
 
         static void Test_Calc_NewTextsTranslated()
         {
@@ -216,7 +217,7 @@ namespace GlucoPC.Tests
                 {
                     I18n.Init(code);
                     foreach (var es in CalcTexts)
-                        Ok(I18n.T(es) != es || code == "it" && es == "Nota" || code == "pt" && es == "Nota", "CALC: \"" + es + "\" is translated in " + code);
+                        Ok(I18n.T(es) != es || code == "it" && es == "Nota" || code == "pt" && (es == "Nota" || es.StartsWith("Cobertura")), "CALC: \"" + es + "\" is translated in " + code);
                 }
             }
             finally { I18n.Init(lang); System.Threading.Thread.CurrentThread.CurrentCulture = cul; System.Threading.Thread.CurrentThread.CurrentUICulture = ui; System.Globalization.CultureInfo.DefaultThreadCurrentCulture = dcul; }
@@ -297,6 +298,178 @@ namespace GlucoPC.Tests
             Eq(0, e.LowN[0], "CALC01: a report starting at midnight does not count an episode that started the day before");
             e = EpDays(v, new DateTime(2026, 1, 10), 1, now);
             Ok(e.LowN[0] == 1 && e.LowMs[0] == 10 * Min1 && e.Clipped[0], "CALC01: a report ending at midnight shows 10 min, marked as continuing");
+        }
+
+        // ------------------------------------------------------------------ GW-CALC-03: time versus sample counts
+
+        /// <summary>[08:00, 10:00): 60 readings of 100 every minute from 08:00, 12 of 200 every 5 minutes from 09:00, plus a
+        /// boundary reading at 10:00 that may close the last interval but is not one of the window's samples.</summary>
+        static List<GlucoseValue> Mixed(out long from, out long to)
+        {
+            from = LocalMs(2026, 1, 10, 8, 0); to = LocalMs(2026, 1, 10, 10, 0);
+            var v = Run(from, from + 60 * Min1, 1, 100).Concat(Run(from + 60 * Min1, to, 5, 200)).ToList();
+            v.Add(new GlucoseValue(to, 200));
+            return v;
+        }
+
+        /// <summary>What the Statistics card shows: Stats.Compute then ApplyTime. Would fail if ApplyTime kept the reading
+        /// shares, changed the counts or mean, or claimed shares for invalid targets.</summary>
+        static void Test_Calc03_StatisticsCardUsesTime()
+        {
+            long from, to;
+            var v = Mixed(out from, out to);
+            var inWin = v.Where(x => x.Time >= from && x.Time < to).ToList();
+            var st = Stats.Compute(inWin, 70, 180);
+            Ok(Near(st.InRange, 83.3333, 0.001) && !st.TimeBased, "CALC03: Compute alone gives reading shares (83.33 %)");
+            st.ApplyTime(Calc.TimeInBands(v, from, to, to, 70, 180, 0));
+            Ok(st.TimeBased && st.Available, "CALC03: after ApplyTime the shares are time shares");
+            Ok(Near(st.InRange, 50, 1e-9) && Near(st.High, 50, 1e-9), "CALC03: the card shows 50 % in range and 50 % high");
+            Ok(Near(st.VeryLow + st.Low + st.InRange + st.High + st.VeryHigh, 100, 1e-9), "CALC03: time shares add up to 100");
+            Eq(60, st.Counts[2], "CALC03: counts stay exact reading counts (60 in range)");
+            Eq(12, st.Counts[3], "CALC03: ... and 12 high");
+            Ok(Near(st.Avg, 116.6667, 0.001), "CALC03: the mean stays the reading mean (116.67)");
+            Eq(2 * 60 * Min1, st.WindowMs, "CALC03: the window is the 2 hours");
+            Eq(st.WindowMs, st.CoveredMs, "CALC03: fully covered");
+            var bad = Stats.Compute(inWin, 180, 70);
+            bad.ApplyTime(Calc.TimeInBands(v, from, to, to, 180, 70, 0));
+            Ok(!bad.Available && double.IsNaN(bad.InRange), "CALC03: invalid targets give no shares, not 0 %");
+            var gap = Stats.Compute(inWin, 70, 180);
+            gap.ApplyTime(Calc.TimeInBands(v, from, to + 2 * 60 * Min1, to + 2 * 60 * Min1, 70, 180, 0));
+            // the reading at 10:00 now falls inside the window and stands for 5 more minutes high: 60 of 125 covered minutes
+            Ok(Near(gap.InRange, 60 * 100.0 / 125, 1e-9), "CALC03: two hours with no data don't dilute the shares (60 of 125 covered minutes) ...");
+            Ok(gap.WindowMs - gap.CoveredMs >= 2 * 60 * Min1 - 5 * Min1, "CALC03: ... they are reported as time with no data");
+        }
+
+        static void Test_Calc03_TimeIsNotSampleCount()
+        {
+            long from, to;
+            var v = Mixed(out from, out to);
+            long later = LocalMs(2026, 1, 10, 12, 0);
+            var inWindow = v.Where(x => x.Time >= from && x.Time < to).ToList();
+            var s = Stats.Compute(inWindow, 70, 180);
+            Ok(Near(s.InRange, 83.333333, 1e-4) && Near(s.Avg, 116.666667, 1e-4), "CALC03: reading-based in range 83.33 % and mean 116.67 are kept");
+            var tb = Calc.TimeInBands(v, from, to, later, 70, 180, 0);
+            Eq(72, tb.Samples, "CALC03: 72 samples; the reading at the window's end is not one of them");
+            Eq(120L, tb.CoveredMs / Min1, "CALC03: two hours covered");
+            Ok(Near(tb.Pct(0), 50, 1e-9) && Near(tb.Pct(1), 50, 1e-9), "CALC03: by time, 50 % in range and 50 % above");
+            Ok(!Calc.Gmi(v, from, to, later, 0).Ok, "CALC03: a two-hour window has no GMI");
+            // repeated and out-of-order readings change nothing
+            var dup = v.Concat(v.Take(30)).Reverse().ToList();
+            var tb2 = Calc.TimeInBands(dup, from, to, later, 70, 180, 0);
+            Ok(tb2.Samples == 72 && tb2.CoveredMs == tb.CoveredMs && tb2.BandMs.SequenceEqual(tb.BandMs), "CALC03: duplicates and order make no difference");
+            // a 20-minute hole in the one-minute part is unknown time, reported apart
+            var gap = v.Where(x => x.Time < from + 20 * Min1 || x.Time >= from + 40 * Min1).ToList();
+            var tb3 = Calc.TimeInBands(gap, from, to, later, 70, 180, 0);
+            Ok(tb3.UnknownMs > 15 * Min1 && tb3.CoveredMs + tb3.UnknownMs == tb3.WindowMs, "CALC03: a gap is unknown time, not in any band");
+            // no covered time: unavailable, not 0 %
+            var none = Calc.TimeInBands(new List<GlucoseValue>(), from, to, later, 70, 180, 0);
+            Ok(none.CoveredMs == 0 && double.IsNaN(none.Pct(0)), "CALC03: no covered time is unavailable");
+            // never past now: at 09:00 only the first hour exists
+            var half = Calc.TimeInBands(v, from, to, LocalMs(2026, 1, 10, 9, 0), 70, 180, 0);
+            Ok(half.WindowMs == 60 * Min1 && half.CoveredMs == 60 * Min1 && Near(half.Pct(0), 100, 1e-9), "CALC03: the window stops at now");
+        }
+
+        static void Test_Calc03_SplitAtLocalHoursAndDays()
+        {
+            long a = LocalMs(2026, 1, 10, 8, 30);
+            var v = Run(a, a + 60 * Min1, 1, 100);
+            var hours = Calc.TimeByLocalHour(v, a - 60 * Min1, a + 120 * Min1, LocalMs(2026, 1, 11, 0, 0), 70, 180, 0);
+            Ok(hours[8].CoveredMs == 30 * Min1 && hours[9].CoveredMs == 30 * Min1 && hours[8].Samples == 30 && hours[9].Samples == 30,
+                "CALC03: a reading run across 09:00 is split at the hour (30 + 30 min)");
+            long b = LocalMs(2026, 1, 10, 23, 30);
+            v = Run(b, b + 60 * Min1, 1, 250);
+            var days = Calc.TimeByLocalDay(v, new DateTime(2026, 1, 10), 2, LocalMs(2026, 1, 12, 0, 0), 70, 180, 0);
+            Ok(days[0].CoveredMs == 30 * Min1 && days[1].CoveredMs == 30 * Min1 && days[0].BandMs[3] == 30 * Min1, "CALC03: split at midnight (30 + 30 min)");
+            var wd = Calc.TimeByWeekday(v, LocalMs(2026, 1, 10, 0, 0), LocalMs(2026, 1, 12, 0, 0), LocalMs(2026, 1, 12, 0, 0), 70, 180, 0);
+            Ok(wd[(int)DayOfWeek.Saturday].CoveredMs == 30 * Min1 && wd[(int)DayOfWeek.Sunday].CoveredMs == 30 * Min1, "CALC03: split by weekday");
+        }
+
+        // ------------------------------------------------------------------ GW-CALC-04: one GMI eligibility rule
+
+        /// <summary>100 mg/dL every 15 minutes from 1 January 2026 00:15 to 14 January 23:45.</summary>
+        static List<GlucoseValue> January()
+        {
+            return Run(LocalMs(2026, 1, 1, 0, 15), LocalMs(2026, 1, 15, 0, 0), 15, 100);
+        }
+
+        static void Test_Calc04_SameRuleEverywhere()
+        {
+            var v = January();
+            long asOf = LocalMs(2026, 1, 15, 0, 0);
+            // Statistics, "14 days" at 15 January 00:00, and GMI by day for 14 January: the same window
+            long sFrom = Calc.StatsWindowStart(14 * 24, asOf, v[0].Time), dFrom = Calc.DayWindowStart(new DateTime(2026, 1, 14));
+            long dTo = Calc.DayWindowEnd(new DateTime(2026, 1, 14));
+            Ok(sFrom == dFrom && dTo == asOf, "CALC04: Statistics (14 days) and the daily view use the same window");
+            var st = Calc.Gmi(v, sFrom, asOf, asOf, 0);
+            var dy = Calc.Gmi(v, dFrom, dTo, asOf, 0);
+            Ok(st.Ok && dy.Ok, "CALC04: the January fixture is accepted by both views (the old Statistics rejected its first timestamp)");
+            Eq("5.7", st.Gmi.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture), "CALC04: GMI 5.7 %");
+            Ok(Near(st.Gmi, dy.Gmi, 1e-12) && st.CoveredMs == dy.CoveredMs, "CALC04: identical result in both views");
+            Ok(Calc.Gmi(v, dFrom, dTo, asOf, 15 * Min1).Ok, "CALC04: with a known 15-minute rhythm it is accepted");
+            Ok(!Calc.Gmi(v, dFrom, dTo, asOf, Min1).Ok, "CALC04: with a known 1-minute rhythm, one reading per quarter hour is far from full coverage");
+            // the requested start is never moved to the first reading: missing leading time is uncovered
+            var late = v.Where(x => x.Time >= LocalMs(2026, 1, 6, 0, 0)).ToList();
+            var lr = Calc.Gmi(late, dFrom, dTo, asOf, 0);
+            Ok(!lr.Ok && lr.WindowMs == 14 * 24 * 60 * Min1, "CALC04: 9 days of data in a 14-day window (64 %) is insufficient: the start is not moved to the first reading");
+            // seven days, empty, invalid, repeated, future, stalled
+            Ok(!Calc.Gmi(v, asOf - 7 * 24 * 60 * Min1, asOf, asOf, 0).Ok, "CALC04: seven days are not enough");
+            Ok(!Calc.Gmi(new List<GlucoseValue>(), dFrom, dTo, asOf, 0).Ok, "CALC04: empty history has no GMI");
+            var bad = v.Select(x => new GlucoseValue(x.Time, 5)).ToList();
+            Ok(!Calc.Gmi(bad, dFrom, dTo, asOf, 0).Ok, "CALC04: invalid readings do not count");
+            Ok(Calc.Gmi(v.Concat(v).ToList(), dFrom, dTo, asOf, 0).CoveredMs == st.CoveredMs, "CALC04: repeated timestamps count once");
+            var future = v.Concat(Run(asOf, asOf + 3 * 24 * 60 * Min1, 15, 300)).ToList();
+            Ok(Near(Calc.Gmi(future, dFrom, dTo, asOf, 0).Gmi, st.Gmi, 1e-12), "CALC04: readings after now are not included");
+            long stallNow = LocalMs(2026, 1, 20, 0, 0);
+            Ok(!Calc.Gmi(v, Calc.StatsWindowStart(14 * 24, stallNow, v[0].Time), stallNow, stallNow, 0).Ok, "CALC04: a stalled sensor loses coverage as time goes on");
+            // "All": from midnight of the first reading's day
+            Eq(LocalMs(2026, 1, 1, 0, 0), Calc.StatsWindowStart(0, asOf, v[0].Time), "CALC04: All starts at midnight of the first reading's day");
+            Ok(Calc.Gmi(v, Calc.StatsWindowStart(0, asOf, v[0].Time), asOf, asOf, 0).Ok, "CALC04: full history accepted");
+            // today is partial: 13 days plus today so far, marked as partial
+            long noon = LocalMs(2026, 1, 14, 12, 0);
+            var part = Calc.Gmi(v, dFrom, dTo, noon, 0);
+            Ok(part.Ok && part.Partial, "CALC04: today counts as a partial day");
+        }
+
+        static void Test_Calc04_SeventyPercentEdge()
+        {
+            long w = 14L * 24 * 60 * Min1;
+            Ok(!Calc.CoverageEnough(w * 6999 / 10000, w), "CALC04: 69.99 % is not enough");
+            Ok(Calc.CoverageEnough(w * 7 / 10, w), "CALC04: exactly 70 % is enough");
+            Ok(Calc.CoverageEnough(w * 7001 / 10000, w), "CALC04: 70.01 % is enough");
+            Ok(!Calc.CoverageEnough(0, 0), "CALC04: an empty window is never enough");
+        }
+
+        // ------------------------------------------------------------------ GW-CALC-05: real elapsed time across clock changes
+
+        static void Test_Calc05_ClockChanges()
+        {
+            var keep = Gl.Zone;
+            try
+            {
+                Gl.Zone = TimeZoneInfo.FindSystemTimeZoneById("Mountain Standard Time"); // Edmonton's rules; the PC's zone is untouched
+                Func<DateTime, DateTime, long> periods = (a, b) => (Gl.FromDate(b) - Gl.FromDate(a)) / (15 * Min1);
+                Eq(1344L, periods(new DateTime(2026, 1, 1), new DateTime(2026, 1, 15)), "CALC05: 1-15 January = 1344 periods");
+                Eq(1340L, periods(new DateTime(2026, 3, 2), new DateTime(2026, 3, 16)), "CALC05: 2-16 March (spring forward) = 1340 periods");
+                Eq(1348L, periods(new DateTime(2026, 10, 19), new DateTime(2026, 11, 2)), "CALC05: 19 October-2 November (fall back) = 1348 periods");
+                // spring: 939 covered periods of 1340 = 70.0746 %, accepted by both views
+                long from = Gl.FromDate(new DateTime(2026, 3, 2)), to = Gl.FromDate(new DateTime(2026, 3, 16));
+                var v = new List<GlucoseValue>();
+                for (int k = 0; k < 939; k++) v.Add(new GlucoseValue(from + k * 15 * Min1, 120));
+                var r = Calc.Gmi(v, from, to, to, 15 * Min1);
+                Ok(r.Ok && Near(r.Coverage * 100, 70.0746, 1e-3), "CALC05: spring window 70.0746 % covered, accepted (got " + r.Coverage * 100 + ")");
+                Ok(Calc.DayWindowStart(new DateTime(2026, 3, 15)) == from && Calc.DayWindowEnd(new DateTime(2026, 3, 15)) == to, "CALC05: the daily view builds the same spring window");
+                // fall back: the repeated hour holds distinct instants, both counted
+                long f0 = Gl.FromDate(new DateTime(2026, 11, 1, 0, 0, 0));
+                var fv = Run(f0, f0 + 4 * 60 * Min1, 15, 110);
+                var tb = Calc.TimeInBands(fv, f0, f0 + 4 * 60 * Min1, f0 + 5 * 60 * Min1, 70, 180, 0);
+                Ok(tb.Samples == 16 && tb.CoveredMs == 4 * 60 * Min1, "CALC05: four real hours across the repeated hour: 16 readings, 4 h");
+                var hrs = Calc.TimeByLocalHour(fv, f0, f0 + 4 * 60 * Min1, f0 + 5 * 60 * Min1, 70, 180, 0);
+                Eq(120L, hrs[1].CoveredMs / Min1, "CALC05: local hour 1 happens twice that night: 2 h");
+                // a zone without seasonal changes
+                Gl.Zone = TimeZoneInfo.Utc;
+                Eq(1344L, periods(new DateTime(2026, 3, 2), new DateTime(2026, 3, 16)), "CALC05: no clock change in UTC: 1344 periods");
+            }
+            finally { Gl.Zone = keep; }
         }
     }
 }

@@ -510,7 +510,7 @@
 534|Average sa 14 na araw
 535|Lahat ng reading sa isang araw, mula hatinggabi hanggang hatinggabi, nang walang pag-a-average. Piliin ang araw gamit ang mga arrow o ang kalendaryo, kung saan may tuldok ang mga araw na may reading.
 536|Lahat ng reading mula sa petsa ng simula hanggang sa petsa ng katapusan, kasama ang dalawa, nang walang pag-a-average. Piliin nang dalawang beses ang parehong petsa para makita ang isang araw lang.
-537|Ang bawat punto ay ang GMI (Glucose Management Indicator) ng araw na iyon, kinuwenta mula sa average ng mga reading sa 14 na araw hanggang sa araw na iyon, kasama ito. Kailangan ng reading sa hindi bababa sa 70 % ng 14 na araw na iyon; kung hindi, nilalaktawan ang araw, at kung walang araw na pasado, "Kulang ang datos" ang lalabas.
+537|Ang bawat punto ay ang GMI (Glucose Management Indicator) ng araw na iyon, kinuwenta mula sa average ng mga reading sa 14 na araw hanggang sa araw na iyon, kasama ito. Kailangan ng mga reading na sumasaklaw sa hindi bababa sa 70 % ng oras ng 14 na araw na iyon; kung hindi, nilalaktawan ang araw, at kung walang araw na pasado, "Kulang ang datos" ang lalabas. Ang araw na ito ay binibilang lang hanggang ngayon at minamarkahang bahagya.
 538|Nasa saklaw ayon sa araw
 539|Para sa bawat araw ng saklaw, isang nakapatong na bar: mababa sa saklaw sa ibaba, nasa loob ng iyong target na saklaw ({0}) sa gitna, at mataas sa saklaw sa itaas. I-hover ang isang bar para makita ang mga porsiyento at ang bilang ng mga reading.
 540|Porsiyento ng mga reading na nasa saklaw ({0})
@@ -751,7 +751,7 @@
 776|Wala na sa account na ito ang napiling pasyente: piliin ulit ito sa Pinagkukunan ng data (Hanapin).
 777|Dexcom: di-wastong sagot.
 778|Bukas na ang GlucoWin sa ibang Windows session ng account na ito (halimbawa, sa remote desktop). Isara muna ito roon.
-779|Glucose Management Indicator: tinatantya ang iyong lab HbA1c mula sa average ng sensor, sa % at mmol/mol. Maaaring iba ito sa resulta ng lab. Ipinapakita lang ito kapag may hindi bababa sa 14 na araw ng datos at may reading sa hindi bababa sa 70 % ng mga 15-minutong yugto nito; kung hindi, "Kulang ang datos" ang lalabas.
+779|Glucose Management Indicator: tinatantya ang iyong lab HbA1c mula sa average ng sensor, sa % at mmol/mol. Maaaring iba ito sa resulta ng lab. Ipinapakita lang ito kapag ang panahon ay sumasaklaw ng hindi bababa sa 14 na araw sa kalendaryo at sakop ng mga reading ang hindi bababa sa 70 % ng oras nito; kung hindi, "Kulang ang datos" ang lalabas.
 780|Lumabas ang window na ito dahil nakatago ang overlay at animasyon lang ang paraan ng pagpapakita ng alarm na ito.
 781|Pandagdag na informational display lang. Hindi para sa diagnosis, desisyon sa gamutan, pangunahing pagmo-monitor ng glucose o emergency alert.
 782|I-apply
@@ -796,3 +796,8 @@
 821|Hindi wastong target na saklaw
 822|Dapat mas mababa ang pinakamababa kaysa sa pinakamataas. Hindi mase-save ang pagbabagong ito hangga't hindi mo ito naitatama.
 823|Hindi wasto ang naka-save na target na saklaw: hindi mas mababa ang pinakamababa kaysa sa pinakamataas. Itama ito rito; habang hindi pa, walang ipinapakitang porsiyento ayon sa saklaw.
+824|Bahagi ng oras na may datos
+825|Walang datos: {0} ng panahon
+826|(ngayon, bahagya)
+827|Saklaw: {0}
+828|Saklaw (%)

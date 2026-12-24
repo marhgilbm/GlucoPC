@@ -72,6 +72,197 @@ namespace GlucoPC
             return o;
         }
 
+        // ------------------------------------------------------------------ GW-CALC-03/05: time, not sample counts
+
+        /// <summary>Time spent in each band over a window. Times are real elapsed milliseconds (UTC), so a clock change
+        /// neither adds nor removes time. Samples: readings inside [from, end); a reading exactly at the end may close the
+        /// last span but is not one of the window's samples.</summary>
+        public class TimeBands
+        {
+            /// <summary>Time in each band, very low first (index = Stats.Band + 2); all zero when the targets are invalid.</summary>
+            public long[] BandMs = new long[5];
+            public long CoveredMs, WindowMs;
+            public int Samples;
+            public bool TargetsOk;
+            /// <summary>Time in the window with no reading to stand for it.</summary>
+            public long UnknownMs { get { return Math.Max(0, WindowMs - CoveredMs); } }
+            /// <summary>Share of the covered time in a band (-2 ... 2), in %; NaN with no covered time or invalid targets.</summary>
+            public double Pct(int band)
+            {
+                return TargetsOk && CoveredMs > 0 ? BandMs[band + 2] * 100.0 / CoveredMs : double.NaN;
+            }
+        }
+
+        /// <summary>Readings around a window that can change its result: a reading up to 2 rhythms before the start can stand
+        /// for time inside it, one after the end can close the last span, and the rhythm of a reading is judged from up to 6
+        /// neighbours on each side. With this much context on both sides, a window gives exactly the same spans whether it
+        /// is computed alone (Statistics) or inside a longer range (GMI by day). Callers fetch this much around a window.</summary>
+        public const long ContextMs = (2 + CadenceNeighbours) * MaxCadenceMs;
+
+        static List<GlucoseValue> ForWindow(IEnumerable<GlucoseValue> v, long from, long end, long now)
+        {
+            long last = Math.Min(end + ContextMs, now);
+            return Clean((v ?? Enumerable.Empty<GlucoseValue>()).Where(x => x != null && x.Time >= from - ContextMs && x.Time <= last));
+        }
+
+        /// <summary>Covered time per band over [from, min(to, now)) (GW-CALC-03).</summary>
+        public static TimeBands TimeInBands(IEnumerable<GlucoseValue> v, long from, long to, long now, int min, int max, long cadenceMs)
+        {
+            return Slice(v, from, to, now, min, max, cadenceMs, 1, t => 0, t => long.MaxValue)[0];
+        }
+
+        /// <summary>Like TimeInBands, split by local hour of day (0-23): each span is cut where the local hour changes, so a
+        /// repeated hour at a clock change gets both of its real hours, and a skipped one none.</summary>
+        public static TimeBands[] TimeByLocalHour(IEnumerable<GlucoseValue> v, long from, long to, long now, int min, int max, long cadenceMs)
+        {
+            return Slice(v, from, to, now, min, max, cadenceMs, 24, t => Gl.Local(t).Hour, NextLocalHour);
+        }
+
+        /// <summary>Like TimeInBands, one per local day from <paramref name="first"/> (spans cut at local midnight).</summary>
+        public static TimeBands[] TimeByLocalDay(IEnumerable<GlucoseValue> v, DateTime first, int days, long now, int min, int max, long cadenceMs)
+        {
+            DateTime d0 = first.Date;
+            long from = Gl.FromDate(d0), to = Gl.FromDate(d0.AddDays(days));
+            return Slice(v, from, to, now, min, max, cadenceMs, days, t => (int)(Gl.Local(t).Date - d0).TotalDays, NextLocalMidnight);
+        }
+
+        /// <summary>Like TimeInBands, one per day of the week (index = (int)DayOfWeek), spans cut at local midnight.</summary>
+        public static TimeBands[] TimeByWeekday(IEnumerable<GlucoseValue> v, long from, long to, long now, int min, int max, long cadenceMs)
+        {
+            return Slice(v, from, to, now, min, max, cadenceMs, 7, t => (int)Gl.Local(t).DayOfWeek, NextLocalMidnight);
+        }
+
+        /// <summary>Local wall-clock offset at instant t, in milliseconds.</summary>
+        static long OffsetAt(long t)
+        {
+            return (Gl.Local(t) - DateTimeOffset.FromUnixTimeMilliseconds(t).UtcDateTime).Ticks / TimeSpan.TicksPerMillisecond;
+        }
+
+        /// <summary>The first instant after t where the local hour changes; a clock change is such an instant.</summary>
+        public static long NextLocalHour(long t)
+        {
+            long off = OffsetAt(t), hour = 3600000L;
+            long local = t + off;
+            long b = (local - Mod(local, hour)) + hour - off;
+            if (OffsetAt(b) == off && OffsetAt(b - 1) == off) return b;
+            // the offset changes before b: find the first minute with the new offset (clock changes fall on whole minutes)
+            long lo = t / MinuteMs, hi = b / MinuteMs + 1;
+            while (lo + 1 < hi) { long mid = (lo + hi) / 2; if (OffsetAt(mid * MinuteMs) == off) lo = mid; else hi = mid; }
+            long c = hi * MinuteMs;
+            return c > t ? Math.Min(c, b) : b;
+        }
+
+        static long Mod(long a, long m) { long r = a % m; return r < 0 ? r + m : r; }
+
+        /// <summary>The next local midnight after t (real instant; a day can be 23 or 25 hours long).</summary>
+        public static long NextLocalMidnight(long t)
+        {
+            long b = Gl.FromDate(Gl.Local(t).Date.AddDays(1));
+            return b > t ? b : t + 3600000L;
+        }
+
+        /// <summary>Time per band over [from, min(to, now)), split into n slots: key(t) is the slot of instant t (outside
+        /// 0..n-1 = ignored) and next(t) the instant after t where the slot can change.</summary>
+        static TimeBands[] Slice(IEnumerable<GlucoseValue> v, long from, long to, long now, int min, int max, long cadenceMs,
+            int n, Func<long, int> key, Func<long, long> next)
+        {
+            var r = new TimeBands[n];
+            bool ok = Stats.TargetsValid(min, max);
+            for (int i = 0; i < n; i++) r[i] = new TimeBands { TargetsOk = ok };
+            long end = Math.Min(to, now);
+            if (end <= from) return r;
+            // the window itself, slot by slot
+            for (long c = from; c < end; )
+            {
+                long e = Math.Min(end, next(c));
+                int k = key(c);
+                if (k >= 0 && k < n) r[k].WindowMs += e - c;
+                c = e;
+            }
+            var clean = ForWindow(v, from, end, now);
+            foreach (var x in clean)
+                if (x.Time >= from && x.Time < end) { int k = key(x.Time); if (k >= 0 && k < n) r[k].Samples++; }
+            int band = 0;
+            foreach (var s in Intervals(clean, end, cadenceMs))
+            {
+                long a = Math.Max(s.Start, from), b = Math.Min(s.End, end);
+                if (ok) band = Stats.Band(s.Mg, min, max) + 2;
+                while (a < b)
+                {
+                    long e = Math.Min(b, next(a));
+                    int k = key(a);
+                    if (k >= 0 && k < n)
+                    {
+                        r[k].CoveredMs += e - a;
+                        if (ok) r[k].BandMs[band] += e - a;
+                    }
+                    a = e;
+                }
+            }
+            return r;
+        }
+
+        // ------------------------------------------------------------------ GW-CALC-04: one GMI rule
+
+        /// <summary>The GMI of a window and whether it may be shown. Ok needs readings, a window of at least 14 calendar
+        /// days (Stats.GmiMinDays; for a window ending today, 13 full days plus today so far) and readings standing for at
+        /// least 70 % of the window's real elapsed time (Stats.GmiMinCoverage). The GMI itself comes from the mean of the
+        /// window's readings (3.31 + 0.02392 × mean mg/dL), unchanged.</summary>
+        public class GmiResult
+        {
+            public bool Ok, LongEnough, CoverageOk;
+            /// <summary>The window runs past now (today so far): shown labelled as partial.</summary>
+            public bool Partial;
+            public double Gmi, Mean, Coverage;
+            public long CoveredMs, WindowMs;
+            public int Samples;
+        }
+
+        /// <summary>The single GMI rule used by Statistics, GMI by day, their hover texts and the CSV export. The window is
+        /// [from, min(to, now)): the start is never moved to the first reading, so time before it is uncovered; readings
+        /// after now are never included.</summary>
+        public static GmiResult Gmi(IEnumerable<GlucoseValue> v, long from, long to, long now, long cadenceMs)
+        {
+            var r = new GmiResult();
+            long end = Math.Min(to, now);
+            r.Partial = to > now;
+            if (from <= 0 || end <= from) return r;
+            r.WindowMs = end - from;
+            var clean = ForWindow(v, from, end, now);
+            foreach (var s in Intervals(clean, end, cadenceMs))
+            {
+                long a = Math.Max(s.Start, from), b = Math.Min(s.End, end);
+                if (b > a) r.CoveredMs += b - a;
+            }
+            r.Coverage = r.CoveredMs / (double)r.WindowMs;
+            double sum = 0;
+            foreach (var x in clean) if (x.Time >= from && x.Time < end) { sum += x.Mgdl; r.Samples++; }
+            if (r.Samples > 0) { r.Mean = sum / r.Samples; r.Gmi = 3.31 + 0.02392 * r.Mean; }
+            r.LongEnough = from <= Gl.FromDate(Gl.Local(end - 1).Date.AddDays(-(Stats.GmiMinDays - 1)));
+            r.CoverageOk = CoverageEnough(r.CoveredMs, r.WindowMs);
+            r.Ok = r.Samples > 0 && r.LongEnough && r.CoverageOk;
+            return r;
+        }
+
+        /// <summary>At least 70 % of the window covered, compared in whole milliseconds (no rounding at the edge).</summary>
+        public static bool CoverageEnough(long covered, long window)
+        {
+            return window > 0 && covered * 100 >= (long)Math.Round(Stats.GmiMinCoverage * 100) * window;
+        }
+
+        /// <summary>Start of the Statistics window: the chosen number of hours before now, or for "All" (hours &lt;= 0)
+        /// local midnight of the day of the first stored reading (now when there is none).</summary>
+        public static long StatsWindowStart(int hours, long now, long firstReading)
+        {
+            if (hours > 0) return now - hours * 3600000L;
+            return firstReading > 0 ? Gl.FromDate(Gl.Local(firstReading).Date) : now;
+        }
+
+        /// <summary>The GMI by day window of a day: local midnight 13 days before it ...</summary>
+        public static long DayWindowStart(DateTime day) { return Gl.FromDate(day.Date.AddDays(-(Stats.GmiMinDays - 1))); }
+        /// <summary>... to the next local midnight (exclusive), each converted to a real instant on its own (GW-CALC-05).</summary>
+        public static long DayWindowEnd(DateTime day) { return Gl.FromDate(day.Date.AddDays(1)); }
+
         // ------------------------------------------------------------------ GW-CALC-01: episodes
 
         /// <summary>A stretch below (Dir -1) or above (Dir 1) the target. Exposure: the time actually below or above (the

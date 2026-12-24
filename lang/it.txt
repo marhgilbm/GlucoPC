@@ -508,7 +508,7 @@
 534|Media di 14 giorni
 535|Tutte le letture di un giorno, da mezzanotte a mezzanotte, senza medie. Scegli il giorno con le frecce o con il calendario, dove i giorni con letture hanno un punto.
 536|Tutte le letture tra la data di inizio e quella di fine, entrambe incluse, senza medie. Scegli due volte la stessa data per vedere un solo giorno.
-537|Ogni punto è il GMI (indicatore di gestione del glucosio) di quel giorno, calcolato dalla media delle letture dei 14 giorni fino a quel giorno incluso. Un giorno richiede letture in almeno il 70 % di quei 14 giorni; altrimenti viene omesso e, se nessun giorno è valido, compare "Dati insufficienti".
+537|Ogni punto è il GMI (indicatore di gestione del glucosio) di quel giorno, calcolato dalla media delle letture dei 14 giorni fino a quel giorno incluso. Un giorno richiede letture che coprano almeno il 70 % del tempo di quei 14 giorni; altrimenti viene omesso e, se nessun giorno è valido, compare "Dati insufficienti". Oggi conta solo fino a ora ed è indicato come parziale.
 538|Nell'intervallo per giorno
 539|Per ogni giorno del periodo, una barra in pila: sotto l'intervallo in basso, entro il tuo intervallo obiettivo ({0}) al centro e sopra in alto. Passa il mouse su una barra per vedere le percentuali e il numero di letture.
 540|Percentuale di letture nell'intervallo ({0})
@@ -749,7 +749,7 @@
 776|Il paziente scelto non compare più in questo account: sceglilo di nuovo in Fonte dati (Cerca).
 777|Dexcom: risposta non valida.
 778|GlucoWin è già aperto in un'altra sessione di Windows di questo account (per esempio tramite Desktop remoto). Chiudilo prima lì.
-779|Indicatore di gestione del glucosio: stima la tua HbA1c di laboratorio dalla media del sensore, in % e mmol/mol. Può differire da un esame di laboratorio. Compare solo con almeno 14 giorni di dati e letture in almeno il 70 % dei loro periodi di 15 minuti; altrimenti compare "Dati insufficienti".
+779|Indicatore di gestione del glucosio: stima la tua HbA1c di laboratorio dalla media del sensore, in % e mmol/mol. Può differire da un esame di laboratorio. Compare solo se il periodo copre almeno 14 giorni di calendario e le letture coprono almeno il 70 % del suo tempo; altrimenti compare "Dati insufficienti".
 780|Questa finestra appare perché l'overlay è nascosto e questo allarme viene mostrato solo come animazione.
 781|Solo un display informativo complementare. Non serve per diagnosi, decisioni terapeutiche, monitoraggio principale del glucosio o avvisi di emergenza.
 782|Applica
@@ -794,3 +794,8 @@
 821|Intervallo obiettivo non valido
 822|Il minimo deve essere inferiore al massimo. Questa modifica non viene salvata finché non la correggi.
 823|L'intervallo obiettivo salvato non è valido: il minimo non è inferiore al massimo. Correggilo qui; nel frattempo non vengono mostrate percentuali per intervallo.
+824|Quota del tempo con dati
+825|Senza dati: {0} del periodo
+826|(oggi, parziale)
+827|Copertura: {0}
+828|Copertura (%)

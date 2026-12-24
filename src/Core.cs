@@ -604,9 +604,23 @@ namespace GlucoPC
         /// <summary>A measurement time that can be a real one: after 1970 and convertible to a date (GW-14). Check this before
         /// converting or subtracting times from outside.</summary>
         public static bool ValidTime(long t) { return t > 0 && t <= MaxTime; }
-        public static DateTime Local(long ms) { return DateTimeOffset.FromUnixTimeMilliseconds(ms).LocalDateTime; }
+        /// <summary>Tests only: a time zone used instead of the PC's for local dates (never set by GlucoWin itself, and the
+        /// PC's own zone is never changed).</summary>
+        internal static TimeZoneInfo Zone;
+        public static DateTime Local(long ms)
+        {
+            var z = Zone;
+            if (z == null) return DateTimeOffset.FromUnixTimeMilliseconds(ms).LocalDateTime;
+            return TimeZoneInfo.ConvertTimeFromUtc(DateTimeOffset.FromUnixTimeMilliseconds(ms).UtcDateTime, z);
+        }
         public static long FromDate(DateTime d)
         {
+            var z = Zone;
+            if (z != null && d.Kind != DateTimeKind.Utc)
+            {
+                var u = DateTime.SpecifyKind(d, DateTimeKind.Unspecified);
+                return new DateTimeOffset(u, z.GetUtcOffset(u)).ToUnixTimeMilliseconds();
+            }
             if (d.Kind == DateTimeKind.Unspecified) d = DateTime.SpecifyKind(d, DateTimeKind.Local);
             return new DateTimeOffset(d).ToUnixTimeMilliseconds();
         }
@@ -766,6 +780,7 @@ namespace GlucoPC
             if (idx > 0 && v.Time - vals[idx - 1].Time < SameReadingMs) return false;
             if (idx < vals.Count && vals[idx].Time - v.Time < SameReadingMs) return false;
             vals.Insert(idx, v);
+           
             if (idx == vals.Count - 1) appended++; else rewrite = true;
             return true;
         }
@@ -794,6 +809,7 @@ namespace GlucoPC
             int n = LowerBound(lim);
             if (n == 0) return;
             vals.RemoveRange(0, n);
+           
             pruned += n;
             // old lines left in the file are skipped on load; clean the file up once they add up
             if (pruned > Math.Max(500, vals.Count / 10)) rewrite = true;
@@ -1634,6 +1650,24 @@ namespace GlucoPC
         /// <summary>TargetsOk: the target minimum is below the maximum. Available: there are readings and valid targets,
         /// so the band percentages mean something (otherwise they are NaN, never 0 %).</summary>
         public bool TargetsOk, Available;
+        /// <summary>Set by ApplyTime: the window's real length and the part of it readings stand for (0 = not applied).</summary>
+        public long CoveredMs, WindowMs;
+        /// <summary>Whether the band percentages are shares of time (ApplyTime) rather than of readings (Compute alone).</summary>
+        public bool TimeBased;
+
+        /// <summary>GW-CALC-03: replaces the band percentages with shares of the covered time, so a period with readings every
+        /// minute doesn't outweigh one with a reading every 5 or 15 minutes. Counts stay exact reading counts, and the mean,
+        /// SD, CV and GMI stay reading-based (unchanged).</summary>
+        public void ApplyTime(Calc.TimeBands t)
+        {
+            if (t == null) return;
+            CoveredMs = t.CoveredMs; WindowMs = t.WindowMs; TimeBased = true;
+            VeryLow = Low = InRange = High = VeryHigh = double.NaN;
+            Available = false;
+            if (!TargetsOk || t.CoveredMs <= 0) return;
+            VeryLow = t.Pct(-2); Low = t.Pct(-1); InRange = t.Pct(0); High = t.Pct(1); VeryHigh = t.Pct(2);
+            Available = true;
+        }
 
         // GW-CALC-02: five bands that never overlap. The personal target comes first; below it, very low is under 54
         // mg/dL; above it, very high is over 250 mg/dL. A target that already reaches past 54 or 250 leaves the low or high
@@ -1681,16 +1715,12 @@ namespace GlucoPC
         /// local midnight GmiMinDays - 1 days before to's day, so 13 full days plus today so far, like the GMI by day report.</summary>
         public static long GmiLatestStart(long to) { return Gl.FromDate(Gl.Local(to).Date.AddDays(-(GmiMinDays - 1))); }
 
-        /// <summary>True when the readings cover the window [from, to] well enough for a GMI: the window reaches back at
-        /// least to GmiLatestStart(to) and at least GmiMinCoverage of its 15-minute periods have a reading. Repeated or
-        /// out-of-order readings count once per period; readings outside the window are ignored.</summary>
+        /// <summary>True when the readings cover the window [from, to) well enough for a GMI. Since GW-CALC-04 this is
+        /// Calc.Gmi, the one rule shared by every GMI view: a window of at least GmiMinDays calendar days and readings
+        /// standing for at least GmiMinCoverage of its real elapsed time. Repeated or out-of-order readings count once.</summary>
         public static bool GmiSufficient(IEnumerable<GlucoseValue> v, long from, long to)
         {
-            if (v == null || from <= 0 || to <= from || from > GmiLatestStart(to)) return false;
-            var periods = new HashSet<long>();
-            foreach (var x in v) if (x.Time >= from && x.Time <= to && Gl.Valid(x.Mgdl)) periods.Add(x.Time / 900000);
-            long possible = to / 900000 - from / 900000 + 1;
-            return periods.Count >= GmiMinCoverage * possible;
+            return v != null && Calc.Gmi(v, from, to, to, 0).Ok;
         }
 
         public static Stats Compute(List<GlucoseValue> v, int targetMin, int targetMax)

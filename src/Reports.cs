@@ -42,17 +42,20 @@ namespace GlucoPC
             return steps[steps.Length - 1];
         }
 
-        /// <summary>Stacked bars of the share of readings below (bottom), within (middle) and above (top) the target range,
-        /// one per slot (a day, an hour, a weekday). label: the axis text of a slot; every: how many slots between labels
+        /// <summary>Stacked bars of the share of covered time below (bottom), within (middle) and above (top) the target
+        /// range, one per slot (an hour, a weekday) (GW-CALC-03: time, so a stretch with a reading every minute doesn't
+        /// outweigh one with a reading every 15). label: the axis text of a slot; every: how many slots between labels
         /// (fromEnd: counted back from the last slot, which always shows). Hovering a bar shows its split, when, an optional
-        /// extra line and the number of readings.</summary>
-        void PaintStacked(Graphics g, int[] cIn, int[] cLow, int[] cHigh, Func<int, string> label, Func<float, float, int> every,
+        /// extra line, the exact number of readings and the slot's time with no data.</summary>
+        void PaintStacked(Graphics g, Calc.TimeBands[] slots, Func<int, string> label, Func<float, float, int> every,
             bool fromEnd, Func<int, string> when, Func<int, string> extra)
         {
             var rc = DayPlotRect();
-            int n = cIn.Length;
+            int n = slots.Length;
+            Func<int, long> tLow = k => slots[k].BandMs[0] + slots[k].BandMs[1], tIn = k => slots[k].BandMs[2],
+                tHigh = k => slots[k].BandMs[3] + slots[k].BandMs[4];
             if (!Stats.TargetsValid(S.TargetMin, S.TargetMax)) { DayNoData(g, rc, "Rango objetivo no válido"); return; }
-            if (!Enumerable.Range(0, n).Any(k => cIn[k] + cLow[k] + cHigh[k] > 0)) { DayNoData(g, rc, "Sin datos en este periodo"); return; }
+            if (!Enumerable.Range(0, n).Any(k => slots[k].CoveredMs > 0)) { DayNoData(g, rc, "Sin datos en este periodo"); return; }
             Color ok = Draw.C(S.ColorOk), lowC = Draw.C(S.ColorAlarm), highC = Draw.C(S.ColorOut);
             g.SmoothingMode = SmoothingMode.AntiAlias;
             using (var f = Theme.F(8.5f, FontStyle.Regular))
@@ -88,10 +91,10 @@ namespace GlucoPC
                 int hover = dayReveal >= 1 && dayHoverX >= left && dayHoverX < right ? Math.Min(n - 1, (int)((dayHoverX - left) / slot)) : -1;
                 for (int k = 0; k < n; k++)
                 {
-                    int tot = cIn[k] + cLow[k] + cHigh[k];
+                    long tot = slots[k].CoveredMs;
                     if (tot == 0) continue;
                     float x = X(k) - bw / 2, y0 = bottom;
-                    foreach (var sg in new[] { Tuple.Create(cLow[k], lowC), Tuple.Create(cIn[k], ok), Tuple.Create(cHigh[k], highC) })
+                    foreach (var sg in new[] { Tuple.Create(tLow(k), lowC), Tuple.Create(tIn(k), ok), Tuple.Create(tHigh(k), highC) })
                     {
                         if (sg.Item1 == 0) continue;
                         float y1 = y0 - (float)(sg.Item1 * (double)dayReveal / tot) * (bottom - ptop);
@@ -102,18 +105,21 @@ namespace GlucoPC
 
                 if (hover >= 0)
                 {
-                    int tot = cIn[hover] + cLow[hover] + cHigh[hover];
+                    long tot = slots[hover].CoveredMs;
                     float px = X(hover);
                     var bounds = RectangleF.FromLTRB(rc.X, rc.Y, rc.Right, rc.Bottom);
                     if (tot > 0)
                     {
-                        double pIn = cIn[hover] * 100.0 / tot, pLow = cLow[hover] * 100.0 / tot, pHigh = cHigh[hover] * 100.0 / tot;
+                        double pIn = tIn(hover) * 100.0 / tot, pLow = tLow(hover) * 100.0 / tot, pHigh = tHigh(hover) * 100.0 / tot;
                         using (var pen = new Pen(Theme.Fg, Theme.S(1.5f))) g.DrawRectangle(pen, px - bw / 2, ptop, bw, bottom - ptop);
                         var lines = new List<string> { I18n.T("En rango") + " " + pIn.ToString("0") + " %", when(hover),
                             I18n.T("Alto") + " " + pHigh.ToString("0") + " %  ·  " + I18n.T("Bajo") + " " + pLow.ToString("0") + " %" };
+                        lines.Add(I18n.T("Porcentaje del tiempo con datos"));
                         string more = extra != null ? extra(hover) : null;
                         if (!string.IsNullOrEmpty(more)) lines.Add(more);
-                        lines.Add(I18n.T("{0} lecturas", tot));
+                        lines.Add(I18n.T("{0} lecturas", slots[hover].Samples));
+                        long w = slots[hover].WindowMs, unknown = slots[hover].UnknownMs;
+                        if (w > 0 && unknown > 0) lines.Add(I18n.T("Sin datos: {0} del periodo", (unknown * 100.0 / w).ToString("0") + " %"));
                         DrawTip(g, px, ptop + Theme.S(4), bounds, ok, lines.ToArray());
                     }
                     else DrawTip(g, px, (ptop + bottom) / 2, bounds, Theme.Dim, I18n.T("Sin datos en este periodo"), when(hover));
@@ -126,21 +132,23 @@ namespace GlucoPC
 
         // ------------------------------------------------------------------ In range by hour of day
 
-        int[] tirHourIn, tirHourLow, tirHourHigh;
+        Calc.TimeBands[] tirHour;
         string tirHourKey;
 
         void PaintTirHourCard(Graphics g)
         {
             ComputeStackedTables();
-            PaintStacked(g, tirHourIn, tirHourLow, tirHourHigh, k => k.ToString("00"),
+            PaintStacked(g, tirHour, k => k.ToString("00"),
                 (slot, _) => LabelEvery(slot, TextW("00", Theme.Small) + Theme.S(14), HourSteps),
                 false, k => k.ToString("00") + ":00 – " + ((k + 1) % 24).ToString("00") + ":00", null);
         }
 
         // ------------------------------------------------------------------ By day of the week
 
-        int[] wdIn, wdLow, wdHigh;
+        /// <summary>By weekday, slot k = WeekdayAt(k): covered time per band, and the reading-based mean (sum, count).</summary>
+        Calc.TimeBands[] wdTime;
         double[] wdSum;
+        int[] wdN;
         string wdKey;
 
         /// <summary>Weekday of slot k, the week starting on the region's first day.</summary>
@@ -153,11 +161,11 @@ namespace GlucoPC
         {
             ComputeStackedTables();
             var dtf = CultureInfo.CurrentCulture.DateTimeFormat;
-            PaintStacked(g, wdIn, wdLow, wdHigh, k => dtf.GetAbbreviatedDayName(WeekdayAt(k)), (slot, _) => 1, false,
+            PaintStacked(g, wdTime, k => dtf.GetAbbreviatedDayName(WeekdayAt(k)), (slot, _) => 1, false,
                 k => dtf.GetDayName(WeekdayAt(k)),
                 k =>
                 {
-                    int tot = wdIn[k] + wdLow[k] + wdHigh[k];
+                    int tot = wdN[k];
                     return tot == 0 ? null : I18n.T("Media") + " " + Gl.Fmt((int)Math.Round(wdSum[k] / tot), S.UseMmol) + " " + Gl.Unit(S.UseMmol);
                 });
         }
@@ -605,10 +613,17 @@ namespace GlucoPC
                 case 2:
                     {
                         ComputeGmi();
-                        t.Add(new[] { I18n.T("Fecha"), "GMI (%)", "GMI (mmol/mol)", I18n.T("Media de 14 días") + u });
+                        // GW-CALC-04: every day of the range, with the share of its 14 days that readings cover; a day
+                        // without enough data says so instead of being left out, and today is marked as partial
+                        t.Add(new[] { I18n.T("Fecha"), "GMI (%)", "GMI (mmol/mol)", I18n.T("Media de 14 días") + u, I18n.T("Cobertura (%)"), I18n.T("Nota") });
                         for (int k = 0; k < gmiVals.Length; k++)
+                        {
+                            string cov = (gmiCov[k] * 100).ToString("0.0", inv), note = gmiPartial[k] ? I18n.T("(hoy, parcial)") : "";
                             if (gmiVals[k].HasValue)
-                                t.Add(new[] { Day(k), P(gmiVals[k].Value), Math.Round((gmiVals[k].Value - 2.15) * 10.929).ToString(inv), V(gmiAvg[k]) });
+                                t.Add(new[] { Day(k), P(gmiVals[k].Value), Math.Round((gmiVals[k].Value - 2.15) * 10.929).ToString(inv), V(gmiAvg[k]), cov, note });
+                            else
+                                t.Add(new[] { Day(k), "", "", "", cov, (I18n.T("Datos insuficientes") + " " + note).Trim() });
+                        }
                         break;
                     }
                 case 4:
@@ -643,19 +658,23 @@ namespace GlucoPC
                         bool hours = DayView == 7;
                         if (!Stats.TargetsValid(S.TargetMin, S.TargetMax)) return null;
                         ComputeStackedTables();
-                        int[] cIn = hours ? tirHourIn : wdIn, cLow = hours ? tirHourLow : wdLow, cHigh = hours ? tirHourHigh : wdHigh;
+                        // GW-CALC-03: shares of covered time, the exact number of readings, and the time with no data
+                        var sl = hours ? tirHour : wdTime;
                         var head = new List<string> { hours ? I18n.T("Hora") : I18n.T("Día de la semana"), I18n.T("Bajo") + " (%)", I18n.T("En rango") + " (%)", I18n.T("Alto") + " (%)" };
                         if (!hours) head.Add(I18n.T("Media") + u);
                         head.Add(I18n.T("Lecturas"));
+                        head.Add(I18n.T("Cobertura (%)"));
                         t.Add(head.ToArray());
                         var dtf = CultureInfo.CurrentCulture.DateTimeFormat;
-                        for (int k = 0; k < cIn.Length; k++)
+                        for (int k = 0; k < sl.Length; k++)
                         {
-                            int tot = cIn[k] + cLow[k] + cHigh[k];
+                            var b = sl[k];
+                            double tot = b.CoveredMs;
                             if (tot == 0) continue;
-                            var row = new List<string> { hours ? Hour(k) : dtf.GetDayName(WeekdayAt(k)), P(cLow[k] * 100.0 / tot), P(cIn[k] * 100.0 / tot), P(cHigh[k] * 100.0 / tot) };
-                            if (!hours) row.Add(V(wdSum[k] / tot));
-                            row.Add(tot.ToString(inv));
+                            var row = new List<string> { hours ? Hour(k) : dtf.GetDayName(WeekdayAt(k)), P((b.BandMs[0] + b.BandMs[1]) * 100.0 / tot), P(b.BandMs[2] * 100.0 / tot), P((b.BandMs[3] + b.BandMs[4]) * 100.0 / tot) };
+                            if (!hours) row.Add(wdN[k] > 0 ? V(wdSum[k] / wdN[k]) : "");
+                            row.Add(b.Samples.ToString(inv));
+                            row.Add(P(b.WindowMs > 0 ? b.CoveredMs * 100.0 / b.WindowMs : 0));
                             t.Add(row.ToArray());
                         }
                         break;
@@ -687,29 +706,23 @@ namespace GlucoPC
         /// <summary>Fills the in-range-by-hour and by-weekday tables without drawing.</summary>
         void ComputeStackedTables()
         {
-            string key = DayDataKey();
-            if (key != tirHourKey || tirHourIn == null)
+            // GW-CALC-03/05: time per band, cut at local hour and day boundaries in real elapsed time (a repeated hour at a
+            // clock change gets both of its hours). Refreshed each minute while the range reaches today.
+            long from = Gl.FromDate(dayStart), to = Gl.FromDate(dayEnd.AddDays(1)), now = Gl.Now();
+            string key = DayDataKey() + "|" + (to > now ? now / 60000 : 0);
+            if (key == tirHourKey && key == wdKey && tirHour != null && wdTime != null) return;
+            var ctx = Engine.Store.Range(from - Calc.ContextMs, Math.Min(to + Calc.ContextMs, now));
+            tirHour = Calc.TimeByLocalHour(ctx, from, to, now, S.TargetMin, S.TargetMax, 0);
+            var byDay = Calc.TimeByWeekday(ctx, from, to, now, S.TargetMin, S.TargetMax, 0);
+            wdTime = new Calc.TimeBands[7]; wdSum = new double[7]; wdN = new int[7];
+            for (int k = 0; k < 7; k++) wdTime[k] = byDay[(int)WeekdayAt(k)];
+            int first = (int)CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek;
+            foreach (var v in Calc.Clean(DayRangeValues().Where(x => x.Time < now)))
             {
-                tirHourIn = new int[24]; tirHourLow = new int[24]; tirHourHigh = new int[24];
-                foreach (var v in DayRangeValues())
-                {
-                    int hr = Gl.Local(v.Time).Hour;
-                    if (v.Mgdl < S.TargetMin) tirHourLow[hr]++; else if (v.Mgdl > S.TargetMax) tirHourHigh[hr]++; else tirHourIn[hr]++;
-                }
-                tirHourKey = key;
+                int k = ((int)Gl.Local(v.Time).DayOfWeek - first + 7) % 7;
+                wdSum[k] += v.Mgdl; wdN[k]++;
             }
-            if (key != wdKey || wdIn == null)
-            {
-                wdIn = new int[7]; wdLow = new int[7]; wdHigh = new int[7]; wdSum = new double[7];
-                int first = (int)CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek;
-                foreach (var v in DayRangeValues())
-                {
-                    int k = ((int)Gl.Local(v.Time).DayOfWeek - first + 7) % 7;
-                    wdSum[k] += v.Mgdl;
-                    if (v.Mgdl < S.TargetMin) wdLow[k]++; else if (v.Mgdl > S.TargetMax) wdHigh[k]++; else wdIn[k]++;
-                }
-                wdKey = key;
-            }
+            tirHourKey = wdKey = key;
         }
 
         /// <summary>Saves the report on show as a CSV file (the list separator of the region, UTF-8 so Excel reads accents).</summary>

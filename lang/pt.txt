@@ -508,7 +508,7 @@
 534|Média de 14 dias
 535|Todas as leituras de um dia, da meia-noite à meia-noite, sem médias. Escolha o dia com as setas ou com o calendário, onde os dias com leituras têm um ponto.
 536|Todas as leituras entre a data de início e a de fim, ambas incluídas, sem médias. Escolha a mesma data duas vezes para ver um só dia.
-537|Cada ponto é o GMI (indicador de gestão da glicose) desse dia, calculado com a média das leituras dos 14 dias até esse dia, inclusive. Um dia precisa de leituras em pelo menos 70 % desses 14 dias; caso contrário é omitido e, se nenhum dia tiver, aparece "Dados insuficientes".
+537|Cada ponto é o GMI (indicador de gestão da glicose) desse dia, calculado com a média das leituras dos 14 dias até esse dia, inclusive. Um dia precisa de leituras que cubram pelo menos 70 % do tempo desses 14 dias; caso contrário é omitido e, se nenhum dia tiver, aparece "Dados insuficientes". O dia de hoje só conta até agora e é marcado como parcial.
 538|No alvo por dia
 539|Para cada dia do intervalo, uma barra empilhada: abaixo do alvo em baixo, dentro do seu intervalo alvo ({0}) ao meio e acima do alvo em cima. Passe o rato sobre uma barra para ver as percentagens e o número de leituras.
 540|Percentagem de leituras no alvo ({0})
@@ -749,7 +749,7 @@
 776|O paciente escolhido já não aparece nesta conta: escolha-o outra vez em Fonte de dados (Buscar).
 777|Dexcom: resposta inválida.
 778|O GlucoWin já está aberto noutra sessão do Windows desta conta (por exemplo, através do Ambiente de Trabalho Remoto). Feche-o primeiro lá.
-779|Indicador de Gestão da Glicose: estima a sua HbA1c de laboratório a partir da média do sensor, em % e mmol/mol. Pode diferir de um resultado de laboratório. Só é mostrado com pelo menos 14 dias de dados e leituras em pelo menos 70 % dos seus períodos de 15 minutos; caso contrário, aparece "Dados insuficientes".
+779|Indicador de Gestão da Glicose: estima a sua HbA1c de laboratório a partir da média do sensor, em % e mmol/mol. Pode diferir de um resultado de laboratório. Só é mostrado quando o período abrange pelo menos 14 dias de calendário e as leituras cobrem pelo menos 70 % do seu tempo; caso contrário, aparece "Dados insuficientes".
 780|Esta janela aparece porque o overlay está oculto e este alarme só é mostrado como animação.
 781|Apenas um ecrã informativo complementar. Não serve para diagnóstico, decisões de tratamento, monitorização principal da glicose nem alertas de emergência.
 782|Aplicar
@@ -794,3 +794,8 @@
 821|Faixa alvo inválida
 822|O mínimo tem de ser menor do que o máximo. Esta alteração não é guardada até a corrigir.
 823|A faixa alvo guardada não é válida: o mínimo não é menor do que o máximo. Corrija-a aqui; até lá, não são mostradas percentagens por faixa.
+824|Percentagem do tempo com dados
+825|Sem dados: {0} do período
+826|(hoje, parcial)
+827|Cobertura: {0}
+828|Cobertura (%)

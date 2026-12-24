@@ -510,7 +510,7 @@
 534|14-day average
 535|Every reading of one day, from midnight to midnight, with no averaging. Pick the day with the arrows or the calendar, where days with readings have a dot.
 536|Every reading between the start and end dates, both included, with no averaging. Pick the same date twice to see a single day.
-537|Each point is that day's GMI (Glucose Management Indicator), worked out from the average of the readings in the 14 days up to and including that day. A day needs readings in at least 70 % of those 14 days; otherwise it is left out, and if no day qualifies the card shows "Insufficient Data".
+537|Each point is that day's GMI (Glucose Management Indicator), worked out from the average of the readings in the 14 days up to and including that day. A day needs readings covering at least 70 % of the time in those 14 days; otherwise it is left out, and if no day qualifies the card shows "Insufficient Data". Today counts only up to now and is marked as partial.
 538|In range by day
 539|For each day of the range, a stacked bar: below range at the bottom, within your target range ({0}) in the middle and above range on top. Hover a bar to see the percentages and the number of readings.
 540|Percentage of readings in range ({0})
@@ -751,7 +751,7 @@
 776|The chosen patient no longer appears in this account: choose them again in Data source (Search).
 777|Dexcom: invalid response.
 778|GlucoWin is already open in another Windows session of this account (for example, through remote desktop). Close it there first.
-779|Glucose Management Indicator: estimates your lab HbA1c from the sensor average, in % and mmol/mol. It can differ from a lab result. It is only shown with at least 14 days of data and readings in at least 70 % of their 15-minute periods; otherwise it says "Insufficient Data".
+779|Glucose Management Indicator: estimates your lab HbA1c from the sensor average, in % and mmol/mol. It can differ from a lab result. It is only shown when the period spans at least 14 calendar days and readings cover at least 70 % of its time; otherwise it says "Insufficient Data".
 780|This window appears because the overlay is hidden and this alarm is only shown as an animation.
 781|Supplementary informational display only. Not for diagnosis, treatment decisions, primary monitoring or emergency alerts.
 782|Apply
@@ -796,3 +796,8 @@
 821|Invalid target range
 822|The minimum must be lower than the maximum. This change isn't saved until you correct it.
 823|The saved target range isn't valid: the minimum isn't lower than the maximum. Correct it here; until then, no range percentages are shown.
+824|Share of the time with data
+825|No data: {0} of the period
+826|(today, partial)
+827|Coverage: {0}
+828|Coverage (%)
