@@ -803,3 +803,7 @@
 830|{1} günün {0} gününden veri
 831|Sınırlı: 2 günden az veri
 832|Hesaplama aralığı: {0}
+833|Tahmini kapsam: {0}
+834|Kapsamın dayanağı
+835|Tahmini kapsam, kayıtlı okumalar arasındaki aralığa dayanır. Düzenli boşluklar kapsamı olduğundan yüksek gösterebilir.
+836|Her dönemin süresi, kayıtlı okumalar arasındaki aralıktan tahmin edilir.

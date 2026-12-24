@@ -207,7 +207,8 @@ namespace GlucoPC.Tests
             "El mínimo debe ser menor que el máximo. Este cambio no se guarda hasta corregirlo.",
             "El rango objetivo guardado no es válido: el mínimo no es menor que el máximo. Corrígelo aquí; mientras tanto no se muestran porcentajes por rango.",
             "Porcentaje del tiempo con datos", "Sin datos: {0} del periodo", "(hoy, parcial)", "Cobertura: {0}", "Cobertura (%)",
-            "Hasta (sin incluir)", "Datos de {0} de {1} días", "Limitado: datos de menos de 2 días", "Ventana de cálculo: {0}" };
+            "Hasta (sin incluir)", "Datos de {0} de {1} días", "Limitado: datos de menos de 2 días", "Ventana de cálculo: {0}",
+            "Cobertura estimada: {0}", "Base de la cobertura", MainForm.CoverageNote, MainForm.EpisodeLengthNote };
 
         static void Test_Calc_NewTextsTranslated()
         {

@@ -803,3 +803,7 @@
 830|Données de {0} jours sur {1}
 831|Limité : données de moins de 2 jours
 832|Calculé sur : {0}
+833|Couverture estimée : {0}
+834|Base de la couverture
+835|La couverture estimée repose sur l'espacement entre les mesures enregistrées. Des trous réguliers peuvent la faire paraître plus élevée qu'elle ne l'était.
+836|La durée de chaque épisode est estimée à partir de l'espacement entre les mesures enregistrées.

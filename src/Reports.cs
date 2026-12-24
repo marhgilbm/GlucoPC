@@ -120,6 +120,7 @@ namespace GlucoPC
                         if (!string.IsNullOrEmpty(more)) lines.Add(more);
                         lines.Add(I18n.T("{0} lecturas", slots[hover].Samples));
                         long w = slots[hover].WindowMs, unknown = slots[hover].UnknownMs;
+                        if (w > 0) lines.Add(ReportCalc.CoverageLabel(slots[hover].CoveredMs / (double)w, ReportCalc.BasisOf(slots[hover].Estimated, slots[hover].CoveredMs)));
                         if (w > 0 && unknown > 0) lines.Add(I18n.T("Sin datos: {0} del periodo", (unknown * 100.0 / w).ToString("0") + " %"));
                         DrawTip(g, px, ptop + Theme.S(4), bounds, ok, lines.ToArray());
                     }
@@ -295,7 +296,7 @@ namespace GlucoPC
             if (key == evKey && evLowN != null) return;
             int days = (int)(dayEnd - dayStart).TotalDays + 1;
             long from = Gl.FromDate(dayStart.AddDays(-1)), to = Gl.FromDate(dayEnd.AddDays(2));
-            var e = Calc.EpisodesByDay(Engine.Store.Range(from, Math.Min(to, now)), dayStart, days, S.TargetMin, S.TargetMax, now, 0);
+            var e = Calc.EpisodesByDay(Engine.Store.Range(from, Math.Min(to, now)), dayStart, days, S.TargetMin, S.TargetMax, now, ReportCalc.CoverageCadenceMs);
             evLowN = e.LowN; evHighN = e.HighN; evLowMs = e.LowMs; evHighMs = e.HighMs; evClipped = e.Clipped; evOngoing = e.Ongoing;
             evKey = key;
         }
@@ -613,17 +614,9 @@ namespace GlucoPC
                 case 2:
                     {
                         ComputeGmi();
-                        // GW-CALC-04: every day of the range, with the share of its 14 days that readings cover; a day
-                        // without enough data says so instead of being left out, and today is marked as partial
-                        t.Add(new[] { I18n.T("Fecha"), "GMI (%)", "GMI (mmol/mol)", I18n.T("Media de 14 días") + u, I18n.T("Cobertura (%)"), I18n.T("Nota") });
-                        for (int k = 0; k < gmiVals.Length; k++)
-                        {
-                            string cov = (gmiCov[k] * 100).ToString("0.0", inv), note = gmiPartial[k] ? I18n.T("(hoy, parcial)") : "";
-                            if (gmiVals[k].HasValue)
-                                t.Add(new[] { Day(k), P(gmiVals[k].Value), Math.Round((gmiVals[k].Value - 2.15) * 10.929).ToString(inv), V(gmiAvg[k]), cov, note });
-                            else
-                                t.Add(new[] { Day(k), "", "", "", cov, (I18n.T("Datos insuficientes") + " " + note).Trim() });
-                        }
+                        // GW-CALC-04/10: every day of the range, with the share of its 14 days that readings cover and what
+                        // that rests on; the same figures as on screen (ReportCalc)
+                        t.AddRange(ReportCalc.GmiRows(gmiDays, dayStart, S.UseMmol, ci));
                         break;
                     }
                 case 4:
@@ -663,25 +656,12 @@ namespace GlucoPC
                         bool hours = DayView == 7;
                         if (!Stats.TargetsValid(S.TargetMin, S.TargetMax)) return null;
                         ComputeStackedTables();
-                        // GW-CALC-03: shares of covered time, the exact number of readings, and the time with no data
-                        var sl = hours ? tirHour : wdTime;
-                        var head = new List<string> { hours ? I18n.T("Hora") : I18n.T("Día de la semana"), I18n.T("Bajo") + " (%)", I18n.T("En rango") + " (%)", I18n.T("Alto") + " (%)" };
-                        if (!hours) head.Add(I18n.T("Media") + u);
-                        head.Add(I18n.T("Lecturas"));
-                        head.Add(I18n.T("Cobertura (%)"));
-                        t.Add(head.ToArray());
+                        // GW-CALC-03/10: shares of covered time, the exact number of readings, the slot's coverage and what it
+                        // rests on (ReportCalc, the same figures as on screen)
                         var dtf = CultureInfo.CurrentCulture.DateTimeFormat;
-                        for (int k = 0; k < sl.Length; k++)
-                        {
-                            var b = sl[k];
-                            double tot = b.CoveredMs;
-                            if (tot == 0) continue;
-                            var row = new List<string> { hours ? Hour(k) : dtf.GetDayName(WeekdayAt(k)), P((b.BandMs[0] + b.BandMs[1]) * 100.0 / tot), P(b.BandMs[2] * 100.0 / tot), P((b.BandMs[3] + b.BandMs[4]) * 100.0 / tot) };
-                            if (!hours) row.Add(wdN[k] > 0 ? V(wdSum[k] / wdN[k]) : "");
-                            row.Add(b.Samples.ToString(inv));
-                            row.Add(P(b.WindowMs > 0 ? b.CoveredMs * 100.0 / b.WindowMs : 0));
-                            t.Add(row.ToArray());
-                        }
+                        t.AddRange(ReportCalc.StackedRows(hours ? I18n.T("Hora") : I18n.T("Día de la semana"), hours ? tirHour : wdTime,
+                            k => hours ? Hour(k) : dtf.GetDayName(WeekdayAt(k)),
+                            hours ? (Func<int, double>)null : k => wdN[k] > 0 ? wdSum[k] / wdN[k] : double.NaN, S.UseMmol, ci));
                         break;
                     }
                 case 9:
@@ -713,11 +693,11 @@ namespace GlucoPC
             // GW-CALC-03/05: time per band, cut at local hour and day boundaries in real elapsed time (a repeated hour at a
             // clock change gets both of its hours). Refreshed each minute while the range reaches today.
             long from = Gl.FromDate(dayStart), to = Gl.FromDate(dayEnd.AddDays(1)), now = Gl.Now();
-            string key = DayDataKey() + "|" + (to > now ? now / 60000 : 0);
+            string key = DayDataKey() + "|" + (to > now ? now / 60000 : 0) + "|" + ReportCalc.CoverageCadenceMs;
             if (key == tirHourKey && key == wdKey && tirHour != null && wdTime != null) return;
             var ctx = Engine.Store.Range(from - Calc.ContextMs, Math.Min(to + Calc.ContextMs, now));
-            tirHour = Calc.TimeByLocalHour(ctx, from, to, now, S.TargetMin, S.TargetMax, 0);
-            var byDay = Calc.TimeByWeekday(ctx, from, to, now, S.TargetMin, S.TargetMax, 0);
+            tirHour = Calc.TimeByLocalHour(ctx, from, to, now, S.TargetMin, S.TargetMax, ReportCalc.CoverageCadenceMs);
+            var byDay = Calc.TimeByWeekday(ctx, from, to, now, S.TargetMin, S.TargetMax, ReportCalc.CoverageCadenceMs);
             wdTime = new Calc.TimeBands[7]; wdSum = new double[7]; wdN = new int[7];
             for (int k = 0; k < 7; k++) wdTime[k] = byDay[(int)WeekdayAt(k)];
             int first = (int)CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek;
@@ -736,18 +716,14 @@ namespace GlucoPC
             var table = ReportTable(ci);
             var owner = (IWin32Window)dayCard.FindForm() ?? this;
             if (table == null) { MessageBox.Show(owner, I18n.T("No hay lecturas para exportar."), "GlucoWin"); return; }
-            string sep = ci.TextInfo.ListSeparator;
-            if (string.IsNullOrEmpty(sep) || sep == ci.NumberFormat.NumberDecimalSeparator) sep = sep == "," || string.IsNullOrEmpty(sep) ? ";" : ",";
-            Func<string, string> q = s => Safe.CsvCell(s, ci, sep); // quoted, and text that looks like a formula stays text
-            var sb = new System.Text.StringBuilder();
-            foreach (var row in table) sb.Append(string.Join(sep, row.Select(q))).Append("\r\n");
+            string csv = ReportCalc.Csv(table, ci); // quoted, and text that looks like a formula stays text
             string dates = dayStart == dayEnd ? dayStart.ToString("yyyy-MM-dd") : dayStart.ToString("yyyy-MM-dd") + "_" + dayEnd.ToString("yyyy-MM-dd");
             using (var dlg = new SaveFileDialog { Filter = "CSV (*.csv)|*.csv", Title = I18n.T("Guardar una copia SIN CIFRAR del informe"), FileName = "GlucoWin-" + DayViewTags[DayView] + "-" + dates + ".csv" })
             {
                 if (dlg.ShowDialog(owner) != DialogResult.OK) return;
                 try
                 {
-                    SafeExport.WriteText(dlg.FileName, sb.ToString());
+                    SafeExport.WriteText(dlg.FileName, csv);
                     Log.I("Informe exportado a CSV: " + DayViewTags[DayView] + ", " + (table.Count - 1) + " filas");
                     MessageBox.Show(owner, I18n.T("Informe exportado a:\n{0}", dlg.FileName), "GlucoWin");
                 }

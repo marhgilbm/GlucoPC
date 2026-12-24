@@ -738,9 +738,11 @@ namespace GlucoPC
                     else LastError = I18n.T("Medtrum: no hay valor válido.");
                     return null;
                 }
-                // GW-CALC-06: EasyFollow sends no unit field. Its values are read as mmol/L, the unit its responses use
-                // (provider assumption, see SECURITY/calculation report); a value outside the mmol/L reading range is
-                // shown as unavailable rather than guessed to be mg/dL.
+                // GW-CALC-06 (UNVERIFIED provider behaviour): EasyFollow publishes no documentation and this endpoint sends
+                // no unit field. Values are read as mmol/L, the unit seen in public third-party traces of this endpoint;
+                // whether an mg/dL account changes them is not established (docs/dev/CALCULATION_ACCURACY.md, follow-up 2).
+                // Fail-safe either way: an mg/dL-sized value (40-400) becomes more than 720 mg/dL, is not a valid reading
+                // and is shown as unavailable, never guessed to be mg/dL.
                 int mg = Gl.FromMmol(g);
                 if (!Gl.Valid(mg)) { LastError = I18n.T("Medtrum: no hay valor válido."); return null; }
                 var r = new Reading { Source = Name };
@@ -759,7 +761,8 @@ namespace GlucoPC
             return null;
         }
 
-        /// <summary>History rows [?, time in seconds, ?, glucose]: glucose is read as mmol/L like the live value (GW-CALC-06);
+        /// <summary>History rows [?, time in seconds, ?, glucose]: glucose is read as mmol/L like the live value (GW-CALC-06,
+        /// UNVERIFIED provider behaviour: no documentation or unit field; same fail-safe as the live value);
         /// rows with a missing, malformed or out-of-range value are left out, never guessed to be mg/dL.</summary>
         internal static List<GlucoseValue> ParseGraph(object[] arr, long from)
         {

@@ -1698,6 +1698,8 @@ namespace GlucoPC
         public long CoveredMs, WindowMs;
         /// <summary>Whether the band percentages are shares of time (ApplyTime) rather than of readings (Compute alone).</summary>
         public bool TimeBased;
+        /// <summary>GW-CALC-10: whether CoveredMs comes from a verified interval or was estimated from the spacing of the readings.</summary>
+        public CoverageBasis Basis;
 
         /// <summary>GW-CALC-03: replaces the band percentages with shares of the covered time, so a period with readings every
         /// minute doesn't outweigh one with a reading every 5 or 15 minutes. Counts stay exact reading counts, and the mean,
@@ -1706,6 +1708,7 @@ namespace GlucoPC
         {
             if (t == null) return;
             CoveredMs = t.CoveredMs; WindowMs = t.WindowMs; TimeBased = true;
+            Basis = t.CoveredMs <= 0 ? CoverageBasis.None : t.Estimated ? CoverageBasis.Estimated : CoverageBasis.Verified;
             VeryLow = Low = InRange = High = VeryHigh = double.NaN;
             Available = false;
             if (!TargetsOk || t.CoveredMs <= 0) return;

@@ -803,3 +803,7 @@
 830|Dane z {0} z {1} dni
 831|Ograniczone: dane z mniej niż 2 dni
 832|Obliczone z: {0}
+833|Szacowane pokrycie: {0}
+834|Podstawa pokrycia
+835|Szacowane pokrycie opiera się na odstępach między zapisanymi odczytami. Regularne przerwy mogą sprawić, że pokrycie wyda się wyższe, niż było.
+836|Czas trwania każdego epizodu jest szacowany na podstawie odstępów między zapisanymi odczytami.

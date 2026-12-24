@@ -803,3 +803,7 @@
 830|Gegevens van {0} van {1} dagen
 831|Beperkt: gegevens van minder dan 2 dagen
 832|Berekend over: {0}
+833|Geschatte dekking: {0}
+834|Basis van de dekking
+835|De geschatte dekking is gebaseerd op de tussenruimte tussen opgeslagen metingen. Regelmatige gaten kunnen de dekking hoger doen lijken dan ze was.
+836|De duur van elke episode wordt geschat op basis van de tussenruimte tussen opgeslagen metingen.

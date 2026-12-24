@@ -35,8 +35,11 @@ namespace GlucoPC.Tests
             // GW-CALC-04 changed how this is checked, not the thresholds: 14 days and 70 % stay, but coverage is now
             // real elapsed time (Calc.Gmi) rather than 15-minute periods, and both GMI views call the same function, so
             // the two rules agree by construction instead of by two copies of the same numbers.
-            Ok(mf.Contains("var r = Calc.Gmi(Between(all, from - Calc.ContextMs, to + Calc.ContextMs), from, to, now, 0);")
-                && mf.Contains("long from = Calc.DayWindowStart(day), to = Calc.DayWindowEnd(day);"), "the GMI by day report uses the shared rule over each day's 14 calendar days");
+            // GW-CALC-10 moved the per-day loop into ReportCalc, the path the export shares
+            string rc = File.ReadAllText(@"src\ReportCalc.cs");
+            Ok(mf.Contains("gmiDays = ReportCalc.GmiByDay(")
+                && rc.Contains("var r = Calc.Gmi(Between(sorted, from - Calc.ContextMs, to + Calc.ContextMs), from, to, now, cadenceMs);")
+                && rc.Contains("long from = Calc.DayWindowStart(day), to = Calc.DayWindowEnd(day);"), "the GMI by day report uses the shared rule over each day's 14 calendar days");
 
             Ok(Stats.GmiSufficient(Every5Min(from, H5Now), from, H5Now), "14 full days: the GMI is shown");
             // the shortest window is the GMI by day report's: 13 full calendar days plus today so far
@@ -80,7 +83,7 @@ namespace GlucoPC.Tests
             Ok(!st.GmiOk, "Compute alone never claims there is enough data");
 
             // the Statistics card applies the rule and shows "Insufficient data" otherwise
-            Ok(mf.Contains("statsCache.GmiOk = Calc.Gmi(ctx, from, now, now, 0).Ok;")
+            Ok(mf.Contains("statsCache = ReportCalc.Statistics(") && rc.Contains("st.GmiOk = Calc.Gmi(clean, from, now, now, cadenceMs).Ok;")
                 && mf.Contains("long from = Calc.StatsWindowStart(S.StatsHours, now, Engine.Store.FirstTime);"), "the Statistics card checks the data with the shared rule before showing the GMI, its window not moved to the first reading");
             Ok(mf.Contains("st.GmiOk ? new[] { \"GMI\"") && mf.Contains(": new[] { \"GMI\", I18n.T(\"Datos insuficientes\"), \"\" }"), "without enough data it shows Insufficient data instead of a number");
         }

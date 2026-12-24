@@ -803,3 +803,7 @@
 830|Daten von {0} von {1} Tagen
 831|Eingeschränkt: Daten von weniger als 2 Tagen
 832|Berechnet aus: {0}
+833|Geschätzte Abdeckung: {0}
+834|Grundlage der Abdeckung
+835|Die geschätzte Abdeckung beruht auf den Abständen zwischen den gespeicherten Werten. Regelmäßige Lücken können die Abdeckung höher erscheinen lassen, als sie war.
+836|Die Dauer jeder Episode wird aus den Abständen zwischen den gespeicherten Werten geschätzt.

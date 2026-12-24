@@ -805,3 +805,7 @@
 830|Data from {0} of {1} days
 831|Limited: data from fewer than 2 days
 832|Calculated from: {0}
+833|Estimated coverage: {0}
+834|Coverage basis
+835|Estimated coverage uses the spacing between stored readings. Regular gaps can make coverage appear higher than it was.
+836|The length of each episode is estimated from the spacing between stored readings.

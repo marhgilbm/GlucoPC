@@ -84,6 +84,9 @@ namespace GlucoPC
             public long CoveredMs, WindowMs;
             public int Samples;
             public bool TargetsOk;
+            /// <summary>GW-CALC-10: the time each reading stands for was judged from the spacing of the stored readings (no
+            /// verified interval was given), so CoveredMs and the shares are estimates.</summary>
+            public bool Estimated;
             /// <summary>Time in the window with no reading to stand for it.</summary>
             public long UnknownMs { get { return Math.Max(0, WindowMs - CoveredMs); } }
             /// <summary>Share of the covered time in a band (-2 ... 2), in %; NaN with no covered time or invalid targets.</summary>
@@ -168,7 +171,7 @@ namespace GlucoPC
         {
             var r = new TimeBands[n];
             bool ok = Stats.TargetsValid(min, max);
-            for (int i = 0; i < n; i++) r[i] = new TimeBands { TargetsOk = ok };
+            for (int i = 0; i < n; i++) r[i] = new TimeBands { TargetsOk = ok, Estimated = cadenceMs <= 0 };
             long end = Math.Min(to, now);
             if (end <= from) return r;
             // the window itself, slot by slot
@@ -216,6 +219,8 @@ namespace GlucoPC
             public double Gmi, Mean, Coverage;
             public long CoveredMs, WindowMs;
             public int Samples;
+            /// <summary>GW-CALC-10: coverage judged from the spacing of the stored readings, not from a verified interval.</summary>
+            public bool Estimated;
         }
 
         /// <summary>The single GMI rule used by Statistics, GMI by day, their hover texts and the CSV export. The window is
@@ -223,7 +228,7 @@ namespace GlucoPC
         /// after now are never included.</summary>
         public static GmiResult Gmi(IEnumerable<GlucoseValue> v, long from, long to, long now, long cadenceMs)
         {
-            var r = new GmiResult();
+            var r = new GmiResult { Estimated = cadenceMs <= 0 };
             long end = Math.Min(to, now);
             r.Partial = to > now;
             if (from <= 0 || end <= from) return r;

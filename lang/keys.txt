@@ -817,3 +817,7 @@
 830|Datos de {0} de {1} días
 831|Limitado: datos de menos de 2 días
 832|Ventana de cálculo: {0}
+833|Cobertura estimada: {0}
+834|Base de la cobertura
+835|La cobertura estimada se basa en el espaciado entre las lecturas guardadas. Los huecos regulares pueden hacer que parezca mayor de lo que fue.
+836|La duración de cada episodio se estima a partir del espaciado entre las lecturas guardadas.

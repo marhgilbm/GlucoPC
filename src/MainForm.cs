@@ -1691,18 +1691,15 @@ namespace GlucoPC
         /// don't slow down repainting.</summary>
         Stats StatsFor(long now)
         {
-            string key = S.StatsHours + "|" + Engine.Store.Key + "|" + Gl.ZoneKey() + "|" + (now / 60000) + "|" + S.TargetMin + "|" + S.TargetMax;
+            string key = S.StatsHours + "|" + Engine.Store.Key + "|" + Gl.ZoneKey() + "|" + (now / 60000) + "|" + S.TargetMin + "|" + S.TargetMax
+                + "|" + ReportCalc.CoverageCadenceMs;
             if (key != statsKey || statsCache == null)
             {
-                // GW-CALC-03/04: the window is the chosen range (for "All", from midnight of the first stored reading's day),
-                // never moved to the first reading. Mean, SD, CV and the reading count come from the readings in it; the
-                // band shares are shares of covered time; the GMI uses Calc.Gmi, the rule every GMI view shares.
+                // GW-CALC-03/04/10: the window is the chosen range (for "All", from midnight of the first stored reading's
+                // day), never moved to the first reading. ReportCalc.Statistics: mean, SD, CV and the reading count from the
+                // readings in it; band shares of covered time; the GMI rule every GMI view shares; the coverage basis.
                 long from = Calc.StatsWindowStart(S.StatsHours, now, Engine.Store.FirstTime);
-                var ctx = Engine.Store.Range(from - Calc.ContextMs, now);
-                var vals = ctx.Where(x => x.Time >= from).ToList();
-                statsCache = Stats.Compute(vals, S.TargetMin, S.TargetMax);
-                statsCache.ApplyTime(Calc.TimeInBands(ctx, from, now, now, S.TargetMin, S.TargetMax, 0));
-                statsCache.GmiOk = Calc.Gmi(ctx, from, now, now, 0).Ok;
+                statsCache = ReportCalc.Statistics(Engine.Store.Range(from - Calc.ContextMs, now), from, now, S.TargetMin, S.TargetMax, ReportCalc.CoverageCadenceMs);
                 statsKey = key;
             }
             return statsCache;
@@ -1913,7 +1910,7 @@ namespace GlucoPC
 
             // a figure's name or info icon: its explanation
             foreach (var info in statsInfo)
-                if (info.Item1.Contains(statsHover)) { PaintInfoTip(g, info.Item1, bounds, info.Item2, I18n.T(info.Item3)); return; }
+                if (info.Item1.Contains(statsHover)) { PaintInfoTip(g, info.Item1, bounds, info.Item2, I18n.T(info.Item3) + (info.Item3 == StatsInfoText[1] ? "\n\n" + I18n.T(CoverageNote) : "")); return; }
 
             // ring: inside the band between the inner and outer edge, angle measured clockwise from the top
             if (statsParts != null && statsDonut.Width > 0 && st.Available)
@@ -1938,6 +1935,7 @@ namespace GlucoPC
                                 statsParts[i].Item3 + "  " + statsParts[i].Item1.ToString("0") + " %",
                                 I18n.T("Porcentaje del tiempo con datos"),
                                 I18n.T("{0} lecturas", n), Stats.BandLabel(i - 2, S.TargetMin, S.TargetMax, S.UseMmol) + " " + Gl.Unit(S.UseMmol),
+                                st.WindowMs > 0 ? ReportCalc.CoverageLabel(st.CoveredMs / (double)st.WindowMs, st.Basis) : null,
                                 st.WindowMs > 0 && unknown > 0 ? I18n.T("Sin datos: {0} del periodo", (unknown * 100.0 / st.WindowMs).ToString("0") + " %") : null);
                             return;
                         }
@@ -2064,7 +2062,19 @@ namespace GlucoPC
         string TargetText() { return Gl.Fmt(S.TargetMin, S.UseMmol) + " – " + Gl.Fmt(S.TargetMax, S.UseMmol) + " " + Gl.Unit(S.UseMmol); }
 
         /// <summary>The explanation of the chosen view.</summary>
-        string DayInfoText() { return I18n.T(DayViewInfo[DayView], TargetText()); } // texts without {0} ignore the target
+        string DayInfoText() // texts without {0} ignore the target
+        {
+            string s = I18n.T(DayViewInfo[DayView], TargetText());
+            // GW-CALC-10: the views whose figures rest on how much time the readings cover say how that is judged
+            if (DayView == 2 || DayView == 7 || DayView == 8) s += "\n\n" + I18n.T(CoverageNote);
+            else if (DayView == 6) s += "\n\n" + I18n.T(EpisodeLengthNote);
+            return s;
+        }
+
+        /// <summary>GW-CALC-10: no source documents the interval of its stored history, so coverage is estimated from the
+        /// spacing of the readings (ReportCalc.CoverageCadenceMs) and the help says so.</summary>
+        internal const string CoverageNote = "La cobertura estimada se basa en el espaciado entre las lecturas guardadas. Los huecos regulares pueden hacer que parezca mayor de lo que fue.";
+        internal const string EpisodeLengthNote = "La duración de cada episodio se estima a partir del espaciado entre las lecturas guardadas.";
 
         // Info icon beside the drop-down and the mouse position over the card; the explanation of each view, by DayView.
         RectangleF dayInfo;
@@ -2448,43 +2458,23 @@ namespace GlucoPC
         void ComputeGmi()
         {
             string key = dayStart.Ticks + "|" + dayEnd.Ticks + "|" + Engine.Store.Key + "|" + Gl.ZoneKey() + "|" + DateTime.Today.Ticks
-                + "|" + (Calc.DayWindowEnd(dayEnd) > Gl.Now() ? Gl.Now() / 60000 : 0);
+                + "|" + (Calc.DayWindowEnd(dayEnd) > Gl.Now() ? Gl.Now() / 60000 : 0) + "|" + ReportCalc.CoverageCadenceMs;
             if (key == gmiKey && gmiVals != null) return;
-            // GW-CALC-04/05: each day uses Calc.Gmi, the same rule as the Statistics card, over its own 14 calendar days
-            // in real elapsed time (a day with a clock change is 23 or 25 hours, never a fixed 96 periods).
+            // GW-CALC-04/05/10: each day uses Calc.Gmi, the same rule as the Statistics card, over its own 14 calendar days
+            // in real elapsed time (a day with a clock change is 23 or 25 hours, never a fixed 96 periods), through
+            // ReportCalc, the path the CSV export uses too.
             long now = Gl.Now();
             int days = (int)(dayEnd - dayStart).TotalDays + 1;
             long a = Calc.DayWindowStart(dayStart), z = Calc.DayWindowEnd(dayEnd);
-            var all = Engine.Store.Range(a - Calc.ContextMs, Math.Min(z + Calc.ContextMs, now));
-            gmiVals = new double?[days];
-            gmiAvg = new double[days];
-            gmiCov = new double[days];
-            gmiPartial = new bool[days];
-            for (int k = 0; k < days; k++)
-            {
-                DateTime day = dayStart.AddDays(k);
-                long from = Calc.DayWindowStart(day), to = Calc.DayWindowEnd(day);
-                var r = Calc.Gmi(Between(all, from - Calc.ContextMs, to + Calc.ContextMs), from, to, now, 0);
-                gmiCov[k] = r.Coverage;
-                gmiPartial[k] = r.Partial;
-                if (r.Ok) { gmiAvg[k] = r.Mean; gmiVals[k] = r.Gmi; }
-            }
+            gmiDays = ReportCalc.GmiByDay(Engine.Store.Range(a - Calc.ContextMs, Math.Min(z + Calc.ContextMs, now)), dayStart, days, now, ReportCalc.CoverageCadenceMs);
+            gmiVals = gmiDays.Gmi; gmiAvg = gmiDays.Mean; gmiCov = gmiDays.Coverage; gmiPartial = gmiDays.Partial;
             gmiKey = key;
         }
 
         /// <summary>Share of each GMI day's 14-day window that readings stand for, and whether the window runs past now.</summary>
         double[] gmiCov;
         bool[] gmiPartial;
-
-        /// <summary>The readings of a time-ordered list with a <= Time <= b, found by binary search.</summary>
-        static List<GlucoseValue> Between(List<GlucoseValue> v, long a, long b)
-        {
-            int lo = 0, hi = v.Count;
-            while (lo < hi) { int m = (lo + hi) / 2; if (v[m].Time < a) lo = m + 1; else hi = m; }
-            int i = lo; hi = v.Count;
-            while (lo < hi) { int m = (lo + hi) / 2; if (v[m].Time <= b) lo = m + 1; else hi = m; }
-            return v.GetRange(i, Math.Max(0, lo - i));
-        }
+        ReportCalc.GmiDays gmiDays;
 
         /// <summary>The GMI by day view: one point per day of the range joined by a line (broken where a day has too little
         /// data), the GMI scale on the left and the dates below; hovering shows the day's GMI, in mmol/mol too, and its
@@ -2563,7 +2553,7 @@ namespace GlucoPC
                         g.DrawLine(pen, px, ptop, px, bottom);
                     string when = dayStart.AddDays(k).ToString("ddd d MMM");
                     if (gmiPartial[k]) when += " " + I18n.T("(hoy, parcial)");
-                    string cov = I18n.T("Cobertura: {0}", (gmiCov[k] * 100).ToString("0") + " %");
+                    string cov = ReportCalc.CoverageLabel(gmiCov[k], gmiDays.Basis[k]);
                     if (gmiVals[k].HasValue)
                     {
                         double v = gmiVals[k].Value;
