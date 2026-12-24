@@ -19,7 +19,7 @@
 <p align="center">
 <a href="../../releases/latest"><b>⬇ Download GlucoWin (Public Beta)</b></a>
 <br><sub><a href="#-public-beta-known-limitations">Known limitations</a> · <a href="https://glucowin.macuha.com/terms/">Terms and Conditions</a> · <a href="https://glucowin.macuha.com/privacy/">Privacy Policy</a> · <a href="../../issues">Support and feedback</a></sub>
-<br><sub>⚠ Not code-signed: Windows or your antivirus may warn you. <a href="#if-windows-or-your-antivirus-warns-you">What to do</a> · 🛡 <a href="https://www.virustotal.com/gui/url/54c1f3b1e3ad87a2ecbbcfaea709c142ee4676979cbaeeadea2fd1c911755c4d/detection">VirusTotal URL scan</a></sub>
+<br><sub>⚠ Not code-signed: Windows or your antivirus may warn you. <a href="#if-windows-or-your-antivirus-warns-you">What to do</a> · 🛡 <a href="https://www.virustotal.com/gui/url/1bccfa249907ecdd3ec806c432aa6ddd241c477536ab7107c034c8fb2d2dcb39/detection">VirusTotal URL scan</a></sub>
 </p>
 
 <p align="center"><img src="docs/demo.gif" width="640" alt="GlucoWin overlay: the glucose number animates when glucose is high"></p>
@@ -159,7 +159,7 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 - **Distribution**: a histogram of the readings in a date range by value (10 mg/dL or 0.5 mmol/L bands, each including its lower edge but not its upper edge), coloured like the values, with your target range shaded.
 - **Enlarge**: the ⤢ button at the top right of the **Reports** card opens it in a big window in the middle of the screen, with the same views, dates and hover numbers. Close it, press Esc or click the card's place on the Dashboard to bring it back.
 - **Export to CSV**: the History chart's range, and each report's figures with the download button beside ⤢ on the **Reports** card (the readings, or the table behind the chart, for the dates chosen).
-- **Save as PDF**: the PDF button on the **Reports** card (also in the enlarged window) saves the report shown, on landscape Letter or A4 paper depending on your region. Page 1 is the chart on a white page in print colours, whatever your theme, with the report's name, its dates, the date it was made, and a clickable link and QR code to the GlucoWin website. The following pages list the same figures as the CSV export. Like a CSV export, the file is **not encrypted**.
+- **Save as PDF**: the PDF button on the **Reports** card (also in the enlarged window) saves the report shown, on landscape Letter or A4 paper depending on your region. Page 1 is the chart on a white page in print colours, whatever your theme, with the report's name, its dates and the date it was made. The following pages list the same figures as the CSV export. Like a CSV export, the file is **not encrypted**.
 - **Fits the window**: no scrolling at normal sizes.
 
 **How the figures are worked out**
@@ -218,7 +218,7 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 
 **A report saved as PDF** (page 1, from sample data)
 
-![Page 1 of a Glucose profile (AGP) report saved as PDF: the chart on a white page with the dates, a note, and a link and QR code to the GlucoWin website](docs/pdf-report.png)
+![Page 1 of a Glucose profile (AGP) report saved as PDF: the chart on a white page with the report's name, its dates and a note](docs/pdf-report.png)
 
 ## ⬇ Installation
 
@@ -313,7 +313,7 @@ Never turn off your antivirus, or add a folder-wide exception, for GlucoWin.
 
 None of these on its own proves a file has no malware.
 
-🛡 **VirusTotal URL scan:** [results for the download link](https://www.virustotal.com/gui/url/54c1f3b1e3ad87a2ecbbcfaea709c142ee4676979cbaeeadea2fd1c911755c4d/detection). This is a scan of the **link** (URL), as it was on the scan's date, not of a particular file, and a new release is a new file. To check the file you have, search its SHA-256 or upload it at [virustotal.com](https://www.virustotal.com).
+🛡 **VirusTotal URL scan:** [results for the download link](https://www.virustotal.com/gui/url/1bccfa249907ecdd3ec806c432aa6ddd241c477536ab7107c034c8fb2d2dcb39/detection). This is a scan of the **link** (URL), as it was on the scan's date, not of a particular file, and a new release is a new file. To check the file you have, search its SHA-256 or upload it at [virustotal.com](https://www.virustotal.com).
 
 ### Update to a new version
 

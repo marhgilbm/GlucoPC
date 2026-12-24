@@ -19,7 +19,7 @@
 <p align="center">
 <a href="../../releases/latest"><b>⬇ Descargar GlucoWin (beta pública)</b></a>
 <br><sub><a href="#-beta-pública-límites-conocidos">Límites conocidos</a> · <a href="https://glucowin.macuha.com/terms/">Términos y condiciones (en inglés)</a> · <a href="https://glucowin.macuha.com/privacy/">Política de privacidad (en inglés)</a> · <a href="../../issues">Ayuda y comentarios</a></sub>
-<br><sub>⚠ Sin firma digital: Windows o tu antivirus pueden avisarte. <a href="#si-windows-o-tu-antivirus-avisan">Qué hacer</a> · 🛡 <a href="https://www.virustotal.com/gui/url/54c1f3b1e3ad87a2ecbbcfaea709c142ee4676979cbaeeadea2fd1c911755c4d/detection">Análisis de URL en VirusTotal</a></sub>
+<br><sub>⚠ Sin firma digital: Windows o tu antivirus pueden avisarte. <a href="#si-windows-o-tu-antivirus-avisan">Qué hacer</a> · 🛡 <a href="https://www.virustotal.com/gui/url/1bccfa249907ecdd3ec806c432aa6ddd241c477536ab7107c034c8fb2d2dcb39/detection">Análisis de URL en VirusTotal</a></sub>
 </p>
 
 <p align="center"><img src="docs/demo.gif" width="640" alt="El overlay de GlucoWin: el número de glucosa se anima cuando la glucosa está alta"></p>
@@ -159,7 +159,7 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 - **Distribución**: un histograma de las lecturas de un intervalo de fechas por valor (franjas de 10 mg/dL o 0,5 mmol/L, cada una con su límite inferior incluido y el superior no), en los colores de los valores, con tu rango objetivo sombreado.
 - **Ampliar**: el botón ⤢ arriba a la derecha de la tarjeta **Informes** la abre en una ventana grande en el centro de la pantalla, con las mismas vistas, fechas y valores al pasar el ratón. Ciérrala, pulsa Esc o haz clic en su hueco del panel para devolverla.
 - **Exportar a CSV**: el periodo del gráfico del historial, y las cifras de cada informe con el botón de descarga junto a ⤢ en la tarjeta **Informes** (las lecturas, o la tabla del gráfico, para las fechas elegidas).
-- **Guardar como PDF**: el botón PDF de la tarjeta **Informes** (también en la ventana ampliada) guarda el informe que se ve, en papel Carta o A4 apaisado según tu región. La página 1 es el gráfico en una página blanca con colores de impresión, sea cual sea tu tema, con el nombre del informe, sus fechas, la fecha en que se hizo y un enlace y un código QR a la web de GlucoWin en los que se puede hacer clic. Las páginas siguientes muestran las mismas cifras que la exportación CSV. Igual que una exportación CSV, el archivo **no está cifrado**.
+- **Guardar como PDF**: el botón PDF de la tarjeta **Informes** (también en la ventana ampliada) guarda el informe que se ve, en papel Carta o A4 apaisado según tu región. La página 1 es el gráfico en una página blanca con colores de impresión, sea cual sea tu tema, con el nombre del informe, sus fechas y la fecha en que se hizo. Las páginas siguientes muestran las mismas cifras que la exportación CSV. Igual que una exportación CSV, el archivo **no está cifrado**.
 - **Cabe en la ventana**: sin desplazarse en tamaños normales.
 
 **Cómo se calculan las cifras**
@@ -218,7 +218,7 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 
 **Un informe guardado en PDF** (página 1, con datos de ejemplo)
 
-![Página 1 de un informe Perfil de glucosa (AGP) guardado en PDF: el gráfico en una página blanca con las fechas, una nota y un enlace y código QR a la web de GlucoWin](docs/pdf-report.png)
+![Página 1 de un informe Perfil de glucosa (AGP) guardado en PDF: el gráfico en una página blanca con el nombre del informe, sus fechas y una nota](docs/pdf-report.png)
 
 ## ⬇ Instalación
 
@@ -313,7 +313,7 @@ Nunca desactives el antivirus, ni añadas una excepción para toda una carpeta, 
 
 Ninguna de ellas demuestra por sí sola que un archivo no tenga malware.
 
-🛡 **Análisis de URL en VirusTotal:** [resultados del enlace de descarga](https://www.virustotal.com/gui/url/54c1f3b1e3ad87a2ecbbcfaea709c142ee4676979cbaeeadea2fd1c911755c4d/detection). Es un análisis del **enlace** (URL), tal como estaba en la fecha del análisis, no de un archivo concreto, y cada versión nueva es un archivo nuevo. Para comprobar el archivo que tienes, busca su SHA-256 o súbelo en [virustotal.com](https://www.virustotal.com).
+🛡 **Análisis de URL en VirusTotal:** [resultados del enlace de descarga](https://www.virustotal.com/gui/url/1bccfa249907ecdd3ec806c432aa6ddd241c477536ab7107c034c8fb2d2dcb39/detection). Es un análisis del **enlace** (URL), tal como estaba en la fecha del análisis, no de un archivo concreto, y cada versión nueva es un archivo nuevo. Para comprobar el archivo que tienes, busca su SHA-256 o súbelo en [virustotal.com](https://www.virustotal.com).
 
 ### Actualizar a una versión nueva
 
