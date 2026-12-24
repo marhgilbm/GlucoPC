@@ -508,7 +508,7 @@
 534|Średnia z 14 dni
 535|Wszystkie odczyty z jednego dnia, od północy do północy, bez uśredniania. Wybierz dzień strzałkami lub w kalendarzu, gdzie dni z odczytami mają kropkę.
 536|Wszystkie odczyty między datą początkową a końcową, włącznie, bez uśredniania. Wybierz dwa razy tę samą datę, aby zobaczyć jeden dzień.
-537|Każdy punkt to GMI (wskaźnik zarządzania glukozą) danego dnia, obliczony ze średniej odczytów z 14 dni do tego dnia włącznie. Dzień wymaga odczytów w co najmniej 70 % tych 14 dni; w przeciwnym razie jest pomijany, a gdy żaden dzień się nie kwalifikuje, pojawia się „Za mało danych".
+537|Każdy punkt to GMI (wskaźnik zarządzania glukozą) danego dnia, obliczony ze średniej odczytów z 14 dni do tego dnia włącznie. Dzień wymaga odczytów obejmujących co najmniej 70 % czasu tych 14 dni; w przeciwnym razie jest pomijany, a gdy żaden dzień się nie kwalifikuje, pojawia się „Za mało danych". Dzisiejszy dzień liczy się tylko do teraz i jest oznaczony jako częściowy.
 538|W zakresie według dni
 539|Dla każdego dnia okresu słupek skumulowany: poniżej zakresu na dole, w Twoim zakresie docelowym ({0}) pośrodku i powyżej zakresu na górze. Najedź na słupek, aby zobaczyć odsetki i liczbę odczytów.
 540|Odsetek odczytów w zakresie ({0})
@@ -749,7 +749,7 @@
 776|Wybranego pacjenta nie ma już na tym koncie: wybierz go ponownie w Źródło danych (Szukaj).
 777|Dexcom: nieprawidłowa odpowiedź.
 778|GlucoWin jest już otwarty w innej sesji systemu Windows tego konta (na przykład przez Pulpit zdalny). Najpierw zamknij go tam.
-779|Wskaźnik zarządzania glikemią (GMI): szacuje laboratoryjną HbA1c na podstawie średniej z sensora, w % i mmol/mol. Może różnić się od wyniku z laboratorium. Jest pokazywany tylko przy co najmniej 14 dniach danych i odczytach w co najmniej 70 % ich 15-minutowych okresów; w przeciwnym razie pojawia się „Za mało danych”.
+779|Wskaźnik zarządzania glikemią (GMI): szacuje laboratoryjną HbA1c na podstawie średniej z sensora, w % i mmol/mol. Może różnić się od wyniku z laboratorium. Jest pokazywany tylko wtedy, gdy okres obejmuje co najmniej 14 dni kalendarzowych, a odczyty obejmują co najmniej 70 % jego czasu; w przeciwnym razie pojawia się „Za mało danych”.
 780|To okno pojawia się, ponieważ nakładka jest ukryta, a ten alarm jest pokazywany tylko jako animacja.
 781|Tylko uzupełniający ekran informacyjny. Nie służy do diagnozy, decyzji o leczeniu, głównego monitorowania glukozy ani alarmów w nagłych wypadkach.
 782|Zastosuj
@@ -788,3 +788,18 @@
 815|Osoby rozpoczynające nową historię: {0}, ponieważ nie można sprawdzić, czy to to samo konto co teraz. Ich obecne historie pozostają na tym komputerze.
 816|Usunąć z tego komputera obecną historię ({0} odczytów)? Tej operacji nie można cofnąć. Jej kopie odzyskiwania zostaną zachowane.
 817|Usunąć z tego komputera historię osoby: {0}? Tej operacji nie można cofnąć.
+818|Uwaga
+819|(trwa)
+820|(trwa po zakończeniu okresu)
+821|Nieprawidłowy zakres docelowy
+822|Minimum musi być mniejsze niż maksimum. Ta zmiana nie zostanie zapisana, dopóki jej nie poprawisz.
+823|Zapisany zakres docelowy jest nieprawidłowy: minimum nie jest mniejsze niż maksimum. Popraw go tutaj; do tego czasu procenty dla zakresów nie są wyświetlane.
+824|Udział czasu z danymi
+825|Brak danych: {0} okresu
+826|(dziś, częściowo)
+827|Pokrycie: {0}
+828|Pokrycie (%)
+829|Do (bez tej wartości)
+830|Dane z {0} z {1} dni
+831|Ograniczone: dane z mniej niż 2 dni
+832|Obliczone z: {0}

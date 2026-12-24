@@ -34,6 +34,8 @@ namespace GlucoPC
         AlarmForm alarmForm;
         QuickPanel quick;
         bool allowShow, exiting, started, balloonShown;
+        readonly ShowGate showGate = new ShowGate(); // another copy asked to show this window (kept until the window exists)
+        long visibleSince; volatile bool drawnSinceVisible = true; // the main window was drawn since it last appeared (CheckDrawn)
         IntPtr trayIconHandle = IntPtr.Zero;
         int tickCount;
         string lastTrayKey = "";
@@ -134,6 +136,7 @@ namespace GlucoPC
             logo.Resize += delegate { PlaceSide(); };
             logo.Paint += (o, e) =>
             {
+                drawnSinceVisible = true;
                 if (side.Width < Theme.S(150)) return; // folded: only the menu button
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                 e.Graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
@@ -214,7 +217,7 @@ namespace GlucoPC
                 while (true)
                 {
                     try { Program.ShowSignal.WaitOne(); } catch { return; }
-                    SafeInvoke(ShowMain);
+                    showGate.Request(); // also when it arrives before the window exists (it used to be dropped then)
                 }
             }) { IsBackground = true };
             t.Start();
@@ -294,6 +297,7 @@ namespace GlucoPC
             base.OnHandleCreated(e);
             Theme.DarkTitle(this);
             RegisterHotkeys();
+            showGate.Ready(() => SafeInvoke(ShowMain));
         }
 
         protected override void OnLoad(EventArgs e) { base.OnLoad(e); Start(); }
@@ -1050,11 +1054,30 @@ namespace GlucoPC
             MessageBox.Show(this, string.Join("\n\n", lines), "GlucoWin", MessageBoxButtons.OK, r.Complete ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
         }
 
+        /// <summary>The white window (seen twice at start on a Windows preview build, not reproduced): the window was on
+        /// screen but not drawn until it was opened again. If it stays undrawn for 3 seconds it is redrawn, and logged so
+        /// that the next occurrence says when it happened and how the window was opened.</summary>
+        void CheckDrawn()
+        {
+            if (!ShowGate.NeedsRedraw(Visible, WindowState == FormWindowState.Minimized, visibleSince, Gl.Now(), drawnSinceVisible)) return;
+            drawnSinceVisible = true; // once per opening
+            Log.I("Ventana principal sin dibujar 3 s después de abrirse" + (allowShow ? "" : " (no la abrió GlucoWin)") + ": se vuelve a dibujar");
+            try { Invalidate(true); Update(); } catch { }
+        }
+
+        protected override void OnVisibleChanged(EventArgs e)
+        {
+            base.OnVisibleChanged(e);
+            if (!Visible) return;
+            visibleSince = Gl.Now();
+            drawnSinceVisible = false;
+        }
+
         void OnTick(object sender, EventArgs e)
         {
             tickCount++;
             overlay.ToggleFlash();
-            if (tickCount % 2 == 0) { overlay.RenderIfChanged(); pg.UpdateSourceStatus(); }
+            if (tickCount % 2 == 0) { overlay.RenderIfChanged(); pg.UpdateSourceStatus(); CheckDrawn(); }
             if (tickCount % 10 == 0) { overlay.KeepOnTop(); InvalidateDash(); UpdateTray(); }
             if (tickCount % 60 == 0)
             {
@@ -1668,16 +1691,18 @@ namespace GlucoPC
         /// don't slow down repainting.</summary>
         Stats StatsFor(long now)
         {
-            string key = S.StatsHours + "|" + Engine.Store.LastTime + "|" + (now / 60000) + "|" + S.TargetMin + "|" + S.TargetMax;
+            string key = S.StatsHours + "|" + Engine.Store.Key + "|" + Gl.ZoneKey() + "|" + (now / 60000) + "|" + S.TargetMin + "|" + S.TargetMax;
             if (key != statsKey || statsCache == null)
             {
-                long from = S.StatsHours > 0 ? now - S.StatsHours * 3600000L : 0;
-                var vals = Engine.Store.Range(from, now);
+                // GW-CALC-03/04: the window is the chosen range (for "All", from midnight of the first stored reading's day),
+                // never moved to the first reading. Mean, SD, CV and the reading count come from the readings in it; the
+                // band shares are shares of covered time; the GMI uses Calc.Gmi, the rule every GMI view shares.
+                long from = Calc.StatsWindowStart(S.StatsHours, now, Engine.Store.FirstTime);
+                var ctx = Engine.Store.Range(from - Calc.ContextMs, now);
+                var vals = ctx.Where(x => x.Time >= from).ToList();
                 statsCache = Stats.Compute(vals, S.TargetMin, S.TargetMax);
-                // D05: the GMI needs enough data. Its window is the chosen range, starting no earlier than the first
-                // stored reading (for "All", from the first reading).
-                long first = Engine.Store.FirstTime;
-                statsCache.GmiOk = first > 0 && Stats.GmiSufficient(vals, Math.Max(from, first), now);
+                statsCache.ApplyTime(Calc.TimeInBands(ctx, from, now, now, S.TargetMin, S.TargetMax, 0));
+                statsCache.GmiOk = Calc.Gmi(ctx, from, now, now, 0).Ok;
                 statsKey = key;
             }
             return statsCache;
@@ -1766,7 +1791,8 @@ namespace GlucoPC
                 if (sweep > 0.05f) using (var pen = new Pen(pt.Item2, thick)) g.DrawArc(pen, ring, a, sweep);
                 a += sweep;
             }
-            string big = st.InRange.ToString("0") + " %", sub = I18n.T("En rango");
+            // invalid targets (minimum not below maximum): no split at all rather than overlapping ranges (GW-CALC-02)
+            string big = st.Available ? st.InRange.ToString("0") + " %" : "—", sub = I18n.T(st.TargetsOk ? "En rango" : "Rango objetivo no válido");
             using (var f = Theme.Semi(rd.Width >= Theme.S(130) ? 20f : 13f))
             {
                 float bh = f.GetHeight(g), sh = Theme.Small.GetHeight(g), cy = rd.Y + rd.Height / 2 - (bh + sh) / 2;
@@ -1774,14 +1800,17 @@ namespace GlucoPC
                 Txt(g, sub, Theme.Small, Theme.Dim, rd.X + rd.Width / 2 - TextW(sub, Theme.Small) / 2, cy + bh);
             }
 
-            // legend: one row per range, highest first (Very high at the top, Very low at the bottom), percentage on the right
-            for (int i = 0; i < parts.Length; i++)
+            // legend: one row per range, highest first (Very high at the top, Very low at the bottom), percentage on the right;
+            // a range that no reading can fall in with these targets (e.g. "low" when the minimum is 54 or less) is left out
+            int row = 0;
+            for (int i = parts.Length - 1; i >= 0; i--)
             {
-                var pt = parts[parts.Length - 1 - i];
-                float ry = rl.Y + i * Theme.S(20);
+                if (st.TargetsOk && Stats.BandEmpty(i - 2, S.TargetMin, S.TargetMax)) continue;
+                var pt = parts[i];
+                float ry = rl.Y + row++ * Theme.S(20);
                 using (var b = new SolidBrush(pt.Item2)) g.FillEllipse(b, rl.X, ry + Theme.S(5), Theme.S(9), Theme.S(9));
                 Txt(g, pt.Item3, Theme.Small, Theme.Dim, rl.X + Theme.S(16), ry);
-                string pc = pt.Item1.ToString("0") + " %";
+                string pc = st.Available ? pt.Item1.ToString("0") + " %" : "—";
                 Txt(g, pc, Theme.Small, Theme.Fg, rl.Right - TextW(pc, Theme.Small), ry);
             }
 
@@ -1826,7 +1855,7 @@ namespace GlucoPC
         readonly List<Tuple<RectangleF, string, string>> statsInfo = new List<Tuple<RectangleF, string, string>>();
         static readonly string[] StatsInfoText = {
             "La media de todas las lecturas del periodo elegido.",
-            "Indicador de gestión de la glucosa: estima tu HbA1c de laboratorio a partir de la media del sensor, en % y en mmol/mol. Puede diferir de un análisis de laboratorio. Solo se muestra con al menos 14 días de datos y lecturas en al menos el 70 % de sus periodos de 15 minutos; si no, aparece \"Datos insuficientes\".",
+            "Indicador de gestión de la glucosa: estima tu HbA1c de laboratorio a partir de la media del sensor, en % y en mmol/mol. Puede diferir de un análisis de laboratorio. Solo se muestra cuando el periodo abarca al menos 14 días naturales y las lecturas cubren al menos el 70 % de su tiempo; si no, aparece \"Datos insuficientes\".",
             "Coeficiente de variación: cuánto oscila la glucosa alrededor de la media (desviación estándar ÷ media). Un 36 % o menos se considera estable.",
             "Desviación estándar: cuánto se alejan normalmente las lecturas de la media, en tus unidades. Cuanto más baja, más estable.",
             "Número de lecturas del sensor en el periodo elegido. Con una lectura cada 5 minutos, un día completo tiene 288." };
@@ -1887,7 +1916,7 @@ namespace GlucoPC
                 if (info.Item1.Contains(statsHover)) { PaintInfoTip(g, info.Item1, bounds, info.Item2, I18n.T(info.Item3)); return; }
 
             // ring: inside the band between the inner and outer edge, angle measured clockwise from the top
-            if (statsParts != null && statsDonut.Width > 0)
+            if (statsParts != null && statsDonut.Width > 0 && st.Available)
             {
                 float cx = statsDonut.X + statsDonut.Width / 2, cy = statsDonut.Y + statsDonut.Height / 2, R = statsDonut.Width / 2;
                 float dx = statsHover.X - cx, dy = statsHover.Y - cy, dist = (float)Math.Sqrt(dx * dx + dy * dy);
@@ -1901,12 +1930,15 @@ namespace GlucoPC
                         {
                             var ring = RectangleF.Inflate(statsDonut, -statsThick / 2, -statsThick / 2);
                             using (var pen = new Pen(statsParts[i].Item2, statsThick + Theme.S(6))) g.DrawArc(pen, ring, (float)(acc - 90), (float)sweep);
-                            int n = (int)Math.Round(statsParts[i].Item1 * st.Count / 100);
-                            string lo = Gl.Fmt(54, S.UseMmol), tmin = Gl.Fmt(S.TargetMin, S.UseMmol), tmax = Gl.Fmt(S.TargetMax, S.UseMmol), hi = Gl.Fmt(250, S.UseMmol);
-                            string[] bands = { "< " + lo, lo + " – " + tmin, tmin + " – " + tmax, tmax + " – " + hi, "> " + hi };
+                            int n = st.Counts[i];
+                            // GW-CALC-03: the share is of the time readings cover; the count stays the exact number of
+                            // readings, and time with no reading is reported apart rather than spread over the bands
+                            long unknown = Math.Max(0, st.WindowMs - st.CoveredMs);
                             DrawTip(g, statsHover.X, statsHover.Y, bounds, statsParts[i].Item2,
                                 statsParts[i].Item3 + "  " + statsParts[i].Item1.ToString("0") + " %",
-                                I18n.T("{0} lecturas", n), bands[i] + " " + Gl.Unit(S.UseMmol));
+                                I18n.T("Porcentaje del tiempo con datos"),
+                                I18n.T("{0} lecturas", n), Stats.BandLabel(i - 2, S.TargetMin, S.TargetMax, S.UseMmol) + " " + Gl.Unit(S.UseMmol),
+                                st.WindowMs > 0 && unknown > 0 ? I18n.T("Sin datos: {0} del periodo", (unknown * 100.0 / st.WindowMs).ToString("0") + " %") : null);
                             return;
                         }
                         acc += sweep;
@@ -1922,7 +1954,7 @@ namespace GlucoPC
 
         void ComputeHours()
         {
-            string key = dayStart.Ticks + "|" + dayEnd.Ticks + "|" + Engine.Store.FirstTime + "|" + Engine.Store.LastTime;
+            string key = dayStart.Ticks + "|" + dayEnd.Ticks + "|" + Engine.Store.Key + "|" + Gl.ZoneKey();
             if (key == hourKey) return;
             var sum = new double[24];
             var cnt = new int[24];
@@ -2043,7 +2075,7 @@ namespace GlucoPC
         static readonly string[] DayViewInfo = {
             "Todas las lecturas de un día, de medianoche a medianoche, sin promedios. Elige el día con las flechas o con el calendario, donde los días con lecturas llevan un punto.",
             "Todas las lecturas entre la fecha de inicio y la de fin, ambas incluidas, sin promedios. Elige la misma fecha dos veces para ver un solo día.",
-            "Cada punto es el GMI (indicador de gestión de la glucosa) de ese día, calculado con la media de las lecturas de los 14 días hasta ese día, incluido. Un día necesita lecturas en al menos el 70 % de esos 14 días; si no, se omite y, si no hay ninguno, aparece \"Datos insuficientes\".",
+            "Cada punto es el GMI (indicador de gestión de la glucosa) de ese día, calculado con la media de las lecturas de los 14 días hasta ese día, incluido. Un día necesita lecturas que cubran al menos el 70 % del tiempo de esos 14 días; si no, se omite y, si no hay ninguno, aparece \"Datos insuficientes\". Hoy solo cuenta hasta ahora y se marca como parcial.",
             "Para cada día del intervalo, una barra apilada: por debajo del rango abajo, dentro de tu rango objetivo ({0}) en el centro y por encima arriba. Pasa el ratón por una barra para ver los porcentajes y el número de lecturas.",
             "La media de la glucosa en cada hora del día (de 00:00 a 01:00, de 01:00 a 02:00…) con todas las lecturas del intervalo de fechas. Muestra a qué horas sueles estar alto o bajo. Pasa el ratón por una barra para ver su media y el número de lecturas.",
             "Tu día típico con todas las lecturas del intervalo puestas sobre 24 horas. La línea es la mediana; la banda oscura contiene la mitad central de las lecturas (25–75 %) y la clara el 90 % (5–95 %). Una banda ancha indica que a esa hora la glucosa varía mucho de un día a otro.",
@@ -2363,6 +2395,8 @@ namespace GlucoPC
             if (HourMode) { PaintHourCard(g); return; }
             switch (DayView) { case 5: PaintAgpCard(g); return; case 6: PaintEventsCard(g); return; case 7: PaintTirHourCard(g); return; case 8: PaintWeekdayCard(g); return; case 9: PaintDailyRangeCard(g); return; case 10: PaintDistributionCard(g); return; }
             long from = Gl.FromDate(dayStart), to = Gl.FromDate(dayEnd.AddDays(1));
+            // GW-CALC-07: the key is read before the readings, so a change in between gives the next paint another key
+            string storeKey = Engine.Store.Key + "|" + Gl.ZoneKey();
             var vals = Engine.Store.Range(from, to - 1);
             int top = dayTop;
             var rc = new RectangleF(Theme.S(16), top, dayCard.Width - Theme.S(36), dayCard.Height - top - Theme.S(14));
@@ -2370,7 +2404,7 @@ namespace GlucoPC
             // every reading is drawn (no averaging); a long range is drawn once into a picture so hovering stays smooth
             if (vals.Count > 3000)
             {
-                string key = from + "|" + to + "|" + vals.Count + "|" + Engine.Store.LastTime + "|" + rc + "|" + Theme.Fg.ToArgb() + "|"
+                string key = from + "|" + to + "|" + vals.Count + "|" + storeKey + "|" + rc + "|" + Theme.Fg.ToArgb() + "|"
                     + S.UseMmol + "|" + S.TargetMin + "|" + S.TargetMax;
                 if (key != dayPicKey || dayPic == null)
                 {
@@ -2409,40 +2443,47 @@ namespace GlucoPC
         string gmiKey;
 
         /// <summary>GMI (%) = 3.31 + 0.02392 × mean glucose (mg/dL) of the 14 days up to and including each day of the range.
-        /// A day only gets a value when its 14 days have readings in at least 70 % of their 15-minute periods (for today, of
-        /// the periods so far): the usual minimum for a 14-day sensor report.</summary>
+        /// A day only gets a value under Calc.Gmi's rule: 14 calendar days, and readings standing for at least 70 % of their
+        /// real elapsed time (for today, of the time so far, labelled as partial).</summary>
         void ComputeGmi()
         {
-            string key = dayStart.Ticks + "|" + dayEnd.Ticks + "|" + Engine.Store.FirstTime + "|" + Engine.Store.LastTime + "|" + DateTime.Today.Ticks;
+            string key = dayStart.Ticks + "|" + dayEnd.Ticks + "|" + Engine.Store.Key + "|" + Gl.ZoneKey() + "|" + DateTime.Today.Ticks
+                + "|" + (Calc.DayWindowEnd(dayEnd) > Gl.Now() ? Gl.Now() / 60000 : 0);
             if (key == gmiKey && gmiVals != null) return;
-            DateTime a = dayStart.AddDays(-13);
-            int n = (int)(dayEnd - a).TotalDays + 1;
-            var sum = new double[n];
-            var cnt = new int[n];
-            var slots = new int[n];
-            var last = new long[n];
-            for (int i = 0; i < n; i++) last[i] = -1;
-            foreach (var v in Engine.Store.Range(Gl.FromDate(a), Gl.FromDate(dayEnd.AddDays(1)) - 1))
-            {
-                int d = (int)(Gl.Local(v.Time).Date - a).TotalDays;
-                if (d < 0 || d >= n) continue;
-                sum[d] += v.Mgdl; cnt[d]++;
-                long b = v.Time / 900000; // 15-minute period; readings come in time order
-                if (b != last[d]) { slots[d]++; last[d] = b; }
-            }
-            int days = n - 13;
+            // GW-CALC-04/05: each day uses Calc.Gmi, the same rule as the Statistics card, over its own 14 calendar days
+            // in real elapsed time (a day with a clock change is 23 or 25 hours, never a fixed 96 periods).
+            long now = Gl.Now();
+            int days = (int)(dayEnd - dayStart).TotalDays + 1;
+            long a = Calc.DayWindowStart(dayStart), z = Calc.DayWindowEnd(dayEnd);
+            var all = Engine.Store.Range(a - Calc.ContextMs, Math.Min(z + Calc.ContextMs, now));
             gmiVals = new double?[days];
             gmiAvg = new double[days];
-            DateTime now = DateTime.Now;
+            gmiCov = new double[days];
+            gmiPartial = new bool[days];
             for (int k = 0; k < days; k++)
             {
-                double s = 0; int c = 0, sl = 0;
-                for (int j = k; j <= k + 13; j++) { s += sum[j]; c += cnt[j]; sl += slots[j]; }
                 DateTime day = dayStart.AddDays(k);
-                double possible = 13 * 96 + (day == DateTime.Today ? Math.Max(1, Math.Floor((now - day).TotalMinutes / 15) + 1) : 96);
-                if (c > 0 && sl >= 0.7 * possible) { gmiAvg[k] = s / c; gmiVals[k] = 3.31 + 0.02392 * gmiAvg[k]; }
+                long from = Calc.DayWindowStart(day), to = Calc.DayWindowEnd(day);
+                var r = Calc.Gmi(Between(all, from - Calc.ContextMs, to + Calc.ContextMs), from, to, now, 0);
+                gmiCov[k] = r.Coverage;
+                gmiPartial[k] = r.Partial;
+                if (r.Ok) { gmiAvg[k] = r.Mean; gmiVals[k] = r.Gmi; }
             }
             gmiKey = key;
+        }
+
+        /// <summary>Share of each GMI day's 14-day window that readings stand for, and whether the window runs past now.</summary>
+        double[] gmiCov;
+        bool[] gmiPartial;
+
+        /// <summary>The readings of a time-ordered list with a <= Time <= b, found by binary search.</summary>
+        static List<GlucoseValue> Between(List<GlucoseValue> v, long a, long b)
+        {
+            int lo = 0, hi = v.Count;
+            while (lo < hi) { int m = (lo + hi) / 2; if (v[m].Time < a) lo = m + 1; else hi = m; }
+            int i = lo; hi = v.Count;
+            while (lo < hi) { int m = (lo + hi) / 2; if (v[m].Time <= b) lo = m + 1; else hi = m; }
+            return v.GetRange(i, Math.Max(0, lo - i));
         }
 
         /// <summary>The GMI by day view: one point per day of the range joined by a line (broken where a day has too little
@@ -2521,6 +2562,8 @@ namespace GlucoPC
                     using (var pen = new Pen(Color.FromArgb(140, Theme.Dim), 1) { DashStyle = DashStyle.Dash })
                         g.DrawLine(pen, px, ptop, px, bottom);
                     string when = dayStart.AddDays(k).ToString("ddd d MMM");
+                    if (gmiPartial[k]) when += " " + I18n.T("(hoy, parcial)");
+                    string cov = I18n.T("Cobertura: {0}", (gmiCov[k] * 100).ToString("0") + " %");
                     if (gmiVals[k].HasValue)
                     {
                         double v = gmiVals[k].Value;
@@ -2529,9 +2572,9 @@ namespace GlucoPC
                         using (var pen = new Pen(Theme.CardFill, Theme.S(2))) g.DrawEllipse(pen, px - rr, py - rr, 2 * rr, 2 * rr);
                         DrawTip(g, px, py, bounds, Theme.Accent, "GMI " + v.ToString("0.0") + " %",
                             Math.Round(Stats.GmiMmolMol(v)).ToString("0") + " mmol/mol", when,
-                            I18n.T("Media de 14 días") + " " + Gl.Fmt((int)Math.Round(gmiAvg[k]), S.UseMmol) + " " + Gl.Unit(S.UseMmol));
+                            I18n.T("Media de 14 días") + " " + Gl.Fmt((int)Math.Round(gmiAvg[k]), S.UseMmol) + " " + Gl.Unit(S.UseMmol), cov);
                     }
-                    else DrawTip(g, px, (ptop + bottom) / 2, bounds, Theme.Dim, I18n.T("Datos insuficientes"), when);
+                    else DrawTip(g, px, (ptop + bottom) / 2, bounds, Theme.Dim, I18n.T("Datos insuficientes"), when, cov);
                 }
             }
         }

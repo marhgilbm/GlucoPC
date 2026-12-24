@@ -522,7 +522,7 @@
 534|Media de 14 días
 535|Todas las lecturas de un día, de medianoche a medianoche, sin promedios. Elige el día con las flechas o con el calendario, donde los días con lecturas llevan un punto.
 536|Todas las lecturas entre la fecha de inicio y la de fin, ambas incluidas, sin promedios. Elige la misma fecha dos veces para ver un solo día.
-537|Cada punto es el GMI (indicador de gestión de la glucosa) de ese día, calculado con la media de las lecturas de los 14 días hasta ese día, incluido. Un día necesita lecturas en al menos el 70 % de esos 14 días; si no, se omite y, si no hay ninguno, aparece "Datos insuficientes".
+537|Cada punto es el GMI (indicador de gestión de la glucosa) de ese día, calculado con la media de las lecturas de los 14 días hasta ese día, incluido. Un día necesita lecturas que cubran al menos el 70 % del tiempo de esos 14 días; si no, se omite y, si no hay ninguno, aparece "Datos insuficientes". Hoy solo cuenta hasta ahora y se marca como parcial.
 538|En rango por día
 539|Para cada día del intervalo, una barra apilada: por debajo del rango abajo, dentro de tu rango objetivo ({0}) en el centro y por encima arriba. Pasa el ratón por una barra para ver los porcentajes y el número de lecturas.
 540|Porcentaje de lecturas en rango ({0})
@@ -763,7 +763,7 @@
 776|El paciente elegido ya no aparece en esta cuenta: elígelo otra vez en Fuente de datos (Buscar).
 777|Dexcom: respuesta no válida.
 778|GlucoWin ya está abierto en otra sesión de Windows de esta cuenta (por ejemplo, por escritorio remoto). Ciérralo allí primero.
-779|Indicador de gestión de la glucosa: estima tu HbA1c de laboratorio a partir de la media del sensor, en % y en mmol/mol. Puede diferir de un análisis de laboratorio. Solo se muestra con al menos 14 días de datos y lecturas en al menos el 70 % de sus periodos de 15 minutos; si no, aparece "Datos insuficientes".
+779|Indicador de gestión de la glucosa: estima tu HbA1c de laboratorio a partir de la media del sensor, en % y en mmol/mol. Puede diferir de un análisis de laboratorio. Solo se muestra cuando el periodo abarca al menos 14 días naturales y las lecturas cubren al menos el 70 % de su tiempo; si no, aparece "Datos insuficientes".
 780|Esta ventana aparece porque el overlay está oculto y esta alarma solo se muestra con una animación.
 781|Solo es una pantalla informativa complementaria. No sirve para diagnosticar, decidir tratamientos, monitorizar la glucosa como sistema principal ni dar alertas de emergencia.
 782|Aplicar
@@ -802,3 +802,18 @@
 815|{0} personas empiezan un historial nuevo, porque no se puede comprobar que sean la misma cuenta que ahora. Sus historiales actuales se conservan en este PC.
 816|¿Borrar de este PC el historial actual ({0} lecturas)? No se puede deshacer. Sus copias de recuperación se conservan.
 817|¿Borrar el historial de {0} de este PC? No se puede deshacer.
+818|Nota
+819|(en curso)
+820|(continúa después del periodo)
+821|Rango objetivo no válido
+822|El mínimo debe ser menor que el máximo. Este cambio no se guarda hasta corregirlo.
+823|El rango objetivo guardado no es válido: el mínimo no es menor que el máximo. Corrígelo aquí; mientras tanto no se muestran porcentajes por rango.
+824|Porcentaje del tiempo con datos
+825|Sin datos: {0} del periodo
+826|(hoy, parcial)
+827|Cobertura: {0}
+828|Cobertura (%)
+829|Hasta (sin incluir)
+830|Datos de {0} de {1} días
+831|Limitado: datos de menos de 2 días
+832|Ventana de cálculo: {0}

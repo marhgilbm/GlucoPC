@@ -633,7 +633,7 @@ namespace GlucoPC
                 string before = Json.Ser(this);
                 string mainBefore = MainBinding();
                 var people = People; // the running people point at these objects
-                string peopleBefore = Json.Ser(people);
+                string peopleBefore = Json.Ser(people); // compared with SameValues: key order can differ between two writes
                 try
                 {
                     change();
@@ -650,7 +650,7 @@ namespace GlucoPC
                     CopyFrom(Json.De<AppSettings>(before));
                     // the same person objects again, if their saved values are unchanged: the running people stay attached to
                     // the settings, and a session they read back is saved (not written into copies that nothing saves)
-                    try { if (people != null && Json.Ser(people) == peopleBefore) People = people; } catch { }
+                    try { if (people != null && Json.SameValues(Json.Ser(people), peopleBefore)) People = people; } catch { }
                     return false;
                 }
             }

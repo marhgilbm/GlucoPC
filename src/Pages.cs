@@ -592,8 +592,25 @@ namespace GlucoPC
             c.Row(I18n.T("Valor antiguo tras"), I18n.T("Después de este tiempo el valor se muestra gris y tachado."), WithUnit(Num(2, 60, S.ObsoleteMin, 0, v => { S.ObsoleteMin = (int)v; Changed(); }), "min"));
 
             var r = p.Section(I18n.T("Rango objetivo"));
-            r.Row(I18n.T("Mínimo"), null, GlucoseNum(S.TargetMin, 40, 200, v => { S.TargetMin = v; Changed(); }));
-            r.Row(I18n.T("Máximo"), null, GlucoseNum(S.TargetMax, 100, 400, v => { S.TargetMax = v; Changed(); }));
+            // GW-CALC-02: the minimum must stay below the maximum. A pair that isn't is not saved (the saved range stays as
+            // it was) and a message says why; a saved pair that is already invalid is shown, never corrected silently.
+            int pendMin = S.TargetMin, pendMax = S.TargetMax;
+            Label rangeWarn = null;
+            Action applyRange = () =>
+            {
+                bool ok = Stats.TargetsValid(pendMin, pendMax);
+                if (ok && (S.TargetMin != pendMin || S.TargetMax != pendMax)) { S.TargetMin = pendMin; S.TargetMax = pendMax; Changed(); }
+                if (rangeWarn != null)
+                {
+                    rangeWarn.Text = I18n.T("El mínimo debe ser menor que el máximo. Este cambio no se guarda hasta corregirlo.");
+                    rangeWarn.Visible = !ok;
+                }
+            };
+            r.Row(I18n.T("Mínimo"), null, GlucoseNum(S.TargetMin, 40, 200, v => { pendMin = v; applyRange(); }));
+            r.Row(I18n.T("Máximo"), null, GlucoseNum(S.TargetMax, 100, 400, v => { pendMax = v; applyRange(); }));
+            bool savedOk = Stats.TargetsValid(S.TargetMin, S.TargetMax);
+            rangeWarn = r.LiveNote(savedOk ? "" : I18n.T("El rango objetivo guardado no es válido: el mínimo no es menor que el máximo. Corrígelo aquí; mientras tanto no se muestran porcentajes por rango."), Draw.C(S.ColorAlarm));
+            rangeWarn.Visible = !savedOk;
             r.Note(I18n.T("El color de alarma se usa cuando la glucosa es igual o menor que el umbral de la alarma \"Baja\", o igual o mayor que el de \"Alta\"."));
 
             var k = p.Section(I18n.T("Colores"));

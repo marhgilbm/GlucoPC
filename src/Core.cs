@@ -298,6 +298,36 @@ namespace GlucoPC
         public static string Ser(object o) { return S().Serialize(o); }
         public static T De<T>(string t) { return S().Deserialize<T>(t); }
 
+        /// <summary>True when two JSON texts hold the same values. Key order inside objects is ignored (JavaScriptSerializer
+        /// does not always write properties in the same order); list order, types and values are compared. Missing or broken
+        /// text never matches.</summary>
+        public static bool SameValues(string a, string b)
+        {
+            if (a == null || b == null) return false;
+            try { return Canon(Parse(a)) == Canon(Parse(b)); } catch { return false; }
+        }
+
+        static string Canon(object o)
+        {
+            var d = o as Dictionary<string, object>;
+            if (d != null)
+            {
+                var keys = new List<string>(d.Keys);
+                keys.Sort(StringComparer.Ordinal);
+                var parts = new List<string>();
+                foreach (var k in keys) parts.Add(Ser(k) + ":" + Canon(d[k]));
+                return "{" + string.Join(",", parts) + "}";
+            }
+            var l = o as System.Collections.IList;
+            if (l != null)
+            {
+                var parts = new List<string>();
+                foreach (var x in l) parts.Add(Canon(x));
+                return "[" + string.Join(",", parts) + "]";
+            }
+            return Ser(o);
+        }
+
         public static object Get(object o, string key)
         {
             var d = o as Dictionary<string, object>;
@@ -522,8 +552,20 @@ namespace GlucoPC
         public const float Factor = 18.0182f;
         public const int Min = 36, Max = 600;
         public static bool Valid(int mg) { return mg >= Min && mg <= Max; }
-        public static bool IsMmol(double v) { return v <= Max / Factor; }
-        public static int ToMg(double v) { return IsMmol(v) ? (int)Math.Round(v * Factor) : (int)Math.Round(v); }
+        // GW-CALC-06: a provider value is converted only from the unit its source is known to use. The size of a value never
+        // decides its unit (a mg/dL status code such as 5 must never become 90 mg/dL). Missing, non-finite, zero or negative
+        // values are not readings (0); the caller then checks Valid.
+        static bool Real(double v) { return !double.IsNaN(v) && !double.IsInfinity(v) && v > 0 && v < 1e6; }
+        /// <summary>mg/dL from a value known to be in mg/dL (0 = not a reading).</summary>
+        public static int FromMgdl(double v) { return Real(v) ? (int)Math.Round(v) : 0; }
+        /// <summary>mg/dL from a value known to be in mmol/L (0 = not a reading).</summary>
+        public static int FromMmol(double v) { return Real(v) && v < 1000 ? (int)Math.Round(v * Factor) : 0; }
+        /// <summary>A glucose amount as text for a label or a bin edge: like Fmt, but without the check that it is a valid
+        /// reading (an edge such as 30 or 610 mg/dL must still show).</summary>
+        public static string FmtEdge(double mg, bool mmol)
+        {
+            return mmol ? (mg / Factor).ToString("0.0") : Math.Round(mg).ToString("0");
+        }
         public static string Fmt(int mg, bool mmol)
         {
             if (!Valid(mg)) return "---";
@@ -592,9 +634,25 @@ namespace GlucoPC
         /// <summary>A measurement time that can be a real one: after 1970 and convertible to a date (GW-14). Check this before
         /// converting or subtracting times from outside.</summary>
         public static bool ValidTime(long t) { return t > 0 && t <= MaxTime; }
-        public static DateTime Local(long ms) { return DateTimeOffset.FromUnixTimeMilliseconds(ms).LocalDateTime; }
+        /// <summary>Tests only: a time zone used instead of the PC's for local dates (never set by GlucoWin itself, and the
+        /// PC's own zone is never changed).</summary>
+        internal static TimeZoneInfo Zone;
+        /// <summary>The time zone local dates come from, for cache keys (GW-CALC-07): a zone change moves day and hour boundaries.</summary>
+        public static string ZoneKey() { var z = Zone ?? TimeZoneInfo.Local; return z.Id + "|" + z.BaseUtcOffset.Ticks; }
+        public static DateTime Local(long ms)
+        {
+            var z = Zone;
+            if (z == null) return DateTimeOffset.FromUnixTimeMilliseconds(ms).LocalDateTime;
+            return TimeZoneInfo.ConvertTimeFromUtc(DateTimeOffset.FromUnixTimeMilliseconds(ms).UtcDateTime, z);
+        }
         public static long FromDate(DateTime d)
         {
+            var z = Zone;
+            if (z != null && d.Kind != DateTimeKind.Utc)
+            {
+                var u = DateTime.SpecifyKind(d, DateTimeKind.Unspecified);
+                return new DateTimeOffset(u, z.GetUtcOffset(u)).ToUnixTimeMilliseconds();
+            }
             if (d.Kind == DateTimeKind.Unspecified) d = DateTime.SpecifyKind(d, DateTimeKind.Local);
             return new DateTimeOffset(d).ToUnixTimeMilliseconds();
         }
@@ -676,6 +734,18 @@ namespace GlucoPC
         public long LastTime { get { lock (lck) return vals.Count > 0 ? vals[vals.Count - 1].Time : 0; } }
         public long FirstTime { get { lock (lck) return vals.Count > 0 ? vals[0].Time : 0; } }
 
+        // GW-CALC-07: what a report computed from this store depends on. A backfilled reading, a prune or a clear can leave
+        // the first and last times as they were, and two people's stores can share them; the key changes whenever the
+        // readings change (under the same lock), and no two stores share one.
+        static long nextStoreId;
+        readonly long storeId = System.Threading.Interlocked.Increment(ref nextStoreId);
+        long revision;
+        /// <summary>Changes with every change to the stored readings; unique to this store. Read it before taking the
+        /// readings a cached result is computed from, so a change in between makes the next key differ.</summary>
+        public string Key { get { lock (lck) return storeId + "." + revision; } }
+        /// <summary>Called under lck by every path that changes vals.</summary>
+        void Changed() { revision++; }
+
         // ---------- which poll may still add readings (C09, D01) ----------
 
         int generation;
@@ -754,6 +824,7 @@ namespace GlucoPC
             if (idx > 0 && v.Time - vals[idx - 1].Time < SameReadingMs) return false;
             if (idx < vals.Count && vals[idx].Time - v.Time < SameReadingMs) return false;
             vals.Insert(idx, v);
+            Changed();
             if (idx == vals.Count - 1) appended++; else rewrite = true;
             return true;
         }
@@ -782,6 +853,7 @@ namespace GlucoPC
             int n = LowerBound(lim);
             if (n == 0) return;
             vals.RemoveRange(0, n);
+            Changed();
             pruned += n;
             // old lines left in the file are skipped on load; clean the file up once they add up
             if (pruned > Math.Max(500, vals.Count / 10)) rewrite = true;
@@ -852,7 +924,7 @@ namespace GlucoPC
                 }
                 else
                 {
-                    lock (lck) { vals.Clear(); appended = 0; rewrite = false; unsavedSince = 0; pruned = 0; current = null; }
+                    lock (lck) { vals.Clear(); Changed(); appended = 0; rewrite = false; unsavedSince = 0; pruned = 0; current = null; }
                     datBroken = csvBroken = false;
                     setAsideAtLoad = false;
                     DamagedAtLoad = MalformedAtLoad = 0;
@@ -1317,7 +1389,7 @@ namespace GlucoPC
                     var dr = unknownCut || ReadOnly ? null : HistoryIntegrity.Resume(Stem);
                     if (dr == null || !dr.Complete)
                     {
-                        lock (lck) { vals.Clear(); current = null; if (unknownCut) clearedBefore = Math.Max(clearedBefore, Gl.Now()); }
+                        lock (lck) { vals.Clear(); Changed(); current = null; if (unknownCut) clearedBefore = Math.Max(clearedBefore, Gl.Now()); }
                         deletionBlocked = true; deletionUnknown = unknownCut;
                         Log.E("Historial (" + Stem + "): " + (unknownCut ? "el registro de borrado no se puede leer" : "borrado sin terminar") + "; no se lee ni se muestra");
                         if (!ReadOnly) Hold(unknownCut ? "deletion-unknown" : "deleting", false);
@@ -1489,7 +1561,7 @@ namespace GlucoPC
                     added++;
                 }
                 while (i < vals.Count) res.Add(vals[i++]);
-                if (added > 0) { vals = res; rewrite = true; if (unsavedSince == 0) unsavedSince = Gl.Now(); }
+                if (added > 0) { vals = res; Changed(); rewrite = true; if (unsavedSince == 0) unsavedSince = Gl.Now(); }
                 Prune();
                 if (added > 0)
                 {
@@ -1617,6 +1689,66 @@ namespace GlucoPC
 
         /// <summary>Whether there is enough data for the GMI to be shown (D05): set by the caller with GmiSufficient.</summary>
         public bool GmiOk;
+        /// <summary>Readings in each band, very low first (index = Band + 2). All zero when the targets are not valid.</summary>
+        public int[] Counts = new int[5];
+        /// <summary>TargetsOk: the target minimum is below the maximum. Available: there are readings and valid targets,
+        /// so the band percentages mean something (otherwise they are NaN, never 0 %).</summary>
+        public bool TargetsOk, Available;
+        /// <summary>Set by ApplyTime: the window's real length and the part of it readings stand for (0 = not applied).</summary>
+        public long CoveredMs, WindowMs;
+        /// <summary>Whether the band percentages are shares of time (ApplyTime) rather than of readings (Compute alone).</summary>
+        public bool TimeBased;
+
+        /// <summary>GW-CALC-03: replaces the band percentages with shares of the covered time, so a period with readings every
+        /// minute doesn't outweigh one with a reading every 5 or 15 minutes. Counts stay exact reading counts, and the mean,
+        /// SD, CV and GMI stay reading-based (unchanged).</summary>
+        public void ApplyTime(Calc.TimeBands t)
+        {
+            if (t == null) return;
+            CoveredMs = t.CoveredMs; WindowMs = t.WindowMs; TimeBased = true;
+            VeryLow = Low = InRange = High = VeryHigh = double.NaN;
+            Available = false;
+            if (!TargetsOk || t.CoveredMs <= 0) return;
+            VeryLow = t.Pct(-2); Low = t.Pct(-1); InRange = t.Pct(0); High = t.Pct(1); VeryHigh = t.Pct(2);
+            Available = true;
+        }
+
+        // GW-CALC-02: five bands that never overlap. The personal target comes first; below it, very low is under 54
+        // mg/dL; above it, very high is over 250 mg/dL. A target that already reaches past 54 or 250 leaves the low or high
+        // band empty, so every reading belongs to exactly one band and the percentages add up to 100.
+        public const int VeryLowBelow = 54, VeryHighAbove = 250;
+
+        /// <summary>A target range classifications can use: minimum strictly below maximum.</summary>
+        public static bool TargetsValid(int min, int max) { return min > 0 && max > 0 && min < max; }
+
+        /// <summary>The band of a reading: -2 very low, -1 low, 0 in the target, 1 high, 2 very high. Only for valid targets.</summary>
+        public static int Band(int mg, int min, int max)
+        {
+            if (mg < min) return mg < VeryLowBelow ? -2 : -1;
+            if (mg > max) return mg > VeryHighAbove ? 2 : 1;
+            return 0;
+        }
+
+        /// <summary>True when no reading can fall in this band with these targets (the band is then not shown).</summary>
+        public static bool BandEmpty(int band, int min, int max)
+        {
+            if (band == -1) return min <= VeryLowBelow;
+            if (band == 1) return max >= VeryHighAbove;
+            return false;
+        }
+
+        /// <summary>The values a band holds, as shown in the chosen unit: "54 – 69", "&lt; 54", "&gt; 250".</summary>
+        public static string BandLabel(int band, int min, int max, bool mmol)
+        {
+            switch (band)
+            {
+                case -2: return "< " + Gl.FmtEdge(Math.Min(VeryLowBelow, min), mmol);
+                case -1: return Gl.FmtEdge(VeryLowBelow, mmol) + " – " + Gl.FmtEdge(min - 1, mmol);
+                case 0: return Gl.FmtEdge(min, mmol) + " – " + Gl.FmtEdge(max, mmol);
+                case 1: return Gl.FmtEdge(max + 1, mmol) + " – " + Gl.FmtEdge(VeryHighAbove, mmol);
+                default: return "> " + Gl.FmtEdge(Math.Max(VeryHighAbove, max), mmol);
+            }
+        }
 
         // The GMI rule GlucoWin already uses in the GMI by day report, the usual minimum for a sensor report: at least 14
         // days, with readings in at least 70 % of their 15-minute periods. Not a new threshold: the same numbers.
@@ -1627,34 +1759,35 @@ namespace GlucoPC
         /// local midnight GmiMinDays - 1 days before to's day, so 13 full days plus today so far, like the GMI by day report.</summary>
         public static long GmiLatestStart(long to) { return Gl.FromDate(Gl.Local(to).Date.AddDays(-(GmiMinDays - 1))); }
 
-        /// <summary>True when the readings cover the window [from, to] well enough for a GMI: the window reaches back at
-        /// least to GmiLatestStart(to) and at least GmiMinCoverage of its 15-minute periods have a reading. Repeated or
-        /// out-of-order readings count once per period; readings outside the window are ignored.</summary>
+        /// <summary>True when the readings cover the window [from, to) well enough for a GMI. Since GW-CALC-04 this is
+        /// Calc.Gmi, the one rule shared by every GMI view: a window of at least GmiMinDays calendar days and readings
+        /// standing for at least GmiMinCoverage of its real elapsed time. Repeated or out-of-order readings count once.</summary>
         public static bool GmiSufficient(IEnumerable<GlucoseValue> v, long from, long to)
         {
-            if (v == null || from <= 0 || to <= from || from > GmiLatestStart(to)) return false;
-            var periods = new HashSet<long>();
-            foreach (var x in v) if (x.Time >= from && x.Time <= to && Gl.Valid(x.Mgdl)) periods.Add(x.Time / 900000);
-            long possible = to / 900000 - from / 900000 + 1;
-            return periods.Count >= GmiMinCoverage * possible;
+            return v != null && Calc.Gmi(v, from, to, to, 0).Ok;
         }
 
         public static Stats Compute(List<GlucoseValue> v, int targetMin, int targetMax)
         {
             var s = new Stats();
             s.Count = v.Count;
+            s.TargetsOk = TargetsValid(targetMin, targetMax);
+            s.VeryLow = s.Low = s.InRange = s.High = s.VeryHigh = double.NaN;
             if (v.Count == 0) return s;
             s.Avg = v.Average(x => (double)x.Mgdl);
             double avg = s.Avg;
             s.Sd = Math.Sqrt(v.Sum(x => (x.Mgdl - avg) * (x.Mgdl - avg)) / v.Count);
             s.Cv = s.Avg > 0 ? s.Sd / s.Avg * 100 : 0;
             s.Gmi = 3.31 + 0.02392 * s.Avg;
+            if (!s.TargetsOk) return s; // invalid targets: no band split rather than an overlapping one (GW-CALC-02)
+            foreach (var x in v) s.Counts[Band(x.Mgdl, targetMin, targetMax) + 2]++;
             double n = v.Count;
-            s.VeryLow = v.Count(x => x.Mgdl < 54) * 100 / n;
-            s.Low = v.Count(x => x.Mgdl >= 54 && x.Mgdl < targetMin) * 100 / n;
-            s.InRange = v.Count(x => x.Mgdl >= targetMin && x.Mgdl <= targetMax) * 100 / n;
-            s.High = v.Count(x => x.Mgdl > targetMax && x.Mgdl <= 250) * 100 / n;
-            s.VeryHigh = v.Count(x => x.Mgdl > 250) * 100 / n;
+            s.VeryLow = s.Counts[0] * 100 / n;
+            s.Low = s.Counts[1] * 100 / n;
+            s.InRange = s.Counts[2] * 100 / n;
+            s.High = s.Counts[3] * 100 / n;
+            s.VeryHigh = s.Counts[4] * 100 / n;
+            s.Available = true;
             return s;
         }
     }

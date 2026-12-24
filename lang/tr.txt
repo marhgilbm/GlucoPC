@@ -508,7 +508,7 @@
 534|14 günlük ortalama
 535|Bir günün tüm ölçümleri, gece yarısından gece yarısına, ortalama alınmadan. Günü oklarla ya da takvimden seçin; ölçümü olan günlerde nokta vardır.
 536|Başlangıç ve bitiş tarihleri dahil, aradaki tüm ölçümler, ortalama alınmadan. Tek bir günü görmek için aynı tarihi iki kez seçin.
-537|Her nokta o günün GMI değeridir (glukoz yönetim göstergesi); o gün dahil önceki 14 günün ölçümlerinin ortalamasından hesaplanır. Bir gün için bu 14 günün en az %70'inde ölçüm gerekir; yoksa atlanır ve hiçbir gün uygun değilse "Yetersiz veri" gösterilir.
+537|Her nokta o günün GMI değeridir (glukoz yönetim göstergesi); o gün dahil önceki 14 günün ölçümlerinin ortalamasından hesaplanır. Bir gün için ölçümlerin bu 14 günün süresinin en az %70'ini kapsaması gerekir; yoksa atlanır ve hiçbir gün uygun değilse "Yetersiz veri" gösterilir. Bugün yalnızca şu ana kadar sayılır ve kısmi olarak işaretlenir.
 538|Güne göre hedef aralıkta
 539|Aralıktaki her gün için yığılmış bir çubuk: aralığın altı altta, hedef aralığınız ({0}) ortada ve aralığın üstü üstte. Yüzdeleri ve ölçüm sayısını görmek için bir çubuğun üzerine gelin.
 540|Hedef aralıktaki ölçümlerin yüzdesi ({0})
@@ -749,7 +749,7 @@
 776|Seçilen hasta artık bu hesapta görünmüyor: Veri kaynağı bölümünde yeniden seçin (Ara).
 777|Dexcom: geçersiz yanıt.
 778|GlucoWin bu hesabın başka bir Windows oturumunda zaten açık (örneğin Uzak Masaüstü ile). Önce orada kapatın.
-779|Glukoz Yönetim Göstergesi: laboratuvar HbA1c değerinizi sensör ortalamasından % ve mmol/mol olarak tahmin eder. Laboratuvar sonucundan farklı olabilir. Yalnızca en az 14 günlük veri ve 15 dakikalık dönemlerinin en az %70'inde ölçüm olduğunda gösterilir; aksi halde "Yetersiz veri" yazar.
+779|Glukoz Yönetim Göstergesi: laboratuvar HbA1c değerinizi sensör ortalamasından % ve mmol/mol olarak tahmin eder. Laboratuvar sonucundan farklı olabilir. Yalnızca dönem en az 14 takvim gününü kapsadığında ve ölçümler sürenin en az %70'ini kapsadığında gösterilir; aksi halde "Yetersiz veri" yazar.
 780|Bu pencere, overlay gizli olduğu ve bu alarm yalnızca animasyonla gösterildiği için açıldı.
 781|Yalnızca tamamlayıcı bir bilgi ekranıdır. Tanı, tedavi kararları, birincil glukoz izleme veya acil durum uyarıları için değildir.
 782|Uygula
@@ -788,3 +788,18 @@
 815|{0} kişi yeni bir geçmiş başlatır, çünkü şimdiki ile aynı hesap oldukları doğrulanamıyor. Mevcut geçmişleri bu bilgisayarda saklanır.
 816|Mevcut geçmiş ({0} ölçüm) bu bilgisayardan silinsin mi? Bu geri alınamaz. Kurtarma kopyaları saklanır.
 817|{0} geçmişi bu bilgisayardan silinsin mi? Bu geri alınamaz.
+818|Not
+819|(devam ediyor)
+820|(dönemden sonra devam ediyor)
+821|Geçersiz hedef aralık
+822|En düşük değer en yüksek değerden küçük olmalıdır. Bu değişiklik düzeltilene kadar kaydedilmez.
+823|Kayıtlı hedef aralık geçersiz: en düşük değer en yüksek değerden küçük değil. Burada düzeltin; o zamana kadar aralık yüzdeleri gösterilmez.
+824|Veri olan sürenin payı
+825|Veri yok: dönemin {0} kadarı
+826|(bugün, kısmi)
+827|Kapsam: {0}
+828|Kapsam (%)
+829|Bitiş (dahil değil)
+830|{1} günün {0} gününden veri
+831|Sınırlı: 2 günden az veri
+832|Hesaplama aralığı: {0}

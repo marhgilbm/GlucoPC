@@ -195,6 +195,8 @@ namespace GlucoPC
             // alarm with an impossible threshold. Refused as a whole: nothing is applied.
             Range(bad, "TargetMin", s.TargetMin, 40, 200, 2);
             Range(bad, "TargetMax", s.TargetMax, 100, 400, 2);
+            // GW-CALC-02: the target minimum must be below the maximum, or the ranges would overlap
+            if (!Stats.TargetsValid(s.TargetMin, s.TargetMax)) bad.Add("TargetMin >= TargetMax");
             Range(bad, "ObsoleteMin", s.ObsoleteMin, 2, 60, 0);
             Range(bad, "IntervalMin", s.IntervalMin, 1, 60, 0);
             Range(bad, "DelaySec", s.DelaySec, 0, 120, 0);

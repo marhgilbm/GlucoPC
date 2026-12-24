@@ -144,20 +144,29 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 - **Valor actual grande** con tendencia, delta, fuente y estado de la conexión.
 - **Gráfico del historial** de 3 horas a 1 año, o todo; pasa el ratón para ver el valor y la hora de cada lectura.
 - **Estadísticas** con su propio periodo a elegir:
-  - un **anillo de tiempo en rango** (muy alta, alta, en rango, baja, muy baja);
-  - **media, GMI** (en % y mmol/mol), **variabilidad (CV)**, **desviación estándar** y número de lecturas, cada una con su explicación ⓘ. El GMI solo aparece con al menos 14 días de lecturas que cubran el 70 % del tiempo; si no, dice "Datos insuficientes".
+  - un **anillo de tiempo en rango** (muy alta, alta, en rango, baja, muy baja), como partes del tiempo que cubren tus lecturas; pasa el ratón para ver cuánto del periodo no tuvo datos;
+  - **media, GMI** (en % y mmol/mol), **variabilidad (CV)**, **desviación estándar** y número de lecturas, cada una con su explicación ⓘ. El GMI solo aparece si el periodo abarca al menos 14 días naturales y las lecturas cubren al menos el 70 % de su tiempo; si no, dice "Datos insuficientes".
 - **Lecturas por día o por intervalo de fechas**: todas las lecturas entre las fechas que elijas, con un calendario en los colores del tema.
-- **GMI por día**: un gráfico de líneas con el GMI de cada día de un intervalo de fechas, calculado con los 14 días de lecturas hasta ese día ("Datos insuficientes" si no hay lecturas suficientes).
+- **GMI por día**: un gráfico de líneas con el GMI de cada día de un intervalo de fechas, calculado con los 14 días naturales hasta ese día incluido, con la misma regla del 70 % ("Datos insuficientes" si no); el día de hoy se marca como parcial.
 - **Media por hora del día**: una barra por cada hora del día con la media de la glucosa de esa hora en un intervalo de fechas, en los colores de los valores sobre tu rango objetivo; pasa el ratón por una barra para ver su media y el número de lecturas.
-- **Perfil de glucosa (AGP)**: todas las lecturas de un intervalo de fechas puestas sobre un solo día de 24 horas: la línea de la mediana con bandas para el 50 % y el 90 % centrales de las lecturas, la misma vista que usan las consultas de diabetes; pasa el ratón para ver las cifras de cada media hora.
-- **Bajas y altas por día**: para cada día de un intervalo de fechas, cuántas veces la glucosa estuvo por debajo o por encima de tu rango objetivo durante al menos 15 minutos; pasa el ratón por un día para ver los episodios y su duración total.
-- **En rango por hora del día**: una barra apilada por cada hora del día en un intervalo de fechas, que muestra a qué horas suelen ocurrir las bajadas y las subidas.
-- **Por día de la semana**: una barra apilada por cada día de la semana en un intervalo de fechas, con la media y el número de lecturas al pasar el ratón.
+- **Perfil de glucosa (AGP)**: todas las lecturas de un intervalo de fechas puestas sobre un solo día de 24 horas: la línea de la mediana con bandas para el 50 % y el 90 % centrales de las lecturas, la misma vista que usan las consultas de diabetes; pasa el ratón para ver las cifras de cada media hora, de cuántos días y lecturas sale, y un aviso cuando es limitado (datos de menos de 2 días).
+- **Bajas y altas por día**: para cada día de un intervalo de fechas, cuántas veces la glucosa estuvo por debajo o por encima de tu rango objetivo durante al menos 15 minutos; un hueco en los datos termina un episodio; pasa el ratón por un día para ver los episodios y su duración total.
+- **En rango por hora del día**: una barra apilada por cada hora del día en un intervalo de fechas, como partes del tiempo, que muestra a qué horas suelen ocurrir las bajadas y las subidas.
+- **Por día de la semana**: una barra apilada por cada día de la semana en un intervalo de fechas, como partes del tiempo, con la media y el número de lecturas al pasar el ratón.
 - **Rango diario**: una barra por cada día de un intervalo de fechas desde su lectura más baja hasta la más alta, en los colores de por debajo, dentro y por encima de tu rango objetivo, con una marca en la media.
-- **Distribución**: un histograma de las lecturas de un intervalo de fechas por valor (franjas de 10 mg/dL o 0,5 mmol/L), en los colores de los valores, con tu rango objetivo sombreado.
+- **Distribución**: un histograma de las lecturas de un intervalo de fechas por valor (franjas de 10 mg/dL o 0,5 mmol/L, cada una con su límite inferior incluido y el superior no), en los colores de los valores, con tu rango objetivo sombreado.
 - **Ampliar**: el botón ⤢ arriba a la derecha de la tarjeta **Informes** la abre en una ventana grande en el centro de la pantalla, con las mismas vistas, fechas y valores al pasar el ratón. Ciérrala, pulsa Esc o haz clic en su hueco del panel para devolverla.
 - **Exportar a CSV**: el periodo del gráfico del historial, y las cifras de cada informe con el botón de descarga junto a ⤢ en la tarjeta **Informes** (las lecturas, o la tabla del gráfico, para las fechas elegidas).
 - **Cabe en la ventana**: sin desplazarse en tamaños normales.
+
+**Cómo se calculan las cifras**
+
+- Cada lectura representa el tiempo hasta la siguiente, si esta llega en menos del doble del intervalo habitual de tus lecturas; si no, un intervalo habitual. Los huecos más largos cuentan como "sin datos", nunca como bajo, en rango o alto.
+- Las partes en rango (el anillo, *En rango por hora del día* y *Por día de la semana*) son partes de ese tiempo cubierto, así que un sensor que envía una lectura por minuto no pesa más que uno que la envía cada 5 o 15 minutos. La media, el GMI, la variabilidad, la desviación estándar, el perfil de glucosa y el número de lecturas siguen usando cada lectura una vez.
+- Los días y las horas siguen la hora local de tu PC, con los cambios de hora: el día del cambio tiene 23 o 25 horas.
+- Un valor justo en un límite pertenece a una sola franja: tu rango objetivo incluye sus dos extremos, muy baja es por debajo de 54 mg/dL (3,0 mmol/L) y muy alta por encima de 250 mg/dL (13,9 mmol/L).
+- Las versiones anteriores contaban lecturas en lugar de tiempo y usaban límites algo distintos, así que las cifras de las mismas fechas pueden diferir un poco de lo que mostraba una versión anterior.
+- Estas cifras son solo informativas. No están validadas clínicamente; tu app del MCG, receptor o glucómetro sigue siendo la referencia.
 
 ### Datos y personas
 
