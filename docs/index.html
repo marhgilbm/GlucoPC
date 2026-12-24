@@ -120,6 +120,13 @@
 
   /* reports */
   .reports { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .pdf-feature { display: grid; grid-template-columns: 1.5fr 1fr; gap: 40px; align-items: center; margin-top: 64px; }
+  .pdf-feature figure { margin: 0; }
+  .pdf-feature img { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border); box-shadow: var(--shadow); background: #fff; }
+  .pdf-feature figcaption { color: var(--dim); font-size: 15px; margin-top: 10px; }
+  .pdf-feature h3 { font-size: 26px; margin: 0 0 12px; }
+  .pdf-feature ul { margin: 16px 0 0; padding-left: 20px; }
+  .pdf-feature li { margin-bottom: 8px; }
   .report-img { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 16px; }
   .report h3 { margin: 0 0 8px; font-size: 19px; }
   .report p { margin: 0 0 10px; color: var(--dim); font-size: 15.5px; }
@@ -165,7 +172,7 @@
   .sub.flush { margin-bottom: 0; }
 
   @media (max-width: 900px) {
-    .hero .wrap, .two, footer .wrap { grid-template-columns: 1fr; }
+    .hero .wrap, .two, .pdf-feature, footer .wrap { grid-template-columns: 1fr; }
     .grid, .steps, .reports { grid-template-columns: 1fr 1fr; }
     h1 { font-size: 42px; }
     nav .links { display: none; }
@@ -227,7 +234,7 @@
     <div class="grid">
       <div class="card"><div class="ico">🩸</div><h3>Always on screen</h3><p>A small overlay with your glucose, trend arrow and time, on top of everything. Choose its size, colours, fonts and position.</p></div>
       <div class="card"><div class="ico">🔔</div><h3>Alarms you'll notice</h3><p>Lows, highs, fast changes and missing data, with sound, eye-catching overlay animations, or both. Quiet hours included.</p></div>
-      <div class="card"><div class="ico">📊</div><h3>A full Dashboard</h3><p>History up to a year or more, time in range, GMI and variability, with the exact numbers when you hover.</p></div>
+      <div class="card"><div class="ico">📊</div><h3>A full Dashboard</h3><p>History up to a year or more, time in range, GMI and variability, with the exact numbers when you hover. Save any report as a <a href="#pdf">print-ready PDF</a>.</p></div>
       <div class="card"><div class="ico">📡</div><h3>Works with your sensor</h3><p>FreeStyle Libre (LibreLinkUp), Dexcom Share, Medtrum and Nightscout, which also covers Juggluco and xDrip+.</p></div>
       <div class="card"><div class="ico">👨‍👩‍👧</div><h3>Follow several people</h3><p>Family, children or a partner, each with their own account, history and alarms, side by side.</p></div>
       <div class="card"><div class="ico">🔄</div><h3>Updates itself</h3><p>When installed, it checks once a day when it starts and asks before installing a new version. Your settings and history are always kept.</p></div>
@@ -297,6 +304,24 @@
       </div>
     </div>
     <p class="report-note">Reports show patterns to talk over with your diabetes care team. Don't change your treatment based on a report alone.</p>
+
+    <div class="pdf-feature" id="pdf">
+      <figure>
+        <img src="pdf-report.png" width="1100" height="850" alt="Page 1 of a Glucose profile (AGP) report saved as PDF: the chart on a white page with the dates, a note, and a link and QR code to the GlucoWin website" loading="lazy">
+        <figcaption>Page 1 of a Glucose profile (AGP) report, made from sample data.</figcaption>
+      </figure>
+      <div>
+        <h3>🖨️ Print-ready PDF reports</h3>
+        <p>Press the PDF button on any report to save it as a document you can print, email or bring to your next diabetes appointment.</p>
+        <ul>
+          <li>The chart on a clean white page in print colours, whatever theme you use.</li>
+          <li>The report's name and dates at the top, and the data behind the chart on the following pages.</li>
+          <li>Landscape Letter or A4 paper, to suit your region.</li>
+          <li>A clickable link and QR code to the GlucoWin website in the footer.</li>
+          <li>Made on your PC, nothing is uploaded. Like a CSV export, the file isn't encrypted, so keep it somewhere safe.</li>
+        </ul>
+      </div>
+    </div>
   </div>
 </section>
 

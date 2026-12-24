@@ -41,6 +41,7 @@ Informa de problemas e ideas en [Issues](../../issues). No incluyas contraseñas
 - 🩸 **Siempre a la vista**: un pequeño overlay muestra tu glucosa, la tendencia y la hora encima de juegos, vídeos y trabajo, sin tener que coger el móvil.
 - 🔔 **Alarmas que se notan**: bajadas, subidas, cambios rápidos y falta de datos, con sonido, animaciones llamativas en el overlay, o ambas cosas.
 - 📊 **Un Panel completo**: historial de hasta un año o más, tiempo en rango, media por hora, GMI y variabilidad, todas las lecturas por día o por intervalo de fechas, y las cifras exactas al pasar el ratón.
+- 🖨️ **Informes en PDF listos para imprimir**: guarda cualquier informe en PDF, con el gráfico en una página blanca y su tabla de datos a continuación, listo para imprimir, enviar por correo o llevar a tu consulta de diabetes.
 - 📡 **Funciona con tu sensor**: FreeStyle Libre (LibreLinkUp), Dexcom Share, Medtrum y Nightscout (también Juggluco y xDrip+).
 - 👨‍👩‍👧 **Sigue a varias personas**: cada una con su cuenta, su historial y sus alarmas.
 - 🔄 **Se actualiza sola**: la copia instalada comprueba al abrirse, como mucho una vez al día, y pregunta antes de instalar una versión nueva.
@@ -214,6 +215,10 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 **Tema Neón Mecha**
 
 ![Tema Neón Mecha](docs/tema-mecha.png)
+
+**Un informe guardado en PDF** (página 1, con datos de ejemplo)
+
+![Página 1 de un informe Perfil de glucosa (AGP) guardado en PDF: el gráfico en una página blanca con las fechas, una nota y un enlace y código QR a la web de GlucoWin](docs/pdf-report.png)
 
 ## ⬇ Instalación
 

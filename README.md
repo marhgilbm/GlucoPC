@@ -41,6 +41,7 @@ Report problems and ideas in [Issues](../../issues). Please leave out passwords,
 - 🩸 **Always on screen**: a small overlay shows your glucose, trend and time on top of games, videos and work, so you never need to pick up your phone.
 - 🔔 **Alarms you'll notice**: lows, highs, fast changes and no data, with sound, eye-catching overlay animations, or both.
 - 📊 **A full Dashboard**: history up to a year or more, time in range, average by hour, GMI and variability, every reading by day or date range, and the exact numbers when you hover.
+- 🖨️ **Print-ready PDF reports**: save any report as a PDF, with the chart on a clean white page and its data table after it, ready to print, email or bring to your diabetes appointment.
 - 📡 **Works with your sensor**: FreeStyle Libre (LibreLinkUp), Dexcom Share, Medtrum and Nightscout (also Juggluco and xDrip+).
 - 👨‍👩‍👧 **Follow several people**: each with their own account, history and alarms.
 - 🔄 **Updates itself**: the installed copy checks when it starts, at most once a day, and asks before installing a new version.
@@ -214,6 +215,10 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 **Neon Mecha theme**
 
 ![Neon Mecha theme](docs/tema-mecha.png)
+
+**A report saved as PDF** (page 1, from sample data)
+
+![Page 1 of a Glucose profile (AGP) report saved as PDF: the chart on a white page with the dates, a note, and a link and QR code to the GlucoWin website](docs/pdf-report.png)
 
 ## ⬇ Installation
 
