@@ -104,6 +104,7 @@ GlucoWin signs in as a **Medtrum EasyFollow follower**.
 3. **Server**: *Europe (medtrum.eu)* for European accounts, *Global (medtrum.com)* for the rest of the world.
 4. **Patient**: leave *Automatic (the first one)*, or click **Search** and choose if the account follows several people. As with LibreLinkUp, GlucoWin remembers the person and asks again if the account starts following someone else.
 5. Click **Save and connect**.
+6. GlucoWin reads the value Medtrum is sending and asks whether it matches what your Medtrum app shows right now (Medtrum doesn't say whether it sends mmol/L or mg/dL). Compare it with the app and click **Yes** if it matches. If it doesn't, wait until the app shows a new reading and click **Check with my app...** next to **Unit of Medtrum values**. You can check or change the unit at any time there.
 
 ---
 
@@ -178,7 +179,7 @@ To follow more than one person (for example your children), open **People** in t
 **"Wrong user or password"** or similar:
 - Check the email or username and password by signing in to the phone app with them.
 - **Dexcom:** make sure you use the **sensor wearer's** account, not a Dexcom Follow account, and that **Server** matches the account's country.
-- **Medtrum:** make sure **Server** matches the account's region.
+- **Medtrum:** make sure **Server** matches the account's region. If GlucoWin says a Medtrum value doesn't fit the unit set for it, click **Check with my app...** on **Data source** and compare the value with your Medtrum app.
 
 **Connected, but no new values:**
 - **Dexcom:** Share must be on in the Dexcom app and at least one follower must have accepted.

@@ -9,7 +9,7 @@
 > [!NOTE]
 > **GlucoWin is a fork of [Jaam196/GlucoPC](https://github.com/Jaam196/GlucoPC)**, the original GlucoPC created by Jaam196. All credit for the original app goes to that project. This fork was called GlucoPC too until version 2.8.0, when it was renamed GlucoWin so it isn’t mistaken for the original (see [Coming from GlucoPC](#coming-from-glucopc)).
 >
-> This fork is maintained separately by [marhgilbm](https://github.com/marhgilbm). It adds security fixes, a built-in installer with automatic updates, a redesigned Dashboard with new charts and statistics, history kept as long as you want, CSV export, a Filipino translation and more: see **[New in this fork](#new-in-this-fork)**. The security and installer fixes are also offered back to the original project in [pull request #3](https://github.com/Jaam196/GlucoPC/pull/3).
+> This fork is maintained separately by [marhgilbm](https://github.com/marhgilbm). It adds security fixes, a built-in installer with automatic updates, a redesigned Dashboard with new charts and statistics, history kept as long as you want, CSV and PDF export, a Filipino translation and more: see **[New in this fork](#new-in-this-fork)**. The security and installer fixes are also offered back to the original project in [pull request #3](https://github.com/Jaam196/GlucoPC/pull/3).
 >
 > The downloads on this page are this fork's own builds. For the original version, see [the original project's releases](https://github.com/Jaam196/GlucoPC/releases).
 
@@ -76,7 +76,7 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 
 ### New in this fork
 
-**Reports** (one card, a drop-down of reports with their own dates, separate from the Statistics card, an ⓘ explanation, hover numbers, ⤢ enlarge and ↓ export to CSV)
+**Reports** (one card, a drop-down of reports with their own dates, separate from the Statistics card, an ⓘ explanation, hover numbers, ⤢ enlarge, ↓ export to CSV and save as PDF)
 
 | | |
 |---|---|
@@ -99,6 +99,7 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 | 📉 **Longer History chart** | Ranges up to 1 year or all, with longer periods averaged so lows and highs stay visible. |
 | 🖱️ **Numbers on hover** | Point at any chart to see the exact value, time, or number of readings. |
 | 📄 **Export to CSV** | Save the History chart's readings, or the figures behind any report, for Excel or your doctor. |
+| 🖨️ **Save a report as PDF** | The report on a white page, ready to print or bring to an appointment, with its data table on the following pages. |
 | ☰ **Foldable sidebar** | Fold the menu down to icons for more room. |
 | 🖱️ **Double-click the overlay** | Opens the Dashboard straight away. |
 
@@ -157,6 +158,7 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 - **Distribution**: a histogram of the readings in a date range by value (10 mg/dL or 0.5 mmol/L bands, each including its lower edge but not its upper edge), coloured like the values, with your target range shaded.
 - **Enlarge**: the ⤢ button at the top right of the **Reports** card opens it in a big window in the middle of the screen, with the same views, dates and hover numbers. Close it, press Esc or click the card's place on the Dashboard to bring it back.
 - **Export to CSV**: the History chart's range, and each report's figures with the download button beside ⤢ on the **Reports** card (the readings, or the table behind the chart, for the dates chosen).
+- **Save as PDF**: the PDF button on the **Reports** card (also in the enlarged window) saves the report shown, on landscape Letter or A4 paper depending on your region. Page 1 is the chart on a white page in print colours, whatever your theme, with the report's name, its dates, the date it was made, and a clickable link and QR code to the GlucoWin website. The following pages list the same figures as the CSV export. Like a CSV export, the file is **not encrypted**.
 - **Fits the window**: no scrolling at normal sizes.
 
 **How the figures are worked out**
@@ -179,6 +181,7 @@ This app was created by talking with **Claude** (Anthropic), without writing the
   - Changes on **Data source** and **People** apply only when you click **Save and connect**. Closing the window or leaving the page asks you first, and your current connection keeps working (and alarming) while you edit.
   - If you change the service, account, server, patient, or a Nightscout address, API secret or token, GlucoWin asks what to do with the current history: **start a new history** (recommended; the old one stays on your PC, unused), **keep using it** only if you confirm it's the same person, or **start a new one and delete the old one** (confirmed separately).
   - A new password for the same account keeps the history, with no question.
+  - **Medtrum's unit**: Medtrum doesn't say whether it sends mmol/L or mg/dL. When you set up a Medtrum connection, GlucoWin shows the value Medtrum is sending and how it would read it, and asks whether that matches your Medtrum app. You can check again or change it at any time (*Unit of Medtrum values* and *Check with my app...* on **Data source**, and for each person on **People**). A wrong unit never shows a false value: it shows none, and GlucoWin offers to check the unit.
   - **LibreLinkUp and Medtrum** remember which person the account follows. If that account's only person changes to someone else, GlucoWin stops taking in readings and asks you to choose the patient again; it never adds them to the first person's history.
 - **Delete history** (*General → Data*) deletes the readings of everyone on this PC, including histories no connection uses any more, and tells you exactly what was deleted. If a file is in use, it says so and finishes the job later, even after a restart. Until the deletion has fully finished, that history takes in no new readings and can't be restored into, so nothing new is lost when GlucoWin completes it. Deleted readings aren't downloaded again.
 - **Settings backup** (*General → Data → Settings backup*): the exported file contains no passwords, tokens or sign-in details. Importing one lists what will change before anything is saved. An imported connection uses an existing history only if it's verifiably the same account and server; because an exported file contains no user names, secrets or tokens, importing one starts a new history for each connection, and the old history stays on this PC, unused.
@@ -414,7 +417,7 @@ It sends no analytics or usage data. Settings, encrypted credentials and glucose
 
 **What "your data stays on your PC" means:** GlucoWin downloads your readings from the service you chose (which already has them) and saves them only on your computer. It never uploads, sends or shares those readings with anyone else: not with the GlucoWin developers, not with GitHub, and not with any other company. The only times readings leave GlucoWin are when you choose to:
 
-- a **CSV export** or a **history backup** (*General → Data → Save backup…*) saves a file where you pick. These files are **not encrypted**, so keep them somewhere safe;
+- a **CSV or PDF export** or a **history backup** (*General → Data → Save backup…*) saves a file where you pick. These files are **not encrypted**, so keep them somewhere safe;
 - **Send to phone** passes them to PhoneBox running on your own PC.
 
 **Restoring a backup** (*General → Data → Restore…*) first shows each person in the file, how many readings, and where they'll go. Nothing changes until you confirm, unclear matches must be chosen or skipped, and only missing readings are added.

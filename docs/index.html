@@ -239,7 +239,7 @@
 <section id="reports" class="alt">
   <div class="wrap">
     <h2>Reports that show your patterns</h2>
-    <p class="sub">Reports have their own dates, separate from the Statistics card: pick a single day or any range. Hover a chart for the exact numbers, enlarge it to full size, or export the data behind it to CSV.</p>
+    <p class="sub">Reports have their own dates, separate from the Statistics card: pick a single day or any range. Hover a chart for the exact numbers, enlarge it to full size, export the data behind it to CSV, or save the report as a PDF to print or bring to an appointment: the chart on a white page, followed by its data table.</p>
     <div class="reports">
       <div class="card report">
         <img class="report-img" src="reports/report-agp.png" width="380" height="394" alt="Glucose profile (AGP) report: median line with shaded bands over 24 hours" loading="lazy">
@@ -366,6 +366,7 @@
           <li>Check the email and password by signing in to your sensor's phone app with them.</li>
           <li><b>Dexcom:</b> use the <b>sensor wearer's</b> account, not a Dexcom Follow account, and pick the <b>Server</b> for the account's country.</li>
           <li><b>Medtrum:</b> pick the <b>Server</b> for the account's region.</li>
+          <li><b>Medtrum asks about the unit, or a value doesn't show:</b> Medtrum doesn't say whether it sends mmol/L or mg/dL, so GlucoWin shows the value it receives and asks whether it matches your Medtrum app. If it doesn't, wait for a new reading in the app and click <b>Check with my app...</b> on <b>Data source</b>. A wrong unit never shows a false value: it shows none.</li>
         </ul>
         <p>The <a href="https://github.com/marhgilbm/GlucoWin/blob/main/docs/SOURCES.md">setup guide</a> walks through each source step by step.</p>
       </details>
@@ -417,7 +418,7 @@
       </details>
       <details>
         <summary>My statistics changed a little after updating</summary>
-        <p>Since version 2.10.5, in-range shares are shares of <b>time</b> instead of counts of readings: each reading stands for the time until the next one, and long gaps count as "no data". Values exactly on a limit and days when the clocks change are also handled more precisely. So figures for the same dates can differ a little from what an older version showed. Your readings and settings are not changed. These figures are for information only; your CGM app, receiver or meter stays the reference.</p>
+        <p>Since version 2.10.5, in-range shares are shares of <b>time</b> instead of counts of readings: each reading stands for the time until the next one, and long gaps count as "no data". Values exactly on a limit and days when the clocks change are also handled more precisely. So figures for the same dates can differ a little from what an older version showed. Version 2.10.6 adds a few refinements: coverage (used for the GMI's 70 % rule) is marked as <i>estimated</i>, averages in mmol/L are converted before rounding, so a mean can show 0.1 higher, and the glucose profile counts a single night as one day. Your readings and settings are not changed. These figures are for information only; your CGM app, receiver or meter stays the reference.</p>
       </details>
 
       <h3 class="faq-group">Still stuck?</h3>
@@ -433,7 +434,7 @@
   <div class="wrap two">
     <div>
       <h2>Your data stays on your PC</h2>
-      <p class="sub flush">GlucoWin reads your readings from the service you sign in to and saves them only on your computer. It never uploads them anywhere. They leave GlucoWin only when you choose: a CSV export or backup, or <i>Send to phone (PhoneBox)</i> to a program on your own PC.</p>
+      <p class="sub flush">GlucoWin reads your readings from the service you sign in to and saves them only on your computer. It never uploads them anywhere. They leave GlucoWin only when you choose: a CSV or PDF export or backup, or <i>Send to phone (PhoneBox)</i> to a program on your own PC.</p>
     </div>
     <ul class="ticks">
       <li><b>No accounts, no cloud of our own.</b> Readings come straight from the service you chose and are stored only in your Windows user folder.</li>

@@ -9,7 +9,7 @@
 > [!NOTE]
 > **GlucoWin es un fork de [Jaam196/GlucoPC](https://github.com/Jaam196/GlucoPC)**, el GlucoPC original creado por Jaam196. Todo el mérito de la aplicación original es de ese proyecto. Este fork también se llamaba GlucoPC hasta la versión 2.8.0, cuando pasó a llamarse GlucoWin para que no se confunda con el original (consulta [Si vienes de GlucoPC](#si-vienes-de-glucopc)).
 >
-> Este fork lo mantiene por separado [marhgilbm](https://github.com/marhgilbm). Añade correcciones de seguridad, un instalador integrado con actualizaciones automáticas, un Panel rediseñado con nuevos gráficos y estadísticas, historial durante el tiempo que quieras, exportación a CSV, traducción al filipino y más: consulta **[Novedades de este fork](#novedades-de-este-fork)**. Las correcciones de seguridad y del instalador también se han ofrecido al proyecto original en la [pull request #3](https://github.com/Jaam196/GlucoPC/pull/3).
+> Este fork lo mantiene por separado [marhgilbm](https://github.com/marhgilbm). Añade correcciones de seguridad, un instalador integrado con actualizaciones automáticas, un Panel rediseñado con nuevos gráficos y estadísticas, historial durante el tiempo que quieras, exportación a CSV y PDF, traducción al filipino y más: consulta **[Novedades de este fork](#novedades-de-este-fork)**. Las correcciones de seguridad y del instalador también se han ofrecido al proyecto original en la [pull request #3](https://github.com/Jaam196/GlucoPC/pull/3).
 >
 > Las descargas de esta página son las versiones propias de este fork. Para la versión original, consulta [las versiones del proyecto original](https://github.com/Jaam196/GlucoPC/releases).
 
@@ -76,7 +76,7 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 
 ### Novedades de este fork
 
-**Informes** (una tarjeta con una lista desplegable de informes, con sus propias fechas, aparte de las de la tarjeta Estadísticas, una explicación ⓘ, cifras al pasar el ratón, ⤢ ampliar y ↓ exportar a CSV)
+**Informes** (una tarjeta con una lista desplegable de informes, con sus propias fechas, aparte de las de la tarjeta Estadísticas, una explicación ⓘ, cifras al pasar el ratón, ⤢ ampliar, ↓ exportar a CSV y guardar como PDF)
 
 | | |
 |---|---|
@@ -99,6 +99,7 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 | 📉 **Gráfico del historial más largo** | Periodos de hasta 1 año o todo, con los periodos largos promediados de forma que las bajadas y subidas sigan viéndose. |
 | 🖱️ **Cifras al pasar el ratón** | Señala cualquier gráfico para ver el valor exacto, la hora o el número de lecturas. |
 | 📄 **Exportar a CSV** | Guarda las lecturas del gráfico del historial, o las cifras de cualquier informe, para Excel o tu médico. |
+| 🖨️ **Guardar un informe en PDF** | El informe en una página blanca, listo para imprimir o llevar a la consulta, con su tabla de datos en las páginas siguientes. |
 | ☰ **Menú lateral plegable** | Pliega el menú a solo iconos para tener más espacio. |
 | 🖱️ **Doble clic en el overlay** | Abre el Panel directamente. |
 
@@ -157,6 +158,7 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 - **Distribución**: un histograma de las lecturas de un intervalo de fechas por valor (franjas de 10 mg/dL o 0,5 mmol/L, cada una con su límite inferior incluido y el superior no), en los colores de los valores, con tu rango objetivo sombreado.
 - **Ampliar**: el botón ⤢ arriba a la derecha de la tarjeta **Informes** la abre en una ventana grande en el centro de la pantalla, con las mismas vistas, fechas y valores al pasar el ratón. Ciérrala, pulsa Esc o haz clic en su hueco del panel para devolverla.
 - **Exportar a CSV**: el periodo del gráfico del historial, y las cifras de cada informe con el botón de descarga junto a ⤢ en la tarjeta **Informes** (las lecturas, o la tabla del gráfico, para las fechas elegidas).
+- **Guardar como PDF**: el botón PDF de la tarjeta **Informes** (también en la ventana ampliada) guarda el informe que se ve, en papel Carta o A4 apaisado según tu región. La página 1 es el gráfico en una página blanca con colores de impresión, sea cual sea tu tema, con el nombre del informe, sus fechas, la fecha en que se hizo y un enlace y un código QR a la web de GlucoWin en los que se puede hacer clic. Las páginas siguientes muestran las mismas cifras que la exportación CSV. Igual que una exportación CSV, el archivo **no está cifrado**.
 - **Cabe en la ventana**: sin desplazarse en tamaños normales.
 
 **Cómo se calculan las cifras**
@@ -179,6 +181,7 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
   - Los cambios en **Fuente de datos** y **Personas** solo se aplican al pulsar **Guardar y conectar**. Si cierras la ventana o sales de la página, GlucoWin pregunta antes, y la conexión actual sigue funcionando (y avisando) mientras editas.
   - Si cambias el servicio, la cuenta, el servidor, el paciente, o la dirección, el API secret o el token de Nightscout, GlucoWin pregunta qué hacer con el historial actual: **empezar un historial nuevo** (recomendado; el anterior se queda en tu PC, sin usar), **seguir usándolo** solo si confirmas que es la misma persona, o **empezar uno nuevo y borrar el anterior** (se confirma aparte).
   - Una contraseña nueva para la misma cuenta mantiene el historial, sin preguntar.
+  - **La unidad de Medtrum**: Medtrum no indica si envía mmol/L o mg/dL. Al configurar una conexión de Medtrum, GlucoWin muestra el valor que está enviando Medtrum y cómo lo leería, y pregunta si coincide con tu app de Medtrum. Puedes volver a comprobarlo o cambiarlo cuando quieras (*Unidad de los valores de Medtrum* y *Comprobar con mi app...* en **Fuente de datos**, y para cada persona en **Personas**). Una unidad equivocada nunca muestra un valor falso: no muestra ninguno, y GlucoWin ofrece comprobar la unidad.
   - **LibreLinkUp y Medtrum** recuerdan a qué persona sigue la cuenta. Si la única persona de esa cuenta pasa a ser otra, GlucoWin deja de guardar lecturas y te pide elegir el paciente de nuevo; nunca las añade al historial de la primera persona.
 - **Borrar historial** (*General → Datos*) borra las lecturas de todas las personas de este PC, también los historiales que ya no usa ninguna conexión, y te dice exactamente qué se borró. Si un archivo está en uso, lo dice y termina más tarde, incluso después de reiniciar. Hasta que el borrado termina del todo, ese historial no guarda lecturas nuevas ni admite restauraciones, así que no se pierde nada nuevo cuando GlucoWin lo completa. Las lecturas borradas no se vuelven a descargar.
 - **Copia de la configuración** (*General → Datos*): el archivo exportado no contiene contraseñas, tokens ni datos de inicio de sesión. Al importarlo, GlucoWin muestra qué va a cambiar antes de guardar nada, Una conexión importada solo usa un historial existente si se puede comprobar que es la misma cuenta y el mismo servidor; como un archivo exportado no lleva nombres de usuario, secrets ni tokens, al importarlo se empieza un historial nuevo para cada conexión, y el anterior se queda en este PC, sin usar.
@@ -414,7 +417,7 @@ No envía analíticas ni datos de uso. La configuración, las credenciales cifra
 
 **Qué significa «tus datos se quedan en tu PC»:** GlucoWin descarga tus lecturas del servicio que elegiste (que ya las tiene) y las guarda solo en tu ordenador. Nunca sube, envía ni comparte esas lecturas con nadie más: ni con los desarrolladores de GlucoWin, ni con GitHub, ni con ninguna otra empresa. Las lecturas solo salen de GlucoWin cuando tú lo eliges:
 
-- una **exportación CSV** o una **copia del historial** (*General → Datos → Guardar copia…*) guarda un archivo donde tú elijas. Esos archivos **no están cifrados**, así que guárdalos en un lugar seguro;
+- una **exportación CSV o PDF** o una **copia del historial** (*General → Datos → Guardar copia…*) guarda un archivo donde tú elijas. Esos archivos **no están cifrados**, así que guárdalos en un lugar seguro;
 - **Enviar al móvil** las pasa a PhoneBox, que se ejecuta en tu propio PC.
 
 **Restaurar una copia** (*General → Datos → Restaurar…*) muestra primero cada persona del archivo, cuántas lecturas tiene y a dónde irán. No cambia nada hasta que confirmas, las coincidencias dudosas hay que elegirlas u omitirlas, y solo se añaden las lecturas que falten.
