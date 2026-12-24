@@ -151,3 +151,80 @@ The first run left three gaps. Each was closed with a test, and its mutation was
 > when it's based on data from fewer than 2 days. Reports refresh as soon as readings change. Your stored
 > readings and settings are not changed; only the figures worked out from them. These figures are for information
 > only and are not clinically validated; keep using your CGM app, receiver or meter.
+
+## 9. Follow-up audit 2 (2026-12-24): GW-CALC-10 to GW-CALC-15 and GW-CALC-06 evidence
+
+Branch `fix/calculation-followup-2`, based on `088d523` (main after v2.10.5 and the FC01 lab). Not merged, pushed,
+tagged, signed or released. `main`, `security-hardening-6` (`72b83a5`) and `fix/calculation-accuracy` (`644effa`)
+are unchanged.
+
+| Batch | Commit | Items |
+|---|---|---|
+| 1 | `2af5a7a` | GW-CALC-10, GW-CALC-06 |
+| 2 | `4939aee` | GW-CALC-11, GW-CALC-13, GW-CALC-14 |
+| 3 | `7f45185` | GW-CALC-12, GW-CALC-15, handoff cross-checks |
+
+Every finding was first reproduced: the new tests below failed on the base code (compile failure for the new
+shared path, then the listed assertion failures) and pass after the fix.
+
+### 9.1 Per finding
+
+| ID | Before | After | Evidence and tests | Files |
+|---|---|---|---|---|
+| GW-CALC-10 coverage basis | Every report passed interval 0 (estimate from spacing) and showed coverage with no sign that it was estimated; screen and CSV computed separately. | One shared path (`ReportCalc`) for the Statistics card, GMI by day and the stacked reports, carrying the interval and its basis (`verified` / `estimated` / `none`). Hovers say "Estimated coverage"; the GMI, hourly, weekday and lows/highs help explains it; exports have a machine-readable *Coverage basis* column; the basis is in every report cache key. Fixture (14 January days, a reading every 15 min, 1344 readings): verified 1-min stream 6.67 %, no GMI; verified 15-min 100 %, GMI 5.7 %; timestamps alone 100 %, marked estimated. GMI stays eligible on estimated data (14 days, 70 % unchanged) and the help discloses it. | `Test_Calc10_BasisReachesEveryReportPath`, `Test_Calc10_EdgesGapsAndRhythmChanges` (69.99 / 70 / 70.01 %, interval change, 5-day gap, duplicates, two people), `Test_Calc10_ClockAdvanceWithoutReadings` (stalled sensor, clock moving on), `Test_Calc10_CachesFollowTheBasis` | `src/ReportCalc.cs` (new), `src/Calc.cs`, `src/Core.cs`, `src/MainForm.cs`, `src/Reports.cs`, `lang/*` (833-836) |
+| GW-CALC-06 Medtrum units | mmol/L, never guessed (v2.10.5). | Unchanged behaviour; both endpoints (`monitor_list`, `download?flag=sg`) marked UNVERIFIED in the code. | No Medtrum documentation exists. Public third-party code (GlucoDataHandler, nightscout-clock) shows mmol/L-sized values but guesses the unit from magnitude, which GlucoWin must not restore; a `UnitGlucose` field seen in those traces has no documented meaning. Whether an mg/dL account changes these endpoints is **not established**. Fail-safe: an mg/dL-sized value (40-400) becomes over 720 mg/dL and is rejected. `Test_Calc06_MedtrumMgdlSizedValuesFailSafe`: 5.0 → 90, 20.0 → 360 (live and history), every 40-400 value rejected, an explicit 20 mg/dL can't become 360 because Medtrum is never read as mg/dL. | `src/Sources.cs` (comments only) |
+| GW-CALC-11 convert before rounding | Means rounded to whole mg/dL, then converted: 100.5 mg/dL showed 5.5 mmol/L on screen and 5.6 in the CSV. | `Gl.FmtAvg` / `ReportCalc.Mean`: the unrounded value is converted, then rounded (5.6 in en-CA, 5,6 in de-DE); mg/dL stays a whole number. Applied to the Statistics mean, hourly, weekday and daily means, the GMI 14-day mean, the AGP median and percentiles, and their exports, which now share the formatter. | `Test_Calc11_MeansConvertBeforeRounding` | `src/Core.cs`, `src/MainForm.cs`, `src/Reports.cs`, `src/ReportCalc.cs` |
+| GW-CALC-13 export decimal mark | GMI by day CSV coverage used a decimal point in every region (`100.0` in de-DE). | Region's decimal mark: the reproduced row reads 5,7 / 39 / 5,6 / 100,0 in de-DE; 0.704 → 70.4 (en-CA), 70,4 (de-DE, fr-CA). | `Test_Calc13_ExportsUseTheRegionsDecimalMark` (CSV round trip under en-CA, de-DE, fr-CA) | `src/ReportCalc.cs` |
+| GW-CALC-14 hourly/weekday help | Help (IDs 553, 554) said "share of the range's readings"; the bars were already shares of time. | "Each bar shows the percentage of time with data spent below, within or above your target range ({0}) for that hour. Time without data is excluded." (weekday: "...for that weekday. Hover to see the average and reading count."), Spanish source and all 12 languages. Figures unchanged: one hour every minute at 100 plus one hour every 5 min at 200 gives 50 % of the time in range (60 of 72 readings), mean 116.67 mg/dL, no GMI. | `Test_Calc14_StackedHelpDescribesTime` | `src/MainForm.cs`, `lang/*` |
+| GW-CALC-12 AGP round midnight | Six 1-min readings 23:57-00:02 counted 2 days for the 00:00 and 23:30 half hours, so not flagged as limited. | Neighbours across midnight count under the central half hour's date: 1 night, limited; the next night makes 2, not limited. AGP help explains it (ID 837, 12 languages). | `Test_Calc12_AgpCountsNightsNotDates`: month end, 31 Dec → 1 Jan, leap day, repeated clock hour (Denver fixture, 1 Nov 2026: 30 readings, 1 day), duplicates, fewer than 6 readings, daytime unchanged | `src/Calc.cs`, `src/MainForm.cs`, `lang/*` |
+| GW-CALC-15 zone fixtures | `Test_Calc05` used Windows "Mountain Standard Time" (US rules) but called it Edmonton, asserting a November 2026 fall back Edmonton no longer has. | Fixed fixtures: Edmonton 2026 (spring change on 8 March, then UTC-6, no November change) and Denver. Edmonton: Jan 1-15 1344 periods, Mar 2-16 1340, Oct 19-Nov 2 1344, hour 01 on 1 Nov 60 min, 939/1340 = 70.0746 % accepted. Denver: 1344 / 1340 / 1348, hour 01 = 120 min. UTC Mar 2-16: 1344. Windows "Alberta Standard Time" and "Mountain Standard Time" on this PC agree with the fixtures. `Test_Calc05` now names Denver. No production code changed; the PC's zone was never changed. | `Test_Calc15_ZoneFixtures`, `Test_Calc05_ClockChanges` | `tests/TestsCalculations.cs`, `tests/TestsCalcFollowup.cs` |
+
+Sources for the Alberta rule: alberta.ca ("Beginning in November 2026, clocks will no longer reset to Mountain
+Standard Time ... Alberta Time is equivalent to UTC-6:00") and the tz database release 2026c (Alberta on permanent
+UTC-6). The Edmonton fixture models 2007-2026 only, the years the tests use.
+
+Cross-checks named in the handoff (`Test_CalcFollowup_CrossChecks`, confirmations of existing behaviour): a 30-minute
+low lasts 30 minutes at 1-, 5- and 15-minute sampling; the five bands add up to 100 % with targets 50-180, 50-300,
+70-180 and 70-300; a January window whose first reading is at 00:15, verified 15-minute interval, shows GMI 5.7 % in
+both the Statistics card and GMI by day.
+
+### 9.2 Test results (this PC, Windows 11 build 26300, .NET Framework 4.8)
+
+- `tests\run-tests.bat`: **ALL PASSED, 2306 passed, 0 failed** (2123 at the base). The file symbolic-link check is
+  BLOCKED here as before (needs Developer Mode); GitHub runs it.
+- `build.bat`: legal documents check passed, `GlucoWin.exe` built; 21 warnings, all the existing CS0649 notices on
+  test-only fields production never sets.
+- `tests\signing-script-tests.ps1`: ALL PASSED, 35.
+
+### 9.3 Not executed, or not verifiable
+
+- Comparing the figures, hovers and CSV side by side in the running app (no automated UI check; the values come from
+  the shared path the tests cover).
+- Medtrum with a real account in mg/dL: no account, no documentation; UNVERIFIED (fail-safe as above).
+- A verified sampling interval for any source: no provider documents the interval of the history it returns.
+- History chart hover for downsampled ranges: its averaged points are whole mg/dL before conversion, so a mmol/L
+  value there can differ by 0.1 from an exact mean. Not in the handoff's list; left as is (display only, no export).
+
+### 9.4 Decisions for the owner
+
+1. **Every coverage figure is marked estimated.** Readings keep no record of which source or interval each stretch
+   came from, so nothing can honestly be called verified. Recording a per-stretch interval would need a history
+   format change and provider evidence for each source; that is a separate design decision.
+2. **The GMI still appears on estimated coverage** (14 days, 70 %), with the help saying regular gaps can make
+   coverage look higher than it was. The alternative, hiding it until coverage is verified, would hide it always.
+3. **Medtrum stays mmol/L** and fail-safe until someone can show a reading from an mg/dL account.
+4. **mg/dL means keep .NET's default rounding** (100.5 → 100, as before): unchanged by this follow-up.
+
+### 9.5 Release notes draft (maintenance patch)
+
+> **Calculation follow-up.** Coverage figures (the GMI's 70 % rule, hovers and CSV exports) are now marked as
+> *estimated*, because they are judged from the spacing of your stored readings: regular gaps can make coverage look
+> higher than it was. Averages in mmol/L are converted before rounding, so a mean can show 0.1 higher than before,
+> matching the export. Exported percentages use your region's decimal mark. In the glucose profile, readings from
+> the same night count as one day around midnight, so a single night is now marked as limited. The hourly and
+> weekday help now says the bars are shares of time with data. Your stored readings and settings are not changed.
+> These figures are for information only and are not clinically validated; keep using your CGM app, receiver or
+> meter.
+
+Recommendation: ready as a maintenance patch (v2.10.6) after owner review. No migration, no settings change, no
+change to alarms, sources' network behaviour, signing or the legal documents.
