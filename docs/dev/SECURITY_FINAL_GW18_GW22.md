@@ -152,7 +152,7 @@ Legend: **PASS** = automated test ran and passed on the environment above. **PAR
 | FB04 | P1 | PASS | `R05_*`, `H6_GW17_T11_T13_RestoreAndStress`, `H8_GW19_T08_*` (fix), `H6_GW16_*` |
 | FB05 | P2 | PASS (documented limits) | `SEC04_DamagedAndTampered`, `H6_GW17_T09_T10_CapsAndCorruption`. Not claimed: detection of a whole-file rollback or of a valid block moved between files. |
 | FB06 | P2 | PARTIAL | `H7_F1_*`, `R01_*`, `SEC04_ConversionFailureKeepsPlain`, `R07_CleanTempOnlyOldPlainFiles`. Process killed during a save: WM05 PASS. Real power loss and sleep: NOT RUN (the Sandbox cannot sleep). |
-| FC01 | P1 | NOT RUN | No fake-DNS lab was built (no public probing allowed). Existing control: the relaxed-certificate option applies only to local addresses (`SEC02_LocalHosts`), and redirects are checked against the same rule. Owner decision D-3. |
+| FC01 | P1 | PASS (follow-up lab, 2026-12-24, on v2.10.5) | Lab `tests/lab/Fc01Lab.cs` drives the real Nightscout code in Windows Sandbox with networking off; the hosts file is the fake DNS and is switched mid-test, with .NET looking the name up again on every connection. 13 of 13 checks pass: a name rebound to a local server with an untrusted certificate is refused and receives no request, token or secret even with "Accept invalid certificates" on, also when rebound between a response and its redirect; http:// to a name is refused before connecting; a redirect from a local address to the name is not followed; the relaxed-certificate rule follows only the address as written (`SEC02_LocalHosts`); local addresses bypass a proxy, and for the name a proxy sees only `CONNECT`. Mutation check: with that rule weakened to any server, 3 checks fail. Results: section 3b. Owner decision D-3. |
 | FC02 | P1 | PARTIAL | Size limit `SEC09_ResponseSizeLimit`; hanging agent bounded (`H8_GW22_T07`); backoff `H4_C08_Backoff`. A slow-drip provider response was not timed. |
 | FC03 | P1 | PASS | `SEC02_RedirectRule`, `SEC02_HttpRedirectsAgainstFakeServers`, `R02_PhoneBoxRedirectsNotFollowed` |
 | FC04 | P1 | PASS | `H4_C06_ServerValuesAreChecked`, `H4_A12_HeaderRule`, `H4_E08_LogMessagesAreOneLine`, `H4_D01_*`, `H8_GW20_*` |
@@ -204,6 +204,33 @@ Run by Claude on 2026-12-21 (WM01 … WM10) and 2026-12-24 (WM10 clock follow-up
 - O-6: the Test alarm shows the real current value with no "test" label.
 - O-7: with the clock set before a history's deletion time, that person shows "---" (readings before a deletion are never stored, GW-17); the clock warning is shown. Expected; it came from the test order (WM08 deletion, then the clock change).
 - O-8: when the clock jumps forward, one "No data" alarm can fire before the next poll, because the last reading suddenly looks old. Errs toward alerting; alarm behaviour unchanged.
+## 3b. FC01 DNS-rebinding lab (follow-up, 2026-12-24)
+
+Run on GlucoWin v2.10.5 (`568af46`) sources, in Windows Sandbox on the owner's PC (Windows 11 build 26300) with networking
+disabled, so no public server could be reached (checked: a connection to the internet failed inside the Sandbox). Fake
+servers on loopback addresses only; the lab name is `ns.fc01.test`; the token and secret are lab values. A lab certificate
+authority is created and trusted inside the Sandbox only, and the hosts file serves as the fake DNS: it is rewritten and the
+DNS cache cleared between steps, and in step 3 by the server itself between its answer and the redirect. .NET's 2-minute
+DNS cache for a server is turned off in the lab, so every connection looks the name up again (the worst case).
+
+| Step | Scenario | Result |
+|---|---|---|
+| 1 | Baseline: the name points at a server with a valid certificate for it | PASS: it gets the requests and the secret (the lab works) |
+| 2 | The name is rebound to a local server with an untrusted certificate; "Accept invalid certificates" on | PASS: GlucoWin connects to the rebound address, refuses the certificate and sends no request, token or secret |
+| 3 | Rebound between the first answer and a redirect to the same name | PASS: the redirect's connection reaches the rebound address and sends nothing |
+| 4 | `http://` to the name, which points at a local plain server | PASS: refused before any connection |
+| 5 | A local server written as an IP address redirects to the name | PASS: not followed (another server) |
+| 6 | "Accept invalid certificates" for a local server written as an IP address, on and off | PASS: applies only when on, and only to the address as written |
+| 7 | A system proxy | PASS: local IP addresses bypass it; for the name it sees only `CONNECT ns.fc01.test:443`, never the token or secret |
+
+Result: 13 of 13 checks pass. Mutation check (scratch worktree, never committed): with "Accept invalid certificates"
+applied to any server instead of only local IP addresses, steps 2 and 3 fail (3 checks): the secret reaches the rebound
+server. Why it holds: GlucoWin decides "local" only from the address as written (an IP address or `localhost`), never
+from DNS, so a name that is later pointed elsewhere gains nothing; the certificate check then protects the name.
+
+To run it again: `tests\lab\build-fc01.bat <folder>`, copy `tests\lab\fc01-sandbox.ps1` to that folder, and inside
+Windows Sandbox run `fc01-sandbox.ps1 -Dir <folder>` (it refuses to run outside the Sandbox). Results: `fc01-results.txt`.
+
 ## 4. Test counts, commands and mutation checks
 
 Recorded on the owner's PC (Windows 11 Pro build 26300, .NET Framework 4.8) at commit `d115a27`:
@@ -291,7 +318,7 @@ Run on a **disposable** Windows environment (Windows Sandbox, a VM or a separate
 - **History cryptography:** damage is detected; a whole-file rollback or a valid block moved between files is not.
 - **External copies:** CSV exports, backups and PhoneBox messages already sent are outside GlucoWin's control.
 - **Older versions** ignore the new records.
-- **Not executed:** FC01 (DNS rebinding), slow-drip timing (FC02), two Windows sessions at once (FB02), real power loss, sleep/resume, lock/unlock, 150 % scaling, an interrupted update and reordering people. The WM cases and the second-account check were run in Windows Sandbox (section 3).
+- **Not executed:** slow-drip timing (FC02), two Windows sessions at once (FB02), real power loss, sleep/resume, lock/unlock, 150 % scaling, an interrupted update and reordering people. The WM cases and the second-account check were run in Windows Sandbox (section 3).
 - **Availability:** providers can change or stop their services; GlucoWin is not a medical device and never the only alarm.
 - **Authenticode:** not signed by a paid certificate; Windows warnings remain.
 
@@ -299,7 +326,7 @@ Run on a **disposable** Windows environment (Windows Sandbox, a VM or a separate
 
 - **D-1 (GW20-T08):** a connection from before 2.10.4 with *Automatic* patient binds the account's sole patient automatically at its first poll, instead of asking. Recommendation: accept (the history is kept, nothing is taken in until the binding is saved, and any later change of patient is refused). **Owner: accepted (2026-12-21).**
 - **D-2 (GW22-T06):** the Test alarm no longer sends to PhoneBox at all. Recommendation: accept. **Owner: accepted (2026-12-21).**
-- **D-3 (FC01, P1, NOT RUN):** accept the DNS-rebinding scenario as untested for this release, relying on the local-address rule, or hold the release until a lab test exists. Recommendation: accept with follow-up. **Owner: release, with a follow-up lab test (2026-12-21).**
+- **D-3 (FC01, P1, PASS):** accept the DNS-rebinding scenario as untested for this release, relying on the local-address rule, or hold the release until a lab test exists. Recommendation: accept with follow-up. **Owner: release, with a follow-up lab test (2026-12-21).** Follow-up lab test done on 2026-12-24: 13 of 13 checks pass (FC01 row, section 3b).
 - **D-4 (G4):** run the WM checklist before releasing. **Owner: run the checklist before releasing (2026-12-21).** Done in Windows Sandbox on 2026-12-21 and 2026-12-24: 9 PASS, 2 PASS with a step not run (WM09, WM12 replaced), 1 PARTIAL (WM10: sleep, lock and 150 % scaling NOT RUN). Two defects found and fixed (F-1, O-3). Release still needs the owner's authorization.
 
 ## 10. Release gates
