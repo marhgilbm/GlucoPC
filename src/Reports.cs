@@ -736,5 +736,68 @@ namespace GlucoPC
                 }
             }
         }
+
+        /// <summary>Saves the report as drawn (the graph, as on screen; larger when enlarged) as a one-page PDF, with the
+        /// report's name, dates and person above it and the informational-use note below it.</summary>
+        void ExportReportPdf()
+        {
+            var ci = CultureInfo.CurrentCulture;
+            var owner = (IWin32Window)dayCard.FindForm() ?? this;
+            if (ReportTable(ci) == null) { MessageBox.Show(owner, I18n.T("No hay lecturas para exportar."), "GlucoWin"); return; }
+            string dates = dayStart == dayEnd ? dayStart.ToString("yyyy-MM-dd") : dayStart.ToString("yyyy-MM-dd") + "_" + dayEnd.ToString("yyyy-MM-dd");
+            using (var dlg = new SaveFileDialog { Filter = "PDF (*.pdf)|*.pdf", Title = I18n.T("Guardar una copia SIN CIFRAR del informe"), FileName = "GlucoWin-" + DayViewTags[DayView] + "-" + dates + ".pdf" })
+            {
+                if (dlg.ShowDialog(owner) != DialogResult.OK) return;
+                try
+                {
+                    using (var page = ReportImage(ci))
+                        SafeExport.Write(dlg.FileName, ReportPdf.Build(page, ci));
+                    Log.I("Informe exportado a PDF: " + DayViewTags[DayView]);
+                    MessageBox.Show(owner, I18n.T("Informe exportado a:\n{0}", dlg.FileName), "GlucoWin");
+                }
+                catch (ExportRefusedException ex) { MessageBox.Show(owner, ex.UserMessage, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+                catch (Exception ex)
+                {
+                    Log.E("Export report PDF: " + ex.GetType().Name);
+                    MessageBox.Show(owner, I18n.T("No se pudo exportar: ") + ex.Message, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            }
+        }
+
+        /// <summary>The report's graph as painted on the card (no hover label, no buttons), with a header and footer drawn
+        /// into the picture so every language prints as shown.</summary>
+        Bitmap ReportImage(CultureInfo ci)
+        {
+            int w = dayCard.Width, h = dayCard.Height;
+            int hx = dayHoverX; Point hp = dayHoverPt; float rv = dayReveal;
+            dayHoverX = -1; dayHoverPt = new Point(-1, -1); dayReveal = 1;
+            var card = new Bitmap(w, h);
+            try { using (var g = Graphics.FromImage(card)) { g.Clear(Color.FromArgb(255, Theme.Card)); PaintDayCardBody(g); } }
+            finally { dayHoverX = hx; dayHoverPt = hp; dayReveal = rv; }
+            using (card)
+            {
+                int top = Math.Max(0, Math.Min(h - 1, dayTop - Theme.S(8)));
+                int pad = Theme.S(18), head = Theme.S(64);
+                string note = I18n.T("Creado con GlucoWin el {0}. Solo informativo, no validado clínicamente: tu app del MCG, receptor o glucómetro sigue siendo la referencia.", DateTime.Now.ToString("g", ci));
+                var flags = TextFormatFlags.WordBreak | TextFormatFlags.NoPadding;
+                int noteH;
+                using (var mg = Graphics.FromImage(card))
+                    noteH = TextRenderer.MeasureText(mg, note, Theme.Small, new Size(w - 2 * pad, int.MaxValue), flags).Height;
+                var page = new Bitmap(w, head + (h - top) + noteH + pad * 2);
+                using (var g = Graphics.FromImage(page))
+                {
+                    g.Clear(Color.FromArgb(255, Theme.Card));
+                    g.DrawImage(card, new Rectangle(0, head, w, h - top), new Rectangle(0, top, w, h - top), GraphicsUnit.Pixel);
+                    // the card's own rounded edge is cut by the crop: one plain frame round the whole page instead
+                    using (var pen = new Pen(Theme.Border)) g.DrawRectangle(pen, 0, 0, page.Width - 1, page.Height - 1);
+                    Txt(g, DayViewName(DayView), Theme.Section, Theme.Fg, pad, Theme.S(14));
+                    string when = dayStart == dayEnd ? dayStart.ToString("D", ci) : dayStart.ToString("d", ci) + " \u2013 " + dayEnd.ToString("d", ci);
+                    if (!string.IsNullOrEmpty(S.MainName)) when = S.MainName + " \u00b7 " + when;
+                    Txt(g, when, Theme.Base, Theme.Dim, pad, Theme.S(40));
+                    TextRenderer.DrawText(g, note, Theme.Small, new Rectangle(pad, head + (h - top) + pad, w - 2 * pad, noteH + 2), Theme.Dim, flags);
+                }
+                return page;
+            }
+        }
     }
 }

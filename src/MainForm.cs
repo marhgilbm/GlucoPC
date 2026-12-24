@@ -2124,7 +2124,7 @@ namespace GlucoPC
         float dayReveal = 1;
         DarkCombo dayMode;
         FlatBtn dayBtn, dayFromBtn, dayToBtn;
-        IconBtn dayPrev, dayNext, dayMax, dayCsv;
+        IconBtn dayPrev, dayNext, dayMax, dayCsv, dayPdf;
         Form dayPop;      // the enlarged window, while the readings card is shown in it
         DBPanel dayPlace; // what the Dashboard shows in the card's place meanwhile
         Control dayCardSlot { get { return dayPop != null && dayPlace != null ? (Control)dayPlace : dayCard; } }
@@ -2242,9 +2242,12 @@ namespace GlucoPC
             dayMax.Size = new Size(Theme.S(30), Theme.S(30));
             dayCsv = new IconBtn("\uE896", delegate { ExportReport(); });
             dayCsv.Size = dayMax.Size;
+            dayPdf = new IconBtn("\uEA90", delegate { ExportReportPdf(); });
+            dayPdf.Size = dayMax.Size;
             dayTips.SetToolTip(dayCsv, I18n.T("Exportar a CSV"));
+            dayTips.SetToolTip(dayPdf, I18n.T("Exportar a PDF"));
             dayTips.SetToolTip(dayMax, I18n.T("Ampliar"));
-            foreach (Control c in new Control[] { dayMode, dayPrev, dayBtn, dayFromBtn, dayToBtn, dayNext, dayMax, dayCsv }) dayCard.Controls.Add(c);
+            foreach (Control c in new Control[] { dayMode, dayPrev, dayBtn, dayFromBtn, dayToBtn, dayNext, dayMax, dayCsv, dayPdf }) dayCard.Controls.Add(c);
             dayCard.Resize += delegate { PlaceDayControls(); };
             dayCard.Paint += PaintDayCard;
             dayCard.MouseMove += (s, e) =>
@@ -2399,6 +2402,7 @@ namespace GlucoPC
             // title row: "Reports" (painted) with the enlarge button at the right; the drop-down row under it
             dayMax.Location = new Point(dayCard.Width - Theme.S(12) - dayMax.Width, Theme.S(14));
             dayCsv.Location = new Point(dayMax.Left - Theme.S(4) - dayCsv.Width, dayMax.Top);
+            dayPdf.Location = new Point(dayCsv.Left - Theme.S(4) - dayPdf.Width, dayMax.Top);
             dayMode.Location = new Point(Theme.S(16), Theme.S(54));
             int ic = Theme.S(18);
             dayInfo = new RectangleF(dayMode.Right + Theme.S(4), dayMode.Top + (dayMode.Height - ic) / 2f, ic, ic);

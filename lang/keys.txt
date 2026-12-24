@@ -840,3 +840,5 @@
 853|En periodos de 2 días o más también se muestra cuántos días del periodo tienen lecturas, por ejemplo 80 de 90 días: un día cuenta si tiene al menos una lectura.
 854|{0} de {1} h
 855|En periodos de menos de 2 días también se muestra cuántas horas del periodo tienen lecturas, por ejemplo 3 de 24 h: una hora cuenta si tiene al menos una lectura.
+856|Exportar a PDF
+857|Creado con GlucoWin el {0}. Solo informativo, no validado clínicamente: tu app del MCG, receptor o glucómetro sigue siendo la referencia.

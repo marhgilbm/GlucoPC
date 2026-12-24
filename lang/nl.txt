@@ -826,3 +826,5 @@
 853|Bij periodes van 2 dagen of meer zie je ook hoeveel dagen van de periode metingen hebben, bijvoorbeeld 80 van 90 dagen: een dag telt als er minstens één meting is.
 854|{0} van {1} u
 855|Bij periodes korter dan 2 dagen zie je ook hoeveel uren van de periode metingen hebben, bijvoorbeeld 3 van 24 u: een uur telt als er minstens één meting is.
+856|Exporteren naar PDF
+857|Gemaakt met GlucoWin op {0}. Alleen ter informatie, niet klinisch gevalideerd: uw CGM-app, ontvanger of meter blijft de referentie.

@@ -826,3 +826,5 @@
 853|2 gün veya daha uzun dönemlerde, dönemin kaç gününde okuma olduğu da gösterilir, örneğin 90 günün 80 günü: en az bir okuması olan gün sayılır.
 854|{1} saatin {0} saati
 855|2 günden kısa dönemlerde, dönemin kaç saatinde okuma olduğu da gösterilir, örneğin 24 saatin 3 saati: en az bir okuması olan saat sayılır.
+856|PDF olarak dışa aktar
+857|GlucoWin ile {0} tarihinde oluşturuldu. Yalnızca bilgi amaçlıdır, klinik olarak doğrulanmamıştır: CGM uygulamanız, alıcınız veya ölçüm cihazınız referans olmaya devam eder.

@@ -828,3 +828,5 @@
 853|Sa mga panahong 2 araw o higit pa, ipinapakita rin kung ilang araw sa panahon ang may reading, halimbawa 80 sa 90 araw: binibilang ang araw kung may kahit isang reading.
 854|{0} sa {1} oras
 855|Sa mga panahong mas maikli sa 2 araw, ipinapakita rin kung ilang oras sa panahon ang may reading, halimbawa 3 sa 24 oras: binibilang ang oras kung may kahit isang reading.
+856|I-export sa PDF
+857|Ginawa gamit ang GlucoWin noong {0}. Para sa impormasyon lamang, hindi klinikal na napatunayan: ang iyong CGM app, receiver o metro pa rin ang batayan.

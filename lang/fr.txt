@@ -826,3 +826,5 @@
 853|Pour les périodes de 2 jours ou plus, on voit aussi combien de jours de la période ont des mesures, par exemple 80 jours sur 90 : un jour compte s'il a au moins une mesure.
 854|{0} h sur {1}
 855|Pour les périodes de moins de 2 jours, on voit aussi combien d'heures de la période ont des mesures, par exemple 3 h sur 24 : une heure compte si elle a au moins une mesure.
+856|Exporter en PDF
+857|Créé avec GlucoWin le {0}. À titre informatif uniquement, non validé cliniquement : votre application CGM, votre récepteur ou votre lecteur reste la référence.
