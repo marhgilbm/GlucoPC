@@ -212,7 +212,7 @@ both the Statistics card and GMI by day.
    format change and provider evidence for each source; that is a separate design decision.
 2. **The GMI still appears on estimated coverage** (14 days, 70 %), with the help saying regular gaps can make
    coverage look higher than it was. The alternative, hiding it until coverage is verified, would hide it always.
-3. **Medtrum stays mmol/L** and fail-safe until someone can show a reading from an mg/dL account.
+3. **Medtrum unit: decided by the owner (2026-12-24): the user confirms it.** Instead of only assuming mmol/L, saving a new Medtrum connection shows Medtrum's current value and asks whether it matches the user's Medtrum app; the answer is saved per connection and can be changed or checked again on the Data source and People pages. Unchecked connections are still read as mmol/L. The mmol/L and mg/dL ranges don't overlap (up to 33.3 and from 36), so only one reading of a value is ever possible and a wrong unit shows no value rather than a wrong one; GlucoWin then asks the user to check the unit (commit `0e4c420`, `tests/TestsMedtrumUnit.cs`).
 4. **mg/dL means keep .NET's default rounding** (100.5 → 100, as before): unchanged by this follow-up.
 
 ### 9.5 Release notes draft (maintenance patch)
@@ -225,6 +225,14 @@ both the Statistics card and GMI by day.
 > weekday help now says the bars are shares of time with data. Your stored readings and settings are not changed.
 > These figures are for information only and are not clinically validated; keep using your CGM app, receiver or
 > meter.
+
+> Medtrum: when you set up a Medtrum connection, GlucoWin now shows the value Medtrum sends and asks whether it matches
+> your Medtrum app, and reads it in that unit; you can check or change it later. Statistics: for periods of 2 days or
+> more, the Readings figure shows how many days have data (for example 80 of 90 days).
+
+Added after the owner's review (2026-12-24): the Medtrum unit check (`0e4c420`) and, from user feedback, "80 of 90
+days" on the Statistics card (`ef46e7b`). Tests then: 2523 passed, 0 failed; build passed. Not checked on screen:
+the longer Readings text in every language on a narrow window.
 
 Recommendation: ready as a maintenance patch (v2.10.6) after owner review. No migration, no settings change, no
 change to alarms, sources' network behaviour, signing or the legal documents.
