@@ -144,20 +144,29 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 - **Big current value** with trend, delta, source and connection status.
 - **History chart** from 3 hours to 1 year, or all of it; hover to see each reading's value and time.
 - **Statistics** over its own choice of range:
-  - a **time-in-range ring** (very high, high, in range, low, very low);
-  - **average, GMI** (in % and mmol/mol), **variability (CV)**, **standard deviation** and number of readings, each with an ⓘ explanation. The GMI appears only with at least 14 days of readings covering 70 % of the time; otherwise it says "Insufficient Data".
+  - a **time-in-range ring** (very high, high, in range, low, very low), as shares of the time your readings cover; hover it to see how much of the range had no data;
+  - **average, GMI** (in % and mmol/mol), **variability (CV)**, **standard deviation** and number of readings, each with an ⓘ explanation. The GMI appears only when the range spans at least 14 calendar days and readings cover at least 70 % of its time; otherwise it says "Insufficient Data".
 - **Readings by day or by date range**: every reading between the dates you pick, with a theme-coloured calendar.
-- **GMI by day**: a line graph of the GMI for each day of a date range, each from the 14 days of readings up to that day ("Insufficient Data" when there aren't enough readings).
+- **GMI by day**: a line graph of the GMI for each day of a date range, each from the 14 calendar days up to and including that day, with the same 70 % rule ("Insufficient Data" otherwise); today is marked as partial.
 - **Average by hour of day**: a bar for each hour of the day with the average glucose of that hour over a date range, coloured like the values over your target band; hover a bar for its average and number of readings.
-- **Glucose profile (AGP)**: all readings of a date range laid over one 24-hour day: the median line with shaded bands for the middle 50 % and 90 % of readings, the same view diabetes clinics use; hover for the half hour's figures.
-- **Lows and highs by day**: for each day of a date range, how many times glucose stayed below or above your target range for at least 15 minutes; hover a day for the episodes and their total time.
-- **In range by hour of day**: a stacked bar for each hour of the day over a date range, showing when lows and highs tend to happen.
-- **By day of the week**: a stacked bar for each weekday over a date range, with the average and number of readings on hover.
+- **Glucose profile (AGP)**: all readings of a date range laid over one 24-hour day: the median line with shaded bands for the middle 50 % and 90 % of readings, the same view diabetes clinics use; hover for the half hour's figures, how many days and readings it's built from, and a note when it's limited (data from fewer than 2 days).
+- **Lows and highs by day**: for each day of a date range, how many times glucose stayed below or above your target range for at least 15 minutes; a gap in the data ends an episode; hover a day for the episodes and their total time.
+- **In range by hour of day**: a stacked bar for each hour of the day over a date range, as shares of time, showing when lows and highs tend to happen.
+- **By day of the week**: a stacked bar for each weekday over a date range, as shares of time, with the average and number of readings on hover.
 - **Daily range**: a bar for each day of a date range from its lowest to its highest reading, coloured below, within and above your target range, with a mark at the average.
-- **Distribution**: a histogram of the readings in a date range by value (10 mg/dL or 0.5 mmol/L bands), coloured like the values, with your target range shaded.
+- **Distribution**: a histogram of the readings in a date range by value (10 mg/dL or 0.5 mmol/L bands, each including its lower edge but not its upper edge), coloured like the values, with your target range shaded.
 - **Enlarge**: the ⤢ button at the top right of the **Reports** card opens it in a big window in the middle of the screen, with the same views, dates and hover numbers. Close it, press Esc or click the card's place on the Dashboard to bring it back.
 - **Export to CSV**: the History chart's range, and each report's figures with the download button beside ⤢ on the **Reports** card (the readings, or the table behind the chart, for the dates chosen).
 - **Fits the window**: no scrolling at normal sizes.
+
+**How the figures are worked out**
+
+- Each reading stands for the time until the next one, when that comes within twice the usual spacing of your readings; otherwise for one usual spacing. Longer gaps count as "no data", never as low, in range or high.
+- In-range shares (the ring, *In range by hour of day* and *By day of the week*) are shares of that covered time, so a sensor that sends a reading every minute doesn't weigh more than one that sends every 5 or 15 minutes. The average, GMI, variability, standard deviation, glucose profile and reading counts still use each reading once.
+- Days and hours follow your PC's local time, clock changes included: the day the clocks change has 23 or 25 hours.
+- A value exactly on a limit belongs to one band only: your target range includes both of its ends, very low is below 54 mg/dL (3.0 mmol/L) and very high is above 250 mg/dL (13.9 mmol/L).
+- Earlier versions counted readings instead of time and used slightly different edges, so figures for the same dates can differ a little from what an older version showed.
+- These figures are for information only. They haven't been clinically validated; your CGM app, receiver or meter stays the reference.
 
 ### Data and people
 
