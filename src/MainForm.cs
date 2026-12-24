@@ -798,6 +798,16 @@ namespace GlucoPC
             if (l != null && !l.IsDisposed) { l.Text = t; l.ForeColor = problem ? Color.FromArgb(0xE5, 0x48, 0x4D) : Theme.Dim; }
         }
 
+        /// <summary>What the history problem is, for the log: each history that can't be saved as expected and each
+        /// recovery copy waiting for review (file stems, states and counts only; no readings).</summary>
+        internal static string HistoryProblemDetail()
+        {
+            var parts = DataStore.Statuses().Where(x => x.Problem).Select(x => x.State + "/" + x.Reason).ToList();
+            foreach (var kv in HistoryIntegrity.OpenProblems().OrderBy(x => x.Key, StringComparer.Ordinal))
+                parts.Add(kv.Key + ": " + kv.Value + " por revisar");
+            return parts.Count > 0 ? string.Join(", ", parts) : "?";
+        }
+
         void OnHistoryState()
         {
             if (exiting) return;
@@ -808,7 +818,7 @@ namespace GlucoPC
             if (problem && !historyProblemShown)
             {
                 historyProblemShown = true; // a balloon once per run; the tray text and General > Data keep showing it
-                Log.E("Historial: " + string.Join(", ", DataStore.Statuses().Where(x => x.Problem).Select(x => x.State + "/" + x.Reason)));
+                Log.E("Historial: " + HistoryProblemDetail());
                 try { tray.ShowBalloonTip(8000, I18n.T("GlucoWin: historial"), t, ToolTipIcon.Warning); } catch { }
             }
             if (!problem) historyProblemShown = false;

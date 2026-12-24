@@ -9,6 +9,7 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
+using System.Text.RegularExpressions;
 using System.Threading;
 
 namespace GlucoPC.Tests
@@ -890,6 +891,43 @@ namespace GlucoPC.Tests
                 Ok(path == "/api/push/glucosa" && body == "{\"value\":\"120\"}", "GW22-T08: on the push path, with exactly the message");
             }
             finally { try { h.Stop(); } catch { } }
+        }
+
+        // ================================================================== found in the Windows Sandbox run (WM08)
+
+        static void Test_H8_WM08_HistoryProblemLogSaysWhat()
+        {
+            H8Reset();
+            DataStore.Encrypt = true;
+            const string id = "h8wmlog", stem = "history_h8wmlog";
+            var s = Store(id);
+            s.Add(Synth(10)); s.Save();
+            string arch = HistoryIntegrity.CopyArchive(Dat(id), "damaged");
+            Ok(HistoryIntegrity.Record(stem, "damaged", 1, arch), "WM08-F1: a recovery copy waiting for review");
+            string d = MainForm.HistoryProblemDetail();
+            Ok(d.Contains(stem), "WM08-F1: the history-problem log line names the history with a copy to review (was empty)");
+            Ok(d.Trim().Length > stem.Length, "WM08-F1: and says what the problem is");
+            Ok(!d.Contains("SoakSecret") && !Regex.IsMatch(d, @"\b\d{2,3}\s*mg"), "WM08-F1: no readings or secrets in it");
+            HistoryIntegrity.DeleteArchives(stem);
+            HistoryIntegrity.Acknowledge(stem);
+            HistoryIntegrity.DeleteHistory(stem, true, true);
+        }
+
+        static void Test_H8_WM04_TranslatedLabelsKeepTheirSpace()
+        {
+            string lang = I18n.Lang;
+            try
+            {
+                foreach (var code in new[] { "en", "de", "fil", "zh" })
+                {
+                    I18n.Init(code);
+                    string t = I18n.T("Archivo no válido: ") + I18n.T("valores no válidos: ") + "People[1].Id";
+                    Ok(t.StartsWith(I18n.T("Archivo no válido: ")) && !Regex.IsMatch(t, @"\S:\S"), "WM04-O3: a translated label keeps the space before its value (" + code + "): " + t);
+                }
+                I18n.Init("en");
+                Eq("No new data.", I18n.T("Sin datos nuevos."), "WM04-O3: a text without a trailing space gets none");
+            }
+            finally { I18n.Init(lang); }
         }
     }
 }

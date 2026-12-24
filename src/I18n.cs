@@ -108,7 +108,11 @@ namespace GlucoPC
         {
             if (map == null || es == null) return es;
             string v;
-            return map.TryGetValue(es, out v) ? v : es;
+            if (!map.TryGetValue(es, out v)) return es;
+            // a text that ends in a space (a label followed by a value) keeps it: the translation files lose
+            // trailing spaces, which glued the value to the label ("Invalid file:invalid values")
+            if (es.Length > 0 && es[es.Length - 1] == ' ' && v.Length > 0 && !char.IsWhiteSpace(v[v.Length - 1])) v += " ";
+            return v;
         }
 
         public static string T(string es, params object[] args)
