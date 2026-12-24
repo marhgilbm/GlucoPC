@@ -19,7 +19,7 @@
 <p align="center">
 <a href="../../releases/latest"><b>⬇ Download GlucoWin (Public Beta)</b></a>
 <br><sub><a href="#-public-beta-known-limitations">Known limitations</a> · <a href="https://glucowin.macuha.com/terms/">Terms and Conditions</a> · <a href="https://glucowin.macuha.com/privacy/">Privacy Policy</a> · <a href="../../issues">Support and feedback</a></sub>
-<br><sub>⚠ Not code-signed: Windows or your antivirus may warn you. <a href="#if-windows-or-your-antivirus-warns-you">What to do</a> · 🛡 <a href="https://www.virustotal.com/gui/url/608a1fc9cca77c757a09e3885d0d6f4c3f7a5c9bbfaf50398401eb12deb600c6/detection">VirusTotal URL scan</a></sub>
+<br><sub>⚠ Not code-signed: Windows or your antivirus may warn you. <a href="#if-windows-or-your-antivirus-warns-you">What to do</a> · 🛡 <a href="https://www.virustotal.com/gui/url/54c1f3b1e3ad87a2ecbbcfaea709c142ee4676979cbaeeadea2fd1c911755c4d/detection">VirusTotal URL scan</a></sub>
 </p>
 
 <p align="center"><img src="docs/demo.gif" width="640" alt="GlucoWin overlay: the glucose number animates when glucose is high"></p>
@@ -303,7 +303,7 @@ Never turn off your antivirus, or add a folder-wide exception, for GlucoWin.
 
 None of these on its own proves a file has no malware.
 
-🛡 **VirusTotal URL scan:** [results for the download link](https://www.virustotal.com/gui/url/608a1fc9cca77c757a09e3885d0d6f4c3f7a5c9bbfaf50398401eb12deb600c6/detection). This is a scan of the **link** (URL), as it was on the scan's date, not of a particular file, and a new release is a new file. To check the file you have, search its SHA-256 or upload it at [virustotal.com](https://www.virustotal.com).
+🛡 **VirusTotal URL scan:** [results for the download link](https://www.virustotal.com/gui/url/54c1f3b1e3ad87a2ecbbcfaea709c142ee4676979cbaeeadea2fd1c911755c4d/detection). This is a scan of the **link** (URL), as it was on the scan's date, not of a particular file, and a new release is a new file. To check the file you have, search its SHA-256 or upload it at [virustotal.com](https://www.virustotal.com).
 
 ### Update to a new version
 
