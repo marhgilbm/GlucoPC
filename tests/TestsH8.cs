@@ -786,6 +786,27 @@ namespace GlucoPC.Tests
 
         // ================================================================== FD01 / FC06
 
+        /// <summary>JSON text with every object's keys in name order. The serializer writes properties in reflection order,
+        /// which .NET does not guarantee: its cache of a type's members can be dropped in a garbage collection and rebuilt in
+        /// another order. Comparing raw text then reports a change that is only an order change (seen as a rare FD01 failure
+        /// with identical values).</summary>
+        static string Canon(object o)
+        {
+            var d = o as Dictionary<string, object>;
+            if (d != null) return "{" + string.Join(",", d.Keys.OrderBy(k => k, StringComparer.Ordinal).Select(k => Json.Ser(k) + ":" + Canon(d[k]))) + "}";
+            var a = o as object[];
+            if (a == null && o is System.Collections.ArrayList) a = ((System.Collections.ArrayList)o).ToArray();
+            if (a != null) return "[" + string.Join(",", a.Select(Canon)) + "]";
+            return Json.Ser(o);
+        }
+
+        static void Test_H8_FD01_CanonIgnoresOnlyOrder()
+        {
+            Eq(Canon(Json.Parse("{\"b\":1,\"a\":[{\"y\":2,\"x\":3}]}")), Canon(Json.Parse("{\"a\":[{\"x\":3,\"y\":2}],\"b\":1}")), "FD01 helper: the same values in another order compare equal");
+            Ok(Canon(Json.Parse("{\"a\":[{\"x\":3}]}")) != Canon(Json.Parse("{\"a\":[{\"x\":4}]}")), "FD01 helper: a changed value still compares different");
+            Ok(Canon(Json.Parse("{\"a\":[1,2]}")) != Canon(Json.Parse("{\"a\":[2,1]}")), "FD01 helper: list order still matters");
+        }
+
         static void Test_H8_FD01_CraftedSettingsFiles()
         {
             var cur = new AppSettings(); cur.EnsureDefaults();
@@ -828,7 +849,7 @@ namespace GlucoPC.Tests
             Ok(tryPrep("[1,2,3]").StartsWith("refused:") && tryPrep("").StartsWith("refused:"), "FD01: not a settings object: refused");
             var b0 = (Dictionary<string, object>)Json.Parse(before);
             var b1 = (Dictionary<string, object>)Json.Parse(Json.Ser(cur));
-            var changed = b0.Keys.Union(b1.Keys).Where(k => !b0.ContainsKey(k) || !b1.ContainsKey(k) || Json.Ser(b0[k]) != Json.Ser(b1[k])).ToList();
+            var changed = b0.Keys.Union(b1.Keys).Where(k => !b0.ContainsKey(k) || !b1.ContainsKey(k) || Canon(b0[k]) != Canon(b1[k])).ToList(); // order-independent: see Canon
             Ok(changed.Count == 0, "FD01: nothing in the current settings changed, whatever the file (changed: " + string.Join(", ", changed) + ")");
             Ok(Pages.MaxImportBytes > 0 && Pages.MaxImportBytes <= 5 * 1024 * 1024, "FD01: the file read is bounded (" + Pages.MaxImportBytes + " bytes)");
         }
