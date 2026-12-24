@@ -43,14 +43,14 @@ controls (mean 141, population SD 80.98971128, CV 57.43951155 %, raw GMI 6.68272
 
 | | Baseline `5043a9a` | Final `fix/calculation-accuracy` |
 |---|---:|---:|
-| Checks passed | 1712 | 2120 |
+| Checks passed | 1712 | 2123 |
 | Test methods | 204 | 233 |
 | Failures | 0 | 0 |
 | Blocked | 1 (file symlink: needs Developer Mode; runs on GitHub) | 1 (same) |
 | `build.bat` (production, legal check) | passed, 2.10.4 | passed, 2.10.4 |
 
 After each batch: batch 1 state passed with the suite at that time; batch 2 state 2003 passed; batch 3 state
-2097 passed; the five checks added after the mutation checks (below) bring it to 2102; the six checks for the order-free settings comparison (section 6) bring it to 2108, and the start-up tests (section 6b) to 2120. The runner's minimums
+2097 passed; the five checks added after the mutation checks (below) bring it to 2102; the six checks for the order-free settings comparison (section 6) bring it to 2108, and the start-up tests (section 6b) to 2123. The runner's minimums
 were raised to 226 methods and 2080 checks (from 202 and 1700), so a run where tests silently stop running
 fails.
 
@@ -115,11 +115,16 @@ The first run left three gaps. Each was closed with a test, and its mutation was
   Tests: `Test_Startup_*` (including 300 runs of the request racing the window becoming ready). Windows Sandbox,
   2.10.3 vs this branch, with *Open only the overlay at start* on: double starts 0 to 1000 ms apart showed nothing on
   2.10.3 and the drawn main window on this branch; single starts still show only the overlay; `/min` stays hidden.
-- **White main window at start (not reproduced).** Seen twice by the owner on 2.10.3 (Windows preview build 26300,
-  *Open only the overlay at start* on); opening the window again drew it. Not reproduced in 22 Sandbox starts; a window
-  shown by Windows behind GlucoWin's back was drawn normally, so that is not the cause. Safety net: if the main window
-  has been on screen for 3 seconds without being drawn, GlucoWin redraws it and writes a log line saying how it was
-  opened. The decision is unit-tested; the redraw itself could not be triggered on purpose.
+- **White main window at start (found and fixed).** Seen by the owner on 2.10.3 and on this branch (Windows preview build
+  26300, *Open only the overlay at start* on). Cause: the "hide from screen sharing" setting (`SetWindowDisplayAffinity`)
+  was applied to the main window while it was hidden and had never been shown; on that Windows build this alone makes
+  Windows draw an empty white copy of the hidden window until GlucoWin closes. A throwaway test program reproduced it on
+  the owner's PC with that one call and with no other (the dark title bar calls do not cause it); applying it while
+  visible and then hiding leaves nothing. Fix: the setting is applied only to a window that is shown, and again each
+  time it is shown. Test: `Test_Startup_HiddenWindowGetsCaptureSettingOnlyWhenShown` (checks the real window through
+  Windows; failed before the fix). On the owner's PC after the fix: start shows only the overlay, no white window;
+  a second start opens the drawn window. Earlier safety net kept: if the main window has been on screen for 3 seconds
+  without being drawn, GlucoWin redraws it and logs it.
 
 ## 7. Methodology decisions for the owner
 

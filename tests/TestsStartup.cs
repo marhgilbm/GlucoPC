@@ -1,5 +1,8 @@
 using System;
+using System.Drawing;
+using System.Runtime.InteropServices;
 using System.Threading;
+using System.Windows.Forms;
 
 namespace GlucoPC.Tests
 {
@@ -54,6 +57,34 @@ namespace GlucoPC.Tests
             Ok(!ShowGate.NeedsRedraw(true, false, 1000, 9000, true), "Startup: already drawn: nothing to do");
             Ok(!ShowGate.NeedsRedraw(false, false, 1000, 9000, false), "Startup: hidden: nothing to do");
             Ok(!ShowGate.NeedsRedraw(true, true, 1000, 9000, false), "Startup: minimized: nothing to do");
+        }
+
+        [DllImport("user32.dll")] static extern bool GetWindowDisplayAffinity(IntPtr hWnd, out uint affinity);
+
+        // The white window (2.10.3, 2.10.4): with "Open only the overlay at start" on, the main window is created hidden.
+        // Setting "hide from screen sharing" (SetWindowDisplayAffinity) on a window that was never shown makes some Windows
+        // builds draw an empty white copy of it, which stays until GlucoWin closes. The setting must wait until it is shown.
+        static void Test_Startup_HiddenWindowGetsCaptureSettingOnlyWhenShown()
+        {
+            bool hideBefore = ScreenCapture.Hide;
+            try
+            {
+                ScreenCapture.Hide = true;
+                using (var f = new Form { StartPosition = FormStartPosition.Manual, Location = new Point(-30000, -30000), Size = new Size(200, 150), ShowInTaskbar = false })
+                {
+                    ScreenCapture.Track(f);
+                    IntPtr h = f.Handle; // created, never shown
+                    uint a;
+                    Ok(GetWindowDisplayAffinity(h, out a) && a == 0, "Startup: a window that was never shown does not get the screen-sharing setting (got " + a + ")");
+                    f.Show(); Application.DoEvents();
+                    Ok(GetWindowDisplayAffinity(h, out a) && (a == 0x11 || ScreenCapture.Failed), "Startup: the window gets the screen-sharing setting once shown (got " + a + ")");
+                    f.Hide(); Application.DoEvents();
+                    ScreenCapture.Hide = false; ScreenCapture.ApplyAll();
+                    f.Show(); Application.DoEvents();
+                    Ok(GetWindowDisplayAffinity(h, out a) && a == 0, "Startup: a setting changed while the window was hidden applies when it is shown again (got " + a + ")");
+                }
+            }
+            finally { ScreenCapture.Hide = hideBefore; }
         }
     }
 }

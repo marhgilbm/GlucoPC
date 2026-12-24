@@ -15,12 +15,18 @@ namespace GlucoPC
         /// <summary>From the setting "Hide from screen sharing and recordings" (on by default).</summary>
         public static volatile bool Hide = true;
 
-        /// <summary>Applies the setting to this window now and whenever its handle is (re)created.</summary>
+        /// <summary>Applies the setting to this window whenever it is shown, or its handle is (re)created while shown.
+        /// Never to a hidden window: on some Windows builds, setting it on a window that was never shown makes Windows draw
+        /// an empty white copy of that window, which stays until GlucoWin closes (the main window when "Open only the
+        /// overlay at start" is on). A hidden window has nothing to capture anyway.</summary>
         public static void Track(Control c)
         {
-            c.HandleCreated += (s, e) => Apply((Control)s);
-            if (c.IsHandleCreated) Apply(c);
+            c.HandleCreated += (s, e) => ApplyIfShown((Control)s);
+            c.VisibleChanged += (s, e) => ApplyIfShown((Control)s);
+            ApplyIfShown(c);
         }
+
+        static void ApplyIfShown(Control c) { if (c.IsHandleCreated && c.Visible) Apply(c); }
 
         /// <summary>Windows refused to hide at least one window (older Windows, or a remote session): the setting then says
         /// it may not work here (D07, E09). It is best effort: capture tools that use other methods are not affected.</summary>
@@ -36,7 +42,7 @@ namespace GlucoPC
         /// <summary>After the setting changes: all open windows.</summary>
         public static void ApplyAll()
         {
-            foreach (Form f in Application.OpenForms) if (f.IsHandleCreated) Apply(f);
+            foreach (Form f in Application.OpenForms) ApplyIfShown(f); // hidden ones get it when shown
         }
     }
 }
