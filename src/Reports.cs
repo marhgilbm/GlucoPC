@@ -168,7 +168,7 @@ namespace GlucoPC
                 k =>
                 {
                     int tot = wdN[k];
-                    return tot == 0 ? null : I18n.T("Media") + " " + Gl.Fmt((int)Math.Round(wdSum[k] / tot), S.UseMmol) + " " + Gl.Unit(S.UseMmol);
+                    return tot == 0 ? null : I18n.T("Media") + " " + Gl.FmtAvg(wdSum[k] / tot, S.UseMmol) + " " + Gl.Unit(S.UseMmol);
                 });
         }
 
@@ -270,8 +270,8 @@ namespace GlucoPC
                     int med = (int)Math.Round(agp[b, 2]);
                     Color c = Draw.ValueColor(S, med);
                     using (var br = new SolidBrush(c)) g.FillEllipse(br, px - Theme.S(4), Y(med) - Theme.S(4), Theme.S(8), Theme.S(8));
-                    Func<int, string> F = p => Gl.Fmt((int)Math.Round(agp[b, p]), S.UseMmol);
-                    DrawTip(g, px, Y(med), bounds, c, I18n.T("Mediana") + " " + Gl.Fmt(med, S.UseMmol) + " " + Gl.Unit(S.UseMmol), when,
+                    Func<int, string> F = p => Gl.FmtAvg(agp[b, p], S.UseMmol);
+                    DrawTip(g, px, Y(med), bounds, c, I18n.T("Mediana") + " " + Gl.FmtAvg(agp[b, 2], S.UseMmol) + " " + Gl.Unit(S.UseMmol), when,
                         "25–75 %:  " + F(1) + " – " + F(3), "5–95 %:  " + F(0) + " – " + F(4), data, window,
                         agpRes.Limited[b] ? I18n.T("Limitado: datos de menos de 2 días") : null);
                 }
@@ -476,7 +476,7 @@ namespace GlucoPC
                         string u = " " + Gl.Unit(S.UseMmol);
                         DrawTip(g, px, Y(drMax[hover]), bounds, Draw.ValueColor(S, avg),
                             Gl.Fmt(drMin[hover], S.UseMmol) + " – " + Gl.Fmt(drMax[hover], S.UseMmol) + u, when,
-                            I18n.T("Media") + " " + Gl.Fmt(avg, S.UseMmol) + u, I18n.T("{0} lecturas", drN[hover]));
+                            I18n.T("Media") + " " + Gl.FmtAvg(drSum[hover] / drN[hover], S.UseMmol) + u, I18n.T("{0} lecturas", drN[hover]));
                     }
                 }
             }
@@ -596,8 +596,9 @@ namespace GlucoPC
         {
             var inv = CultureInfo.InvariantCulture;
             string u = " (" + Gl.Unit(S.UseMmol) + ")";
-            Func<double, string> V = mg => double.IsNaN(mg) ? "" : S.UseMmol ? (mg / Gl.Factor).ToString("0.0", ci) : Math.Round(mg).ToString(inv);
-            Func<double, string> P = p => p.ToString("0.0", ci);
+            // GW-CALC-11/13: the formatters the screen uses too (ReportCalc): convert before rounding, the region's decimal mark
+            Func<double, string> V = mg => ReportCalc.Mean(mg, S.UseMmol, ci);
+            Func<double, string> P = p => ReportCalc.Pct(p, ci);
             Func<int, string> Day = k => dayStart.AddDays(k).ToString("yyyy-MM-dd", inv);
             Func<int, string> Hour = h => h.ToString("00") + ":00";
             var t = new List<string[]>();

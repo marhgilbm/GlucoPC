@@ -524,8 +524,8 @@
 550|Wg dnia tygodnia
 551|Twój typowy dzień: wszystkie odczyty z okresu nałożone na 24 godziny. Linia to mediana; ciemne pasmo obejmuje środkową połowę odczytów (25–75 %), a jasne 90 % (5–95 %). Szerokie pasmo oznacza, że o tej porze glukoza bardzo różni się z dnia na dzień.
 552|Dla każdego dnia: ile razy spadłeś poniżej zakresu docelowego ({0}) i ile razy go przekroczyłeś, przez co najmniej 15 minut z rzędu. Najedź na dzień, aby zobaczyć epizody i ich łączny czas.
-553|Dla każdej godziny doby słupek skumulowany z odsetkiem odczytów z okresu poniżej, w i powyżej Twojego zakresu docelowego ({0}). Pokazuje, o jakich porach zdarzają się spadki i skoki.
-554|Dla każdego dnia tygodnia słupek skumulowany z odsetkiem odczytów z okresu poniżej, w i powyżej Twojego zakresu docelowego ({0}). Najedź na słupek, aby zobaczyć też średnią i liczbę odczytów.
+553|Każdy słupek pokazuje odsetek czasu z danymi poniżej, w obrębie i powyżej zakresu docelowego ({0}) w tej godzinie. Czas bez danych nie jest liczony.
+554|Każdy słupek pokazuje odsetek czasu z danymi poniżej, w obrębie i powyżej zakresu docelowego ({0}) w tym dniu tygodnia. Najedź na słupek, aby zobaczyć średnią i liczbę odczytów.
 555|Mediana
 556|Epizody niskie: {0} ({1})
 557|Epizody wysokie: {0} ({1})

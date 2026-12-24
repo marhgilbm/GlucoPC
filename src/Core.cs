@@ -571,6 +571,10 @@ namespace GlucoPC
             if (!Valid(mg)) return "---";
             return mmol ? (mg / Factor).ToString("0.0") : mg.ToString();
         }
+
+        /// <summary>GW-CALC-11: a mean or other aggregate in the unit shown, converted from the unrounded mg/dL value before
+        /// rounding (100.5 mg/dL is 5.6 mmol/L, not 5.5); the same formatter the CSV export uses, in the current culture.</summary>
+        public static string FmtAvg(double mg, bool mmol) { return ReportCalc.Mean(mg, mmol, System.Globalization.CultureInfo.CurrentCulture); }
         public static string Unit(bool mmol) { return mmol ? "mmol/L" : "mg/dL"; }
         public static string FmtDelta(float d, bool mmol)
         {

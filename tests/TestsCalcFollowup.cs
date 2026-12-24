@@ -161,5 +161,131 @@ namespace GlucoPC.Tests
             var h20 = MedtrumSource.ParseGraph(Json.Arr(JsonOf("{\"data\":[[0,1767225600,0,20.0]]}"), "data"), 0);
             Ok(h20.Count == 1 && h20[0].Mgdl == 360, "CALC06: Medtrum history 20.0 mmol/L is 360 mg/dL");
         }
+
+        // ------------------------------------------------------------------ GW-CALC-11: convert before rounding
+
+        /// <summary>Would fail if a mean were rounded to whole mg/dL before being converted to mmol/L (100.5 mg/dL would show
+        /// 5.5 instead of 5.6), or if the screen and the export used different formatting.</summary>
+        static void Test_Calc11_MeansConvertBeforeRounding()
+        {
+            Eq("5.6", ReportCalc.Mean(100.5, true, EnCa), "CALC11: 100.5 mg/dL is 5.5777 mmol/L, shown 5.6 (en-CA)");
+            Eq("5,6", ReportCalc.Mean(100.5, true, DeDe), "CALC11: and 5,6 with a decimal comma (de-DE)");
+            Eq("100", ReportCalc.Mean(100.4, false, EnCa), "CALC11: mg/dL stays a whole number");
+            Eq("101", ReportCalc.Mean(100.6, false, DeDe), "CALC11: mg/dL rounds to the nearest whole number");
+            Eq("", ReportCalc.Mean(double.NaN, true, EnCa), "CALC11: no mean: empty");
+
+            // the Statistics mean of alternating 100 / 101 readings, through the shared path
+            long from = Gl.FromDate(new DateTime(2026, 1, 1)), end = from + 2 * 3600000L;
+            var v = new List<GlucoseValue>();
+            for (long t = from, i = 0; t < end; t += 5 * Min1, i++) v.Add(new GlucoseValue(t, i % 2 == 0 ? 100 : 101));
+            var st = ReportCalc.Statistics(v, from, end, 70, 180, 0);
+            Ok(Near(st.Avg, 100.5, 1e-9), "CALC11: the fixture's mean is 100.5 mg/dL (got " + st.Avg + ")");
+            Eq("5.6", ReportCalc.Mean(st.Avg, true, EnCa), "CALC11: the Statistics mean shows 5.6 mmol/L");
+
+            // every on-screen mean goes through the shared formatter: none is rounded to whole mg/dL first
+            string src = System.IO.File.ReadAllText(@"src\MainForm.cs") + System.IO.File.ReadAllText(@"src\Reports.cs");
+            Ok(!src.Contains("Gl.Fmt((int)Math.Round("), "CALC11: no mean is rounded to whole mg/dL before it is shown");
+            foreach (var use in new[] { "Gl.FmtAvg(st.Avg", "Gl.FmtAvg(gmiAvg[k]", "Gl.FmtAvg(hourAvg[hover]", "Gl.FmtAvg(wdSum[k] / tot",
+                "Gl.FmtAvg(agp[b, p]", "Gl.FmtAvg(agp[b, 2]", "Gl.FmtAvg(drSum[hover] / drN[hover]" })
+                Ok(src.Contains(use), "CALC11: shown with the shared formatter: " + use);
+            Eq(ReportCalc.Mean(100.5, true, CultureInfo.CurrentCulture), Gl.FmtAvg(100.5, true), "CALC11: Gl.FmtAvg is the export's formatter in the current culture");
+        }
+
+        // ------------------------------------------------------------------ GW-CALC-13: decimal marks in exports
+
+        /// <summary>Would fail if a percentage in the GMI by day export kept a decimal point in a decimal-comma region, or
+        /// if a value written with the region's separator could not be read back.</summary>
+        static void Test_Calc13_ExportsUseTheRegionsDecimalMark()
+        {
+            // alternating 100 / 101 every 15 minutes for 14 days: GMI 5.7 %, 39 mmol/mol, mean 5.6 mmol/L, all covered
+            long from = Gl.FromDate(new DateTime(2026, 1, 1)), end = Gl.FromDate(new DateTime(2026, 1, 15));
+            var v = new List<GlucoseValue>();
+            int i = 0;
+            for (long t = from; t < end; t += 15 * Min1) v.Add(new GlucoseValue(t, i++ % 2 == 0 ? 100 : 101));
+            var d = ReportCalc.GmiByDay(v, new DateTime(2026, 1, 14), 1, end, 15 * Min1);
+            var de = ReportCalc.GmiRows(d, new DateTime(2026, 1, 14), true, DeDe)[1];
+            Eq("5,7", de[1], "CALC13: GMI 5,7 (de-DE)");
+            Eq("39", de[2], "CALC13: GMI 39 mmol/mol");
+            Eq("5,6", de[3], "CALC13: 14-day mean 5,6 mmol/L");
+            Eq("100,0", de[4], "CALC13: coverage 100,0 (was 100.0)");
+
+            var hand = new ReportCalc.GmiDays { Gmi = new double?[] { null }, Mean = new[] { 0.0 }, Coverage = new[] { 0.704 }, Partial = new[] { false },
+                Basis = new[] { CoverageBasis.Estimated } };
+            Eq("70.4", ReportCalc.GmiRows(hand, new DateTime(2026, 1, 14), true, EnCa)[1][4], "CALC13: 0.704 is 70.4 (en-CA)");
+            Eq("70,4", ReportCalc.GmiRows(hand, new DateTime(2026, 1, 14), true, DeDe)[1][4], "CALC13: 70,4 (de-DE)");
+            Eq("70,4", ReportCalc.GmiRows(hand, new DateTime(2026, 1, 14), true, FrCa)[1][4], "CALC13: 70,4 (fr-CA)");
+
+            // round trip: every number written to the CSV reads back with the same culture
+            foreach (var ci in new[] { EnCa, DeDe, FrCa })
+            {
+                var rows = ReportCalc.GmiRows(d, new DateTime(2026, 1, 14), true, ci);
+                string csv = ReportCalc.Csv(rows, ci);
+                string sep = ci.TextInfo.ListSeparator;
+                if (string.IsNullOrEmpty(sep) || sep == ci.NumberFormat.NumberDecimalSeparator) sep = sep == "," || string.IsNullOrEmpty(sep) ? ";" : ",";
+                var line = csv.Split(new[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries)[1];
+                var cells = SplitCsv(line, sep[0]);
+                Eq(7, cells.Count, "CALC13: " + ci.Name + ": seven cells, none split by a decimal mark");
+                double gmi, mean, cov;
+                Ok(double.TryParse(cells[1], NumberStyles.Float, ci, out gmi) && Near(gmi, 5.7, 1e-9), "CALC13: " + ci.Name + ": GMI reads back as 5.7");
+                Ok(double.TryParse(cells[3], NumberStyles.Float, ci, out mean) && Near(mean, 5.6, 1e-9), "CALC13: " + ci.Name + ": mean reads back as 5.6");
+                Ok(double.TryParse(cells[4], NumberStyles.Float, ci, out cov) && Near(cov, 100, 1e-9), "CALC13: " + ci.Name + ": coverage reads back as 100");
+                Eq("verified", cells[5], "CALC13: " + ci.Name + ": the basis column is machine-readable");
+            }
+        }
+
+        /// <summary>Splits one CSV line, honouring double quotes.</summary>
+        static List<string> SplitCsv(string line, char sep)
+        {
+            var cells = new List<string>();
+            var sb = new System.Text.StringBuilder();
+            bool q = false;
+            for (int k = 0; k < line.Length; k++)
+            {
+                char c = line[k];
+                if (q) { if (c == '"') { if (k + 1 < line.Length && line[k + 1] == '"') { sb.Append('"'); k++; } else q = false; } else sb.Append(c); }
+                else if (c == '"') q = true;
+                else if (c == sep) { cells.Add(sb.ToString()); sb.Clear(); }
+                else sb.Append(c);
+            }
+            cells.Add(sb.ToString());
+            return cells;
+        }
+
+        // ------------------------------------------------------------------ GW-CALC-14: help says time, not readings
+
+        /// <summary>Would fail if the hourly or weekday help still described shares of readings, or if the figures they
+        /// describe were shares of readings.</summary>
+        static void Test_Calc14_StackedHelpDescribesTime()
+        {
+            var keys = System.IO.File.ReadAllLines(@"lang\keys.txt");
+            string k553 = keys.First(l => l.StartsWith("553|")), k554 = keys.First(l => l.StartsWith("554|"));
+            Ok(k553.Contains("del tiempo con datos") && !k553.Contains("parte de lecturas"), "CALC14: key 553 describes time with data");
+            Ok(k554.Contains("del tiempo con datos") && !k554.Contains("parte de lecturas"), "CALC14: key 554 describes time with data");
+            string mf = System.IO.File.ReadAllText(@"src\MainForm.cs");
+            Ok(mf.Contains("\"" + k553.Substring(4) + "\"") && mf.Contains("\"" + k554.Substring(4) + "\""), "CALC14: the help in the code is the new text");
+            string en = System.IO.File.ReadAllLines(@"lang\en.txt").First(l => l.StartsWith("553|"));
+            Eq("553|Each bar shows the percentage of time with data spent below, within or above your target range ({0}) for that hour. Time without data is excluded.",
+                en, "CALC14: English 553 is the agreed text");
+            foreach (var code in new[] { "en", "de", "fil", "fr", "it", "ja", "nl", "pl", "pt", "ru", "tr", "zh" })
+            {
+                var lines = System.IO.File.ReadAllLines(@"lang\" + code + ".txt");
+                Ok(lines.Any(l => l.StartsWith("553|")) && lines.Any(l => l.StartsWith("554|")), "CALC14: " + code + " has 553 and 554");
+            }
+
+            // one hour at 100 mg/dL every minute, then one hour at 200 mg/dL every 5 minutes: 60 of 72 readings are in
+            // range, but half of the time
+            long from = Gl.FromDate(new DateTime(2026, 1, 1)), mid = from + 3600000L, end = mid + 3600000L;
+            var v = Run(from, mid, 1, 100);
+            v.AddRange(Run(mid, end, 5, 200));
+            Eq(72, v.Count, "CALC14: 72 readings");
+            var st = ReportCalc.Statistics(v, from, end, 70, 180, 0);
+            Ok(Near(st.InRange, 50, 1e-9), "CALC14: 50 % of the time in range, not 60/72 = 83 % (got " + st.InRange + ")");
+            Ok(Near(st.Avg, (60 * 100 + 12 * 200) / 72.0, 1e-9), "CALC14: the mean stays reading-based: 116.67 mg/dL");
+            Ok(!st.GmiOk, "CALC14: two hours: no GMI");
+            var hours = Calc.TimeByLocalHour(v, from, end, end, 70, 180, 0);
+            int h0 = Gl.Local(from).Hour;
+            Ok(Near(hours[h0].BandMs[2], 3600000.0, 1) && Near(hours[(h0 + 1) % 24].BandMs[3] + hours[(h0 + 1) % 24].BandMs[4], 3600000.0, 1),
+                "CALC14: by hour: the first hour is all in range, the second all above");
+        }
     }
 }

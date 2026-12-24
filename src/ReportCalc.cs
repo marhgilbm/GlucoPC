@@ -100,7 +100,7 @@ namespace GlucoPC
             for (int k = 0; k < d.Gmi.Length; k++)
             {
                 string day = first.Date.AddDays(k).ToString("yyyy-MM-dd", inv);
-                string cov = (d.Coverage[k] * 100).ToString("0.0", inv), basis = Tag(d.Basis[k]), note = d.Partial[k] ? I18n.T("(hoy, parcial)") : "";
+                string cov = Pct(d.Coverage[k] * 100, ci), basis = Tag(d.Basis[k]), note = d.Partial[k] ? I18n.T("(hoy, parcial)") : "";
                 if (d.Gmi[k].HasValue)
                     t.Add(new[] { day, Pct(d.Gmi[k].Value, ci), Math.Round((d.Gmi[k].Value - 2.15) * 10.929).ToString(inv), Mean(d.Mean[k], mmol, ci), cov, basis, note });
                 else

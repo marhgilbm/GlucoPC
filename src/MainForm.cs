@@ -1815,7 +1815,7 @@ namespace GlucoPC
 
             // figures
             var rows = new[] {
-                new[] { I18n.T("Media"), Gl.Fmt((int)Math.Round(st.Avg), S.UseMmol), Gl.Unit(S.UseMmol) },
+                new[] { I18n.T("Media"), Gl.FmtAvg(st.Avg, S.UseMmol), Gl.Unit(S.UseMmol) },
                 st.GmiOk ? new[] { "GMI", st.Gmi.ToString("0.0") + " %", Stats.GmiMmolMol(st.Gmi).ToString("0") + " mmol/mol" }
                          : new[] { "GMI", I18n.T("Datos insuficientes"), "" },
                 new[] { I18n.T("Variabilidad (CV)"), st.Cv.ToString("0") + " %", st.Cv <= 36 ? I18n.T("estable") : I18n.T("alta") },
@@ -2015,7 +2015,7 @@ namespace GlucoPC
                 using (var pen = new Pen(Theme.Fg, Theme.S(1.5f)))
                     g.DrawRectangle(pen, plot.X + hover * bw + bw * 0.1f, y - Theme.S(2), bw * 0.8f, plot.Bottom - y + Theme.S(2));
                 DrawTip(g, plot.X + hover * bw + bw / 2, y, RectangleF.FromLTRB(rc.X, rc.Y, rc.Right, rc.Bottom), Draw.ValueColor(S, mg),
-                    I18n.T("Media") + " " + Gl.Fmt(mg, S.UseMmol) + " " + Gl.Unit(S.UseMmol),
+                    I18n.T("Media") + " " + Gl.FmtAvg(hourAvg[hover], S.UseMmol) + " " + Gl.Unit(S.UseMmol),
                     hover.ToString("00") + ":00 – " + ((hover + 1) % 24).ToString("00") + ":00",
                     I18n.T("{0} lecturas", hourCnt[hover]));
             }
@@ -2090,8 +2090,8 @@ namespace GlucoPC
             "La media de la glucosa en cada hora del día (de 00:00 a 01:00, de 01:00 a 02:00…) con todas las lecturas del intervalo de fechas. Muestra a qué horas sueles estar alto o bajo. Pasa el ratón por una barra para ver su media y el número de lecturas.",
             "Tu día típico con todas las lecturas del intervalo puestas sobre 24 horas. La línea es la mediana; la banda oscura contiene la mitad central de las lecturas (25–75 %) y la clara el 90 % (5–95 %). Una banda ancha indica que a esa hora la glucosa varía mucho de un día a otro.",
             "Para cada día, cuántas veces bajaste de tu rango objetivo ({0}) y cuántas lo superaste durante al menos 15 minutos seguidos. Pasa el ratón por un día para ver los episodios y su duración total.",
-            "Para cada hora del día, una barra apilada con la parte de lecturas del intervalo por debajo, dentro y por encima de tu rango objetivo ({0}). Muestra a qué horas suelen ocurrir las bajadas y las subidas.",
-            "Para cada día de la semana, una barra apilada con la parte de lecturas del intervalo por debajo, dentro y por encima de tu rango objetivo ({0}). Pasa el ratón por una barra para ver también la media y el número de lecturas.",
+            "Cada barra muestra el porcentaje del tiempo con datos por debajo, dentro y por encima de tu rango objetivo ({0}) en esa hora. El tiempo sin datos no se cuenta.",
+            "Cada barra muestra el porcentaje del tiempo con datos por debajo, dentro y por encima de tu rango objetivo ({0}) en ese día de la semana. Pasa el ratón por una barra para ver la media y el número de lecturas.",
             "Para cada día del intervalo, una barra desde la lectura más baja hasta la más alta, con una raya en la media. Muestra cuánto osciló la glucosa cada día; las partes por debajo, dentro y por encima de tu rango objetivo ({0}) van en sus colores.",
             "Qué parte de las lecturas del intervalo cayó en cada franja de valores, en los colores de los valores; la zona de tu rango objetivo ({0}) va sombreada. Cuantas más lecturas se concentren en esa zona, mejor." };
 
@@ -2562,7 +2562,7 @@ namespace GlucoPC
                         using (var pen = new Pen(Theme.CardFill, Theme.S(2))) g.DrawEllipse(pen, px - rr, py - rr, 2 * rr, 2 * rr);
                         DrawTip(g, px, py, bounds, Theme.Accent, "GMI " + v.ToString("0.0") + " %",
                             Math.Round(Stats.GmiMmolMol(v)).ToString("0") + " mmol/mol", when,
-                            I18n.T("Media de 14 días") + " " + Gl.Fmt((int)Math.Round(gmiAvg[k]), S.UseMmol) + " " + Gl.Unit(S.UseMmol), cov);
+                            I18n.T("Media de 14 días") + " " + Gl.FmtAvg(gmiAvg[k], S.UseMmol) + " " + Gl.Unit(S.UseMmol), cov);
                     }
                     else DrawTip(g, px, (ptop + bottom) / 2, bounds, Theme.Dim, I18n.T("Datos insuficientes"), when, cov);
                 }

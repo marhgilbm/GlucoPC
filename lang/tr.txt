@@ -524,8 +524,8 @@
 550|Haftanın gününe göre
 551|Tipik gününüz: aralıktaki tüm ölçümler 24 saat üzerine yerleştirilmiştir. Çizgi medyandır; koyu bant ölçümlerin ortadaki yarısını (%25–75), açık bant %90'ını (%5–95) içerir. Geniş bir bant, o saatte glikozun günden güne çok değiştiğini gösterir.
 552|Her gün için hedef aralığınızın ({0}) altına kaç kez indiğinizi ve üstüne kaç kez çıktığınızı, en az 15 dakika boyunca, gösterir. Atakları ve toplam sürelerini görmek için bir günün üzerine gelin.
-553|Günün her saati için aralıktaki ölçümlerin hedef aralığınızın ({0}) altında, içinde ve üstünde olan payını gösteren yığılmış bir çubuk. Düşüklerin ve yükseklerin hangi saatlerde olduğunu gösterir.
-554|Haftanın her günü için aralıktaki ölçümlerin hedef aralığınızın ({0}) altında, içinde ve üstünde olan payını gösteren yığılmış bir çubuk. Ortalamayı ve ölçüm sayısını da görmek için bir çubuğun üzerine gelin.
+553|Her çubuk, o saatte verisi olan sürenin hedef aralığının ({0}) altında, içinde ve üstünde geçen yüzdesini gösterir. Verisi olmayan süre sayılmaz.
+554|Her çubuk, haftanın o gününde verisi olan sürenin hedef aralığının ({0}) altında, içinde ve üstünde geçen yüzdesini gösterir. Ortalamayı ve okuma sayısını görmek için imleci bir çubuğun üzerine getirin.
 555|Medyan
 556|Düşük ataklar: {0} ({1})
 557|Yüksek ataklar: {0} ({1})

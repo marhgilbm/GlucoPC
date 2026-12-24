@@ -524,8 +524,8 @@
 550|Nach Wochentag
 551|Dein typischer Tag: alle Messwerte des Zeitraums über 24 Stunden gelegt. Die Linie ist der Median; das dunkle Band enthält die mittlere Hälfte der Messwerte (25–75 %), das helle 90 % (5–95 %). Ein breites Band bedeutet, dass die Glukose zu dieser Uhrzeit von Tag zu Tag stark schwankt.
 552|Für jeden Tag, wie oft du mindestens 15 Minuten am Stück unter deinem Zielbereich ({0}) und wie oft darüber lagst. Fahre über einen Tag, um die Episoden und ihre Gesamtdauer zu sehen.
-553|Für jede Stunde des Tages ein gestapelter Balken mit dem Anteil der Messwerte des Zeitraums unter, in und über deinem Zielbereich ({0}). So siehst du, zu welchen Uhrzeiten Tiefs und Hochs auftreten.
-554|Für jeden Wochentag ein gestapelter Balken mit dem Anteil der Messwerte des Zeitraums unter, in und über deinem Zielbereich ({0}). Fahre über einen Balken, um auch den Durchschnitt und die Anzahl der Messwerte zu sehen.
+553|Jeder Balken zeigt den Anteil der Zeit mit Daten unter, innerhalb und über deinem Zielbereich ({0}) in dieser Stunde. Zeit ohne Daten wird nicht mitgezählt.
+554|Jeder Balken zeigt den Anteil der Zeit mit Daten unter, innerhalb und über deinem Zielbereich ({0}) an diesem Wochentag. Fahre mit der Maus über einen Balken, um den Durchschnitt und die Anzahl der Werte zu sehen.
 555|Median
 556|Tief-Episoden: {0} ({1})
 557|Hoch-Episoden: {0} ({1})
