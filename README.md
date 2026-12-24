@@ -43,8 +43,8 @@ Report problems and ideas in [Issues](../../issues). Please leave out passwords,
 - 📊 **A full Dashboard**: history up to a year or more, time in range, average by hour, GMI and variability, every reading by day or date range, and the exact numbers when you hover.
 - 📡 **Works with your sensor**: FreeStyle Libre (LibreLinkUp), Dexcom Share, Medtrum and Nightscout (also Juggluco and xDrip+).
 - 👨‍👩‍👧 **Follow several people**: each with their own account, history and alarms.
-- 🔄 **Updates itself**: checks once a day and asks before installing a new version.
-- 🔒 **Private**: your data stays on your PC. GlucoWin reads your readings from the service you sign in to and saves them only on your computer: it never uploads or shares them anywhere else, and sends no usage data. Passwords and your glucose history are encrypted with your Windows account. It also stays hidden when you share your screen in Teams, Zoom or Discord. [Details](#-privacy-policy)
+- 🔄 **Updates itself**: the installed copy checks when it starts, at most once a day, and asks before installing a new version.
+- 🔒 **Private**: your data stays on your PC. GlucoWin reads your readings from the service you sign in to and saves them only on your computer: it never uploads or shares them anywhere else, and sends no usage data. Passwords are encrypted with your Windows account, and so is your glucose history, by default. It also stays hidden when you share your screen in Teams, Zoom or Discord. [Details](#-privacy-policy)
 - 🌍 **13 languages** and **11 themes**, free and open source.
 
 ---
@@ -76,7 +76,7 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 
 ### New in this fork
 
-**Reports** (one card, a drop-down of reports, each with its own dates, an ⓘ explanation, hover numbers, ⤢ enlarge and ↓ export to CSV)
+**Reports** (one card, a drop-down of reports with their own dates, separate from the Statistics card, an ⓘ explanation, hover numbers, ⤢ enlarge and ↓ export to CSV)
 
 | | |
 |---|---|
@@ -170,7 +170,7 @@ This app was created by talking with **Claude** (Anthropic), without writing the
   - A new password for the same account keeps the history, with no question.
   - **LibreLinkUp and Medtrum** remember which person the account follows. If that account's only person changes to someone else, GlucoWin stops taking in readings and asks you to choose the patient again; it never adds them to the first person's history.
 - **Delete history** (*General → Data*) deletes the readings of everyone on this PC, including histories no connection uses any more, and tells you exactly what was deleted. If a file is in use, it says so and finishes the job later, even after a restart. Until the deletion has fully finished, that history takes in no new readings and can't be restored into, so nothing new is lost when GlucoWin completes it. Deleted readings aren't downloaded again.
-- **Settings backup** (*General → Data → Settings backup*): the exported file contains no passwords, tokens or sign-in details. Importing one lists what will change before anything is saved, and an imported connection uses an existing history only if it's the same account and server (for Nightscout, also the same API secret or token: an exported file contains none, so importing it starts a new history).
+- **Settings backup** (*General → Data → Settings backup*): the exported file contains no passwords, tokens or sign-in details. Importing one lists what will change before anything is saved. An imported connection uses an existing history only if it's verifiably the same account and server; because an exported file contains no user names, secrets or tokens, importing one starts a new history for each connection, and the old history stays on this PC, unused.
 - **See your glucose on an Android phone** (optional): sends glucose and alarms to an old phone turned into a display with [PhoneBox](https://github.com/ersinkoc/phonebox). [How to set it up →](docs/PHONEBOX.md)
 
 ### Look, languages and everyday use
@@ -233,14 +233,15 @@ The file is then saved to your Downloads folder.
 
 1. Download **`GlucoWin.exe`** from the [latest release](../../releases/latest). Always download it from this page, not from other websites.
 2. Open `GlucoWin.exe`.
-3. The first time, GlucoWin asks **"Install GlucoWin on this PC?"** Click **Yes**. GlucoWin then:
+3. GlucoWin first shows its **Terms and Conditions** and the Privacy Policy. Read them, tick both boxes and click **Agree & Continue**. Nothing starts until you do.
+4. Next, GlucoWin asks **"Install GlucoWin on this PC?"** Click **Yes**. GlucoWin then:
    - copies itself to `%LOCALAPPDATA%\Programs\GlucoWin`;
    - adds shortcuts to the Start menu and the desktop;
    - starts with Windows (shown in *Task Manager → Startup apps*);
    - appears in *Windows Settings → Apps → Installed apps*.
 
    The installed copy opens by itself. You can delete the `GlucoWin.exe` you downloaded.
-4. In **Data source**, choose your service, enter your user and password and click **Save and connect**.
+5. In **Data source**, choose your service, enter your user and password and click **Save and connect**.
 
 > Clicked **No**? GlucoWin runs from where it is and doesn't ask again. To install it later: **General → Startup → Install on this PC → Install**.
 
@@ -297,9 +298,9 @@ None of these on its own proves a file has no malware.
 
 ### Update to a new version
 
-**Automatic (every GlucoWin version, and GlucoPC 2.6.3 and later):** the first time GlucoWin opens each day, it checks this project's GitHub releases. If there is a new version, it asks you once. Click **Yes** and it downloads the update, checks it, installs it and reopens. You can turn the daily check off, or check right away, in **General → Updates**.
+**Automatic (installed copies of every GlucoWin version, and GlucoPC 2.6.3 and later):** the first time GlucoWin starts each day, it checks this project's GitHub releases (a GlucoWin left open for days checks again the next time it starts). If there is a new version, it asks you; if you say no, it asks again at the next day's check. Click **Yes** and it downloads the update, checks it, installs it and reopens. You can turn the daily check off, or check right away, in **General → Updates**. A copy you run without installing doesn't check for updates and has no *Updates* section: download new versions by hand.
 
-- **GlucoWin 2.9.0 and later** install an update only when it carries a valid signature made with the maintainer's release key, and its size and SHA-256 checksum match. A release without a valid signature is only announced, with a link to download it by hand.
+- **GlucoWin 2.9.0 and later** install an update only when it carries a valid signature made with the maintainer's release key, and its size and SHA-256 checksum match. A release without a signature is only announced, with a link to download it by hand; one whose signature, size or checksum doesn't match is refused and not installed.
 - **Older versions** don't have the release key yet, so they update the way they always did: by comparing the SHA-256 checksum published with the release. That catches a damaged download, but not a release replaced by someone who took over the GitHub account. From 2.9.0 on, the signature protects each later update. On an older version you can update by hand instead, with a download you've [checked](#check-a-download-before-you-open-it).
 
 **By hand:**
@@ -339,21 +340,22 @@ GlucoWin replaces the old GlucoPC installation, removes the old script files and
 
 ### Uninstall
 
-*Windows Settings → Apps → Installed apps → GlucoWin → Uninstall.* GlucoWin closes by itself and removes its program, shortcuts and startup entry.
+*Windows Settings → Apps → Installed apps → GlucoWin → Uninstall.* GlucoWin closes by itself and removes its program, shortcuts, startup entry and installed-apps entry.
 
-Your settings and glucose history stay in `%APPDATA%\GlucoWin`, in case you reinstall. Delete that folder to remove them too.
+It then asks whether to also delete your settings, saved passwords and glucose history from this PC. Answer **No** (the default) to keep them in `%APPDATA%\GlucoWin` in case you reinstall, or **Yes** to delete them; deleted data can't be recovered.
 
 ### Use it without installing
 
 You can also run GlucoWin straight from the downloaded file, without installing it (a "portable" copy):
 
-1. The first time you open `GlucoWin.exe`, it asks **"Install GlucoWin on this PC?"**. Click **No**.
+1. The first time you open `GlucoWin.exe`, accept the Terms (tick both boxes, then **Agree & Continue**). When it then asks **"Install GlucoWin on this PC?"**, click **No**.
 2. Keep `GlucoWin.exe` in any folder you like, for example *Documents* or a USB stick, and open it from there whenever you want to use it.
 
 Good to know:
 
 - **Your settings and history are saved on this PC, not next to `GlucoWin.exe`.** They go in the folder `%APPDATA%\GlucoWin`, the same place an installed copy uses. So if you take GlucoWin on a USB stick to another PC, you'll need to set it up again there.
-- **It won't start with Windows unless you turn that on.** Open GlucoWin and turn on **General → Startup → Start when the PC starts**. After that, leave `GlucoWin.exe` where it is: if you move or delete it, or unplug the USB stick, Windows can't start it.
+- **It won't start with Windows unless you set it.** Open GlucoWin and go to **General → Startup → Start when the PC starts**. On a new portable copy that switch may already show on while nothing is registered yet: turn it off and on again so Windows registers this copy. After that, leave `GlucoWin.exe` where it is: if you move or delete it, or unplug the USB stick, Windows can't start it.
+- **It doesn't update itself.** Only an installed copy checks for new versions; download a new `GlucoWin.exe` by hand.
 - **You can install it later:** **General → Startup → Install on this PC → Install**.
 
 ## 🛠 Build
@@ -383,7 +385,7 @@ You can build `GlucoWin.exe` yourself from this source code, for example if you'
 
 ### Good to know
 
-- **Updates:** a copy you built yourself still checks this project's releases once a day and offers newer official versions. Turn this off in **General → Updates** if you want to keep running your own build.
+- **Updates:** a copy you built and run from its build folder doesn't check for updates. If you install it (it offers to install itself), the installed copy checks this project's releases once a day and offers newer official versions; turn this off in **General → Updates** if you want to keep running your own build.
 - **Where things are:** `src/` holds the code (C# / WinForms), `lang/` the translations, and `tools/make_icon.ps1` generates the logo and icon.
 - **To add a language:** copy `lang/en.txt` to `lang/xx.txt` (`xx` = the language code), translate the text after the `|` on each line (keep the numbers), add the language to the `Languages` list in `src/I18n.cs`, then build again.
 
@@ -395,7 +397,7 @@ This program will not transfer any information to other networked systems unless
 
 - the glucose data service the user chooses and signs in to (LibreLinkUp, Dexcom Share, Medtrum EasyFollow or Nightscout), to read the user's own glucose data;
 - PhoneBox on the same PC (`127.0.0.1`), only if the user turns on *Send to phone*;
-- GitHub (`api.github.com`, `github.com` and GitHub's download servers), once a day, to see whether a newer GlucoWin release exists, and to download it only after the user agrees. The user can turn this off in *General → Updates*. The request carries only GlucoWin's version number, no personal or glucose data; like any website, GitHub sees the PC's IP address.
+- GitHub (`api.github.com`, `github.com` and GitHub's download servers), once a day when an installed copy starts, to see whether a newer GlucoWin release exists, and to download it only after the user agrees. The user can turn this off in *General → Updates*; a copy run without installing never checks. The request carries only GlucoWin's version number, no personal or glucose data; like any website, GitHub sees the PC's IP address.
 
 It sends no analytics or usage data. Settings, encrypted credentials and glucose history stay on the user's PC in `%APPDATA%\GlucoWin`. The glucose history is encrypted with the user's Windows account (this can be turned off in *General → Data*), so it can only be read on that PC by that account. If encryption can't be used (for example after an administrator resets the Windows password), GlucoWin never quietly switches to plain text: *General → Data → History status* and the tray icon show a warning, new readings wait in memory, and GlucoWin asks once whether to save them unencrypted until encryption works again. Alarms keep working either way.
 
@@ -410,7 +412,7 @@ It sends no analytics or usage data. Settings, encrypted credentials and glucose
 
 **Screen sharing:** by default GlucoWin asks Windows to keep its windows out of screen sharing, recordings and screenshots (Teams, Zoom, Discord and similar; Windows 10 version 2004 or later). This is best effort: it depends on Windows and on how the other program captures the screen, so it isn't guaranteed to hide GlucoWin every time. Turn it off in *General → Data → Hide when sharing the screen*.
 
-The log file (`log.txt` in the same folder) helps solve problems. It never contains glucose values, passwords or tokens, and names and e-mail addresses are removed from it; you can delete it in *General → Data*. The *Donate with PayPal* button only opens PayPal's page in your browser; GlucoWin sends PayPal nothing.
+The log file (`log.txt` in the same folder) helps solve problems. It is designed never to contain glucose values, passwords or tokens, and names and e-mail addresses are removed from it (logs written by older versions may still contain names or server messages); you can delete it in *General → Data*. The *Donate with PayPal* button only opens PayPal's page in your browser; GlucoWin sends PayPal nothing.
 
 ## 🛡 Reporting a security problem
 

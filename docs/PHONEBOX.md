@@ -36,8 +36,8 @@ Your Android phone (full screen)
 | **Glucose value** | large, with the unit (mg/dL or mmol/L, the same as in GlucoWin) |
 | **Colour** | 🟢 green inside your target range · 🟡 yellow outside it · 🔴 red at *Very low* or *Very high* (your alarm levels) |
 | **Below it** | trend arrow, delta and the time of the reading |
-| **Alarms** | when GlucoWin raises an alarm, the phone **vibrates, lights up the screen** and shows it |
-| **Old data** | if no new data arrives, the value **disappears** from the phone after GlucoWin's *old data* time (10 min by default), so you never see an old number as if it were current |
+| **Alarms** | when GlucoWin raises an alarm, the phone **vibrates, lights up the screen** and shows it (the **Test** button on the *Alarms* page sends nothing to the phone) |
+| **Old data** | if no new data arrives, the value **disappears** from the phone after GlucoWin's *Old value after* time (*Display* page, 10 min by default), so you never see an old number as if it were current |
 
 ---
 

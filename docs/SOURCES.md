@@ -62,7 +62,7 @@ You can use their LibreLinkUp email and password, or create a second LibreLinkUp
 2. **Email** and **Password**: the LibreLinkUp account from above.
 3. **Server**: *Global (libreview.io)*, unless your account is in Russia: then *Russia (libreview.ru)*. GlucoWin finds your region by itself.
 4. **Accept terms and privacy for me**: off by default. When Abbott asks you to accept new terms of use or its privacy policy, the connection pauses until you accept them yourself in the LibreLinkUp app. Turn this on only if you've read them and want GlucoWin to accept future changes on your behalf. (Older versions turned this on by default; after updating it is off for everyone until you turn it on.)
-5. **Patient**: leave *Automatic (the first)* if the account follows only one person. If it follows several, click **Search** and choose who to show. With *Automatic*, GlucoWin remembers the person it found the first time; if the account later follows someone else instead, it stops and asks you to choose again.
+5. **Patient**: leave *Automatic (the first one)* if the account follows only one person. If it follows several, click **Search** and choose who to show. With *Automatic*, GlucoWin remembers the person it found the first time; if the account later follows someone else instead, it stops and asks you to choose again.
 6. Click **Save and connect**.
 
 ---
@@ -102,7 +102,7 @@ GlucoWin signs in as a **Medtrum EasyFollow follower**.
 1. **Source**: *Medtrum EasyFollow*.
 2. **Username** and **Password**: the EasyFollow account.
 3. **Server**: *Europe (medtrum.eu)* for European accounts, *Global (medtrum.com)* for the rest of the world.
-4. **Patient**: leave *Automatic (the first)*, or click **Search** and choose if the account follows several people. As with LibreLinkUp, GlucoWin remembers the person and asks again if the account starts following someone else.
+4. **Patient**: leave *Automatic (the first one)*, or click **Search** and choose if the account follows several people. As with LibreLinkUp, GlucoWin remembers the person and asks again if the account starts following someone else.
 5. Click **Save and connect**.
 
 ---
@@ -114,13 +114,13 @@ Use this if your glucose already goes to a Nightscout site (from xDrip+, Juggluc
 ### In GlucoWin
 
 1. **Source**: *Nightscout / Juggluco / xDrip+*.
-2. **URL**: your Nightscout address, for example `https://mysite.example.com`. Sites on the internet must use `https://`: GlucoWin only accepts `http://` for this PC or your home network. Don't put the token or a password in the URL (no `?token=`); use the fields below.
+2. **URL**: your Nightscout address, for example `https://mysite.example.com`. Sites on the internet must use `https://`: GlucoWin only accepts `http://` for this PC or an address on your home network written as an IP address (like `192.168.1.50`) or `localhost`; a name such as `mypi.local` needs `https://`. Don't put the token or a password in the URL (no `?token=`); use the fields below.
 3. Give GlucoWin permission to read, in one of two ways:
    - **API secret**: your Nightscout API secret (the one set when the site was created). GlucoWin never sends it as plain text, only as the hash Nightscout expects.
    - **Access token** (safer, read-only): in Nightscout, open **Admin tools**, add a subject with the **readable** role, and copy its token into **Access token**. Leave **API secret** empty.
    - If your site is public (readable without a password), you can leave both empty.
 4. **Read IOB and COB**: leave on to also show insulin and carbs on board, if your Nightscout has them.
-5. **Accept invalid certificates**: leave **off** for a normal Nightscout site. It only ever applies to servers on this PC or your home network, never to sites on the internet.
+5. **Accept invalid certificates**: leave **off** for a normal Nightscout site. It only ever applies to `localhost` or a home-network IP address (like `192.168.1.50`), never to a name or a site on the internet.
 6. Click **Save and connect**.
 
 ---

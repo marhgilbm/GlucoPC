@@ -230,7 +230,7 @@
       <div class="card"><div class="ico">📊</div><h3>A full Dashboard</h3><p>History up to a year or more, time in range, GMI and variability, with the exact numbers when you hover.</p></div>
       <div class="card"><div class="ico">📡</div><h3>Works with your sensor</h3><p>FreeStyle Libre (LibreLinkUp), Dexcom Share, Medtrum and Nightscout, which also covers Juggluco and xDrip+.</p></div>
       <div class="card"><div class="ico">👨‍👩‍👧</div><h3>Follow several people</h3><p>Family, children or a partner, each with their own account, history and alarms, side by side.</p></div>
-      <div class="card"><div class="ico">🔄</div><h3>Updates itself</h3><p>Checks once a day and asks before installing a new version. Your settings and history are always kept.</p></div>
+      <div class="card"><div class="ico">🔄</div><h3>Updates itself</h3><p>When installed, it checks once a day when it starts and asks before installing a new version. Your settings and history are always kept.</p></div>
     </div>
 
   </div>
@@ -239,7 +239,7 @@
 <section id="reports" class="alt">
   <div class="wrap">
     <h2>Reports that show your patterns</h2>
-    <p class="sub">Each report has its own dates: pick a single day or any range. Hover a chart for the exact numbers, enlarge it to full size, or export the data behind it to CSV.</p>
+    <p class="sub">Reports have their own dates, separate from the Statistics card: pick a single day or any range. Hover a chart for the exact numbers, enlarge it to full size, or export the data behind it to CSV.</p>
     <div class="reports">
       <div class="card report">
         <img class="report-img" src="reports/report-agp.png" width="380" height="394" alt="Glucose profile (AGP) report: median line with shaded bands over 24 hours" loading="lazy">
@@ -320,7 +320,7 @@
     <p class="sub">No administrator rights and nothing else to install.</p>
     <div class="steps">
       <div class="card step"><h3>Download</h3><p><a href="https://github.com/marhgilbm/GlucoWin/releases/latest/download/GlucoWin.exe">Download GlucoWin.exe</a> from the official Releases page.</p></div>
-      <div class="card step"><h3>Open it</h3><p>Double-click the file. When it asks <i>"Install GlucoWin on this PC?"</i>, click <b>Yes</b>.</p></div>
+      <div class="card step"><h3>Open it</h3><p>Double-click the file. Read the Terms, tick both boxes and click <b>Agree &amp; Continue</b>. When it then asks <i>"Install GlucoWin on this PC?"</i>, click <b>Yes</b>.</p></div>
       <div class="card step"><h3>Sign in</h3><p>Choose your data source and sign in. The <a href="https://github.com/marhgilbm/GlucoWin/blob/main/docs/SOURCES.md">setup guide</a> walks you through each one.</p></div>
     </div>
     <div class="warn"><b>⚠ Windows or your browser may warn you.</b> GlucoWin is a free personal project and isn't code-signed, so Windows doesn't recognise the publisher yet. Download it only from the official Releases page, then follow the <a href="https://github.com/marhgilbm/GlucoWin#if-windows-or-your-antivirus-warns-you">step-by-step guide</a> to keep it and run it. If an antivirus <b>detects</b> it as a threat, that's different: don't run or restore it, see <a href="https://github.com/marhgilbm/GlucoWin#if-windows-or-your-antivirus-warns-you">what to do</a>. There's also a <a href="https://www.virustotal.com/gui/url/608a1fc9cca77c757a09e3885d0d6f4c3f7a5c9bbfaf50398401eb12deb600c6/detection">VirusTotal URL scan</a> of the download link (a scan of the link on its date, not of a particular file), or you can <a href="https://github.com/marhgilbm/GlucoWin#-build">build GlucoWin yourself</a> from the source code.</div>
@@ -346,17 +346,17 @@
       </details>
       <details>
         <summary>Do I have to install it?</summary>
-        <p><b>No, installing is optional.</b> GlucoWin works either way. When you first open it, it asks <i>"Install GlucoWin on this PC?"</i>:</p>
+        <p><b>No, installing is optional.</b> GlucoWin works either way. The first time you open it, after you accept the Terms, it asks <i>"Install GlucoWin on this PC?"</i>:</p>
         <ul>
           <li><b>Yes (recommended):</b> it adds Start menu and desktop shortcuts, starts with Windows, and appears in Windows' installed apps so you can uninstall it like any other app.</li>
-          <li><b>No:</b> it just runs from the downloaded file. Keep <code>GlucoWin.exe</code> somewhere you'll find it and open it from there each time.</li>
+          <li><b>No:</b> it just runs from the downloaded file. Keep <code>GlucoWin.exe</code> somewhere you'll find it and open it from there each time. It doesn't check for updates: download new versions yourself.</li>
         </ul>
         <p>You can change your mind later: <b>General → Startup → Install on this PC</b>. <a href="https://github.com/marhgilbm/GlucoWin#use-it-without-installing">More about using it without installing</a></p>
       </details>
       <details>
         <summary>How do I update or uninstall it?</summary>
-        <p><b>Update:</b> GlucoWin checks once a day and asks before updating. To check right away: <b>General → Updates → Check</b>.</p>
-        <p><b>Uninstall:</b> <i>Windows Settings → Apps → Installed apps → GlucoWin → Uninstall</i>. Your settings and history are kept in <code>%APPDATA%\GlucoWin</code> in case you reinstall; delete that folder to remove them too.</p>
+        <p><b>Update:</b> an installed GlucoWin checks once a day when it starts and asks before updating. To check right away: <b>General → Updates → Check</b>. A copy you run without installing doesn't check: download the new version yourself.</p>
+        <p><b>Uninstall:</b> <i>Windows Settings → Apps → Installed apps → GlucoWin → Uninstall</i>. GlucoWin then asks whether to also delete your settings, saved passwords and history from this PC. The default is <b>No</b>: they stay in <code>%APPDATA%\GlucoWin</code> in case you reinstall.</p>
       </details>
 
       <h3 class="faq-group">Connecting your sensor</h3>
@@ -411,7 +411,7 @@
         <ul>
           <li>Check that <b>Alarms → Alarms enabled</b> is on, and that the alarm you expect is turned on.</li>
           <li>If <b>Notification mode (no sound)</b> is on, all alarms are only visual.</li>
-          <li>During the <b>Quiet period</b> you set, alarms stay silent (except "Very low", if you chose that).</li>
+          <li>During the <b>Quiet period</b> you set, alarms stay silent, except <b>Very low</b>, which still sounds unless you turn off <i>The "Very low" alarm always sounds</i> (on by default).</li>
           <li>Check Windows' volume and that the sound isn't muted for GlucoWin. Use <b>Test</b> next to an alarm to try it.</li>
         </ul>
       </details>
@@ -419,7 +419,7 @@
       <h3 class="faq-group">Still stuck?</h3>
       <details>
         <summary>How to get help</summary>
-        <p>Open <b>General → Data → Open folder</b> and look at <code>log.txt</code>: it describes each connection attempt and never contains your password or glucose values. Then <a href="https://github.com/marhgilbm/GlucoWin/issues">open an Issue on GitHub</a> describing your data source and the problem. <b>Never include your password or other personal data.</b></p>
+        <p>Open <b>General → Data → Open folder</b> and look at <code>log.txt</code>: it describes each connection attempt and is designed never to contain your password, tokens or glucose values (logs from older versions may contain names: delete them in <b>General → Data</b>). Then <a href="https://github.com/marhgilbm/GlucoWin/issues">open an Issue on GitHub</a> describing your data source and the problem. <b>Never include your password or other personal data.</b></p>
       </details>
     </div>
   </div>
@@ -429,16 +429,16 @@
   <div class="wrap two">
     <div>
       <h2>Your data stays on your PC</h2>
-      <p class="sub flush">GlucoWin reads your readings from the service you sign in to and saves them only on your computer. It never uploads or shares them anywhere else.</p>
+      <p class="sub flush">GlucoWin reads your readings from the service you sign in to and saves them only on your computer. It never uploads them anywhere. They leave GlucoWin only when you choose: a CSV export or backup, or <i>Send to phone (PhoneBox)</i> to a program on your own PC.</p>
     </div>
     <ul class="ticks">
       <li><b>No accounts, no cloud of our own.</b> Readings come straight from the service you chose and are stored only in your Windows user folder.</li>
-      <li><b>Never shared.</b> Not with the GlucoWin developers, not with GitHub, not with any other company.</li>
+      <li><b>Never uploaded.</b> Not to the GlucoWin developers, not to GitHub, not to any other company.</li>
       <li><b>No usage data.</b> No analytics, no tracking.</li>
-      <li><b>Passwords and history encrypted</b> with your own Windows account. If encryption ever stops working, GlucoWin warns you and never quietly saves plain text. Exports and backups you save are plain files: keep them somewhere safe.</li>
+      <li><b>Passwords encrypted, and history encrypted by default,</b> with your own Windows account (history encryption can be turned off in <b>General → Data</b>). If encryption ever stops working, GlucoWin warns you and never quietly saves plain text. Exports and backups you save are plain files: keep them somewhere safe.</li>
       <li><b>Hidden when you share your screen.</b> GlucoWin asks Windows to keep it out of Teams, Zoom, Discord, recordings and screenshots, unless you turn that off. It's best effort: it depends on Windows and on the other app, so it isn't guaranteed every time.</li>
       <li><b>Signed updates.</b> GlucoWin 2.9.0 and later only install an update automatically when it is signed with the maintainer's release key. Your first download isn't covered: <a href="https://github.com/marhgilbm/GlucoWin#check-a-download-before-you-open-it">check it</a>.</li>
-      <li><b>Open source.</b> Anyone can read the code on <a href="https://github.com/marhgilbm/GlucoWin">GitHub</a>. <a href="https://github.com/marhgilbm/GlucoWin#-privacy-policy">Privacy policy</a></li>
+      <li><b>Open source.</b> Anyone can read the code on <a href="https://github.com/marhgilbm/GlucoWin">GitHub</a>. <a href="privacy/">Privacy policy</a></li>
     </ul>
   </div>
 </section>

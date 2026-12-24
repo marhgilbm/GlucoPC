@@ -43,8 +43,8 @@ Informa de problemas e ideas en [Issues](../../issues). No incluyas contraseñas
 - 📊 **Un Panel completo**: historial de hasta un año o más, tiempo en rango, media por hora, GMI y variabilidad, todas las lecturas por día o por intervalo de fechas, y las cifras exactas al pasar el ratón.
 - 📡 **Funciona con tu sensor**: FreeStyle Libre (LibreLinkUp), Dexcom Share, Medtrum y Nightscout (también Juggluco y xDrip+).
 - 👨‍👩‍👧 **Sigue a varias personas**: cada una con su cuenta, su historial y sus alarmas.
-- 🔄 **Se actualiza sola**: comprueba una vez al día y pregunta antes de instalar una versión nueva.
-- 🔒 **Privada**: tus datos se quedan en tu PC. GlucoWin lee tus lecturas del servicio en el que inicias sesión y las guarda solo en tu ordenador: nunca las sube ni las comparte con nadie más, y no envía datos de uso. Las contraseñas y tu historial de glucosa se cifran con tu cuenta de Windows. Además, no aparece cuando compartes pantalla en Teams, Zoom o Discord.
+- 🔄 **Se actualiza sola**: la copia instalada comprueba al abrirse, como mucho una vez al día, y pregunta antes de instalar una versión nueva.
+- 🔒 **Privada**: tus datos se quedan en tu PC. GlucoWin lee tus lecturas del servicio en el que inicias sesión y las guarda solo en tu ordenador: nunca las sube ni las comparte con nadie más, y no envía datos de uso. Las contraseñas se cifran con tu cuenta de Windows, y tu historial de glucosa también, por defecto. Además, no aparece cuando compartes pantalla en Teams, Zoom o Discord. [Detalles](#-política-de-privacidad)
 - 🌍 **13 idiomas** y **11 temas**, gratis y de código abierto.
 
 ---
@@ -76,7 +76,7 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 
 ### Novedades de este fork
 
-**Informes** (una tarjeta con una lista desplegable de informes, cada uno con sus fechas, una explicación ⓘ, cifras al pasar el ratón, ⤢ ampliar y ↓ exportar a CSV)
+**Informes** (una tarjeta con una lista desplegable de informes, con sus propias fechas, aparte de las de la tarjeta Estadísticas, una explicación ⓘ, cifras al pasar el ratón, ⤢ ampliar y ↓ exportar a CSV)
 
 | | |
 |---|---|
@@ -170,7 +170,7 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
   - Una contraseña nueva para la misma cuenta mantiene el historial, sin preguntar.
   - **LibreLinkUp y Medtrum** recuerdan a qué persona sigue la cuenta. Si la única persona de esa cuenta pasa a ser otra, GlucoWin deja de guardar lecturas y te pide elegir el paciente de nuevo; nunca las añade al historial de la primera persona.
 - **Borrar historial** (*General → Datos*) borra las lecturas de todas las personas de este PC, también los historiales que ya no usa ninguna conexión, y te dice exactamente qué se borró. Si un archivo está en uso, lo dice y termina más tarde, incluso después de reiniciar. Hasta que el borrado termina del todo, ese historial no guarda lecturas nuevas ni admite restauraciones, así que no se pierde nada nuevo cuando GlucoWin lo completa. Las lecturas borradas no se vuelven a descargar.
-- **Copia de la configuración** (*General → Datos*): el archivo exportado no contiene contraseñas, tokens ni datos de inicio de sesión. Al importarlo, GlucoWin muestra qué va a cambiar antes de guardar nada, y una conexión importada solo usa un historial existente si es la misma cuenta y el mismo servidor (en Nightscout, también el mismo API secret o token: un archivo exportado no lleva ninguno, así que al importarlo se empieza un historial nuevo).
+- **Copia de la configuración** (*General → Datos*): el archivo exportado no contiene contraseñas, tokens ni datos de inicio de sesión. Al importarlo, GlucoWin muestra qué va a cambiar antes de guardar nada, Una conexión importada solo usa un historial existente si se puede comprobar que es la misma cuenta y el mismo servidor; como un archivo exportado no lleva nombres de usuario, secrets ni tokens, al importarlo se empieza un historial nuevo para cada conexión, y el anterior se queda en este PC, sin usar.
 - **Ver la glucosa en un móvil Android** (opcional): envía la glucosa y las alarmas a un móvil viejo convertido en pantalla con [PhoneBox](https://github.com/ersinkoc/phonebox). [Cómo se hace →](docs/PHONEBOX.es.md)
 
 ### Aspecto, idiomas y uso diario
@@ -205,6 +205,12 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 
 **Requisitos:** Windows 10 u 11. No hay que instalar nada más: GlucoWin usa .NET Framework 4.8, que ya viene con Windows. No necesita permisos de administrador.
 
+### Descargar
+
+Descarga **`GlucoWin.exe`** de la [página de versiones](https://github.com/marhgilbm/GlucoWin/releases) ([última versión](https://github.com/marhgilbm/GlucoWin/releases/latest)).
+
+> ⚠ **GlucoWin no tiene firma de código.** Windows SmartScreen o tu antivirus pueden avisarte al descargarlo o abrirlo. Consulta [Si Windows o tu antivirus avisan](#si-windows-o-tu-antivirus-avisan) antes de permitirlo.
+
 ### Si tu navegador bloquea la descarga
 
 Chrome, Edge y otros navegadores basados en Chromium pueden detener la descarga porque GlucoWin «no se descarga con frecuencia». Las capturas están en inglés; en un navegador en español, los botones se llaman **Conservar** y **Conservar de todos modos**, y el texto puede variar un poco según el navegador.
@@ -227,14 +233,15 @@ El archivo se guarda entonces en tu carpeta Descargas.
 
 1. Descarga **`GlucoWin.exe`** de la [última versión](../../releases/latest). Descárgalo siempre de esta página, no de otras webs.
 2. Abre `GlucoWin.exe`.
-3. La primera vez, GlucoWin pregunta **«¿Instalar GlucoWin en este PC?»**. Pulsa **Sí**. GlucoWin entonces:
+3. GlucoWin muestra primero sus **Términos y condiciones** y la Política de privacidad. Léelos, marca las dos casillas y pulsa **Aceptar y continuar**. No se inicia nada hasta que lo hagas.
+4. Después, GlucoWin pregunta **«¿Instalar GlucoWin en este PC?»**. Pulsa **Sí**. GlucoWin entonces:
    - se copia en `%LOCALAPPDATA%\Programs\GlucoWin`;
    - crea accesos directos en el menú Inicio y en el escritorio;
    - arranca con Windows (aparece en *Administrador de tareas → Aplicaciones de arranque*);
    - aparece en *Configuración de Windows → Aplicaciones → Aplicaciones instaladas*.
 
    La copia instalada se abre sola. Puedes borrar el `GlucoWin.exe` que descargaste.
-4. En **Fuente de datos**, elige tu servicio, escribe tu usuario y contraseña y pulsa **Guardar y conectar**.
+5. En **Fuente de datos**, elige tu servicio, escribe tu usuario y contraseña y pulsa **Guardar y conectar**.
 
 > ¿Pulsaste **No**? GlucoWin funciona desde donde está y no vuelve a preguntar. Para instalarlo más tarde: **General → Inicio → Instalar en este PC → Instalar**.
 
@@ -291,9 +298,9 @@ Ninguna de ellas demuestra por sí sola que un archivo no tenga malware.
 
 ### Actualizar a una versión nueva
 
-**Automático (todas las versiones de GlucoWin, y GlucoPC 2.6.3 y posteriores):** la primera vez que GlucoWin se abre cada día, consulta las versiones publicadas de este proyecto en GitHub. Si hay una nueva, te pregunta una sola vez. Pulsa **Sí** y la descarga, la comprueba, la instala y vuelve a abrirse. Puedes desactivar la comprobación diaria, o comprobar al momento, en **General → Actualizaciones**.
+**Automático (copias instaladas de todas las versiones de GlucoWin, y GlucoPC 2.6.3 y posteriores):** la primera vez que GlucoWin se abre cada día, consulta las versiones publicadas de este proyecto en GitHub (si dejas GlucoWin abierto varios días, vuelve a consultar la próxima vez que se abra). Si hay una nueva, te pregunta; si dices que no, vuelve a preguntar en la consulta del día siguiente. Pulsa **Sí** y la descarga, la comprueba, la instala y vuelve a abrirse. Puedes desactivar la comprobación diaria, o comprobar al momento, en **General → Actualizaciones**. Una copia que usas sin instalar no busca actualizaciones ni tiene la sección *Actualizaciones*: descarga las versiones nuevas a mano.
 
-- **GlucoWin 2.9.0 y posteriores** solo instalan una actualización que lleva una firma válida hecha con la clave de publicación del responsable, y cuyo tamaño y suma SHA-256 coinciden. Una versión sin firma válida solo se anuncia, con un enlace para descargarla a mano.
+- **GlucoWin 2.9.0 y posteriores** solo instalan una actualización que lleva una firma válida hecha con la clave de publicación del responsable, y cuyo tamaño y suma SHA-256 coinciden. Una versión sin firma solo se anuncia, con un enlace para descargarla a mano; una cuya firma, tamaño o suma no coincide se rechaza y no se instala.
 - **Las versiones anteriores** aún no tienen la clave de publicación, así que se actualizan como siempre: comparando la suma SHA-256 publicada con la versión. Eso detecta una descarga dañada, pero no una versión cambiada por alguien que se hiciera con la cuenta de GitHub. A partir de 2.9.0, la firma protege cada actualización siguiente. Con una versión anterior puedes actualizar a mano, con una descarga que hayas [comprobado](#comprueba-una-descarga-antes-de-abrirla).
 
 **A mano:**
@@ -333,21 +340,22 @@ GlucoWin sustituye la instalación antigua de GlucoPC, borra los archivos del sc
 
 ### Desinstalar
 
-*Configuración de Windows → Aplicaciones → Aplicaciones instaladas → GlucoWin → Desinstalar.* GlucoWin se cierra solo y quita el programa, los accesos directos y el arranque con Windows.
+*Configuración de Windows → Aplicaciones → Aplicaciones instaladas → GlucoWin → Desinstalar.* GlucoWin se cierra solo y quita el programa, los accesos directos, el arranque con Windows y su entrada en Aplicaciones instaladas.
 
-Tu configuración y tu historial de glucosa se quedan en `%APPDATA%\GlucoWin`, por si lo vuelves a instalar. Borra esa carpeta si quieres eliminarlos también.
+Después pregunta si también quieres borrar de este PC tu configuración, las contraseñas guardadas y el historial de glucosa. Responde **No** (la opción por defecto) para conservarlos en `%APPDATA%\GlucoWin` por si lo vuelves a instalar, o **Sí** para borrarlos; lo borrado no se puede recuperar.
 
 ### Usarlo sin instalar
 
 También puedes usar GlucoWin directamente desde el archivo descargado, sin instalarlo (una copia "portable"):
 
-1. La primera vez que abras `GlucoWin.exe`, pregunta **"¿Instalar GlucoWin en este PC?"**. Pulsa **No**.
+1. La primera vez que abras `GlucoWin.exe`, acepta los Términos (marca las dos casillas y pulsa **Aceptar y continuar**). Cuando después pregunte **"¿Instalar GlucoWin en este PC?"**, pulsa **No**.
 2. Guarda `GlucoWin.exe` en la carpeta que quieras, por ejemplo *Documentos* o un USB, y ábrelo desde ahí cada vez que quieras usarlo.
 
 Conviene saber:
 
 - **La configuración y el historial se guardan en este PC, no junto a `GlucoWin.exe`.** Van en la carpeta `%APPDATA%\GlucoWin`, la misma que usa una copia instalada. Así que si llevas GlucoWin en un USB a otro PC, tendrás que configurarlo de nuevo allí.
-- **No arranca con Windows salvo que lo actives.** Abre GlucoWin y activa **General → Inicio → Iniciar al encender el PC**. Después, deja `GlucoWin.exe` donde está: si lo mueves, lo borras o desconectas el USB, Windows no podrá iniciarlo.
+- **No arranca con Windows salvo que lo configures.** Abre GlucoWin y ve a **General → Inicio → Iniciar al encender el PC**. En una copia portátil nueva ese interruptor puede aparecer ya activado sin que haya nada registrado: desactívalo y vuelve a activarlo para que Windows registre esta copia. Después, deja `GlucoWin.exe` donde está: si lo mueves, lo borras o desconectas el USB, Windows no podrá iniciarlo.
+- **No se actualiza sola.** Solo una copia instalada busca versiones nuevas; descarga un `GlucoWin.exe` nuevo a mano.
 - **Puedes instalarlo más tarde:** **General → Inicio → Instalar en este PC → Instalar**.
 
 ## 🛠 Compilar
@@ -377,7 +385,7 @@ Puedes compilar `GlucoWin.exe` tú mismo a partir de este código, por ejemplo s
 
 ### Conviene saber
 
-- **Actualizaciones:** una copia compilada por ti también consulta una vez al día las versiones publicadas de este proyecto y te ofrece las versiones oficiales más nuevas. Desactívalo en **General → Actualizaciones** si quieres seguir usando tu propia compilación.
+- **Actualizaciones:** una copia compilada por ti y abierta desde su carpeta de compilación no busca actualizaciones. Si la instalas (se ofrece a instalarse), la copia instalada consulta una vez al día las versiones publicadas de este proyecto y te ofrece las versiones oficiales más nuevas; desactívalo en **General → Actualizaciones** si quieres seguir usando tu propia compilación.
 - **Dónde está cada cosa:** `src/` contiene el código (C# / WinForms), `lang/` las traducciones y `tools/make_icon.ps1` genera el logo y el icono.
 - **Para añadir un idioma:** copia `lang/en.txt` a `lang/xx.txt` (`xx` = el código del idioma), traduce el texto que va después del `|` en cada línea (sin cambiar los números), añade el idioma a la lista `Languages` de `src/I18n.cs` y vuelve a compilar.
 
@@ -389,7 +397,7 @@ Este programa no transfiere información a otros sistemas en red salvo que lo pi
 
 - el servicio de datos de glucosa que el usuario elige y en el que inicia sesión (LibreLinkUp, Dexcom Share, Medtrum EasyFollow o Nightscout), para leer sus propios datos de glucosa;
 - PhoneBox en el mismo PC (`127.0.0.1`), solo si el usuario activa *Enviar al móvil (PhoneBox)*;
-- GitHub (`api.github.com`, `github.com` y los servidores de descarga de GitHub), una vez al día, para ver si hay una versión nueva de GlucoWin, y para descargarla solo si el usuario acepta. Se puede desactivar en *General → Actualizaciones*. La consulta solo lleva el número de versión de GlucoWin, sin datos personales ni de glucosa; como cualquier web, GitHub ve la dirección IP del PC.
+- GitHub (`api.github.com`, `github.com` y los servidores de descarga de GitHub), una vez al día cuando se abre una copia instalada, para ver si hay una versión nueva de GlucoWin, y para descargarla solo si el usuario acepta. Se puede desactivar en *General → Actualizaciones*; una copia que se usa sin instalar nunca consulta. La consulta solo lleva el número de versión de GlucoWin, sin datos personales ni de glucosa; como cualquier web, GitHub ve la dirección IP del PC.
 
 No envía analíticas ni datos de uso. La configuración, las credenciales cifradas y el historial de glucosa se quedan en el PC del usuario, en `%APPDATA%\GlucoWin`. El historial de glucosa se cifra con la cuenta de Windows del usuario (se puede desactivar en *General → Datos*), así que solo puede leerse en ese PC y con esa cuenta. Si el cifrado no se puede usar (por ejemplo, después de que un administrador restablezca la contraseña de Windows), GlucoWin nunca pasa a texto sin cifrar sin avisar: *General → Datos → Estado del historial* y el icono de la bandeja muestran un aviso, las lecturas nuevas esperan en memoria y GlucoWin pregunta una vez si quieres guardarlas sin cifrar hasta que el cifrado vuelva a funcionar. Las alarmas siguen funcionando en cualquier caso.
 
@@ -404,7 +412,7 @@ No envía analíticas ni datos de uso. La configuración, las credenciales cifra
 
 **Compartir pantalla:** de forma predeterminada, GlucoWin pide a Windows que deje sus ventanas fuera de las pantallas compartidas, grabaciones y capturas (Teams, Zoom, Discord y similares; Windows 10 versión 2004 o posterior). Es un esfuerzo razonable, no una garantía: depende de Windows y de cómo capture la pantalla el otro programa, así que no siempre ocultará GlucoWin. Se desactiva en *General → Datos → Ocultar al compartir pantalla*.
 
-El archivo de registro (`log.txt`, en la misma carpeta) ayuda a resolver problemas. Nunca contiene valores de glucosa, contraseñas ni tokens, y se quitan de él los nombres y direcciones de correo; puedes borrarlo en *General → Datos*. El botón *Donar con PayPal* solo abre la página de PayPal en tu navegador; GlucoWin no envía nada a PayPal.
+El archivo de registro (`log.txt`, en la misma carpeta) ayuda a resolver problemas. Está pensado para no contener nunca valores de glucosa, contraseñas ni tokens, y se quitan de él los nombres y direcciones de correo (los registros de versiones anteriores pueden contener nombres o mensajes del servidor); puedes borrarlo en *General → Datos*. El botón *Donar con PayPal* solo abre la página de PayPal en tu navegador; GlucoWin no envía nada a PayPal.
 
 ## 🛡 Informar de un problema de seguridad
 

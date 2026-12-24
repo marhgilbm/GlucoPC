@@ -36,8 +36,8 @@ Tu móvil Android (pantalla completa)
 | **Valor de glucosa** | en grande, con la unidad (mg/dL o mmol/L, la misma que en GlucoWin) |
 | **Color** | 🟢 verde dentro de tu rango objetivo · 🟡 amarillo fuera del rango · 🔴 rojo en *Muy baja* o *Muy alta* (los niveles de tus alarmas) |
 | **Debajo** | flecha de tendencia, delta y hora de la lectura |
-| **Alarmas** | cuando GlucoWin da una alarma, el móvil **vibra, enciende la pantalla** y muestra el aviso |
-| **Datos antiguos** | si no llegan datos nuevos, el valor **desaparece** del móvil cuando pasa el tiempo de *dato antiguo* de GlucoWin (10 min por defecto), para que nunca veas un número viejo como si fuera actual |
+| **Alarmas** | cuando GlucoWin da una alarma, el móvil **vibra, enciende la pantalla** y muestra el aviso (el botón **Probar** de la página *Alarmas* no envía nada al móvil) |
+| **Datos antiguos** | si no llegan datos nuevos, el valor **desaparece** del móvil cuando pasa el tiempo de *Valor antiguo tras* de GlucoWin (página *Pantalla*, 10 min por defecto), para que nunca veas un número viejo como si fuera actual |
 
 ---
 
