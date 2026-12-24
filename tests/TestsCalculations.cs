@@ -33,6 +33,7 @@ namespace GlucoPC.Tests
         {
             Eq(90, Gl.FromMmol(5.0), "CALC06: explicit 5.0 mmol/L is 90 mg/dL");
             Eq(360, Gl.FromMmol(20.0), "CALC06: explicit 20.0 mmol/L is 360 mg/dL");
+            Eq(541, Gl.FromMmol(30.0), "CALC06: 30.0 mmol/L is 541 mg/dL: the factor is 18.0182, not 18");
             Eq(36, Gl.FromMmol(2.0), "CALC06: a valid low mmol/L value is kept (2.0 = 36)");
             Ok(!Gl.Valid(Gl.FromMgdl(20)), "CALC06: explicit 20 mg/dL fails the validity check");
             Eq(120, Gl.FromMgdl(120), "CALC06: explicit 120 mg/dL stays 120");
@@ -281,6 +282,14 @@ namespace GlucoPC.Tests
             // still low at the latest reading, now 30 s later: ongoing, never past now
             e = EpDays(v, day, 1, t9 + 20 * Min1 + 30000);
             Ok(e.LowN[0] == 1 && e.LowMs[0] == 20 * Min1 + 30000 && e.Ongoing[0], "CALC01: ongoing episode ends at now and is marked ongoing");
+            // a gap with no readings ends an episode: two 10-minute lows 30 min apart are two short lows, not one of 20 min
+            long t10 = LocalMs(2026, 1, 10, 10, 0);
+            v = Run(t10, t10 + 10 * Min1, 1, 60).Concat(Run(t10 + 40 * Min1, t10 + 50 * Min1, 1, 60)).Concat(Run(t10 + 50 * Min1, t10 + 60 * Min1, 1, 100)).ToList();
+            e = EpDays(v, day, 1, LocalMs(2026, 1, 10, 12, 0));
+            Eq(0, e.LowN[0], "CALC01: two 10-minute lows across a 30-minute gap are not joined into one episode");
+            v = Run(t10, t10 + 20 * Min1, 1, 60).Concat(Run(t10 + 50 * Min1, t10 + 70 * Min1, 1, 60)).Concat(Run(t10 + 70 * Min1, t10 + 80 * Min1, 1, 100)).ToList();
+            e = EpDays(v, day, 1, LocalMs(2026, 1, 10, 12, 0));
+            Ok(e.LowN[0] == 2 && e.LowMs[0] == 40 * Min1, "CALC01: two 20-minute lows across a gap are two episodes (got " + e.LowN[0] + ", " + e.LowMs[0] / Min1 + " min)");
             // a final isolated low point is no episode
             v = Run(t9, t9 + 30 * Min1, 5, 100);
             v.Add(new GlucoseValue(t9 + 30 * Min1, 60));
@@ -466,6 +475,12 @@ namespace GlucoPC.Tests
                 Ok(tb.Samples == 16 && tb.CoveredMs == 4 * 60 * Min1, "CALC05: four real hours across the repeated hour: 16 readings, 4 h");
                 var hrs = Calc.TimeByLocalHour(fv, f0, f0 + 4 * 60 * Min1, f0 + 5 * 60 * Min1, 70, 180, 0);
                 Eq(120L, hrs[1].CoveredMs / Min1, "CALC05: local hour 1 happens twice that night: 2 h");
+                // the spring-forward day is 23 hours long and the next one 24: a fixed 24-hour day would move an hour across midnight
+                long s0 = Gl.FromDate(new DateTime(2026, 3, 8)), s2 = Gl.FromDate(new DateTime(2026, 3, 10));
+                // readings off the quarter hours, so one of them spans midnight and must be cut there
+                var days = Calc.TimeByLocalDay(Run(s0 - 8 * Min1, s2, 15, 120), new DateTime(2026, 3, 8), 2, s2 + 60 * Min1, 70, 180, 0);
+                Ok(days[0].WindowMs == 23 * 60 * Min1 && days[1].WindowMs == 24 * 60 * Min1, "CALC05: 8 March (spring forward) is a 23-hour day, 9 March 24 hours");
+                Ok(days[0].CoveredMs == 23 * 60 * Min1 && days[1].CoveredMs == 24 * 60 * Min1, "CALC05: covered time is cut at the real midnight: 23 h and 24 h (got " + days[0].CoveredMs / Min1 + " and " + days[1].CoveredMs / Min1 + " min)");
                 // a zone without seasonal changes
                 Gl.Zone = TimeZoneInfo.Utc;
                 Eq(1344L, periods(new DateTime(2026, 3, 2), new DateTime(2026, 3, 16)), "CALC05: no clock change in UTC: 1344 periods");
