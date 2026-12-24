@@ -830,3 +830,7 @@
 857|GlucoWin ile {0} tarihinde oluşturuldu. Yalnızca bilgi amaçlıdır, klinik olarak doğrulanmamıştır: CGM uygulamanız, alıcınız veya ölçüm cihazınız referans olmaya devam eder.
 858|Sayfa {0} / {1}
 859|{0}: veriler
+860|Gökyüzü
+861|Sis
+862|Lavanta
+863|Kâğıt

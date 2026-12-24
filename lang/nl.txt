@@ -830,3 +830,7 @@
 857|Gemaakt met GlucoWin op {0}. Alleen ter informatie, niet klinisch gevalideerd: uw CGM-app, ontvanger of meter blijft de referentie.
 858|Pagina {0} van {1}
 859|{0}: gegevens
+860|Hemel
+861|Nevel
+862|Lavendel
+863|Papier

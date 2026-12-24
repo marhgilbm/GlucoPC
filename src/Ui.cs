@@ -82,7 +82,7 @@ namespace GlucoPC
         public static Image BgImage { get { return bgImage; } }
 
         // Bg, Side, Card, Border, Input, Fg, Dim, Accent
-        public static readonly string[] PresetNames = { "Oscuro", "Medianoche", "Grafito", "Océano", "Bosque", "Morado", "Rosa", "Claro", "Arena", "Alto contraste", "Neón Mecha" };
+        public static readonly string[] PresetNames = { "Oscuro", "Medianoche", "Grafito", "Océano", "Bosque", "Morado", "Rosa", "Claro", "Arena", "Cielo", "Niebla", "Lavanda", "Papel", "Alto contraste", "Neón Mecha" };
         public const string MechaName = "Neón Mecha";
         /// <summary>Mecha style active: cut corners, hex background, terminal look and extra animations.</summary>
         public static bool Mecha;
@@ -98,6 +98,13 @@ namespace GlucoPC
             new[] { 0x1C0E16, 0x140A10, 0x2A1622, 0x442636, 0x361E2C, 0xFAEAF2, 0xBE96AA, 0xEC4899 },
             new[] { 0xF3F5F8, 0xFFFFFF, 0xFFFFFF, 0xDEE2E8, 0xF0F2F5, 0x181C24, 0x646E7D, 0x2563EB },
             new[] { 0xF5F0E8, 0xFBF8F2, 0xFFFDF8, 0xE4DCCD, 0xF1EBE0, 0x2B2419, 0x7C705E, 0xD97706 },
+            // Four colour-blind friendly light themes (2026-12-24): text at least 7:1 and secondary text at least 4.5:1 (WCAG) on every
+            // surface; accents from the Okabe-Ito safe set (blue, reddish purple) or deep violet and navy, never red, green or orange, so
+            // they cannot be mistaken for the fixed glucose colours (red, green, yellow) with any colour vision deficiency.
+            new[] { 0xEDF3F9, 0xF6F9FC, 0xFFFFFF, 0xCBD8E6, 0xE6EEF6, 0x0E1C2B, 0x46596E, 0x005A9C },  // Cielo (sky): pale blue, Okabe-Ito blue
+            new[] { 0xEFEFF1, 0xF8F8F9, 0xFFFFFF, 0xD3D3D8, 0xE9E9EC, 0x1A1A1F, 0x55555F, 0x8E2C6C },  // Niebla (mist): neutral grey, plum
+            new[] { 0xF2EFF8, 0xFAF8FD, 0xFFFFFF, 0xDCD4EA, 0xECE7F5, 0x1E1630, 0x5A4F70, 0x5B3A9E },  // Lavanda (lavender): soft violet, deep violet
+            new[] { 0xFAF8F3, 0xFFFFFF, 0xFFFFFF, 0x8C8579, 0xF2EFE7, 0x000000, 0x3D3A33, 0x1A3A6B },  // Papel (paper): black on warm white, strong borders, navy
             new[] { 0x000000, 0x000000, 0x0C0C0C, 0x5A5A5A, 0x181818, 0xFFFFFF, 0xD0D0D0, 0xFFD600 },
             new[] { 0x0B0713, 0x07040D, 0x150D22, 0x4B2A78, 0x1D1330, 0xE9FFE2, 0x9C8BB8, 0x6BFF3A } };
 

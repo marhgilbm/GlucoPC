@@ -832,3 +832,7 @@
 857|Ginawa gamit ang GlucoWin noong {0}. Para sa impormasyon lamang, hindi klinikal na napatunayan: ang iyong CGM app, receiver o metro pa rin ang batayan.
 858|Pahina {0} ng {1}
 859|{0}: datos
+860|Langit
+861|Hamog
+862|Lavender
+863|Papel

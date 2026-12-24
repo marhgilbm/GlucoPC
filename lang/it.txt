@@ -830,3 +830,7 @@
 857|Creato con GlucoWin il {0}. Solo a scopo informativo, non validato clinicamente: la tua app CGM, il ricevitore o il glucometro restano il riferimento.
 858|Pagina {0} di {1}
 859|{0}: dati
+860|Cielo
+861|Nebbia
+862|Lavanda
+863|Carta
