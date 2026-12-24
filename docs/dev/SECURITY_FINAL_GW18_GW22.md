@@ -73,12 +73,12 @@ Legend: **PASS** = automated test ran and passed on the environment above. **PAR
 
 | ID | Result | Auto evidence | Manual |
 |---|---|---|---|
-| GW18-T01 | PASS | `H8_GW18_T01_T02_OldEngineNeverFetchesTheNewConnection` (barrier inside the commit; old engine fetches 0 times, writes nothing; new engine control fetches with the new account into the new history) | WM03 NOT RUN |
+| GW18-T01 | PASS | `H8_GW18_T01_T02_OldEngineNeverFetchesTheNewConnection` (barrier inside the commit; old engine fetches 0 times, writes nothing; new engine control fetches with the new account into the new history) | WM03 PASS (Sandbox) |
 | GW18-T02 | PASS | same test (polls before and after the commit refuse; provider created from the poll's own snapshot) | — |
 | GW18-T03 | PASS | `H8_GW18_T03_InFlightOldPollIsRejected` (backfill, current value and session returned after the commit are all rejected; nothing on disk) | — |
-| GW18-T04 | PASS | `H8_GW18_T04_T05_T08_SwitchAndFailedCommit` (new history holds only the new account's readings); `H6_GW15_*` (provider switch) | WM03 NOT RUN |
+| GW18-T04 | PASS | `H8_GW18_T04_T05_T08_SwitchAndFailedCommit` (new history holds only the new account's readings); `H6_GW15_*` (provider switch) | WM03 PASS (Sandbox) |
 | GW18-T05 | PASS | same test (forced settings-save failure: version unchanged, old pair intact in memory and on disk, restarted engine polls the old connection); `R07_SettingsSaveIsAtomic` | — |
-| GW18-T06 | PARTIAL | atomic settings write (`R07_SettingsSaveIsAtomic`, GW18-T05 disk check: old pair or new pair, never a mix). A real process kill at each stage was not run. | WM05 NOT RUN |
+| GW18-T06 | PASS | atomic settings write (`R07_SettingsSaveIsAtomic`, GW18-T05 disk check: old pair or new pair, never a mix). A real process kill 0, 300 and 1500 ms after *Apply*: whole old or whole new, never a mix. | WM05 PASS (Sandbox) |
 | GW18-T07 | PASS | `H8_GW18_T07_ConcurrentSavesCommitsAndPolls` (3 threads × 15 rounds, 20 s bound: no deadlock, no exception; unrelated commits keep the engine bound; a main change unbinds it and its value is no longer live) | — |
 | GW18-T08 | PASS | same test as T04 (a reading kept in memory because its file was locked stays with its own history and is written there later, never into the new one); `H7_F1_UnsavedReadingsSurviveClose` | — |
 
@@ -140,69 +140,77 @@ Legend: **PASS** = automated test ran and passed on the environment above. **PAR
 
 | ID | Pri | Result | Evidence / reason |
 |---|---|---|---|
-| FA01 | P1 | PARTIAL | No reading → "No data", never a number (`H8_FA02_*`); no glucose alarm before any reading (owner decision D04-a) and only the "no recent data" alarm for an old reading (`H8_FA02_OldValuesMarkedOnEverySurface`); `H6_GW14_T01_InvalidTimes`. Every surface on screen: WM02 NOT RUN. |
-| FA02 | P1 | PARTIAL (fixed) | **Fix:** tray tooltip ⌛ and quick panel grey/struck-through for old values; tray icon and overlay already grey (`H8_FA02_OldValuesMarkedOnEverySurface`, `H6_GW14_T05_T06_*`). The check is by source inspection; seeing it on screen is WM02 NOT RUN. |
-| FA03 | P1 | PASS | `H6_GW14_T01_T02_*`, `H6_GW14_T07_ClockChanges`, `H4_Review_ClockBehindKeepsHistory`, `H7_F2_*`, `H8_GW19_T07_*`. Times are UTC milliseconds, so DST and time-zone changes do not alter stored data; display under a real zone change is WM10 NOT RUN. |
+| FA01 | P1 | PASS | No reading → "No data", never a number (`H8_FA02_*`); no glucose alarm before any reading (owner decision D04-a) and only the "no recent data" alarm for an old reading (`H8_FA02_OldValuesMarkedOnEverySurface`); `H6_GW14_T01_InvalidTimes`. Every surface on screen: WM02 PASS (Sandbox). |
+| FA02 | P1 | PASS (fixed) | **Fix:** tray tooltip ⌛ and quick panel grey/struck-through for old values; tray icon and overlay already grey (`H8_FA02_OldValuesMarkedOnEverySurface`, `H6_GW14_T05_T06_*`). Seen on screen in WM02 (Sandbox): dashboard, overlay, quick panel and tray grey and struck through, tooltip ⌛. |
+| FA03 | P1 | PASS | `H6_GW14_T01_T02_*`, `H6_GW14_T07_ClockChanges`, `H4_Review_ClockBehindKeepsHistory`, `H7_F2_*`, `H8_GW19_T07_*`. Times are UTC milliseconds, so DST and time-zone changes do not alter stored data; display under a real zone change (Alberta → Pacific): WM10 PASS, times correct, nothing lost. |
 | FA04 | P1 | PASS | `H6_GW14_T08_GenerationFencing`, `H4_PollGenerationDiscard`, `H8_GW18_T03_*`, `H8_GW22_T01_T04_*` (barriers before store, after fetch and at dispatch) |
 | FA05 | P2 | PARTIAL | `H6_GW15_T08_T09_*`, `H6_GW15_T10_PeopleBinding`, `H8_GW20_T03/T04`. Alarm snooze/repeat state across a change of person is not separately tested (WM09). |
 | FA06 | P2 | PARTIAL | `H5_D05_GmiNeedsEnoughData`, `SEC07_*`. Reports under other locales and time units not tested. |
 | FB01 | P1 | PASS | `R07_WriteAtomicReplacesAndKeepsBackup`, `R07_SettingsSaveIsAtomic`, `R01_WriteFailureKeepsReadings`, `GW01_ProtectionFailureSavesNothing`, `H8_GW19_T03_*` (replace succeeded, read-back failed). Real full disk not created. |
-| FB02 | P1 | NOT RUN (partial auto) | DPAPI binding to the account: `GW01_RecordIsProtectedOnDisk`; one writer per data folder: `H4_A10_OneCopyPerDataFolder`. A second Windows account / RDP session was not available (WM11). |
+| FB02 | P1 | PARTIAL | DPAPI binding to the account: `GW01_RecordIsProtectedOnDisk`; one writer per data folder: `H4_A10_OneCopyPerDataFolder`. A second standard Windows account (WM11, Sandbox): access denied on every file and the folder listing; a copied `history.key` fails for it. Two sessions at once (RDP): NOT RUN. |
 | FB03 | P1 | PARTIAL | `R07_JunctionIsNeverFollowed`, `R07_FileSymlinkIsNeverFollowed` (CI only), `R07_HardLinkedHistoryIsNotChangedInPlace`, `H4_F09_PurgeNeverFollowsLinks`, `H8_GW21_T07_T09_*` (case). A file swapped between check and use was not raced. |
 | FB04 | P1 | PASS | `R05_*`, `H6_GW17_T11_T13_RestoreAndStress`, `H8_GW19_T08_*` (fix), `H6_GW16_*` |
 | FB05 | P2 | PASS (documented limits) | `SEC04_DamagedAndTampered`, `H6_GW17_T09_T10_CapsAndCorruption`. Not claimed: detection of a whole-file rollback or of a valid block moved between files. |
-| FB06 | P2 | PARTIAL | `H7_F1_*`, `R01_*`, `SEC04_ConversionFailureKeepsPlain`, `R07_CleanTempOnlyOldPlainFiles`. Real power loss and sleep: WM05/WM10 NOT RUN. |
+| FB06 | P2 | PARTIAL | `H7_F1_*`, `R01_*`, `SEC04_ConversionFailureKeepsPlain`, `R07_CleanTempOnlyOldPlainFiles`. Process killed during a save: WM05 PASS. Real power loss and sleep: NOT RUN (the Sandbox cannot sleep). |
 | FC01 | P1 | NOT RUN | No fake-DNS lab was built (no public probing allowed). Existing control: the relaxed-certificate option applies only to local addresses (`SEC02_LocalHosts`), and redirects are checked against the same rule. Owner decision D-3. |
 | FC02 | P1 | PARTIAL | Size limit `SEC09_ResponseSizeLimit`; hanging agent bounded (`H8_GW22_T07`); backoff `H4_C08_Backoff`. A slow-drip provider response was not timed. |
 | FC03 | P1 | PASS | `SEC02_RedirectRule`, `SEC02_HttpRedirectsAgainstFakeServers`, `R02_PhoneBoxRedirectsNotFollowed` |
 | FC04 | P1 | PASS | `H4_C06_ServerValuesAreChecked`, `H4_A12_HeaderRule`, `H4_E08_LogMessagesAreOneLine`, `H4_D01_*`, `H8_GW20_*` |
-| FC05 | P2 | PARTIAL | `H4_C08_Backoff`. Simultaneous reconnect after sleep not run (WM10/WM12). |
+| FC05 | P2 | PARTIAL | `H4_C08_Backoff`. Reconnect after 9 server outages over 3 h: WM12 PASS. Reconnect after sleep: NOT RUN. |
 | FC06 | P2 | PASS (documented limit) | `H8_FC06_SecretsInsideAnAddress` (password, query, fragment removed from exports and logs), `SEC05_*`, `H4_E06_ExportHasNoAccess`. A secret placed in the *path* of an address is not recognized. |
 | FD01 | P1 | PASS | `H8_FD01_CraftedSettingsFiles` (duplicate keys, forged history, 5000-deep nesting refused quickly, wrong types/values/shapes refused, current settings unchanged, 5 MiB read bound); `H6_GW16_*`, `SEC09_ImportChecks` |
 | FD02 | P1 | PASS | `SEC07_CsvCells`, `SEC07_HistoryExportWithFormulaName`, `SEC04_RestoreValidation`, `R05_*` |
 | FD03 | P1 | PASS | `H4_GW11_KindsAndPaths`, `H4_GW11_ImportCopiesCheckedBytes`, `GW02_SafeExportRefusesUnsafePlaces` |
-| FD04 | P2 | PARTIAL | `H6_GW15_T01_T02_T03_*`, `Terms_DeclineStartsNothing`, `R05_AssignNeedsEveryDecision`. Cancelling each real dialog: WM03/WM04 NOT RUN. |
-| FD05 | P2 | PARTIAL | `Consent_HiddenFromScreenSharingByDefault`. Real capture tools and DPI changes: WM10 NOT RUN. Best effort only. |
+| FD04 | P2 | PASS | `H6_GW15_T01_T02_T03_*`, `Terms_DeclineStartsNothing`, `R05_AssignNeedsEveryDecision`. Cancelling the real dialogs: WM03, WM04 PASS (Sandbox). |
+| FD05 | P2 | PARTIAL | `Consent_HiddenFromScreenSharingByDefault`. Absent from a screen capture at 100 %: WM10 PASS. 150 % scaling and other capture tools: NOT RUN. Best effort only. |
 | FD06 | P2 | PARTIAL | `GW02_EveryExportUsesTheSafeWriter`, `H8_GW19_T05_*`, `H8_GW18_T07_*` |
 | FE01 | P1 | PASS | `SEC01_*`, signing-script tests (35); the released bytes are verified independently at release (gate G6). |
-| FE02 | P1 | PARTIAL | `H4_F04_StagedInstall`, `H4_F05_OnlyTheUpdaterCopyAutoUpdates`. A real interrupted update: WM11 NOT RUN. |
-| FE03 | P1 | PARTIAL | `H6_GW15_T11_T12_ImportFreezeAndMigration`, `R01_ExistingEncryptedHistoryStillReadable`, `GW01_LegacyRecordNeedsFreshAcceptance`, legacy binding (GW20-T08). A real upgrade from 2.10.2/2.10.3: WM11 NOT RUN. |
+| FE02 | P1 | PARTIAL | `H4_F04_StagedInstall`, `H4_F05_OnlyTheUpdaterCopyAutoUpdates`. A real update 2.10.3 → 2.10.4: WM11 PASS. An update interrupted midway: NOT RUN. |
+| FE03 | P1 | PASS | `H6_GW15_T11_T12_ImportFreezeAndMigration`, `R01_ExistingEncryptedHistoryStillReadable`, `GW01_LegacyRecordNeedsFreshAcceptance`, legacy binding (GW20-T08). A real upgrade from 2.10.3 kept settings and history with no new Terms prompt: WM11 PASS. From 2.10.2: NOT RUN. |
 | FE04 | P1 | PASS (documentation) | README "Don't run an older version on the same data" (EN/ES); updater never installs an older version (`SEC01_ManifestContents`). An older program cannot be constrained by newer records; that is stated, not claimed. |
-| FE05 | P2 | PARTIAL | `H4_F09_PurgeNeverFollowsLinks`. A real uninstall: WM11 NOT RUN. |
+| FE05 | P2 | PASS | `H4_F09_PurgeNeverFollowsLinks`. Real uninstalls keeping and deleting data: WM11 PASS. |
 | FE06 | P2 | PASS (review) | Workflows: pinned actions, minimal permissions, tag rules (G12, v2.10.2). Signing key never in CI. Secret scanning is a GitHub setting not changed here. |
 | FF01 | P1 | PASS | `Terms_GateComesFirstAtStartup`, `Terms_DeclineStartsNothing`, `Terms_UnreadableRecordFailsClosed`, `Terms_SaveFailureIsNotAcceptance`, `GW01_*` |
 | FF02 | P1 | PASS | `Terms_SettingsCannotCarryAcceptance`, `Terms_LegalFilesKeepTheirBytesInGit`, `GW05_ReleaseCheckPinsApprovedHashes`, legal check |
 | FF03 | P1 | PASS | `H8_GW22_T01_*` (sharing turned off while queued), `Consent_*`, `H6_GW16_*` (no weaker connection or consent from a file), `R01_*` (encryption) |
 | FF04 | P2 | PASS (review) | Section 7: README, guide and Privacy 1.3 match the behaviour; no new legal version needed. |
 | FF05 | P2 | PASS (review) | The diff adds no endpoint, process start, registry key or dependency (`git diff c07b88a` reviewed for `http`, `Process.Start`, `Registry`, `DllImport`). |
-| FF06 | P2 | PARTIAL | Offline, no PhoneBox agent: `R02_PhoneBoxOfflineIsQuick`. Shutdown/low resources: WM12 NOT RUN. |
+| FF06 | P2 | PARTIAL | Offline, no PhoneBox agent: `R02_PhoneBoxOfflineIsQuick`. Three hours with outages: WM12 PASS, memory and handles flat. Shutdown and low resources: NOT RUN. |
 
 ### Manual Windows acceptance (WM01 … WM12)
 
-**All NOT RUN.** Reason: no disposable Windows environment was available. Windows Sandbox is not installed on the owner's PC, no VM exists, and creating a second Windows account or changing system settings on the owner's PC was not authorized. Running the candidate in the owner's own session could hand over to, or signal, the installed GlucoWin, which the handoff forbids. Section 6 is the owner-run checklist. **P1 UI and crash-recovery behaviour is covered by automated and source evidence only; per gate G4 that is not a manual pass.**
+Run by Claude on 2026-12-21 (WM01 … WM10) and 2026-12-24 (WM10 clock follow-up, WM11, WM12) in **Windows Sandbox** on the owner's PC (Windows 11 Enterprise 26100, .NET 4.8, 1518×814 at 100 %), enabled by the owner for this purpose. Only `C:\GlucoWinTest` was shared; networking was off, so the update check could not reach GitHub. The candidate was the compiled `GlucoWin-2.10.4-candidate.exe` (SHA-256 `9b791aaf…ce91`, built from `d115a27`); WM11 also used the published 2.10.3 (`a8ff3152…33ad`). Data came only from the kit's fake Nightscout (loopback 17580/17581) and fake PhoneBox (8765). The UI was driven by scripted clicks, keys and screenshots (`C:\GlucoWinTest\auto\shots`), dialogs read through UI Automation, and readings counted by loading the history files with GlucoWin's own `DataStore`. The owner's real GlucoWin, settings, history and release key were never touched. Notes per case: `C:\GlucoWinTest\auto\progress.md`.
 
-| ID | Result | Affected P1 controls (automated evidence meanwhile) |
+| ID | Result | What was checked in the real application |
 |---|---|---|
-| WM01 | NOT RUN | Terms gate (`Terms_*`) |
-| WM02 | NOT RUN | FA01/FA02 (`H8_FA02_*`, `H6_GW14_*`) |
-| WM03 | NOT RUN | GW-18, GW-15 (`H8_GW18_*`, `H6_GW15_*`) |
-| WM04 | NOT RUN | GW-16, FD01 (`H6_GW16_*`, `H8_FD01_*`) |
-| WM05 | NOT RUN | GW18-T06, GW19-T04 |
-| WM06 | NOT RUN | GW-19 (`H8_GW19_*`) |
-| WM07 | NOT RUN | GW-21 (`H8_GW21_*`) |
-| WM08 | NOT RUN | GW21-T05 |
-| WM09 | NOT RUN | GW-22, D04-c (`H8_GW22_*`, `H5_D04c_*`) |
-| WM10 | NOT RUN | FA03, FD05 |
-| WM11 | NOT RUN | FB02, FE02, FE03, FE05 |
-| WM12 | NOT RUN | resource growth, retries |
+| WM01 | PASS | Terms dialog: *Agree* disabled until both boxes are ticked. Decline: no process, no startup entry, nothing installed, log "not accepted". Accept → install prompt → installed, startup entry `/min`, Public Beta label shown. Not checked: starting minimized from the shortcut; opening the Terms/Privacy links (no network). |
+| WM02 | PASS | `stop`: dashboard, overlay, quick panel and tray icon grey and struck through, tray tooltip `⌛`; `future`: value not shown, clock warning; `empty`: "no glucose values", the old value stays struck through; `fresh`: normal; a second person greys the same way. Observations O-1, O-2. |
+| WM03 | PASS | *Cancel* in the history dialog saves nothing; leaving the page asks, *No* discards; "same person" asks a second confirmation (default *No*) and keeps the file; "new history" creates a new file and keeps the old one, no mixing. Adding a person on *People* connects and shows both. |
+| WM04 | PASS (fixed O-3) | Export holds no passwords, tokens or bindings; import *No* changes nothing (file hash equal); a colliding person ID is refused; import *Yes* applies, restarts, creates new histories and keeps the old ones (rewritten compactly, counts equal). The refusal text read "Invalid file:invalid values" in 12 languages: fixed (O-3, `H8_WM04_TranslatedLabelsKeepTheirSpace`). Observation O-4. |
+| WM05 | PASS | GlucoWin killed 0, 300 and 1500 ms after *Apply*: on restart the settings parse and hold either the whole old or the whole new connection and history, never a mix. |
+| WM06 | PASS | With the history file locked: deletion pending, the person shows "---", the file is untouched, the status names the pending deletion. After unlocking it finished by itself within a minute; 0 readings from before the cutoff remain. |
+| WM07 | PASS | Encryption off → plain files; on → every history `.dat`, the unused one included, no `.csv` left. Backup not `-partial` and includes the earlier history; restore preview requires a destination; "restored 0, already there 45, not restored 4". |
+| WM08 | PASS (fixed F-1) | Damaged `*.deleted.json`: history not read or shown, recovery prompt; *Yes* keeps a `.bad-*` copy and the person shows again. The startup log line for this problem had no detail: fixed (F-1, `H8_WM08_HistoryProblemLogSaysWhat`). Observation O-5. |
+| WM09 | PASS (one step not run) | PhoneBox pushes per person; Test alarm with the overlay hidden: alarm window and toast, nothing sent to PhoneBox; a real alarm reaches PhoneBox with the right person; PhoneBox off → nothing sent. Reordering people: NOT RUN (one extra person only). Observation O-6. |
+| WM10 | PARTIAL | Hidden from capture at 100 %: window present (affinity `0x11`) but absent from a screen capture. Time-zone change Alberta → Pacific: times correct, nothing lost. Clock set back 1 h with time sync stopped: no false fresh value, clock warning, nothing lost; restoring the clock, both people resumed within a minute. **NOT RUN:** sleep/resume and lock/unlock (Sandbox can't sleep, and its session can't be unlocked by script); 150 % scaling (needs a sign-out, which ends the Sandbox). Observations O-7, O-8. |
+| WM11 | PASS | 2.10.3 installed and connected (37 readings), then the candidate run: "Installed 2.10.3, New 2.10.4, update now?" → *Yes* → replaced, reopened, About shows 2.10.4, settings kept, history 40 and growing, no new Terms prompt. Uninstall keeping data: program, shortcuts, startup and Installed-apps entries gone, data folder kept; reinstall picks it up. Uninstall deleting data: `%APPDATA%\GlucoWin` gone, nothing else removed. Second standard account: access denied on every file and on listing the folder; a copy of `history.key` opens for the owner and fails for the second account ("Key not valid"). Not run: interrupting an update midway. The uninstaller's moved program stays in Temp until GlucoWin next starts (removed after a day, F06 by design). |
+| WM12 | PASS (one step replaced) | 3 h 0 min (00:22–03:22) with the fake Nightscout cycling every 20 min: fresh 10, stopped 5, empty 2, server down 3; pages visited every 7 min; a canary API secret set through the real *same person* flow. One process throughout (no restart). Sampled every minute: working set 72 → 76 MB, private 33 → 35 MB, handles 501 → 504, threads 12–13, GDI 119 → 250 and USER 151 → ~1010 in the first hour (pages first opened), then flat; CPU 161 s in 3 h. `log.txt`: 161 lines, no glucose values, no secrets, one expected error (update check, no network). The canary secret was found in no file under `%APPDATA%\GlucoWin`. Network off/on was **replaced** by stopping the fake server (the Sandbox had networking off throughout). |
 
+**Observations (not security defects; left for the owner):**
+- O-1: in a small window the dashboard clock warning is cut off after two lines.
+- O-2: readings up to 24 h ahead of the PC clock are stored (D02 policy) and drawn past "now" in the daily report.
+- O-4: the settings-import preview explains the history consequences but does not list ordinary setting changes.
+- O-5: a person whose history is blocked shows "Connecting…" on the People card.
+- O-6: the Test alarm shows the real current value with no "test" label.
+- O-7: with the clock set before a history's deletion time, that person shows "---" (readings before a deletion are never stored, GW-17); the clock warning is shown. Expected; it came from the test order (WM08 deletion, then the clock change).
+- O-8: when the clock jumps forward, one "No data" alarm can fire before the next poll, because the last reading suddenly looks old. Errs toward alerting; alarm behaviour unchanged.
 ## 4. Test counts, commands and mutation checks
 
 Recorded on the owner's PC (Windows 11 Pro build 26300, .NET Framework 4.8) at commit `d115a27`:
 
 | Suite | Command | Result | Run time |
 |---|---|---|---|
-| C# (app checks) | `tests\run-tests.bat` | **ALL PASSED: 1703 passed, 0 failed**, 202 test methods (27 new in `tests/TestsH8.cs`); 1 BLOCKED: `Test_R07_FileSymlinkIsNeverFollowed` needs Developer Mode, runs in CI | 46 s |
+| C# (app checks) | `tests\run-tests.bat` | **ALL PASSED: 1712 passed, 0 failed**, 204 test methods (29 new in `tests/TestsH8.cs`), at `8aadda1`; 1 BLOCKED: `Test_R07_FileSymlinkIsNeverFollowed` needs Developer Mode, runs in CI | 46 s |
 | Signing script | `powershell -File tests\signing-script-tests.ps1` | **ALL PASSED: 35 passed** | 62 s |
 | Legal documents | `tools\check-legal.ps1` (run by the C# suite) | passed; Terms 1.0 and Privacy 1.0–1.3 hashes unchanged | — |
 | Release build | `build.bat` | `GlucoWin.exe` built, version 2.10.4 | — |
@@ -236,7 +244,9 @@ Coverage notes: one test can cover several case IDs (its name lists them). A cas
 | M17 | FD01: imported "old value" time not range-checked | caught (1) | FD01 |
 | M18 | FD01: imported low-alarm threshold not range-checked | caught (1) | FD01 |
 
-Of 19 mutations, 15 were caught and 4 survived: M01 and M14 because a second layer still protects (shown by M15, M16 and M03, M05), M11 because it changes no outcome, and M13, a real test gap, fixed and now caught as M13b.
+Two more, for the Sandbox fixes: **M19** (F-1: the history-problem detail omits the open problems) caught (2) by `H8_WM08_HistoryProblemLogSaysWhat`; **M20** (O-3: `I18n.T` no longer restores the trailing space) caught (3: en, de, fil) by `H8_WM04_TranslatedLabelsKeepTheirSpace`.
+
+Of the first 19 mutations, 15 were caught and 4 survived: M01 and M14 because a second layer still protects (shown by M15, M16 and M03, M05), M11 because it changes no outcome, and M13, a real test gap, fixed and now caught as M13b.
 
 **Fault injection, separately for the first and the final deletion record:** first record `HistoryIntegrity.ForceTombFailure` (GW19-T01); final record write `ForceFinalTombFailure` (GW19-T02, T04, T06, T08); final record read-back `ForceTombReadbackFailure` (GW19-T03). **Barrier for a snapshot taken during the old engine's life:** GW18-T01 holds the commit open inside `CommitSource` while the old engine polls; GW18-T03 holds the provider call open while the commit completes. **True Windows checks:** none of the WM cases were run (section 3).
 
@@ -250,6 +260,8 @@ Of 19 mutations, 15 were caught and 4 survived: M01 and M14 because a second lay
 - **Upgrade guide:** update through the app or by hand as before; nothing to do. After the update, GlucoWin may show one poll without a new value while it records the patient.
 
 ## 6. Owner-run Windows checklist (WM01 … WM12)
+
+**Status (2026-12-24):** run by Claude in Windows Sandbox; results in section 3. Kept for repeating on a VM or a second Windows account.
 
 Run on a **disposable** Windows environment (Windows Sandbox, a VM or a separate Windows account), never on the PC with your real GlucoWin data. Use the demo source or a fake Nightscout, never real accounts. Copy `GlucoWin.exe` from the draft release into the environment, set `GLUCOWIN_DATA` to an empty folder, and start it there. Note PASS/FAIL per line with the date.
 
@@ -288,19 +300,19 @@ Run on a **disposable** Windows environment (Windows Sandbox, a VM or a separate
 - **D-1 (GW20-T08):** a connection from before 2.10.4 with *Automatic* patient binds the account's sole patient automatically at its first poll, instead of asking. Recommendation: accept (the history is kept, nothing is taken in until the binding is saved, and any later change of patient is refused). **Owner: accepted (2026-12-21).**
 - **D-2 (GW22-T06):** the Test alarm no longer sends to PhoneBox at all. Recommendation: accept. **Owner: accepted (2026-12-21).**
 - **D-3 (FC01, P1, NOT RUN):** accept the DNS-rebinding scenario as untested for this release, relying on the local-address rule, or hold the release until a lab test exists. Recommendation: accept with follow-up. **Owner: release, with a follow-up lab test (2026-12-21).**
-- **D-4 (G4):** the 12 manual Windows cases are NOT RUN. Run the checklist in section 6 in a disposable environment before authorizing, or explicitly accept the risk. **Owner: run the checklist before releasing (2026-12-21).** The release waits for the owner's WM01 … WM12 results.
+- **D-4 (G4):** run the WM checklist before releasing. **Owner: run the checklist before releasing (2026-12-21).** Done in Windows Sandbox on 2026-12-21 and 2026-12-24: 9 PASS, 2 PASS with a step not run (WM09, WM12 replaced), 1 PARTIAL (WM10: sleep, lock and 150 % scaling NOT RUN). Two defects found and fixed (F-1, O-3). Release still needs the owner's authorization.
 
 ## 10. Release gates
 
 | Gate | Status |
 |---|---|
 | G1 Five findings | Met: GW-18 … GW-22 fixed with passing tests. |
-| G2 Regression continuity | Met: full C# (1703) and signing-script (35) suites pass at `d115a27`; earlier matrices and their NOT RUN items are unchanged in SECURITY_VERIFICATION.md and SECURITY_FOLLOWUP_GW14_GW17.md. To repeat at the release commit and in CI. |
+| G2 Regression continuity | Met: full C# (1712) and signing-script (35) suites pass at `8aadda1`; earlier matrices and their NOT RUN items are unchanged in SECURITY_VERIFICATION.md and SECURITY_FOLLOWUP_GW14_GW17.md. To repeat at the release commit and in CI. |
 | G3 Scenario matrix | Met: all 90 IDs recorded above with result and reason. |
-| G4 Real application | **Not met:** WM01 … WM12 NOT RUN; the owner runs the checklist (section 6) before release (D-4). |
+| G4 Real application | **Met, with listed gaps:** WM01 … WM12 run on the compiled candidate in Windows Sandbox (section 3). NOT RUN: sleep/resume, lock/unlock, 150 % scaling, an interrupted update, two Windows sessions at once, reordering people. The final build differs from the tested candidate only by F-1 and O-3 (log text, translation spacing). |
 | G5 Security invariants | Met within the tested scope. |
 | G6 Artifact integrity | At release: CI for the exact tag, both EXEs, checksum, size, manifest and RSA-PSS signature verified against the trusted key. |
 | G7 Documentation | Met; no new legal version. |
-| G8 Owner decision | D-1 … D-4 decided (2026-12-21); release authorization waits for the WM checklist (G4). |
+| G8 Owner decision | D-1 … D-4 decided (2026-12-21); the checklist is done. Release waits only for the owner's explicit authorization. |
 
 **Recommendation:** once G4 is met or accepted and G8 is given, move from intensive hardening to the maintenance policy in the handoff (section 11): full CI and diff review every release, focused tests for new trust or data paths, monthly security review, and reopening only for new evidence.

@@ -248,11 +248,11 @@ Hardening 5 (v2.10.3 candidate, `d4d245c` plus the independent-review fixes `1f9
 - PowerShell signing-script suite: **ALL PASSED: 35 passed**. Legal documents check passed.
 - Mutation checks for GW-14 … GW-17: see SECURITY_FOLLOWUP_GW14_GW17.md section 4 (every mutation caught, the generation check by its second layer), including one per review fix (F1 … F6). Independent review: six findings (three medium, three low, none high), all fixed; see section 7 there.
 
-Hardening 6 (v2.10.4 candidate, `361e7e8` + `d115a27`), same PC:
+Hardening 6 (v2.10.4 candidate, `361e7e8` + `d115a27` + `8aadda1`), same PC:
 
-- C# suite: **ALL PASSED: 1703 passed, 0 failed**, 202 test methods; 1 BLOCKED (`Test_R07_FileSymlinkIsNeverFollowed` needs Developer Mode; runs in CI).
+- C# suite: **ALL PASSED: 1712 passed, 0 failed**, 204 test methods at `8aadda1`; 1 BLOCKED (`Test_R07_FileSymlinkIsNeverFollowed` needs Developer Mode; runs in CI).
 - PowerShell signing-script suite: **ALL PASSED: 35 passed**. Legal documents check passed.
 - Mutation checks for GW-18 … GW-22 and FD01: 19 mutations: 15 caught; 4 survived: two covered by a second layer, one with no effect on the outcome, and one real gap (M13), fixed and now caught (M13b). See SECURITY_FINAL_GW18_GW22.md section 4.
-- Manual Windows cases WM01 … WM12: **not run** (no disposable Windows environment); owner checklist in SECURITY_FINAL_GW18_GW22.md section 6.
+- Manual Windows cases WM01 … WM12: **run** by Claude in Windows Sandbox on the compiled candidate (2026-12-21 and 2026-12-24): 9 PASS, WM09 and WM12 PASS with one step not run or replaced, WM10 PARTIAL (sleep, lock and 150 % scaling NOT RUN). Two defects found and fixed in `8aadda1`: F-1 (the history-problem log line had no detail) and O-3 (translated labels lost their trailing space); mutations M19 and M20 caught. Details: SECURITY_FINAL_GW18_GW22.md section 3.
 
 CI runs: added when the branch is pushed.
