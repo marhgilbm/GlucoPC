@@ -17,7 +17,7 @@ namespace GlucoPC
         /// <summary>Where a report's graph goes: under the drop-down (and date) rows, inside the card's margins.</summary>
         RectangleF DayPlotRect()
         {
-            return new RectangleF(Theme.S(16), dayTop, dayCard.Width - Theme.S(36), dayCard.Height - dayTop - Theme.S(14));
+            return new RectangleF(Theme.S(16), dayTop, DayW - Theme.S(36), DayH - dayTop - Theme.S(14));
         }
 
         void DayNoData(Graphics g, RectangleF rc, string es)
@@ -228,7 +228,7 @@ namespace GlucoPC
             for (int h = 0; h < 24; h += every)
                 Txt(g, h.ToString("00"), f, Theme.Dim, plot.X + h * plot.Width / 24 - TextW("00", f) / 2 + Theme.S(2), plot.Bottom + Theme.S(3));
 
-            if (dayReveal < 1) g.SetClip(new RectangleF(0, 0, plot.X + plot.Width * dayReveal, dayCard.Height));
+            if (dayReveal < 1) g.SetClip(new RectangleF(0, 0, plot.X + plot.Width * dayReveal, DayH));
             // bands over each run of half hours with enough readings, one shape per run (no seams): 5–95 % light, 25–75 % darker
             Color acc = Theme.Accent;
             foreach (var band in new[] { Tuple.Create(0, 4, 45), Tuple.Create(1, 3, 110) })
@@ -776,22 +776,24 @@ namespace GlucoPC
             }
         }
 
-        /// <summary>Page 1: the report's graph as painted on the card (no hover label, no buttons) with print colours, drawn
-        /// k times larger than on screen so text and lines stay sharp on paper; the header and footer are in the picture too.</summary>
+        /// <summary>Page 1: the report's graph as the card paints it (no hover label, no buttons) at a fixed landscape size with
+        /// print colours, drawn k times larger than on screen so text and lines stay sharp on paper; the header and footer are in the picture too.</summary>
         Bitmap ReportImage(CultureInfo ci)
         {
-            int w = dayCard.Width, h = dayCard.Height;
+            // always a landscape graph, whatever the card's shape on screen (the dashboard card is taller than wide)
+            int w = Theme.S(1000), h = Theme.S(560);
             int k = Math.Max(2, Math.Min(4, 3300 / Math.Max(1, w))); // about 3300 pixels across: sharp on Letter or A4
             float dpi = 96f * Theme.D; // the screen's: fonts get the same size in card units as on screen
-            int top = Math.Max(0, Math.Min(h - 1, dayTop - Theme.S(8)));
+            int top = Theme.S(8); // the graph starts at dayTop, set to S(16) below; the title and dates are drawn above it
             int bottom = Math.Max(top + 1, h - Theme.S(12)); // above the card's rounded bottom edge (the graph ends 14 px above it)
             int pad = Theme.S(18), head = Theme.S(64), ph = 0;
             string note = I18n.T("Creado con GlucoWin el {0}. Solo informativo, no validado clínicamente: tu app del MCG, receptor o glucómetro sigue siendo la referencia.", DateTime.Now.ToString("g", ci));
             string when = dayStart == dayEnd ? dayStart.ToString("D", ci) : dayStart.ToString("d", ci) + " \u2013 " + dayEnd.ToString("d", ci);
             if (!string.IsNullOrEmpty(S.MainName)) when = S.MainName + " \u00b7 " + when;
             Bitmap page = null;
-            int hx = dayHoverX; Point hp = dayHoverPt; float rv = dayReveal;
+            int hx = dayHoverX; Point hp = dayHoverPt; float rv = dayReveal; int dt = dayTop;
             dayHoverX = -1; dayHoverPt = new Point(-1, -1); dayReveal = 1;
+            dayPrintSize = new Size(Theme.S(1000), Theme.S(560)); dayTop = Theme.S(16);
             Printing = true;
             try
             {
@@ -831,7 +833,7 @@ namespace GlucoPC
                 });
             }
             catch { if (page != null) page.Dispose(); throw; }
-            finally { Printing = false; dayHoverX = hx; dayHoverPt = hp; dayReveal = rv; }
+            finally { Printing = false; dayPrintSize = Size.Empty; dayTop = dt; dayHoverX = hx; dayHoverPt = hp; dayReveal = rv; }
             return page;
         }
     }

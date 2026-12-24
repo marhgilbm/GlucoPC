@@ -169,6 +169,26 @@ namespace GlucoPC.Tests
             Ok(all, "PDF: every xref entry of the 3-page file points at its object");
         }
 
+        /// <summary>Would fail if page 1 took the card's on-screen shape again (a tall card gave a portrait page; owner: make
+        /// it landscape), or if any report painter still sized its graph from the on-screen card.</summary>
+        static void Test_Pdf_GraphPageIsLandscape()
+        {
+            string mf = File.ReadAllText(@"src\MainForm.cs"), rp = File.ReadAllText(@"src\Reports.cs");
+            Ok(rp.Contains("dayPrintSize = new Size(Theme.S(1000), Theme.S(560));"), "PDF page 1: the graph is drawn at a fixed landscape size");
+            var painters = new[] { "void PaintHourCard(", "void PaintDayCardBody(", "void PaintGmiCard(" };
+            foreach (var p in painters)
+            {
+                int a = mf.IndexOf(p), b = mf.IndexOf("\n        }\n", a);
+                if (b < 0) b = mf.IndexOf("\r\n        }\r\n", a);
+                string body = mf.Substring(a, b - a);
+                Ok(!body.Contains("dayCard.Width") && !body.Contains("dayCard.Height"), "PDF page 1: " + p.Trim('(') + " uses the drawing size, not the card's");
+            }
+            int r0 = rp.IndexOf("Bitmap ReportImage(");
+            Ok(!rp.Substring(0, r0).Contains("dayCard.Width") && !rp.Substring(0, r0).Contains("dayCard.Height"), "PDF page 1: the report painters in Reports.cs use the drawing size");
+            using (var wide = new Bitmap(300, 200))
+                Ok(Encoding.ASCII.GetString(ReportPdf.Build(wide, CultureInfo.GetCultureInfo("en-CA"))).Contains("/MediaBox [0 0 792 612]"), "PDF page 1: a wide picture gets a landscape page");
+        }
+
         static double Contrast(Color a, Color b)
         {
             Func<Color, double> lum = c => { Func<int, double> ch = v => { double s = v / 255.0; return s <= 0.03928 ? s / 12.92 : Math.Pow((s + 0.055) / 1.055, 2.4); }; return 0.2126 * ch(c.R) + 0.7152 * ch(c.G) + 0.0722 * ch(c.B); };

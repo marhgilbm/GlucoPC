@@ -1599,6 +1599,11 @@ namespace GlucoPC
         /// <summary>True while the report is drawn for the PDF: text is smoothed in grey and scales with the page.</summary>
         static bool Printing;
 
+        /// <summary>The size the report is drawn at: the card's, or the PDF's fixed landscape size while printing.</summary>
+        Size dayPrintSize = Size.Empty;
+        int DayW { get { return dayPrintSize.IsEmpty ? dayCard.Width : dayPrintSize.Width; } }
+        int DayH { get { return dayPrintSize.IsEmpty ? dayCard.Height : dayPrintSize.Height; } }
+
         static void Txt(Graphics g, string s, Font f, Color c, float x, float y)
         {
             if (Printing) { using (var b = new SolidBrush(c)) g.DrawString(s, f, b, x, y, StringFormat.GenericTypographic); return; }
@@ -2070,7 +2075,7 @@ namespace GlucoPC
         {
             ComputeHours();
             int top = dayTop, total = hourCnt.Sum();
-            var rc = new RectangleF(Theme.S(16), top, dayCard.Width - Theme.S(36), dayCard.Height - top - Theme.S(14));
+            var rc = new RectangleF(Theme.S(16), top, DayW - Theme.S(36), DayH - top - Theme.S(14));
             if (total == 0)
             {
                 string none = I18n.T("Sin datos en este periodo");
@@ -2499,8 +2504,8 @@ namespace GlucoPC
 
         void PaintDayCardBody(Graphics g)
         {
-            CardBg(g, dayCard);
-            if (RangeMode)
+            if (!Printing) CardBg(g, dayCard); // the PDF page is plain white
+            if (RangeMode && !Printing)
                 using (var pen = new Pen(Theme.Dim, Theme.S(1.5f))) g.DrawLine(pen, dayDash.X - Theme.S(4), dayDash.Y, dayDash.X + Theme.S(4), dayDash.Y);
             if (dayFollowsToday && dayEnd != DateTime.Today) // past midnight: the shown days move on with today
             {
@@ -2516,8 +2521,8 @@ namespace GlucoPC
             string storeKey = Engine.Store.Key + "|" + Gl.ZoneKey();
             var vals = Engine.Store.Range(from, to - 1);
             int top = dayTop;
-            var rc = new RectangleF(Theme.S(16), top, dayCard.Width - Theme.S(36), dayCard.Height - top - Theme.S(14));
-            if (dayReveal < 1) g.SetClip(new RectangleF(0, 0, rc.X + Theme.S(50) + (rc.Width - Theme.S(50)) * dayReveal, dayCard.Height));
+            var rc = new RectangleF(Theme.S(16), top, DayW - Theme.S(36), DayH - top - Theme.S(14));
+            if (dayReveal < 1) g.SetClip(new RectangleF(0, 0, rc.X + Theme.S(50) + (rc.Width - Theme.S(50)) * dayReveal, DayH));
             // every reading is drawn (no averaging); a long range is drawn once into a picture so hovering stays smooth
             if (vals.Count > 3000 && !Printing)
             {
@@ -2590,7 +2595,7 @@ namespace GlucoPC
         {
             ComputeGmi();
             int top = dayTop;
-            var rc = new RectangleF(Theme.S(16), top, dayCard.Width - Theme.S(36), dayCard.Height - top - Theme.S(14));
+            var rc = new RectangleF(Theme.S(16), top, DayW - Theme.S(36), DayH - top - Theme.S(14));
             var known = gmiVals.Where(v => v.HasValue).Select(v => v.Value).ToList();
             if (known.Count == 0)
             {
@@ -2632,7 +2637,7 @@ namespace GlucoPC
                     Txt(g, s, f, Theme.Dim, x, bottom + Theme.S(6));
                 }
 
-                if (dayReveal < 1) g.SetClip(new RectangleF(0, 0, left + (right - left) * dayReveal + Theme.S(6), dayCard.Height));
+                if (dayReveal < 1) g.SetClip(new RectangleF(0, 0, left + (right - left) * dayReveal + Theme.S(6), DayH));
                 // the line, broken at days without enough data
                 using (var pen = new Pen(Theme.Accent, Theme.S(2)) { LineJoin = LineJoin.Round })
                     for (int k = 1; k < days; k++)
