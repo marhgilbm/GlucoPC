@@ -788,3 +788,9 @@
 815|{0} personen beginnen een nieuwe geschiedenis, omdat niet te controleren is of het hetzelfde account is als nu. Hun huidige geschiedenissen blijven op deze pc bewaard.
 816|De huidige geschiedenis ({0} metingen) van deze pc wissen? Dit kan niet ongedaan worden gemaakt. De herstelkopieën blijven bewaard.
 817|De geschiedenis van {0} van deze pc wissen? Dit kan niet ongedaan worden gemaakt.
+818|Opmerking
+819|(lopend)
+820|(loopt door na de periode)
+821|Ongeldig doelbereik
+822|Het minimum moet lager zijn dan het maximum. Deze wijziging wordt pas opgeslagen als je dit corrigeert.
+823|Het opgeslagen doelbereik is ongeldig: het minimum is niet lager dan het maximum. Corrigeer het hier; tot die tijd worden geen percentages per bereik getoond.

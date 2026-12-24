@@ -788,3 +788,9 @@
 815|{0} Personen beginnen einen neuen Verlauf, weil nicht geprüft werden kann, ob es dasselbe Konto wie jetzt ist. Ihre aktuellen Verläufe bleiben auf diesem PC erhalten.
 816|Den aktuellen Verlauf ({0} Messwerte) von diesem PC löschen? Das kann nicht rückgängig gemacht werden. Seine Wiederherstellungskopien bleiben erhalten.
 817|Den Verlauf von {0} von diesem PC löschen? Das kann nicht rückgängig gemacht werden.
+818|Hinweis
+819|(andauernd)
+820|(geht nach dem Zeitraum weiter)
+821|Ungültiger Zielbereich
+822|Das Minimum muss kleiner als das Maximum sein. Diese Änderung wird erst gespeichert, wenn du sie korrigierst.
+823|Der gespeicherte Zielbereich ist ungültig: Das Minimum ist nicht kleiner als das Maximum. Korrigiere ihn hier; bis dahin werden keine Anteile pro Bereich angezeigt.

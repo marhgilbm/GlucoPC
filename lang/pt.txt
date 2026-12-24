@@ -788,3 +788,9 @@
 815|{0} pessoas começam um histórico novo, porque não é possível verificar que são a mesma conta de agora. Os seus históricos atuais são mantidos neste PC.
 816|Eliminar deste PC o histórico atual ({0} leituras)? Não pode ser anulado. As suas cópias de recuperação são mantidas.
 817|Eliminar deste PC o histórico de {0}? Não pode ser anulado.
+818|Nota
+819|(em curso)
+820|(continua após o período)
+821|Faixa alvo inválida
+822|O mínimo tem de ser menor do que o máximo. Esta alteração não é guardada até a corrigir.
+823|A faixa alvo guardada não é válida: o mínimo não é menor do que o máximo. Corrija-a aqui; até lá, não são mostradas percentagens por faixa.

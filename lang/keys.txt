@@ -802,3 +802,9 @@
 815|{0} personas empiezan un historial nuevo, porque no se puede comprobar que sean la misma cuenta que ahora. Sus historiales actuales se conservan en este PC.
 816|¿Borrar de este PC el historial actual ({0} lecturas)? No se puede deshacer. Sus copias de recuperación se conservan.
 817|¿Borrar el historial de {0} de este PC? No se puede deshacer.
+818|Nota
+819|(en curso)
+820|(continúa después del periodo)
+821|Rango objetivo no válido
+822|El mínimo debe ser menor que el máximo. Este cambio no se guarda hasta corregirlo.
+823|El rango objetivo guardado no es válido: el mínimo no es menor que el máximo. Corrígelo aquí; mientras tanto no se muestran porcentajes por rango.

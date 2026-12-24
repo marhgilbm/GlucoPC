@@ -788,3 +788,9 @@
 815|{0} personnes commencent un nouvel historique, car GlucoWin ne peut pas vérifier qu'il s'agit du même compte qu'aujourd'hui. Leurs historiques actuels sont conservés sur ce PC.
 816|Supprimer de ce PC l'historique actuel ({0} mesures) ? Cette action est irréversible. Ses copies de récupération sont conservées.
 817|Supprimer de ce PC l'historique de {0} ? Cette action est irréversible.
+818|Remarque
+819|(en cours)
+820|(se poursuit après la période)
+821|Plage cible non valide
+822|Le minimum doit être inférieur au maximum. Cette modification n'est pas enregistrée tant que vous ne la corrigez pas.
+823|La plage cible enregistrée n'est pas valide : le minimum n'est pas inférieur au maximum. Corrigez-la ici ; en attendant, aucun pourcentage par plage n'est affiché.

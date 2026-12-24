@@ -1766,7 +1766,8 @@ namespace GlucoPC
                 if (sweep > 0.05f) using (var pen = new Pen(pt.Item2, thick)) g.DrawArc(pen, ring, a, sweep);
                 a += sweep;
             }
-            string big = st.InRange.ToString("0") + " %", sub = I18n.T("En rango");
+            // invalid targets (minimum not below maximum): no split at all rather than overlapping ranges (GW-CALC-02)
+            string big = st.Available ? st.InRange.ToString("0") + " %" : "—", sub = I18n.T(st.TargetsOk ? "En rango" : "Rango objetivo no válido");
             using (var f = Theme.Semi(rd.Width >= Theme.S(130) ? 20f : 13f))
             {
                 float bh = f.GetHeight(g), sh = Theme.Small.GetHeight(g), cy = rd.Y + rd.Height / 2 - (bh + sh) / 2;
@@ -1774,14 +1775,17 @@ namespace GlucoPC
                 Txt(g, sub, Theme.Small, Theme.Dim, rd.X + rd.Width / 2 - TextW(sub, Theme.Small) / 2, cy + bh);
             }
 
-            // legend: one row per range, highest first (Very high at the top, Very low at the bottom), percentage on the right
-            for (int i = 0; i < parts.Length; i++)
+            // legend: one row per range, highest first (Very high at the top, Very low at the bottom), percentage on the right;
+            // a range that no reading can fall in with these targets (e.g. "low" when the minimum is 54 or less) is left out
+            int row = 0;
+            for (int i = parts.Length - 1; i >= 0; i--)
             {
-                var pt = parts[parts.Length - 1 - i];
-                float ry = rl.Y + i * Theme.S(20);
+                if (st.TargetsOk && Stats.BandEmpty(i - 2, S.TargetMin, S.TargetMax)) continue;
+                var pt = parts[i];
+                float ry = rl.Y + row++ * Theme.S(20);
                 using (var b = new SolidBrush(pt.Item2)) g.FillEllipse(b, rl.X, ry + Theme.S(5), Theme.S(9), Theme.S(9));
                 Txt(g, pt.Item3, Theme.Small, Theme.Dim, rl.X + Theme.S(16), ry);
-                string pc = pt.Item1.ToString("0") + " %";
+                string pc = st.Available ? pt.Item1.ToString("0") + " %" : "—";
                 Txt(g, pc, Theme.Small, Theme.Fg, rl.Right - TextW(pc, Theme.Small), ry);
             }
 
@@ -1887,7 +1891,7 @@ namespace GlucoPC
                 if (info.Item1.Contains(statsHover)) { PaintInfoTip(g, info.Item1, bounds, info.Item2, I18n.T(info.Item3)); return; }
 
             // ring: inside the band between the inner and outer edge, angle measured clockwise from the top
-            if (statsParts != null && statsDonut.Width > 0)
+            if (statsParts != null && statsDonut.Width > 0 && st.Available)
             {
                 float cx = statsDonut.X + statsDonut.Width / 2, cy = statsDonut.Y + statsDonut.Height / 2, R = statsDonut.Width / 2;
                 float dx = statsHover.X - cx, dy = statsHover.Y - cy, dist = (float)Math.Sqrt(dx * dx + dy * dy);
@@ -1901,12 +1905,10 @@ namespace GlucoPC
                         {
                             var ring = RectangleF.Inflate(statsDonut, -statsThick / 2, -statsThick / 2);
                             using (var pen = new Pen(statsParts[i].Item2, statsThick + Theme.S(6))) g.DrawArc(pen, ring, (float)(acc - 90), (float)sweep);
-                            int n = (int)Math.Round(statsParts[i].Item1 * st.Count / 100);
-                            string lo = Gl.Fmt(54, S.UseMmol), tmin = Gl.Fmt(S.TargetMin, S.UseMmol), tmax = Gl.Fmt(S.TargetMax, S.UseMmol), hi = Gl.Fmt(250, S.UseMmol);
-                            string[] bands = { "< " + lo, lo + " – " + tmin, tmin + " – " + tmax, tmax + " – " + hi, "> " + hi };
+                            int n = st.Counts[i];
                             DrawTip(g, statsHover.X, statsHover.Y, bounds, statsParts[i].Item2,
                                 statsParts[i].Item3 + "  " + statsParts[i].Item1.ToString("0") + " %",
-                                I18n.T("{0} lecturas", n), bands[i] + " " + Gl.Unit(S.UseMmol));
+                                I18n.T("{0} lecturas", n), Stats.BandLabel(i - 2, S.TargetMin, S.TargetMax, S.UseMmol) + " " + Gl.Unit(S.UseMmol));
                             return;
                         }
                         acc += sweep;

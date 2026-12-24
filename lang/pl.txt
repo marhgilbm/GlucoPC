@@ -788,3 +788,9 @@
 815|Osoby rozpoczynające nową historię: {0}, ponieważ nie można sprawdzić, czy to to samo konto co teraz. Ich obecne historie pozostają na tym komputerze.
 816|Usunąć z tego komputera obecną historię ({0} odczytów)? Tej operacji nie można cofnąć. Jej kopie odzyskiwania zostaną zachowane.
 817|Usunąć z tego komputera historię osoby: {0}? Tej operacji nie można cofnąć.
+818|Uwaga
+819|(trwa)
+820|(trwa po zakończeniu okresu)
+821|Nieprawidłowy zakres docelowy
+822|Minimum musi być mniejsze niż maksimum. Ta zmiana nie zostanie zapisana, dopóki jej nie poprawisz.
+823|Zapisany zakres docelowy jest nieprawidłowy: minimum nie jest mniejsze niż maksimum. Popraw go tutaj; do tego czasu procenty dla zakresów nie są wyświetlane.

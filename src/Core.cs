@@ -522,8 +522,20 @@ namespace GlucoPC
         public const float Factor = 18.0182f;
         public const int Min = 36, Max = 600;
         public static bool Valid(int mg) { return mg >= Min && mg <= Max; }
-        public static bool IsMmol(double v) { return v <= Max / Factor; }
-        public static int ToMg(double v) { return IsMmol(v) ? (int)Math.Round(v * Factor) : (int)Math.Round(v); }
+        // GW-CALC-06: a provider value is converted only from the unit its source is known to use. The size of a value never
+        // decides its unit (a mg/dL status code such as 5 must never become 90 mg/dL). Missing, non-finite, zero or negative
+        // values are not readings (0); the caller then checks Valid.
+        static bool Real(double v) { return !double.IsNaN(v) && !double.IsInfinity(v) && v > 0 && v < 1e6; }
+        /// <summary>mg/dL from a value known to be in mg/dL (0 = not a reading).</summary>
+        public static int FromMgdl(double v) { return Real(v) ? (int)Math.Round(v) : 0; }
+        /// <summary>mg/dL from a value known to be in mmol/L (0 = not a reading).</summary>
+        public static int FromMmol(double v) { return Real(v) && v < 1000 ? (int)Math.Round(v * Factor) : 0; }
+        /// <summary>A glucose amount as text for a label or a bin edge: like Fmt, but without the check that it is a valid
+        /// reading (an edge such as 30 or 610 mg/dL must still show).</summary>
+        public static string FmtEdge(double mg, bool mmol)
+        {
+            return mmol ? (mg / Factor).ToString("0.0") : Math.Round(mg).ToString("0");
+        }
         public static string Fmt(int mg, bool mmol)
         {
             if (!Valid(mg)) return "---";
@@ -1617,6 +1629,48 @@ namespace GlucoPC
 
         /// <summary>Whether there is enough data for the GMI to be shown (D05): set by the caller with GmiSufficient.</summary>
         public bool GmiOk;
+        /// <summary>Readings in each band, very low first (index = Band + 2). All zero when the targets are not valid.</summary>
+        public int[] Counts = new int[5];
+        /// <summary>TargetsOk: the target minimum is below the maximum. Available: there are readings and valid targets,
+        /// so the band percentages mean something (otherwise they are NaN, never 0 %).</summary>
+        public bool TargetsOk, Available;
+
+        // GW-CALC-02: five bands that never overlap. The personal target comes first; below it, very low is under 54
+        // mg/dL; above it, very high is over 250 mg/dL. A target that already reaches past 54 or 250 leaves the low or high
+        // band empty, so every reading belongs to exactly one band and the percentages add up to 100.
+        public const int VeryLowBelow = 54, VeryHighAbove = 250;
+
+        /// <summary>A target range classifications can use: minimum strictly below maximum.</summary>
+        public static bool TargetsValid(int min, int max) { return min > 0 && max > 0 && min < max; }
+
+        /// <summary>The band of a reading: -2 very low, -1 low, 0 in the target, 1 high, 2 very high. Only for valid targets.</summary>
+        public static int Band(int mg, int min, int max)
+        {
+            if (mg < min) return mg < VeryLowBelow ? -2 : -1;
+            if (mg > max) return mg > VeryHighAbove ? 2 : 1;
+            return 0;
+        }
+
+        /// <summary>True when no reading can fall in this band with these targets (the band is then not shown).</summary>
+        public static bool BandEmpty(int band, int min, int max)
+        {
+            if (band == -1) return min <= VeryLowBelow;
+            if (band == 1) return max >= VeryHighAbove;
+            return false;
+        }
+
+        /// <summary>The values a band holds, as shown in the chosen unit: "54 – 69", "&lt; 54", "&gt; 250".</summary>
+        public static string BandLabel(int band, int min, int max, bool mmol)
+        {
+            switch (band)
+            {
+                case -2: return "< " + Gl.FmtEdge(Math.Min(VeryLowBelow, min), mmol);
+                case -1: return Gl.FmtEdge(VeryLowBelow, mmol) + " – " + Gl.FmtEdge(min - 1, mmol);
+                case 0: return Gl.FmtEdge(min, mmol) + " – " + Gl.FmtEdge(max, mmol);
+                case 1: return Gl.FmtEdge(max + 1, mmol) + " – " + Gl.FmtEdge(VeryHighAbove, mmol);
+                default: return "> " + Gl.FmtEdge(Math.Max(VeryHighAbove, max), mmol);
+            }
+        }
 
         // The GMI rule GlucoWin already uses in the GMI by day report, the usual minimum for a sensor report: at least 14
         // days, with readings in at least 70 % of their 15-minute periods. Not a new threshold: the same numbers.
@@ -1643,18 +1697,23 @@ namespace GlucoPC
         {
             var s = new Stats();
             s.Count = v.Count;
+            s.TargetsOk = TargetsValid(targetMin, targetMax);
+            s.VeryLow = s.Low = s.InRange = s.High = s.VeryHigh = double.NaN;
             if (v.Count == 0) return s;
             s.Avg = v.Average(x => (double)x.Mgdl);
             double avg = s.Avg;
             s.Sd = Math.Sqrt(v.Sum(x => (x.Mgdl - avg) * (x.Mgdl - avg)) / v.Count);
             s.Cv = s.Avg > 0 ? s.Sd / s.Avg * 100 : 0;
             s.Gmi = 3.31 + 0.02392 * s.Avg;
+            if (!s.TargetsOk) return s; // invalid targets: no band split rather than an overlapping one (GW-CALC-02)
+            foreach (var x in v) s.Counts[Band(x.Mgdl, targetMin, targetMax) + 2]++;
             double n = v.Count;
-            s.VeryLow = v.Count(x => x.Mgdl < 54) * 100 / n;
-            s.Low = v.Count(x => x.Mgdl >= 54 && x.Mgdl < targetMin) * 100 / n;
-            s.InRange = v.Count(x => x.Mgdl >= targetMin && x.Mgdl <= targetMax) * 100 / n;
-            s.High = v.Count(x => x.Mgdl > targetMax && x.Mgdl <= 250) * 100 / n;
-            s.VeryHigh = v.Count(x => x.Mgdl > 250) * 100 / n;
+            s.VeryLow = s.Counts[0] * 100 / n;
+            s.Low = s.Counts[1] * 100 / n;
+            s.InRange = s.Counts[2] * 100 / n;
+            s.High = s.Counts[3] * 100 / n;
+            s.VeryHigh = s.Counts[4] * 100 / n;
+            s.Available = true;
             return s;
         }
     }

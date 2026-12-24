@@ -788,3 +788,9 @@
 815|{0} persone iniziano una nuova cronologia, perché non si può verificare che siano lo stesso account di adesso. Le loro cronologie attuali restano su questo PC.
 816|Cancellare da questo PC la cronologia attuale ({0} letture)? Non si può annullare. Le sue copie di recupero vengono conservate.
 817|Cancellare da questo PC la cronologia di {0}? Non si può annullare.
+818|Nota
+819|(in corso)
+820|(continua dopo il periodo)
+821|Intervallo obiettivo non valido
+822|Il minimo deve essere inferiore al massimo. Questa modifica non viene salvata finché non la correggi.
+823|L'intervallo obiettivo salvato non è valido: il minimo non è inferiore al massimo. Correggilo qui; nel frattempo non vengono mostrate percentuali per intervallo.

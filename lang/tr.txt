@@ -788,3 +788,9 @@
 815|{0} kişi yeni bir geçmiş başlatır, çünkü şimdiki ile aynı hesap oldukları doğrulanamıyor. Mevcut geçmişleri bu bilgisayarda saklanır.
 816|Mevcut geçmiş ({0} ölçüm) bu bilgisayardan silinsin mi? Bu geri alınamaz. Kurtarma kopyaları saklanır.
 817|{0} geçmişi bu bilgisayardan silinsin mi? Bu geri alınamaz.
+818|Not
+819|(devam ediyor)
+820|(dönemden sonra devam ediyor)
+821|Geçersiz hedef aralık
+822|En düşük değer en yüksek değerden küçük olmalıdır. Bu değişiklik düzeltilene kadar kaydedilmez.
+823|Kayıtlı hedef aralık geçersiz: en düşük değer en yüksek değerden küçük değil. Burada düzeltin; o zamana kadar aralık yüzdeleri gösterilmez.

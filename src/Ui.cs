@@ -753,6 +753,14 @@ namespace GlucoPC
         {
             Full(new Label { Text = text, AutoSize = true, ForeColor = Theme.Dim, Font = Theme.Small, MaximumSize = new Size(Theme.S(760), 0), BackColor = Color.Transparent });
         }
+
+        /// <summary>A note in the given colour that the caller can change or hide later (e.g. a validation message).</summary>
+        public Label LiveNote(string text, Color color)
+        {
+            var l = new Label { Text = text, AutoSize = true, ForeColor = color, Font = Theme.Small, MaximumSize = new Size(Theme.S(760), 0), BackColor = Color.Transparent };
+            Full(l);
+            return l;
+        }
     }
 
     /// <summary>Sidebar navigation entry with animated highlight.</summary>

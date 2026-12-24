@@ -51,6 +51,7 @@ namespace GlucoPC
         {
             var rc = DayPlotRect();
             int n = cIn.Length;
+            if (!Stats.TargetsValid(S.TargetMin, S.TargetMax)) { DayNoData(g, rc, "Rango objetivo no válido"); return; }
             if (!Enumerable.Range(0, n).Any(k => cIn[k] + cLow[k] + cHigh[k] > 0)) { DayNoData(g, rc, "Sin datos en este periodo"); return; }
             Color ok = Draw.C(S.ColorOk), lowC = Draw.C(S.ColorAlarm), highC = Draw.C(S.ColorOut);
             g.SmoothingMode = SmoothingMode.AntiAlias;
@@ -278,38 +279,29 @@ namespace GlucoPC
 
         int[] evLowN, evHighN;
         long[] evLowMs, evHighMs;
+        bool[] evClipped, evOngoing;
         string evKey;
-        const long EventMinMs = 15 * 60000L, EventGapMs = 30 * 60000L, EventStepMs = 5 * 60000L;
 
-        /// <summary>Episodes below or above the target range lasting at least 15 minutes, counted on the day they start. An
-        /// episode ends at the first reading back in range, or at a gap of more than 30 minutes without readings.</summary>
+        /// <summary>Episodes below or above the target range lasting at least 15 minutes, counted on the day they start
+        /// (GW-CALC-01, Calc.EpisodesByDay): measured from the time each reading stands for, never a fixed extra 5 minutes;
+        /// unknown gaps end an episode. A day of context on each side lets an episode already going on at the start be
+        /// recognised, and one running past the end be judged on its full length while only its part inside is counted.</summary>
         void ComputeEvents()
         {
-            string key = DayDataKey();
+            long now = Gl.Now();
+            string key = DayDataKey() + "|" + now / 60000;
             if (key == evKey && evLowN != null) return;
             int days = (int)(dayEnd - dayStart).TotalDays + 1;
-            evLowN = new int[days]; evHighN = new int[days]; evLowMs = new long[days]; evHighMs = new long[days];
-            int cur = 0; long start = 0, last = 0;
-            Action close = () =>
-            {
-                if (cur == 0) return;
-                long dur = last - start + EventStepMs; // the last reading stands for about one more interval
-                int d = (int)(Gl.Local(start).Date - dayStart).TotalDays;
-                if (dur >= EventMinMs && d >= 0 && d < days)
-                {
-                    if (cur < 0) { evLowN[d]++; evLowMs[d] += dur; } else { evHighN[d]++; evHighMs[d] += dur; }
-                }
-                cur = 0;
-            };
-            foreach (var v in DayRangeValues())
-            {
-                int c = v.Mgdl < S.TargetMin ? -1 : v.Mgdl > S.TargetMax ? 1 : 0;
-                if (cur != 0 && (c != cur || v.Time - last > EventGapMs)) close();
-                if (c != 0 && cur == 0) { cur = c; start = v.Time; }
-                last = v.Time;
-            }
-            close();
+            long from = Gl.FromDate(dayStart.AddDays(-1)), to = Gl.FromDate(dayEnd.AddDays(2));
+            var e = Calc.EpisodesByDay(Engine.Store.Range(from, Math.Min(to, now)), dayStart, days, S.TargetMin, S.TargetMax, now, 0);
+            evLowN = e.LowN; evHighN = e.HighN; evLowMs = e.LowMs; evHighMs = e.HighMs; evClipped = e.Clipped; evOngoing = e.Ongoing;
             evKey = key;
+        }
+
+        /// <summary>"(ongoing)" or "(continues after the period)" for a day whose episode time is cut at now or at the end.</summary>
+        string EpisodeNote(int k)
+        {
+            return evClipped[k] ? I18n.T("(continúa después del periodo)") : evOngoing[k] ? I18n.T("(en curso)") : "";
         }
 
         /// <summary>"Low episodes: 2 (1 h 05 min)"; just "Low episodes: 0" when there were none.</summary>
@@ -327,8 +319,9 @@ namespace GlucoPC
 
         void PaintEventsCard(Graphics g)
         {
-            ComputeEvents();
             var rc = DayPlotRect();
+            if (!Stats.TargetsValid(S.TargetMin, S.TargetMax)) { DayNoData(g, rc, "Rango objetivo no válido"); return; }
+            ComputeEvents();
             if (DayRangeValues().Count == 0) { DayNoData(g, rc, "Sin datos en este periodo"); return; }
             int days = evLowN.Length;
             Color lowC = Draw.C(S.ColorAlarm), highC = Draw.C(S.ColorOut);
@@ -378,8 +371,9 @@ namespace GlucoPC
                     float px = X(hover);
                     using (var pen = new Pen(Theme.Fg, Theme.S(1.5f)))
                         g.DrawRectangle(pen, px - bw - Theme.S(3), ptop, 2 * bw + Theme.S(6), bottom - ptop);
+                    string note = EpisodeNote(hover);
                     DrawTip(g, px, ptop + Theme.S(4), RectangleF.FromLTRB(rc.X, rc.Y, rc.Right, rc.Bottom), Theme.Fg,
-                        dayStart.AddDays(hover).ToString("ddd d MMM"),
+                        dayStart.AddDays(hover).ToString("ddd d MMM") + (note != "" ? "  " + note : ""),
                         Episodes("Episodios bajos: {0} ({1})", evLowN[hover], evLowMs[hover]),
                         Episodes("Episodios altos: {0} ({1})", evHighN[hover], evHighMs[hover]));
                 }
@@ -635,10 +629,11 @@ namespace GlucoPC
                     }
                 case 6:
                     {
+                        if (!Stats.TargetsValid(S.TargetMin, S.TargetMax)) return null;
                         ComputeEvents();
-                        t.Add(new[] { I18n.T("Fecha"), I18n.T("Episodios bajos"), I18n.T("Minutos bajo el rango"), I18n.T("Episodios altos"), I18n.T("Minutos sobre el rango") });
+                        t.Add(new[] { I18n.T("Fecha"), I18n.T("Episodios bajos"), I18n.T("Minutos bajo el rango"), I18n.T("Episodios altos"), I18n.T("Minutos sobre el rango"), I18n.T("Nota") });
                         for (int k = 0; k < evLowN.Length; k++)
-                            t.Add(new[] { Day(k), evLowN[k].ToString(inv), (evLowMs[k] / 60000).ToString(inv), evHighN[k].ToString(inv), (evHighMs[k] / 60000).ToString(inv) });
+                            t.Add(new[] { Day(k), evLowN[k].ToString(inv), (evLowMs[k] / 60000).ToString(inv), evHighN[k].ToString(inv), (evHighMs[k] / 60000).ToString(inv), EpisodeNote(k) });
                         if (DayRangeValues().Count == 0) return null;
                         break;
                     }
@@ -646,6 +641,7 @@ namespace GlucoPC
                 case 8:
                     {
                         bool hours = DayView == 7;
+                        if (!Stats.TargetsValid(S.TargetMin, S.TargetMax)) return null;
                         ComputeStackedTables();
                         int[] cIn = hours ? tirHourIn : wdIn, cLow = hours ? tirHourLow : wdLow, cHigh = hours ? tirHourHigh : wdHigh;
                         var head = new List<string> { hours ? I18n.T("Hora") : I18n.T("Día de la semana"), I18n.T("Bajo") + " (%)", I18n.T("En rango") + " (%)", I18n.T("Alto") + " (%)" };

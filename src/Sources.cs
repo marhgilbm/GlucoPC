@@ -728,8 +728,8 @@ namespace GlucoPC
                 if (Json.Str(d, "username", "") != pid) continue;
                 var ss = Json.Obj(d, "sensor_status");
                 if (ss == null) { LastError = I18n.T("Medtrum: sin datos del sensor."); return null; }
-                double g = Json.Num(ss, "glucose", 0);
-                if (g <= 0)
+                double g = Json.Num(ss, "glucose", double.NaN);
+                if (g == 0 || double.IsNaN(g)) // 0 = no value: the sensor state says why
                 {
                     int seq = (int)Json.Num(ss, "sequence", 0);
                     int cal = (int)Json.Num(ss, "nextSequenceNeedCalibrate", int.MaxValue);
@@ -738,9 +738,14 @@ namespace GlucoPC
                     else LastError = I18n.T("Medtrum: no hay valor válido.");
                     return null;
                 }
+                // GW-CALC-06: EasyFollow sends no unit field. Its values are read as mmol/L, the unit its responses use
+                // (provider assumption, see SECURITY/calculation report); a value outside the mmol/L reading range is
+                // shown as unavailable rather than guessed to be mg/dL.
+                int mg = Gl.FromMmol(g);
+                if (!Gl.Valid(mg)) { LastError = I18n.T("Medtrum: no hay valor válido."); return null; }
                 var r = new Reading { Source = Name };
                 r.Time = (long)Json.Num(ss, "updateTime", 0) * 1000;
-                r.Mgdl = Gl.ToMg(g);
+                r.Mgdl = mg;
                 if (Json.Has(ss, "glucoseRate")) r.Rate = Trend((int)Json.Num(ss, "glucoseRate", 7));
                 if (Json.Has(ss, "serial") && Json.Has(ss, "sensorId"))
                     r.Serial = ((long)Json.Num(ss, "serial", 0)).ToString("X8") + "-" + (long)Json.Num(ss, "sensorId", 0);
@@ -754,6 +759,23 @@ namespace GlucoPC
             return null;
         }
 
+        /// <summary>History rows [?, time in seconds, ?, glucose]: glucose is read as mmol/L like the live value (GW-CALC-06);
+        /// rows with a missing, malformed or out-of-range value are left out, never guessed to be mg/dL.</summary>
+        internal static List<GlucoseValue> ParseGraph(object[] arr, long from)
+        {
+            var list = new List<GlucoseValue>();
+            if (arr == null) return list;
+            foreach (var row in arr)
+            {
+                var a = row as object[];
+                if (a == null || a.Length < 4) continue;
+                long t = (long)(Json.ToNum(a[1], 0) * 1000);
+                int mg = Gl.FromMmol(Json.ToNum(a[3], double.NaN));
+                if (t > 0 && t >= from && Gl.Valid(mg)) list.Add(new GlucoseValue(t, mg));
+            }
+            return list;
+        }
+
         void LoadGraph(AppSettings s, string pid, long from, DataStore st)
         {
             try
@@ -764,16 +786,7 @@ namespace GlucoPC
                 var o = Check(Http.Request("GET", url, Hdr(), null, jar, false));
                 var arr = Json.Arr(o, "data");
                 if (arr == null) return;
-                var list = new List<GlucoseValue>();
-                foreach (var row in arr)
-                {
-                    var a = row as object[];
-                    if (a == null || a.Length < 4) continue;
-                    long t = (long)(Json.ToNum(a[1], 0) * 1000);
-                    double v = Json.ToNum(a[3], 0);
-                    if (t >= from && v > 0) list.Add(new GlucoseValue(t, Gl.ToMg(v)));
-                }
-                st.Add(list.OrderBy(x => x.Time));
+                st.Add(ParseGraph(arr, from).OrderBy(x => x.Time));
             }
             catch (Exception ex) { Log.E("Medtrum graph: " + ex.Message); }
         }
@@ -879,7 +892,12 @@ namespace GlucoPC
             }
 
             Reading r = null;
-            var p = Get(s, "/pebble");
+            // GW-CALC-06: the Pebble value is in the server's display unit unless mg/dL is asked for (Nightscout honours
+            // units=mg/dl; xDrip+ ignores it). It is accepted only as a valid mg/dL value, like an /entries value: an mmol/L
+            // number or a sensor error code is never converted, and the current entry (mg/dL by the API) is used instead.
+            var p = Get(s, "/pebble?units=mg/dl");
+            long pebbleTime = 0;
+            float pebbleIob = float.NaN, pebbleCob = float.NaN;
             if (p.Code == 200)
             {
                 try
@@ -888,17 +906,19 @@ namespace GlucoPC
                     if (bgs != null && bgs.Length > 0)
                     {
                         var b = bgs[0];
-                        double sgv = Json.Num(b, "sgv", 0);
                         long t = (long)Json.Num(b, "datetime", 0);
-                        if (sgv > 0 && t > 0)
+                        if (s.NsIobCob && t > 0)
                         {
-                            r = new Reading { Source = Name, Time = t, Mgdl = Gl.ToMg(sgv), Rate = Trend(b) };
+                            pebbleTime = t;
+                            if (Json.Has(b, "iob")) pebbleIob = (float)Json.Num(b, "iob", double.NaN);
+                            if (Json.Has(b, "cob")) pebbleCob = (float)Json.Num(b, "cob", double.NaN);
+                        }
+                        int mg = EntryMg(Json.Num(b, "sgv", double.NaN));
+                        if (Gl.Valid(mg) && t > 0)
+                        {
+                            r = new Reading { Source = Name, Time = t, Mgdl = mg, Rate = Trend(b) };
                             if (Json.Has(b, "device")) r.Serial = Json.Str(b, "device", "");
-                            if (s.NsIobCob)
-                            {
-                                if (Json.Has(b, "iob")) r.Iob = (float)Json.Num(b, "iob", double.NaN);
-                                if (Json.Has(b, "cob")) r.Cob = (float)Json.Num(b, "cob", double.NaN);
-                            }
+                            r.Iob = pebbleIob; r.Cob = pebbleCob;
                         }
                     }
                 }
@@ -915,7 +935,12 @@ namespace GlucoPC
                         object e = arr != null && arr.Length > 0 ? arr[0] : Json.Parse(c.Body);
                         long t = (long)Json.Num(e, "date", 0);
                         int v = EntryMg(Json.Num(e, "sgv", 0));
-                        if (t > 0 && Gl.Valid(v)) r = new Reading { Source = Name, Time = t, Mgdl = v, Rate = Trend(e), Serial = Json.Str(e, "device", "") };
+                        if (t > 0 && Gl.Valid(v))
+                        {
+                            r = new Reading { Source = Name, Time = t, Mgdl = v, Rate = Trend(e), Serial = Json.Str(e, "device", "") };
+                            // IOB/COB come only from the Pebble endpoint: kept when it describes the same moment
+                            if (pebbleTime == t) { r.Iob = pebbleIob; r.Cob = pebbleCob; }
+                        }
                         else LastError = I18n.T("Nightscout: no hay valores de glucosa.");
                     }
                     catch { LastError = I18n.T("Nightscout: respuesta no válida."); }

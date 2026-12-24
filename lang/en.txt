@@ -790,3 +790,9 @@
 815|{0} people start a new history, because GlucoWin can't check that they're the same account as now. Their current histories are kept on this PC.
 816|Delete the current history ({0} readings) from this PC? This can't be undone. Its recovery copies are kept.
 817|Delete {0}'s history from this PC? This can't be undone.
+818|Note
+819|(ongoing)
+820|(continues after the period)
+821|Invalid target range
+822|The minimum must be lower than the maximum. This change isn't saved until you correct it.
+823|The saved target range isn't valid: the minimum isn't lower than the maximum. Correct it here; until then, no range percentages are shown.

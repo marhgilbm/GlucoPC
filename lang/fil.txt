@@ -790,3 +790,9 @@
 815|{0} tao ang magsisimula ng bagong history, dahil hindi masuri kung pareho silang account gaya ngayon. Itatago sa PC na ito ang mga kasalukuyang history nila.
 816|Burahin sa PC na ito ang kasalukuyang history ({0} reading)? Hindi na ito maibabalik. Itatago ang mga recovery copy nito.
 817|Burahin sa PC na ito ang history ni {0}? Hindi na ito maibabalik.
+818|Tala
+819|(nagpapatuloy pa)
+820|(nagpapatuloy pagkatapos ng panahon)
+821|Hindi wastong target na saklaw
+822|Dapat mas mababa ang pinakamababa kaysa sa pinakamataas. Hindi mase-save ang pagbabagong ito hangga't hindi mo ito naitatama.
+823|Hindi wasto ang naka-save na target na saklaw: hindi mas mababa ang pinakamababa kaysa sa pinakamataas. Itama ito rito; habang hindi pa, walang ipinapakitang porsiyento ayon sa saklaw.
