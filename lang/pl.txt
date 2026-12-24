@@ -830,6 +830,10 @@
 857|Utworzono w GlucoWin {0}. Wyłącznie informacyjnie, bez walidacji klinicznej: punktem odniesienia pozostaje aplikacja CGM, odbiornik lub glukometr.
 858|Strona {0} z {1}
 859|{0}: dane
+860|Niebo
+861|Mgła
+862|Lawenda
+863|Papier
 864|Ograniczone: tylko jedna obserwacja nocna
 865|Raport zmienił się podczas eksportu (inna osoba, inne daty lub inne dane). Nic nie zostało zapisane: wyeksportuj go ponownie.
 866|Niepotwierdzona (bez odczytów)

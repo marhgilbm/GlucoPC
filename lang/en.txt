@@ -832,6 +832,10 @@
 857|Created with GlucoWin on {0}. For information only, not clinically validated: your CGM app, receiver or meter remains the reference.
 858|Page {0} of {1}
 859|{0}: data
+860|Sky
+861|Mist
+862|Lavender
+863|Paper
 864|Limited: a single overnight observation
 865|The report changed while it was being exported (another person, other dates or other data). Nothing was saved: please export it again.
 866|Not confirmed (no readings shown)

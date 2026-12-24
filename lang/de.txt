@@ -830,6 +830,10 @@
 857|Erstellt mit GlucoWin am {0}. Nur zur Information, nicht klinisch validiert: Ihre CGM-App, Ihr Empfänger oder Messgerät bleibt die Referenz.
 858|Seite {0} von {1}
 859|{0}: Daten
+860|Himmel
+861|Nebel
+862|Lavendel
+863|Papier
 864|Eingeschränkt: nur eine nächtliche Beobachtung
 865|Der Bericht hat sich während des Exports geändert (andere Person, andere Daten oder andere Werte). Es wurde nichts gespeichert: Bitte exportiere ihn erneut.
 866|Nicht bestätigt (keine Werte angezeigt)

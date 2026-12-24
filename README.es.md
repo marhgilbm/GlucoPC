@@ -46,7 +46,7 @@ Informa de problemas e ideas en [Issues](../../issues). No incluyas contraseñas
 - 👨‍👩‍👧 **Sigue a varias personas**: cada una con su cuenta, su historial y sus alarmas.
 - 🔄 **Se actualiza sola**: la copia instalada comprueba al abrirse, como mucho una vez al día, y pregunta antes de instalar una versión nueva.
 - 🔒 **Privada**: tus datos se quedan en tu PC. GlucoWin lee tus lecturas del servicio en el que inicias sesión y las guarda solo en tu ordenador: nunca las sube ni las comparte con nadie más, y no envía datos de uso. Las contraseñas se cifran con tu cuenta de Windows, y tu historial de glucosa también, por defecto. Además, no aparece cuando compartes pantalla en Teams, Zoom o Discord. [Detalles](#-política-de-privacidad)
-- 🌍 **13 idiomas** y **11 temas**, gratis y de código abierto.
+- 🌍 **13 idiomas** y **15 temas**, gratis y de código abierto.
 
 ---
 
@@ -193,7 +193,7 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 
 ### Aspecto, idiomas y uso diario
 
-- **11 temas** (oscuros y claros), colores, tipo de letra y **fondos personalizables**, animaciones en toda la app.
+- **15 temas** (oscuros y claros, entre ellos cuatro temas claros aptos para daltonismo: Cielo, Niebla, Lavanda y Papel), colores, tipo de letra y **fondos personalizables**, animaciones en toda la app.
 - **Tema Neón Mecha**: estilo de panel de control futurista (morado y verde neón, esquinas cortadas, hexágonos, franjas de peligro, pantalla de arranque animada y transiciones de escáner). También cambia el overlay.
 - **13 idiomas**, con el idioma de Windows detectado automáticamente: español, English, português, français, Deutsch, italiano, Nederlands, polski, Türkçe, русский, 中文, 日本語, Filipino.
 - **Icono en la bandeja** con el valor: clic para el *modo ajuste* rápido, clic derecho para el menú. Un valor más antiguo que *Valor antiguo tras* sale gris en el icono y en el panel rápido, y con ⌛ en la descripción emergente.

@@ -830,6 +830,10 @@
 857|GlucoWin ile {0} tarihinde oluşturuldu. Yalnızca bilgi amaçlıdır, klinik olarak doğrulanmamıştır: CGM uygulamanız, alıcınız veya ölçüm cihazınız referans olmaya devam eder.
 858|Sayfa {0} / {1}
 859|{0}: veriler
+860|Gökyüzü
+861|Sis
+862|Lavanta
+863|Kâğıt
 864|Sınırlı: tek bir gece gözlemi
 865|Rapor dışa aktarılırken değişti (başka bir kişi, başka tarihler ya da başka veriler). Hiçbir şey kaydedilmedi: lütfen yeniden dışa aktarın.
 866|Onaylanmadı (değer gösterilmez)

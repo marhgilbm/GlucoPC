@@ -844,6 +844,10 @@
 857|Creado con GlucoWin el {0}. Solo informativo, no validado clínicamente: tu app del MCG, receptor o glucómetro sigue siendo la referencia.
 858|Página {0} de {1}
 859|{0}: datos
+860|Cielo
+861|Niebla
+862|Lavanda
+863|Papel
 864|Limitado: una sola observación nocturna
 865|El informe cambió mientras se exportaba (otra persona, otras fechas u otros datos). No se guardó nada: vuelve a exportarlo.
 866|Sin confirmar (no se muestran lecturas)

@@ -832,6 +832,10 @@
 857|Ginawa gamit ang GlucoWin noong {0}. Para sa impormasyon lamang, hindi klinikal na napatunayan: ang iyong CGM app, receiver o metro pa rin ang batayan.
 858|Pahina {0} ng {1}
 859|{0}: datos
+860|Langit
+861|Hamog
+862|Lavender
+863|Papel
 864|Limitado: iisang obserbasyon sa magdamag
 865|Nagbago ang ulat habang ine-export ito (ibang tao, ibang petsa o ibang data). Walang na-save: paki-export itong muli.
 866|Hindi kumpirmado (walang ipinapakitang reading)

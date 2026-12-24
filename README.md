@@ -46,7 +46,7 @@ Report problems and ideas in [Issues](../../issues). Please leave out passwords,
 - 👨‍👩‍👧 **Follow several people**: each with their own account, history and alarms.
 - 🔄 **Updates itself**: the installed copy checks when it starts, at most once a day, and asks before installing a new version.
 - 🔒 **Private**: your data stays on your PC. GlucoWin reads your readings from the service you sign in to and saves them only on your computer: it never uploads or shares them anywhere else, and sends no usage data. Passwords are encrypted with your Windows account, and so is your glucose history, by default. It also stays hidden when you share your screen in Teams, Zoom or Discord. [Details](#-privacy-policy)
-- 🌍 **13 languages** and **11 themes**, free and open source.
+- 🌍 **13 languages** and **15 themes**, free and open source.
 
 ---
 
@@ -193,7 +193,7 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 
 ### Look, languages and everyday use
 
-- **11 themes** (dark and light), customisable colours, font and **backgrounds**, animations across the app.
+- **15 themes** (dark and light, including four colour-blind friendly light themes: Sky, Mist, Lavender and Paper), customisable colours, font and **backgrounds**, animations across the app.
 - **Neon Mecha theme**: a futuristic control-panel look (purple and neon green, cut corners, hexagons, warning stripes, animated boot screen and scanner page transitions). It also restyles the overlay.
 - **13 languages**, with your Windows language detected automatically: English, español, português, français, Deutsch, italiano, Nederlands, polski, Türkçe, русский, 中文, 日本語, Filipino.
 - **Tray icon** showing the value: click for quick *adjust mode*, right-click for the menu. A value older than *Old value after* is grey in the icon and the quick panel, and marked ⌛ in the tooltip.
