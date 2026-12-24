@@ -43,14 +43,14 @@ controls (mean 141, population SD 80.98971128, CV 57.43951155 %, raw GMI 6.68272
 
 | | Baseline `5043a9a` | Final `fix/calculation-accuracy` |
 |---|---:|---:|
-| Checks passed | 1712 | 2108 |
-| Test methods | 204 | 229 |
+| Checks passed | 1712 | 2120 |
+| Test methods | 204 | 233 |
 | Failures | 0 | 0 |
 | Blocked | 1 (file symlink: needs Developer Mode; runs on GitHub) | 1 (same) |
 | `build.bat` (production, legal check) | passed, 2.10.4 | passed, 2.10.4 |
 
 After each batch: batch 1 state passed with the suite at that time; batch 2 state 2003 passed; batch 3 state
-2097 passed; the five checks added after the mutation checks (below) bring it to 2102; the six checks for the order-free settings comparison (section 6) bring it to 2108. The runner's minimums
+2097 passed; the five checks added after the mutation checks (below) bring it to 2102; the six checks for the order-free settings comparison (section 6) bring it to 2108, and the start-up tests (section 6b) to 2120. The runner's minimums
 were raised to 226 methods and 2080 checks (from 202 and 1700), so a run where tests silently stop running
 fails.
 
@@ -106,6 +106,20 @@ The first run left three gaps. Each was closed with a test, and its mutation was
   the running people objects with copies. It now uses `Json.SameValues` (key order ignored; values, types and list
   order compared). Test: `Test_Calc_SameValuesIgnoresOnlyOrder`; the existing F6 test still checks that a failed
   save keeps the same people objects.
+
+## 6b. Start-up fixes (owner request, 2026-12-24; not calculation changes)
+
+- **Lost "show the window" request (fixed).** When GlucoWin was started twice within about a second (for example a
+  double-click counted twice), the second start asked the first to show its window before that window existed, and the
+  request was dropped: nothing opened. `ShowGate` keeps the request until the window exists and carries it out once.
+  Tests: `Test_Startup_*` (including 300 runs of the request racing the window becoming ready). Windows Sandbox,
+  2.10.3 vs this branch, with *Open only the overlay at start* on: double starts 0 to 1000 ms apart showed nothing on
+  2.10.3 and the drawn main window on this branch; single starts still show only the overlay; `/min` stays hidden.
+- **White main window at start (not reproduced).** Seen twice by the owner on 2.10.3 (Windows preview build 26300,
+  *Open only the overlay at start* on); opening the window again drew it. Not reproduced in 22 Sandbox starts; a window
+  shown by Windows behind GlucoWin's back was drawn normally, so that is not the cause. Safety net: if the main window
+  has been on screen for 3 seconds without being drawn, GlucoWin redraws it and writes a log line saying how it was
+  opened. The decision is unit-tested; the redraw itself could not be triggered on purpose.
 
 ## 7. Methodology decisions for the owner
 

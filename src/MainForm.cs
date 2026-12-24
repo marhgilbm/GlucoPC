@@ -34,6 +34,8 @@ namespace GlucoPC
         AlarmForm alarmForm;
         QuickPanel quick;
         bool allowShow, exiting, started, balloonShown;
+        readonly ShowGate showGate = new ShowGate(); // another copy asked to show this window (kept until the window exists)
+        long visibleSince; volatile bool drawnSinceVisible = true; // the main window was drawn since it last appeared (CheckDrawn)
         IntPtr trayIconHandle = IntPtr.Zero;
         int tickCount;
         string lastTrayKey = "";
@@ -134,6 +136,7 @@ namespace GlucoPC
             logo.Resize += delegate { PlaceSide(); };
             logo.Paint += (o, e) =>
             {
+                drawnSinceVisible = true;
                 if (side.Width < Theme.S(150)) return; // folded: only the menu button
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                 e.Graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
@@ -214,7 +217,7 @@ namespace GlucoPC
                 while (true)
                 {
                     try { Program.ShowSignal.WaitOne(); } catch { return; }
-                    SafeInvoke(ShowMain);
+                    showGate.Request(); // also when it arrives before the window exists (it used to be dropped then)
                 }
             }) { IsBackground = true };
             t.Start();
@@ -294,6 +297,7 @@ namespace GlucoPC
             base.OnHandleCreated(e);
             Theme.DarkTitle(this);
             RegisterHotkeys();
+            showGate.Ready(() => SafeInvoke(ShowMain));
         }
 
         protected override void OnLoad(EventArgs e) { base.OnLoad(e); Start(); }
@@ -1050,11 +1054,30 @@ namespace GlucoPC
             MessageBox.Show(this, string.Join("\n\n", lines), "GlucoWin", MessageBoxButtons.OK, r.Complete ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
         }
 
+        /// <summary>The white window (seen twice at start on a Windows preview build, not reproduced): the window was on
+        /// screen but not drawn until it was opened again. If it stays undrawn for 3 seconds it is redrawn, and logged so
+        /// that the next occurrence says when it happened and how the window was opened.</summary>
+        void CheckDrawn()
+        {
+            if (!ShowGate.NeedsRedraw(Visible, WindowState == FormWindowState.Minimized, visibleSince, Gl.Now(), drawnSinceVisible)) return;
+            drawnSinceVisible = true; // once per opening
+            Log.I("Ventana principal sin dibujar 3 s después de abrirse" + (allowShow ? "" : " (no la abrió GlucoWin)") + ": se vuelve a dibujar");
+            try { Invalidate(true); Update(); } catch { }
+        }
+
+        protected override void OnVisibleChanged(EventArgs e)
+        {
+            base.OnVisibleChanged(e);
+            if (!Visible) return;
+            visibleSince = Gl.Now();
+            drawnSinceVisible = false;
+        }
+
         void OnTick(object sender, EventArgs e)
         {
             tickCount++;
             overlay.ToggleFlash();
-            if (tickCount % 2 == 0) { overlay.RenderIfChanged(); pg.UpdateSourceStatus(); }
+            if (tickCount % 2 == 0) { overlay.RenderIfChanged(); pg.UpdateSourceStatus(); CheckDrawn(); }
             if (tickCount % 10 == 0) { overlay.KeepOnTop(); InvalidateDash(); UpdateTray(); }
             if (tickCount % 60 == 0)
             {
