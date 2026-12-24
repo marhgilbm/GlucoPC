@@ -228,10 +228,11 @@ both the Statistics card and GMI by day.
 
 > Medtrum: when you set up a Medtrum connection, GlucoWin now shows the value Medtrum sends and asks whether it matches
 > your Medtrum app, and reads it in that unit; you can check or change it later. Statistics: for periods of 2 days or
-> more, the Readings figure shows how many days have data (for example 80 of 90 days).
+> more, the Readings figure shows how many days have data (for example 80 of 90 days), and for shorter periods
+> how many hours (for example 3 of 24 h).
 
 Added after the owner's review (2026-12-24): the Medtrum unit check (`0e4c420`) and, from user feedback, "80 of 90
-days" on the Statistics card (`ef46e7b`). Tests then: 2523 passed, 0 failed; build passed. Not checked on screen:
+days" on the Statistics card (`ef46e7b`), and "3 of 24 h" for shorter periods (`fbbe54d`). Tests then: 2540 passed, 0 failed; build passed. Not checked on screen:
 the longer Readings text in every language on a narrow window.
 
 Recommendation: ready as a maintenance patch (v2.10.6) after owner review. No migration, no settings change, no
