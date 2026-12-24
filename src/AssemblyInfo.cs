@@ -8,9 +8,9 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyProduct("GlucoWin")]
 [assembly: AssemblyCompany("GlucoWin contributors")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 GlucoPC contributors. MIT License.")]
-[assembly: AssemblyVersion("2.10.4.0")]
-[assembly: AssemblyFileVersion("2.10.4.0")]
-[assembly: AssemblyInformationalVersion("2.10.4")]
+[assembly: AssemblyVersion("2.10.5.0")]
+[assembly: AssemblyFileVersion("2.10.5.0")]
+[assembly: AssemblyInformationalVersion("2.10.5")]
 [assembly: ComVisible(false)]
 // Windows' own DLLs are only ever loaded from the System32 folder, never from the folder GlucoWin was started from (F10)
 [assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
