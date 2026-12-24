@@ -73,6 +73,23 @@ GlucoWin **no es una app oficial** de GlucoDataHandler: es una versión **para P
 
 Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir el código a mano. Es una aplicación **terminada y funcional**, pero **se puede mejorar**: cualquiera puede descargarla, estudiarla, modificarla y crear su propia versión. Las mejoras, traducciones y correcciones son bienvenidas (*issues* y *pull requests*).
 
+## 🔍 Auditado de forma independiente por ChatGPT
+
+El código de GlucoWin lo revisa **otra IA**: **ChatGPT** (OpenAI) audita el código fuente que escribe Claude. Hasta ahora, eso son varias rondas de auditorías de seguridad y privacidad y tres rondas de auditorías de los cálculos.
+
+**Por qué importa auditar.** GlucoWin maneja cosas delicadas: tus lecturas de glucosa, las contraseñas de tus cuentas de glucosa y cifras como el GMI y el tiempo en rango que puedes mirar para entender tu diabetes. Un fallo ahí no es solo una molestia: podría exponer tus datos o mostrar un número equivocado. Un código que funciona cuando lo pruebas puede fallar en situaciones que nadie probó, así que alguien más tiene que buscarlas a propósito.
+
+**Por qué otra IA.** Quien escribe el código, sea una persona o una IA, suele pasar por alto las mismas cosas al revisarlo, porque lo revisa con las mismas suposiciones con las que lo escribió. Una IA entrenada de otra forma, por otra empresa, tiene otros puntos ciegos y se hace otras preguntas. Funciona como una segunda opinión de otro médico: es más útil cuando no viene del que dio la primera.
+
+**Cómo funciona:**
+1. ChatGPT revisa el código fuente y anota cada problema que encuentra.
+2. Claude reproduce cada hallazgo antes de corregirlo, para no "arreglar" nada que no estuviera roto de verdad. Luego añade una prueba automática que fallaría si el problema volviera. GlucoWin tiene ya unas 3.000 de estas comprobaciones, que se ejecutan con cada cambio.
+3. Las correcciones vuelven a ChatGPT en la siguiente ronda de auditoría.
+
+Los informes son públicos en [docs/dev](docs/dev): qué se encontró, cómo se corrigió y cómo se probó.
+
+**Lo que esto no significa.** Estas auditorías las hace una IA, no una empresa profesional de seguridad. No son una certificación, no pueden garantizar que la app no tenga fallos y no son una validación clínica de sus cifras. GlucoWin sigue siendo una **beta pública** y una pantalla complementaria: tu app del MCG, tu receptor o tu glucómetro siguen siendo la referencia.
+
 ## ✨ Funciones
 
 ### Novedades de este fork

@@ -73,6 +73,23 @@ GlucoWin is **not an official** GlucoDataHandler app: it is a **PC (Windows) ver
 
 This app was created by talking with **Claude** (Anthropic), without writing the code by hand. It is **finished and working**, but **it can be improved**: anyone can download it, study it, change it and build their own version. Improvements, translations and fixes are welcome (issues and pull requests).
 
+## 🔍 Independently audited by ChatGPT
+
+GlucoWin's code is reviewed by a **different AI**: **ChatGPT** (OpenAI) audits the source code that Claude writes. So far that means several rounds of security and privacy audits and three rounds of calculation audits.
+
+**Why auditing matters.** GlucoWin handles sensitive things: your glucose readings, the passwords to your glucose accounts, and figures like the GMI and time in range that you may look at to understand your diabetes. A bug there isn't just annoying. It could expose your data or show a wrong number. Code that works when you try it can still go wrong in situations nobody tried, so someone else needs to look for them on purpose.
+
+**Why a different AI.** Whoever writes code, a person or an AI, tends to miss the same things when checking it, because they check it with the same assumptions they used to write it. An AI trained differently, by a different company, has different blind spots and asks different questions. It works like a second opinion from another doctor: it's most useful when it doesn't come from the one who gave the first.
+
+**How it works:**
+1. ChatGPT reviews the source code and writes down each problem it finds.
+2. Claude reproduces every finding before fixing it, so nothing is "fixed" that wasn't really broken. Then it adds an automated test that would fail if the problem came back. GlucoWin now has about 3,000 of these checks, run on every change.
+3. The fixes go back to ChatGPT in the next audit round.
+
+The reports are public in [docs/dev](docs/dev): what was found, how it was fixed and how it was tested.
+
+**What this doesn't mean.** These audits are done by AI, not by a professional security firm. They're not a certification, they can't guarantee the app is free of bugs, and they're not a clinical validation of its figures. GlucoWin is still a **Public Beta** and a supplementary display: your CGM app, receiver or meter remains the reference.
+
 ## ✨ Features
 
 ### New in this fork
