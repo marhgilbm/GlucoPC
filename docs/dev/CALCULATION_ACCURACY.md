@@ -298,7 +298,8 @@ rejected, so a wrong unit gives no reading rather than a wrong one. Stored histo
 `Test_Calc06_MedtrumPolicyAsItStands` records this behaviour so any change is deliberate.
 
 Owner decision: should new and identity-changed Medtrum connections require a successful confirmation before
-accepting readings? The handoff recommends yes, with existing connections kept working and asked once.
+accepting readings? The handoff recommends yes, with existing connections kept working and asked once. Answered
+yes on 2026-12-24: see 10.6.
 
 ### 10.5 Release notes draft
 
@@ -312,3 +313,26 @@ accepting readings? The handoff recommends yes, with existing connections kept w
 
 Recommendation: ready as a maintenance patch (for example v2.10.7) after owner review. No migration, settings
 change, alarm change, network change, signing change or legal document change.
+
+### 10.6 GW-CALC-06 decision implemented (owner: "yes", 2026-12-24)
+
+New and switched Medtrum connections must now be confirmed before readings are accepted:
+
+| Case | Now |
+|---|---|
+| New connection, or one switched to another account, server or patient (main or another person) | The check runs even if a unit was already set. Yes saves the unit. No, an unreadable value or a value valid in neither unit saves the connection as `pending`: no readings are shown or stored, and GlucoWin asks once a session to confirm. |
+| The user picks mmol/L or mg/dL by hand in the same edit | Counts as their confirmation; no check. Picking "Not confirmed" doesn't skip it. |
+| Password or option change on the same account | No question, as before. |
+| Existing connection never checked (`""`) | Keeps reading mmol/L. GlucoWin asks once, ever (`MedLegacyAsked`): the main connection is offered the check, other people are pointed to People. Declining keeps it working. |
+| Unknown stored unit | Treated as not confirmed (before: read as mmol/L). |
+| Stored history | Never reinterpreted. |
+
+Tests: `Test_Calc06_MedtrumConfirmationRequired` (replaces the policy-as-it-stood test); the existing unknown-unit
+assertion in `TestsMedtrumUnit` now expects no value. Six new texts in all 12 languages (IDs 866 to 871). 2850
+passed, 0 failed. Not checked on screen: the prompts in a running app (Medtrum's servers can't be faked locally).
+
+Release notes addition:
+
+> **Medtrum.** A new Medtrum connection, or one switched to another account or patient, now shows readings only
+> after you confirm the unit against your Medtrum app, or choose it yourself. Connections set up before this
+> version keep working and are asked once.

@@ -352,21 +352,63 @@ namespace GlucoPC.Tests
         }
 
 
-        // ------------------------------------------------------------------ GW-CALC-06: the Medtrum policy as it stands (not changed)
 
-        /// <summary>Documents the current Medtrum policy so any change to it is deliberate (owner decision pending): a connection
-        /// whose unit was never confirmed reads values as mmol/L; declining or failing the check still saves the connection.</summary>
-        static void Test_Calc06_MedtrumPolicyAsItStands()
+        // ------------------------------------------------------------------ GW-CALC-06: Medtrum confirmation required (owner decision 2026-12-24)
+
+        /// <summary>Would fail if a new or switched Medtrum connection that wasn't confirmed still had its values accepted,
+        /// if an existing unchecked connection stopped working, or if an unknown stored unit were read as mmol/L.</summary>
+        static void Test_Calc06_MedtrumConfirmationRequired()
         {
-            Eq(90, MedtrumSource.ToMgdl(5, ""), "MEDPOLICY: a raw 5 with no confirmed unit is read as 5 mmol/L = 90 mg/dL");
-            Eq(90, MedtrumSource.ToMgdl(5, "unknown"), "MEDPOLICY: an unsupported stored unit is read as mmol/L too");
-            Ok(!Gl.Valid(MedtrumSource.ToMgdl(5, "mgdl")), "MEDPOLICY: with mg/dL confirmed, a raw 5 is not a valid reading (rejected)");
-            Ok(!Gl.Valid(MedtrumSource.ToMgdl(110, "")), "MEDPOLICY: an mg/dL-sized 110 read as mmol/L is rejected, never shown");
+            Eq("pending", MedtrumSource.Pending, "MEDCONF: the not-confirmed marker");
+            Eq(90, MedtrumSource.ToMgdl(5, ""), "MEDCONF: an existing unchecked connection still reads 5 as mmol/L (90 mg/dL)");
+            Ok(!Gl.Valid(MedtrumSource.ToMgdl(5, MedtrumSource.Pending)), "MEDCONF: not confirmed: no value is accepted");
+            Ok(!Gl.Valid(MedtrumSource.ToMgdl(5.9, "something else")), "MEDCONF: an unknown stored unit is treated as not confirmed");
+            Eq(106, MedtrumSource.ToMgdl(106, "mgdl"), "MEDCONF: confirmed mg/dL still works");
+            Eq(106, MedtrumSource.ToMgdl(5.9, "mmol"), "MEDCONF: confirmed mmol/L still works");
+
+            var m = new MedtrumSource();
+            var r = MedParse(m, "5.9", MedtrumSource.Pending);
+            Ok(r == null && m.UnitUnconfirmed && !m.UnitMismatch && !string.IsNullOrEmpty(m.LastError),
+                "MEDCONF: a not-confirmed connection shows no reading and reports that the unit must be confirmed");
+            r = MedParse(m, "5.9", "");
+            Ok(r != null && r.Mgdl == 106 && !m.UnitUnconfirmed, "MEDCONF: an existing unchecked connection keeps working");
+            r = MedParse(m, "5.9", "mmol");
+            Ok(r != null && !m.UnitUnconfirmed, "MEDCONF: confirming clears the flag");
+            var rows = Json.Arr(JsonOf("{\"data\":[[0,1767225600,0,106],[0,1767225900,0,5.9]]}"), "data");
+            Eq(0, MedtrumSource.ParseGraph(rows, 0, MedtrumSource.Pending).Count, "MEDCONF: no history is stored while not confirmed");
+
+            Ok(MedtrumSource.NeedsConfirm(true, "", ""), "MEDCONF: a new connection is checked");
+            Ok(MedtrumSource.NeedsConfirm(true, "mmol", "mmol"), "MEDCONF: a switched account is checked again even with a unit already set");
+            Ok(!MedtrumSource.NeedsConfirm(true, "", "mgdl"), "MEDCONF: a unit the user chose by hand in this edit counts as confirmed");
+            Ok(MedtrumSource.NeedsConfirm(true, "mgdl", MedtrumSource.Pending), "MEDCONF: choosing 'not confirmed' by hand doesn't skip the check");
+            Ok(!MedtrumSource.NeedsConfirm(false, "", ""), "MEDCONF: a password or option change on the same account asks nothing");
+
             string pg = System.IO.File.ReadAllText(@"src\Pages.cs");
-            Ok(pg.Contains("if (u != null) draft.MedUnit = u;") && pg.Contains("if (u != null) dd.MedUnit = u; ApplyPeople();"),
-                "MEDPOLICY: declined or failed checks (u null) still save the new connection, main and other people, as mmol/L");
-            Ok(pg.Contains("string.IsNullOrEmpty(srcDraft.MedUnit)") && pg.Contains("!string.IsNullOrEmpty(d.MedUnit)"),
-                "MEDPOLICY: the check runs only while no unit is set; an identity change keeps a unit already confirmed");
+            Ok(pg.Contains("draft.MedUnit = u ?? MedtrumSource.Pending;") && pg.Contains("dd.MedUnit = u ?? MedtrumSource.Pending;"),
+                "MEDCONF: a declined or failed check saves the connection as not confirmed (main and other people)");
+            Ok(pg.Contains("MedtrumSource.NeedsConfirm("), "MEDCONF: the Data source and People pages use the same rule");
+            Ok(pg.Contains("var unset = cur == \"\" ? new UiItem(\"\", I18n.T(\"Sin comprobar (se leen en mmol/L)\")) : new UiItem(MedtrumSource.Pending,"), "MEDCONF: 'read as mmol/L' is offered only to an existing unchecked connection");
+            string en = System.IO.File.ReadAllText(@"src\Engine.cs");
+            Ok(en.Contains("UnitUnconfirmed = so.UnitUnconfirmed;") && en.Contains("so.UnitUnconfirmed = false;"), "MEDCONF: the engine passes the flag on and resets it each poll");
+            string mf = System.IO.File.ReadAllText(@"src\MainForm.cs");
+            Ok(mf.Contains("Engine.UnitUnconfirmed") && mf.Contains("S.MedLegacyAsked = true;"), "MEDCONF: the user is asked to confirm; existing connections are asked once");
+            Ok(!new AppSettings().MedLegacyAsked, "MEDCONF: the one-time question has not been asked on a fresh settings file");
+            string was = I18n.Lang;
+            try
+            {
+            foreach (var k in new[] { "Sin confirmar (no se muestran lecturas)",
+                "Medtrum: confirma la unidad de esta conexión para ver sus lecturas.",
+                "Las lecturas de esta conexión de Medtrum no se muestran hasta que confirmes la unidad.\n\n¿Comprobarla ahora con tu app de Medtrum?",
+                "Las lecturas de Medtrum de {0} no se muestran hasta que confirmes la unidad en Personas.",
+                "GlucoWin ahora pide confirmar la unidad de Medtrum. Tu conexión sigue leyendo los valores en mmol/L mientras no la confirmes.\n\n¿Comprobarla ahora con tu app de Medtrum?",
+                "GlucoWin ahora pide confirmar la unidad de Medtrum. Las conexiones de {0} siguen leyendo los valores en mmol/L mientras no la confirmes en Personas." })
+                foreach (var lang in new[] { "en", "de", "fil", "fr", "it", "ja", "nl", "pl", "pt", "ru", "tr", "zh" })
+                {
+                    I18n.Init(lang);
+                    Ok(I18n.T(k) != k, "MEDCONF: translated (" + lang + "): " + k.Substring(0, 30));
+                }
+            }
+            finally { I18n.Init(was); }
         }
 
     }

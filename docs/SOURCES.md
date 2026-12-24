@@ -104,7 +104,7 @@ GlucoWin signs in as a **Medtrum EasyFollow follower**.
 3. **Server**: *Europe (medtrum.eu)* for European accounts, *Global (medtrum.com)* for the rest of the world.
 4. **Patient**: leave *Automatic (the first one)*, or click **Search** and choose if the account follows several people. As with LibreLinkUp, GlucoWin remembers the person and asks again if the account starts following someone else.
 5. Click **Save and connect**.
-6. GlucoWin reads the value Medtrum is sending and asks whether it matches what your Medtrum app shows right now (Medtrum doesn't say whether it sends mmol/L or mg/dL). Compare it with the app and click **Yes** if it matches. If it doesn't, wait until the app shows a new reading and click **Check with my app...** next to **Unit of Medtrum values**. You can check or change the unit at any time there.
+6. GlucoWin reads the value Medtrum is sending and asks whether it matches what your Medtrum app shows right now (Medtrum doesn't say whether it sends mmol/L or mg/dL). Compare it with the app and click **Yes** if it matches. If it doesn't, wait until the app shows a new reading and click **Check with my app...** next to **Unit of Medtrum values**. Until the unit is confirmed, or you choose mmol/L or mg/dL there yourself, GlucoWin shows no Medtrum readings for this connection. You can check or change the unit at any time there.
 
 ---
 

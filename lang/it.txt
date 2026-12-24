@@ -832,3 +832,9 @@
 859|{0}: dati
 864|Limitato: una sola osservazione notturna
 865|Il report è cambiato durante l'esportazione (un'altra persona, altre date o altri dati). Non è stato salvato nulla: esportalo di nuovo.
+866|Non confermata (nessuna lettura mostrata)
+867|Medtrum: conferma l'unità di questa connessione per vederne le letture.
+868|Le letture di questa connessione Medtrum non vengono mostrate finché non confermi l'unità.\n\nVerificarla ora con la tua app Medtrum?
+869|Le letture Medtrum di {0} non vengono mostrate finché non confermi l'unità in Persone.
+870|GlucoWin ora chiede di confermare l'unità di Medtrum. La tua connessione continua a leggere i valori in mmol/L finché non la confermi.\n\nVerificarla ora con la tua app Medtrum?
+871|GlucoWin ora chiede di confermare l'unità di Medtrum. Le connessioni di {0} continuano a leggere i valori in mmol/L finché non la confermi in Persone.

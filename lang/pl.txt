@@ -832,3 +832,9 @@
 859|{0}: dane
 864|Ograniczone: tylko jedna obserwacja nocna
 865|Raport zmienił się podczas eksportu (inna osoba, inne daty lub inne dane). Nic nie zostało zapisane: wyeksportuj go ponownie.
+866|Niepotwierdzona (bez odczytów)
+867|Medtrum: potwierdź jednostkę tego połączenia, aby zobaczyć odczyty.
+868|Odczyty tego połączenia Medtrum nie są pokazywane, dopóki nie potwierdzisz jednostki.\n\nSprawdzić ją teraz w aplikacji Medtrum?
+869|Odczyty Medtrum osoby {0} nie są pokazywane, dopóki nie potwierdzisz jednostki w Osobach.
+870|GlucoWin prosi teraz o potwierdzenie jednostki Medtrum. Twoje połączenie nadal odczytuje wartości w mmol/L, dopóki jej nie potwierdzisz.\n\nSprawdzić ją teraz w aplikacji Medtrum?
+871|GlucoWin prosi teraz o potwierdzenie jednostki Medtrum. Połączenia osoby {0} nadal odczytują wartości w mmol/L, dopóki nie potwierdzisz jej w Osobach.

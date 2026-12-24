@@ -28,6 +28,8 @@ namespace GlucoPC
         /// <summary>The last poll got a value that doesn't fit the unit set for the source (Medtrum): the window asks the user to
         /// check the unit.</summary>
         public volatile bool UnitMismatch;
+        /// <summary>The last poll was refused: this Medtrum connection's unit is not confirmed yet (GW-CALC-06).</summary>
+        public volatile bool UnitUnconfirmed;
         public event Action<Reading> NewValue;
 
         readonly object srcLock = new object();
@@ -234,6 +236,7 @@ namespace GlucoPC
             }
             so.CredentialsRejected = so.RateLimited = false;
             so.UnitMismatch = false;
+            so.UnitUnconfirmed = false;
             so.BoundNow = false;
             Reading r;
             DataStore.BeginPoll(Store, gen, () => run && Bound); // readings the source adds while fetching are checked too
@@ -255,6 +258,7 @@ namespace GlucoPC
             }
             LastPoll = Gl.Now();
             UnitMismatch = so.UnitMismatch;
+            UnitUnconfirmed = so.UnitUnconfirmed;
             if (so.CredentialsRejected) authFails++; else if (r != null) authFails = 0;
             rateLimited = so.RateLimited;
             if (r == null || !Gl.Valid(r.Mgdl))

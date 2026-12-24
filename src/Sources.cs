@@ -16,6 +16,9 @@ namespace GlucoPC
         /// <summary>The last attempt got a value that doesn't fit the unit set for the source (Medtrum): nothing was shown.
         /// Cleared by the engine before each attempt.</summary>
         public bool UnitMismatch;
+        /// <summary>The last attempt was refused because the unit of a new or switched Medtrum connection is not confirmed yet
+        /// (GW-CALC-06, owner decision 2026-12-24): nothing was shown or stored. Cleared by the engine before each attempt.</summary>
+        public bool UnitUnconfirmed;
         public abstract string Name { get; }
         public abstract Reading Fetch(AppSettings s, DataStore st);
         public virtual Dictionary<string, string> GetPatients(AppSettings s) { return null; }
@@ -676,10 +679,28 @@ namespace GlucoPC
             }
         }
 
-        /// <summary>A Medtrum value in mg/dL, read in the unit the user confirmed: "mgdl" as mg/dL, anything else (not checked,
-        /// "mmol", or a value this version doesn't know) as mmol/L. 0 = not a reading; the caller checks Gl.Valid.</summary>
+        /// <summary>The unit of a new or switched connection whose check was declined or failed: no value is accepted until the
+        /// user confirms the unit or chooses it (GW-CALC-06, owner decision 2026-12-24).</summary>
+        internal const string Pending = "pending";
+
+        /// <summary>Whether saving a Medtrum connection must first compare Medtrum's value with the user's app: a new connection, or
+        /// one switched to another account, server or patient, unless the user chose mmol/L or mg/dL by hand in this edit.</summary>
+        internal static bool NeedsConfirm(bool newOrSwitched, string before, string after)
+        {
+            if (!newOrSwitched) return false;
+            after = after ?? "";
+            return !((after == "mmol" || after == "mgdl") && after != (before ?? ""));
+        }
+
+        /// <summary>A unit this connection may be read in: confirmed ("mmol", "mgdl") or an existing connection never checked ("",
+        /// read as mmol/L, as before 2.10.6). Not confirmed or unknown: no value is accepted.</summary>
+        internal static bool UnitUsable(string unit) { unit = unit ?? ""; return unit == "" || unit == "mmol" || unit == "mgdl"; }
+
+        /// <summary>A Medtrum value in mg/dL, read in the unit the user confirmed: "mgdl" as mg/dL, "mmol" or "" (an existing
+        /// connection never checked) as mmol/L. Not confirmed or unknown: 0. 0 = not a reading; the caller checks Gl.Valid.</summary>
         internal static int ToMgdl(double g, string unit)
         {
+            if (!UnitUsable(unit)) return 0;
             return unit == "mgdl" ? Gl.FromMgdl(g) : Gl.FromMmol(g);
         }
 
@@ -775,6 +796,7 @@ namespace GlucoPC
         Reading ParseMonitor(object o, string pid, string unit)
         {
             UnitMismatch = false;
+            UnitUnconfirmed = false;
             var arr = Json.Arr(o, "monitorlist");
             if (arr == null || arr.Length == 0) { LastError = I18n.T("Medtrum: no hay pacientes."); return null; }
             foreach (var d in arr)
@@ -797,6 +819,12 @@ namespace GlucoPC
                 // mmol/L when not checked, the unit seen in public third-party traces. Never guessed from the size of the
                 // value: one that doesn't fit the unit (5.9 as mg/dL, 106 as mmol/L) is not a valid reading, so nothing is
                 // shown and the user is asked to check the unit; a high can never become a low.
+                if (!UnitUsable(unit))
+                {
+                    UnitUnconfirmed = true;
+                    LastError = I18n.T("Medtrum: confirma la unidad de esta conexión para ver sus lecturas.");
+                    return null;
+                }
                 int mg = ToMgdl(g, unit);
                 if (!Gl.Valid(mg))
                 {

@@ -832,3 +832,9 @@
 859|{0}: veriler
 864|Sınırlı: tek bir gece gözlemi
 865|Rapor dışa aktarılırken değişti (başka bir kişi, başka tarihler ya da başka veriler). Hiçbir şey kaydedilmedi: lütfen yeniden dışa aktarın.
+866|Onaylanmadı (değer gösterilmez)
+867|Medtrum: değerlerini görmek için bu bağlantının birimini onaylayın.
+868|Birimi onaylayana kadar bu Medtrum bağlantısının değerleri gösterilmez.\n\nŞimdi Medtrum uygulamanızla kontrol edilsin mi?
+869|Birimi Kişiler bölümünde onaylayana kadar {0} için Medtrum değerleri gösterilmez.
+870|GlucoWin artık Medtrum biriminin onaylanmasını istiyor. Bağlantınız, siz onaylayana kadar değerleri mmol/L olarak okumaya devam eder.\n\nŞimdi Medtrum uygulamanızla kontrol edilsin mi?
+871|GlucoWin artık Medtrum biriminin onaylanmasını istiyor. {0} bağlantıları, siz Kişiler bölümünde onaylayana kadar değerleri mmol/L olarak okumaya devam eder.

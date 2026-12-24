@@ -87,8 +87,10 @@ namespace GlucoPC
             // "none" follows no one: nothing will be written, the history stays bound as it is
             if (change == SourceChange.Identity && (srcDraft.Source ?? "") == "") change = SourceChange.Options;
             if (change == SourceChange.None) { srcDraft = null; SourceDirty = false; UpdateSourceStatus(); return true; }
-            // a new Medtrum connection whose unit was not checked: compare Medtrum's current value with the user's app first
-            if (change == SourceChange.Identity && (srcDraft.Source ?? "") == "medtrum" && string.IsNullOrEmpty(srcDraft.MedUnit) && !medUnitAsked.Contains(srcDraft))
+            // a new or switched Medtrum connection: compare Medtrum's current value with the user's app first (GW-CALC-06); if that
+            // is declined or fails, the connection is saved as not confirmed and accepts no readings until the unit is confirmed
+            if ((srcDraft.Source ?? "") == "medtrum" && MedtrumSource.NeedsConfirm(change == SourceChange.Identity, SourceIdentity.MainOf(S).MedUnit, srcDraft.MedUnit)
+                && !medUnitAsked.Contains(srcDraft))
             {
                 if (medChecking) return false;
                 medChecking = true;
@@ -99,7 +101,7 @@ namespace GlucoPC
                 {
                     medChecking = false;
                     if (!ReferenceEquals(srcDraft, draft)) return;
-                    if (u != null) draft.MedUnit = u;
+                    draft.MedUnit = u ?? MedtrumSource.Pending;
                     ApplySource();
                 });
                 return false;
@@ -389,14 +391,16 @@ namespace GlucoPC
             return Flow(c, b);
         }
 
-        /// <summary>The unit Medtrum sends values in (owner decision 2026-12-24, GW-CALC-06): not checked (read as mmol/L, as
-        /// before), mmol/L or mg/dL, and a button that compares Medtrum's current value with the user's Medtrum app.</summary>
+        /// <summary>The unit Medtrum sends values in (owner decisions 2026-12-24, GW-CALC-06): mmol/L, mg/dL, or not set: "not checked
+        /// (read as mmol/L)" only for an existing connection set up before the check, otherwise "not confirmed" (no readings).
+        /// The button compares Medtrum's current value with the user's Medtrum app.</summary>
         Control MedUnitRow(Func<string> get, Action<string> set, Func<AppSettings> settingsFor, Action changed)
         {
             var c = new DarkCombo { Width = Theme.S(220) };
-            var items = new[] { new UiItem("", I18n.T("Sin comprobar (se leen en mmol/L)")), new UiItem("mmol", "mmol/L"), new UiItem("mgdl", "mg/dL") };
-            foreach (var it in items) c.Items.Add(it);
             string cur = get() ?? "";
+            var unset = cur == "" ? new UiItem("", I18n.T("Sin comprobar (se leen en mmol/L)")) : new UiItem(MedtrumSource.Pending, I18n.T("Sin confirmar (no se muestran lecturas)"));
+            var items = new[] { unset, new UiItem("mmol", "mmol/L"), new UiItem("mgdl", "mg/dL") };
+            foreach (var it in items) c.Items.Add(it);
             c.SelectedItem = items.FirstOrDefault(i => i.Key == cur) ?? items[0];
             c.SelectedIndexChanged += delegate
             {
@@ -436,18 +440,19 @@ namespace GlucoPC
             if (!peopleDirty || peopleDraft == null) { peopleDirty = false; return true; }
             var committed = new Dictionary<string, PersonConfig>(StringComparer.OrdinalIgnoreCase);
             foreach (var p in S.People) committed[p.Id] = p;
-            // a new or changed Medtrum connection whose unit was not checked: compare with the user's app first, one at a time
+            // a new or switched Medtrum connection: compare with the user's app first, one at a time (GW-CALC-06)
             foreach (var d in peopleDraft)
             {
-                if (!d.Enabled || (d.Source ?? "") != "medtrum" || !string.IsNullOrEmpty(d.MedUnit) || medUnitAsked.Contains(d)) continue;
+                if (!d.Enabled || (d.Source ?? "") != "medtrum" || medUnitAsked.Contains(d)) continue;
                 PersonConfig was;
-                if (committed.TryGetValue(d.Id, out was) && SourceIdentity.Compare(was, d) != SourceChange.Identity) continue;
+                bool known = committed.TryGetValue(d.Id, out was);
+                if (!MedtrumSource.NeedsConfirm(!known || SourceIdentity.Compare(was, d) == SourceChange.Identity, known ? was.MedUnit : "", d.MedUnit)) continue;
                 if (medChecking) return false;
                 medChecking = true;
                 medUnitAsked.Add(d);
                 var dd = d;
                 var t = new AppSettings(); d.ApplyTo(t); t.SaveHook = () => { };
-                m.CheckMedtrumUnit(t, false, u => { medChecking = false; if (u != null) dd.MedUnit = u; ApplyPeople(); });
+                m.CheckMedtrumUnit(t, false, u => { medChecking = false; dd.MedUnit = u ?? MedtrumSource.Pending; ApplyPeople(); });
                 return false;
             }
             var reserved = new HashSet<string>(peopleDraft.Select(x => x.Id), StringComparer.OrdinalIgnoreCase);

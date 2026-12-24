@@ -834,3 +834,9 @@
 859|{0}: data
 864|Limited: a single overnight observation
 865|The report changed while it was being exported (another person, other dates or other data). Nothing was saved: please export it again.
+866|Not confirmed (no readings shown)
+867|Medtrum: confirm this connection's unit to see its readings.
+868|This Medtrum connection's readings aren't shown until you confirm the unit.\n\nCheck it now with your Medtrum app?
+869|{0}'s Medtrum readings aren't shown until you confirm the unit in People.
+870|GlucoWin now asks you to confirm Medtrum's unit. Your connection keeps reading values as mmol/L until you confirm it.\n\nCheck it now with your Medtrum app?
+871|GlucoWin now asks you to confirm Medtrum's unit. The connections of {0} keep reading values as mmol/L until you confirm it in People.

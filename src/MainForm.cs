@@ -345,43 +345,76 @@ namespace GlucoPC
         readonly HashSet<string> medUnitAsked = new HashSet<string>();
         bool medUnitAsking;
 
-        /// <summary>A Medtrum value that doesn't fit the unit set is never shown: the user is asked, once a session per connection,
-        /// to compare with their Medtrum app. For the main person the confirmed unit is saved straight away (same history).</summary>
+        /// <summary>A Medtrum value that doesn't fit the unit set, or a connection whose unit is not confirmed yet, is never shown:
+        /// the user is asked, once a session per connection, to compare with their Medtrum app. For the main person the confirmed
+        /// unit is saved straight away (same history). Connections set up before the check keep working and are asked once
+        /// (GW-CALC-06, owner decision 2026-12-24).</summary>
         void AskMedUnitIfMismatch()
         {
             if (medUnitAsking) return;
-            if (Engine != null && Engine.UnitMismatch && S.Source == "medtrum" && medUnitAsked.Add("main"))
+            if (AskMedLegacyOnce()) return;
+            if (Engine != null && (Engine.UnitMismatch || Engine.UnitUnconfirmed) && S.Source == "medtrum" && medUnitAsked.Add("main"))
             {
                 medUnitAsking = true;
-                SafeInvoke(() =>
-                {
-                    if (MessageBox.Show(this, I18n.T("Medtrum ha enviado un valor que no encaja con la unidad configurada, así que no se muestra.\n\n¿Comprobar ahora la unidad con tu app de Medtrum?"),
-                        "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) { medUnitAsking = false; return; }
-                    var t = new AppSettings();
-                    SourceIdentity.MainOf(S).ApplyTo(t);
-                    t.SaveHook = () => { };
-                    CheckMedtrumUnit(t, true, u =>
-                    {
-                        medUnitAsking = false;
-                        if (u == null || S.Source != "medtrum") return;
-                        var draft = SourceIdentity.MainOf(S);
-                        draft.MedUnit = u;
-                        HistoryIntegrity.DeleteResult del;
-                        if (!CommitMainSource(draft, SourceChange.Options, HistoryChoice.Continue, out del))
-                            MessageBox.Show(this, I18n.T("No se pudo guardar la nueva conexión en el disco, así que no ha cambiado nada. Comprueba que haya espacio en el disco y vuelve a intentarlo."),
-                                "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        else { medUnitAsked.Remove("main"); RebuildPages(); }
-                    });
-                });
+                string q = Engine.UnitUnconfirmed
+                    ? I18n.T("Las lecturas de esta conexión de Medtrum no se muestran hasta que confirmes la unidad.\n\n¿Comprobarla ahora con tu app de Medtrum?")
+                    : I18n.T("Medtrum ha enviado un valor que no encaja con la unidad configurada, así que no se muestra.\n\n¿Comprobar ahora la unidad con tu app de Medtrum?");
+                SafeInvoke(() => ConfirmMainMedUnit(q));
                 return;
             }
             foreach (var pr in people)
             {
-                if (!pr.Engine.UnitMismatch || (pr.P.Source ?? "") != "medtrum" || !medUnitAsked.Add(pr.P.Id)) continue;
+                if ((!pr.Engine.UnitMismatch && !pr.Engine.UnitUnconfirmed) || (pr.P.Source ?? "") != "medtrum" || !medUnitAsked.Add(pr.P.Id)) continue;
                 string who = pr.Name;
-                SafeInvoke(() => MessageBox.Show(this, I18n.T("Medtrum ha enviado para {0} un valor que no encaja con la unidad configurada, así que no se muestra. Comprueba la unidad en Personas.", who),
-                    "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Information));
+                string msg = pr.Engine.UnitUnconfirmed
+                    ? I18n.T("Las lecturas de Medtrum de {0} no se muestran hasta que confirmes la unidad en Personas.", who)
+                    : I18n.T("Medtrum ha enviado para {0} un valor que no encaja con la unidad configurada, así que no se muestra. Comprueba la unidad en Personas.", who);
+                SafeInvoke(() => MessageBox.Show(this, msg, "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Information));
             }
+        }
+
+        /// <summary>Asks the question q and, on Yes, compares Medtrum's current value with the user's app; a confirmed unit is saved
+        /// for the main connection straight away. Declined or failed: nothing changes.</summary>
+        void ConfirmMainMedUnit(string q)
+        {
+            if (MessageBox.Show(this, q, "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) { medUnitAsking = false; return; }
+            var t = new AppSettings();
+            SourceIdentity.MainOf(S).ApplyTo(t);
+            t.SaveHook = () => { };
+            CheckMedtrumUnit(t, true, u =>
+            {
+                medUnitAsking = false;
+                if (u == null || S.Source != "medtrum") return;
+                var draft = SourceIdentity.MainOf(S);
+                draft.MedUnit = u;
+                HistoryIntegrity.DeleteResult del;
+                if (!CommitMainSource(draft, SourceChange.Options, HistoryChoice.Continue, out del))
+                    MessageBox.Show(this, I18n.T("No se pudo guardar la nueva conexión en el disco, así que no ha cambiado nada. Comprueba que haya espacio en el disco y vuelve a intentarlo."),
+                        "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                else { medUnitAsked.Remove("main"); RebuildPages(); }
+            });
+        }
+
+        /// <summary>Connections set up before the unit check ("" = read as mmol/L) keep working; the user is asked once, ever, to
+        /// confirm the unit (the main connection here, other people in People). True if it asked now.</summary>
+        bool AskMedLegacyOnce()
+        {
+            if (S.MedLegacyAsked) return false;
+            bool main = S.Source == "medtrum" && (S.MedUnit ?? "") == "";
+            var others = people.Where(pr => (pr.P.Source ?? "") == "medtrum" && (pr.P.MedUnit ?? "") == "").Select(pr => pr.Name).ToList();
+            if (!main && others.Count == 0) return false;
+            S.MedLegacyAsked = true;
+            S.Save();
+            medUnitAsking = true;
+            SafeInvoke(() =>
+            {
+                if (others.Count > 0)
+                    MessageBox.Show(this, I18n.T("GlucoWin ahora pide confirmar la unidad de Medtrum. Las conexiones de {0} siguen leyendo los valores en mmol/L mientras no la confirmes en Personas.", string.Join(", ", others)),
+                        "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                if (main) ConfirmMainMedUnit(I18n.T("GlucoWin ahora pide confirmar la unidad de Medtrum. Tu conexión sigue leyendo los valores en mmol/L mientras no la confirmes.\n\n¿Comprobarla ahora con tu app de Medtrum?"));
+                else medUnitAsking = false;
+            });
+            return true;
         }
 
         protected override void OnHandleCreated(EventArgs e)

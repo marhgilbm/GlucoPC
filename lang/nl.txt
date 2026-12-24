@@ -832,3 +832,9 @@
 859|{0}: gegevens
 864|Beperkt: één nachtelijke waarneming
 865|Het rapport veranderde tijdens het exporteren (een andere persoon, andere datums of andere gegevens). Er is niets opgeslagen: exporteer het opnieuw.
+866|Niet bevestigd (geen waarden getoond)
+867|Medtrum: bevestig de eenheid van deze verbinding om de waarden te zien.
+868|De waarden van deze Medtrum-verbinding worden pas getoond als je de eenheid bevestigt.\n\nNu controleren met je Medtrum-app?
+869|De Medtrum-waarden van {0} worden pas getoond als je de eenheid bevestigt bij Personen.
+870|GlucoWin vraagt nu om de eenheid van Medtrum te bevestigen. Je verbinding blijft de waarden in mmol/L lezen tot je die bevestigt.\n\nNu controleren met je Medtrum-app?
+871|GlucoWin vraagt nu om de eenheid van Medtrum te bevestigen. De verbindingen van {0} blijven de waarden in mmol/L lezen tot je die bevestigt bij Personen.

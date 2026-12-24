@@ -73,7 +73,7 @@ namespace GlucoPC.Tests
             Eq(106, MedtrumSource.ToMgdl(5.9, "mmol"), "MEDUNIT: ToMgdl mmol/L");
             Eq(106, MedtrumSource.ToMgdl(106, "mgdl"), "MEDUNIT: ToMgdl mg/dL");
             Eq(106, MedtrumSource.ToMgdl(5.9, ""), "MEDUNIT: ToMgdl unchecked is mmol/L");
-            Eq(106, MedtrumSource.ToMgdl(5.9, "something else"), "MEDUNIT: an unknown stored value is read as mmol/L, never as mg/dL");
+            Eq(0, MedtrumSource.ToMgdl(5.9, "something else"), "MEDUNIT: an unknown stored value is not confirmed: no value (GW-CALC-06, 2026-12-24)");
         }
 
         /// <summary>Would fail if the unit were not saved with the connection, if changing it started a new history, if it
