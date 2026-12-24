@@ -760,7 +760,7 @@ namespace GlucoPC
                     {
                         var data = new TablePages(table, I18n.T("{0}: datos", DayViewName(DayView)), I18n.T("Página {0} de {1}"));
                         int total = 1 + data.Count;
-                        pdf = ReportPdf.Build(total, i => i == 0 ? ReportImage(ci) : data.Render(i - 1, total), b => b.Dispose(), ci);
+                        pdf = ReportPdf.Build(total, i => i == 0 ? ReportImage(ci) : data.Render(i - 1, total), b => b.Dispose(), ci, i => i == 0 ? pageLinks : null);
                     }
                     finally { Cursor.Current = old; }
                     SafeExport.Write(dlg.FileName, pdf);
@@ -778,6 +778,9 @@ namespace GlucoPC
 
         /// <summary>Page 1: the report's graph as the card paints it (no hover label, no buttons) at a fixed landscape size with
         /// print colours, drawn k times larger than on screen so text and lines stay sharp on paper; the header and footer are in the picture too.</summary>
+        /// <summary>Clickable areas on the last report picture made (the website text and its QR code), in its pixels.</summary>
+        List<PdfLink> pageLinks = new List<PdfLink>();
+
         Bitmap ReportImage(CultureInfo ci)
         {
             // always a landscape graph, whatever the card's shape on screen (the dashboard card is taller than wide)
@@ -813,11 +816,12 @@ namespace GlucoPC
                         var qr = QrCode.Encode(Legal.Site);
                         string site = Legal.Site.TrimEnd('/');
                         int qrSize = Theme.S(84), textW = w - 2 * pad - qrSize - Theme.S(20);
-                        float noteH, siteH;
+                        float noteH, siteH, siteW;
                         using (var mg = Graphics.FromImage(card))
                         {
                             noteH = mg.MeasureString(note, Theme.Small, textW, StringFormat.GenericTypographic).Height;
                             siteH = mg.MeasureString(site, Theme.Base, textW, StringFormat.GenericTypographic).Height;
+                            siteW = mg.MeasureString(site, Theme.Base, textW, StringFormat.GenericTypographic).Width;
                         }
                         int footTop = head + (bottom - top) + pad;
                         int footH = Math.Max(qrSize, (int)Math.Ceiling(noteH + Theme.S(8) + siteH));
@@ -846,6 +850,10 @@ namespace GlucoPC
                             for (int r = 0; r < qr.GetLength(0); r++)
                                 for (int c = 0; c < qr.GetLength(1); c++)
                                     if (qr[r, c]) g.FillRectangle(Brushes.Black, qx + (c + 4) * px, qy + (r + 4) * px, px, px);
+                            // both open the website when the PDF is clicked
+                            pageLinks = new List<PdfLink>();
+                            pageLinks.Add(new PdfLink(new RectangleF(pad * k, (footTop + noteH + Theme.S(8)) * k, siteW * k, siteH * k), Legal.Site));
+                            pageLinks.Add(new PdfLink(new RectangleF(qx, qy, px * mods, px * mods), Legal.Site));
                         }
                     }
                 });

@@ -190,6 +190,34 @@ namespace GlucoPC.Tests
                 Ok(Encoding.ASCII.GetString(ReportPdf.Build(wide, CultureInfo.GetCultureInfo("en-CA"))).Contains("/MediaBox [0 0 792 612]"), "PDF page 1: a wide picture gets a landscape page");
         }
 
+        /// <summary>Would fail if the website on page 1 were only a picture (owner: the link should be clickable): each link
+        /// must become a PDF link area over the right spot, pointing at the right address, on its page only.</summary>
+        static void Test_Pdf_ClickableLinks()
+        {
+            var ci = CultureInfo.GetCultureInfo("en-CA");
+            var link = new PdfLink(new RectangleF(30, 150, 60, 20), "https://glucowin.macuha.com/");
+            byte[] pdf = ReportPdf.Build(2, i => new Bitmap(300, 200), b => b.Dispose(), ci, i => i == 0 ? new List<PdfLink> { link } : null);
+            string s = Encoding.ASCII.GetString(pdf);
+            Eq(1, Regex.Matches(s, "/Subtype /Link").Count, "PDF link: one link area, on page 1 only");
+            Ok(s.Contains("/URI (https://glucowin.macuha.com/)"), "PDF link: it opens the website");
+            // 300 x 200 picture on Letter landscape: scale 2.48, placed at 24, 58; the PDF y axis points up
+            Ok(s.Contains("/Rect [98.4 132.4 247.2 182]"), "PDF link: the area sits exactly over the linked spot of the picture");
+            Ok(s.Contains("/Border [0 0 0]"), "PDF link: no box drawn around it");
+            Eq(1, Regex.Matches(s, "/Annots ").Count, "PDF link: only page 1 lists links");
+            var m = Regex.Match(s, @"startxref\s+(\d+)\s+%%EOF\s*$");
+            int xref = int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture);
+            var lines = s.Substring(xref).Split('\n');
+            int count = int.Parse(lines[1].Trim().Split(' ')[1], CultureInfo.InvariantCulture);
+            Eq(10, count, "PDF link: 2 + 3 per page + 1 link object, plus the free entry");
+            bool all = true;
+            for (int i = 1; i < count; i++) { int off = int.Parse(lines[2 + i].Substring(0, 10), CultureInfo.InvariantCulture); if (!s.Substring(off).StartsWith(i + " 0 obj")) all = false; }
+            Ok(all, "PDF link: every xref entry points at its object");
+            string odd = Encoding.ASCII.GetString(ReportPdf.Build(1, i => new Bitmap(300, 200), b => b.Dispose(), ci, i => new List<PdfLink> { new PdfLink(new RectangleF(0, 0, 10, 10), @"https://x.example/a(b)\c") }));
+            Ok(odd.Contains(@"/URI (https://x.example/a\(b\)\\c)"), "PDF link: brackets and backslashes in an address are escaped");
+            string rp = File.ReadAllText(@"src\Reports.cs");
+            Ok(Regex.Matches(rp, @"pageLinks\.Add\(new PdfLink\(").Count == 2 && rp.Contains("i => i == 0 ? pageLinks : null"), "PDF page 1: the website text and the QR code are both clickable");
+        }
+
         static double Contrast(Color a, Color b)
         {
             Func<Color, double> lum = c => { Func<int, double> ch = v => { double s = v / 255.0; return s <= 0.03928 ? s / 12.92 : Math.Pow((s + 0.055) / 1.055, 2.4); }; return 0.2126 * ch(c.R) + 0.7152 * ch(c.G) + 0.0722 * ch(c.B); };

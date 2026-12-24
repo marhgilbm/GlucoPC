@@ -23,9 +23,12 @@ namespace GlucoPC
 
         public static byte[] Build(Bitmap image, CultureInfo ci) { return Build(1, i => image, b => { }, ci); }
 
+        public static byte[] Build(int count, Func<int, Bitmap> page, Action<Bitmap> done, CultureInfo ci) { return Build(count, page, done, ci, null); }
+
         /// <summary>count pages; page(i) gives page i's picture, done(picture) is called as soon as it is written (one page
-        /// in memory at a time, however long the table).</summary>
-        public static byte[] Build(int count, Func<int, Bitmap> page, Action<Bitmap> done, CultureInfo ci)
+        /// in memory at a time, however long the table). links(i), asked after page(i), gives that page's clickable areas in the
+        /// picture's pixels (or null).</summary>
+        public static byte[] Build(int count, Func<int, Bitmap> page, Action<Bitmap> done, CultureInfo ci, Func<int, IList<PdfLink>> links)
         {
             string region = "";
             try { region = new RegionInfo(ci.Name).TwoLetterISORegionName; } catch (ArgumentException) { }
@@ -35,7 +38,7 @@ namespace GlucoPC
             var inv = CultureInfo.InvariantCulture;
 
             var ms = new MemoryStream();
-            var offsets = new long[3 + 3 * count];
+            var offsets = new List<long>(new long[3 + 3 * count]); // link objects are numbered after the pages' objects
             Action<string> put = t => { var b = Encoding.ASCII.GetBytes(t); ms.Write(b, 0, b.Length); };
             put("%PDF-1.4\n");
             ms.Write(new byte[] { 0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A }, 0, 6); // binary marker: the file is not plain text
@@ -46,6 +49,7 @@ namespace GlucoPC
                 int po = 3 + 3 * i, io = po + 1, co = po + 2;
                 kids.Append(po).Append(" 0 R ");
                 var image = page(i);
+                var pageLinks = links == null ? null : links(i);
                 try
                 {
                     int w = image.Width, h = image.Height;
@@ -56,8 +60,20 @@ namespace GlucoPC
                     bool gray;
                     byte[] pixels = Zlib(Pixels(image, out gray));
                     string content = string.Format(inv, "q {0:0.###} 0 0 {1:0.###} {2:0.###} {3:0.###} cm /Im1 Do Q\n", dw, dh, dx, dy);
+                    var annots = new StringBuilder();
+                    var linkObjs = new List<string>();
+                    if (pageLinks != null)
+                        foreach (var l in pageLinks)
+                        {
+                            int lo = offsets.Count + linkObjs.Count;
+                            annots.Append(lo).Append(" 0 R ");
+                            // picture pixels to page points; the PDF y axis points up
+                            linkObjs.Add(string.Format(inv, "{0} 0 obj\n<< /Type /Annot /Subtype /Link /Rect [{1:0.###} {2:0.###} {3:0.###} {4:0.###}] /Border [0 0 0] /A << /S /URI /URI ({5}) >> >>\nendobj\n",
+                                lo, dx + l.Area.Left * scale, dy + (h - l.Area.Bottom) * scale, dx + l.Area.Right * scale, dy + (h - l.Area.Top) * scale, PdfString(l.Uri)));
+                        }
                     offsets[po] = ms.Position;
-                    put(string.Format(inv, "{0} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {1} {2}] /Resources << /XObject << /Im1 {3} 0 R >> >> /Contents {4} 0 R >>\nendobj\n", po, pw, ph, io, co));
+                    put(string.Format(inv, "{0} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {1} {2}] /Resources << /XObject << /Im1 {3} 0 R >> >> /Contents {4} 0 R{5} >>\nendobj\n", po, pw, ph, io, co,
+                        annots.Length == 0 ? "" : " /Annots [" + annots.ToString().TrimEnd() + "]"));
                     offsets[io] = ms.Position;
                     put(string.Format(inv, "{0} 0 obj\n<< /Type /XObject /Subtype /Image /Width {1} /Height {2} /ColorSpace /{3} /BitsPerComponent 8 /Filter /FlateDecode /Length {4} >>\nstream\n",
                         io, w, h, gray ? "DeviceGray" : "DeviceRGB", pixels.Length));
@@ -65,18 +81,32 @@ namespace GlucoPC
                     put("\nendstream\nendobj\n");
                     offsets[co] = ms.Position;
                     put(string.Format(inv, "{0} 0 obj\n<< /Length {1} >>\nstream\n{2}endstream\nendobj\n", co, content.Length, content));
+                    foreach (var lo in linkObjs) { offsets.Add(ms.Position); put(lo); }
                 }
                 finally { done(image); }
             }
             offsets[2] = ms.Position;
             put(string.Format(inv, "2 0 obj\n<< /Type /Pages /Kids [{0}] /Count {1} >>\nendobj\n", kids.ToString().TrimEnd(), count));
             long xref = ms.Position;
-            int n = offsets.Length;
+            int n = offsets.Count;
             var sb = new StringBuilder("xref\n0 " + n + "\n0000000000 65535 f \n");
             for (int i = 1; i < n; i++) sb.Append(offsets[i].ToString("D10", inv)).Append(" 00000 n \n");
             sb.Append("trailer\n<< /Size ").Append(n).Append(" /Root 1 0 R >>\nstartxref\n").Append(xref.ToString(inv)).Append("\n%%EOF\n");
             put(sb.ToString());
             return ms.ToArray();
+        }
+
+        /// <summary>An ASCII PDF string body: brackets and backslashes escaped, anything else outside printable ASCII as octal.</summary>
+        static string PdfString(string s)
+        {
+            var sb = new StringBuilder();
+            foreach (var b in Encoding.UTF8.GetBytes(s))
+            {
+                if (b == (byte)'(' || b == (byte)')' || b == (byte)'\\') sb.Append('\\').Append((char)b);
+                else if (b < 32 || b > 126) sb.Append('\\').Append(Convert.ToString(b, 8).PadLeft(3, '0'));
+                else sb.Append((char)b);
+            }
+            return sb.ToString();
         }
 
         /// <summary>The picture's pixels, top row first: R, G, B bytes, or one grey byte each when no pixel has colour.</summary>
@@ -123,6 +153,14 @@ namespace GlucoPC
             ms.WriteByte((byte)(b >> 8)); ms.WriteByte((byte)b); ms.WriteByte((byte)(a >> 8)); ms.WriteByte((byte)a);
             return ms.ToArray();
         }
+    }
+
+    /// <summary>A clickable area on a PDF page, in the page picture's pixels, and the web address it opens.</summary>
+    sealed class PdfLink
+    {
+        public readonly RectangleF Area;
+        public readonly string Uri;
+        public PdfLink(RectangleF area, string uri) { Area = area; Uri = uri; }
     }
 
     /// <summary>A report's data table (the CSV's rows) laid out on landscape pages at 150 dpi: black on white, the header
