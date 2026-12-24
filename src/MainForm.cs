@@ -17,7 +17,10 @@ namespace GlucoPC
     /// <summary>Single application window: sidebar navigation + dashboard + all settings pages.</summary>
     partial class MainForm : Form
     {
-        public readonly AppSettings S;
+        readonly AppSettings liveS;
+        /// <summary>The settings. While a PDF report is being built (GW-CALC-18), on the thread building it, the report's own copy,
+        /// so a setting changed meanwhile reaches no page of it; everywhere else, always the live settings.</summary>
+        public AppSettings S { get { var r = rsnap; return r != null && rsnapThread == System.Threading.Thread.CurrentThread.ManagedThreadId ? r.Settings : liveS; } }
         public Engine Engine { get; private set; }
         public readonly AlarmManager Alarms;
         public static bool OpenAdjust;
@@ -100,7 +103,7 @@ namespace GlucoPC
 
         public MainForm(AppSettings s, bool startHidden)
         {
-            S = s;
+            liveS = s;
             DataStore.Cutoff = S.HistoryCutoff; // history kept as long as the settings say (all people)
             DataStore.Encrypt = S.EncryptHistory; // before any history is loaded: existing plain history is converted on load
             ScreenCapture.Hide = S.HideFromCapture; ScreenCapture.Track(this);
@@ -2054,11 +2057,11 @@ namespace GlucoPC
 
         void ComputeHours()
         {
-            string key = dayStart.Ticks + "|" + dayEnd.Ticks + "|" + Engine.Store.Key + "|" + Gl.ZoneKey();
+            string key = dayStart.Ticks + "|" + dayEnd.Ticks + "|" + RKey + "|" + Gl.ZoneKey();
             if (key == hourKey) return;
             var sum = new double[24];
             var cnt = new int[24];
-            foreach (var v in Engine.Store.Range(Gl.FromDate(dayStart), Gl.FromDate(dayEnd.AddDays(1)) - 1))
+            foreach (var v in RRange(Gl.FromDate(dayStart), Gl.FromDate(dayEnd.AddDays(1)) - 1))
             {
                 int hr = Gl.Local(v.Time).Hour;
                 sum[hr] += v.Mgdl; cnt[hr]++;
@@ -2507,10 +2510,10 @@ namespace GlucoPC
             if (!Printing) CardBg(g, dayCard); // the PDF page is plain white
             if (RangeMode && !Printing)
                 using (var pen = new Pen(Theme.Dim, Theme.S(1.5f))) g.DrawLine(pen, dayDash.X - Theme.S(4), dayDash.Y, dayDash.X + Theme.S(4), dayDash.Y);
-            if (dayFollowsToday && dayEnd != DateTime.Today) // past midnight: the shown days move on with today
+            if (dayFollowsToday && dayEnd != RToday) // past midnight: the shown days move on with today
             {
-                int moved = (int)(DateTime.Today - dayEnd).TotalDays;
-                SetDays(dayStart.AddDays(moved), DateTime.Today, false);
+                int moved = (int)(RToday - dayEnd).TotalDays;
+                SetDays(dayStart.AddDays(moved), RToday, false);
                 return;
             }
             if (GmiMode) { PaintGmiCard(g); return; }
@@ -2518,8 +2521,8 @@ namespace GlucoPC
             switch (DayView) { case 5: PaintAgpCard(g); return; case 6: PaintEventsCard(g); return; case 7: PaintTirHourCard(g); return; case 8: PaintWeekdayCard(g); return; case 9: PaintDailyRangeCard(g); return; case 10: PaintDistributionCard(g); return; }
             long from = Gl.FromDate(dayStart), to = Gl.FromDate(dayEnd.AddDays(1));
             // GW-CALC-07: the key is read before the readings, so a change in between gives the next paint another key
-            string storeKey = Engine.Store.Key + "|" + Gl.ZoneKey();
-            var vals = Engine.Store.Range(from, to - 1);
+            string storeKey = RKey + "|" + Gl.ZoneKey();
+            var vals = RRange(from, to - 1);
             int top = dayTop;
             var rc = new RectangleF(Theme.S(16), top, DayW - Theme.S(36), DayH - top - Theme.S(14));
             if (dayReveal < 1) g.SetClip(new RectangleF(0, 0, rc.X + Theme.S(50) + (rc.Width - Theme.S(50)) * dayReveal, DayH));
@@ -2569,16 +2572,16 @@ namespace GlucoPC
         /// real elapsed time (for today, of the time so far, labelled as partial).</summary>
         void ComputeGmi()
         {
-            string key = dayStart.Ticks + "|" + dayEnd.Ticks + "|" + Engine.Store.Key + "|" + Gl.ZoneKey() + "|" + DateTime.Today.Ticks
-                + "|" + (Calc.DayWindowEnd(dayEnd) > Gl.Now() ? Gl.Now() / 60000 : 0) + "|" + ReportCalc.CoverageCadenceMs;
+            long now = RNow();
+            string key = dayStart.Ticks + "|" + dayEnd.Ticks + "|" + RKey + "|" + Gl.ZoneKey() + "|" + RToday.Ticks
+                + "|" + (Calc.DayWindowEnd(dayEnd) > now ? now / 60000 : 0) + "|" + ReportCalc.CoverageCadenceMs;
             if (key == gmiKey && gmiVals != null) return;
             // GW-CALC-04/05/10: each day uses Calc.Gmi, the same rule as the Statistics card, over its own 14 calendar days
             // in real elapsed time (a day with a clock change is 23 or 25 hours, never a fixed 96 periods), through
             // ReportCalc, the path the CSV export uses too.
-            long now = Gl.Now();
             int days = (int)(dayEnd - dayStart).TotalDays + 1;
             long a = Calc.DayWindowStart(dayStart), z = Calc.DayWindowEnd(dayEnd);
-            gmiDays = ReportCalc.GmiByDay(Engine.Store.Range(a - Calc.ContextMs, Math.Min(z + Calc.ContextMs, now)), dayStart, days, now, ReportCalc.CoverageCadenceMs);
+            gmiDays = ReportCalc.GmiByDay(RRange(a - Calc.ContextMs, Math.Min(z + Calc.ContextMs, now)), dayStart, days, now, ReportCalc.CoverageCadenceMs);
             gmiVals = gmiDays.Gmi; gmiAvg = gmiDays.Mean; gmiCov = gmiDays.Coverage; gmiPartial = gmiDays.Partial;
             gmiKey = key;
         }

@@ -831,3 +831,4 @@
 858|Seite {0} von {1}
 859|{0}: Daten
 864|Eingeschränkt: nur eine nächtliche Beobachtung
+865|Der Bericht hat sich während des Exports geändert (andere Person, andere Daten oder andere Werte). Es wurde nichts gespeichert: Bitte exportiere ihn erneut.

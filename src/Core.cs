@@ -1022,6 +1022,24 @@ namespace GlucoPC
             return new HistoryIntegrity.DeleteResult();
         }
 
+        /// <summary>This store's identity: different for every store, so a report can tell whether the person it was asked
+        /// for is still the one shown (GW-CALC-18).</summary>
+        public long Id { get { return storeId; } }
+
+        /// <summary>GW-CALC-18: the readings with from &lt;= Time &lt;= to as new objects, and the key they belong to, read under one
+        /// lock, so the copy and its key always match and later changes to the store never reach the copy.</summary>
+        public List<GlucoseValue> CopyRange(long from, long to, out string key)
+        {
+            lock (lck)
+            {
+                int i = LowerBound(from), j = to == long.MaxValue ? vals.Count : LowerBound(to + 1);
+                var copy = new List<GlucoseValue>(Math.Max(0, j - i));
+                for (int k = i; k < j; k++) copy.Add(new GlucoseValue(vals[k].Time, vals[k].Mgdl));
+                key = storeId + "." + revision;
+                return copy;
+            }
+        }
+
         public List<GlucoseValue> Range(long from, long to)
         {
             lock (lck)

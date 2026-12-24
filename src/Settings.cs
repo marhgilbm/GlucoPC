@@ -160,6 +160,10 @@ namespace GlucoPC
 
     public class AppSettings
     {
+        /// <summary>GW-CALC-18: a copy for building one report, so a setting changed meanwhile (targets, units, colours) can't
+        /// reach half of it. Values are copied; lists are shared but a report only reads them.</summary>
+        internal AppSettings CopyForReport() { return (AppSettings)MemberwiseClone(); }
+
         // ---- source ----
         public string Source { get; set; }
         public int IntervalMin { get; set; }

@@ -71,7 +71,7 @@ namespace GlucoPC.Tests
 
             string mf = File.ReadAllText(@"src\MainForm.cs"), rp = File.ReadAllText(@"src\Reports.cs");
             Ok(mf.Contains("dayPdf = new IconBtn(") && mf.Contains("I18n.T(\"Exportar a PDF\")"), "PDF: the Reports card has a PDF button");
-            Ok(rp.Contains("pdf = ReportPdf.Build(") && rp.Contains("SafeExport.Write(dlg.FileName, pdf);"), "PDF: the file is written the safe way, like the CSV");
+            Ok(rp.Contains("return ReportPdf.Build(") && rp.Contains("pdf = BuildReportPdf(snap, out rows);") && rp.Contains("SafeExport.Write(dlg.FileName, pdf);"), "PDF: the file is written the safe way, like the CSV");
             string lang = I18n.Lang;
             try
             {

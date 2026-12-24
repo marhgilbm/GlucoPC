@@ -833,3 +833,4 @@
 858|Pahina {0} ng {1}
 859|{0}: datos
 864|Limitado: iisang obserbasyon sa magdamag
+865|Nagbago ang ulat habang ine-export ito (ibang tao, ibang petsa o ibang data). Walang na-save: paki-export itong muli.

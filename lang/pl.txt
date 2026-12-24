@@ -831,3 +831,4 @@
 858|Strona {0} z {1}
 859|{0}: dane
 864|Ograniczone: tylko jedna obserwacja nocna
+865|Raport zmienił się podczas eksportu (inna osoba, inne daty lub inne dane). Nic nie zostało zapisane: wyeksportuj go ponownie.

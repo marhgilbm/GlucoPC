@@ -833,3 +833,4 @@
 858|Page {0} of {1}
 859|{0}: data
 864|Limited: a single overnight observation
+865|The report changed while it was being exported (another person, other dates or other data). Nothing was saved: please export it again.

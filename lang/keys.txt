@@ -845,3 +845,4 @@
 858|Página {0} de {1}
 859|{0}: datos
 864|Limitado: una sola observación nocturna
+865|El informe cambió mientras se exportaba (otra persona, otras fechas u otros datos). No se guardó nada: vuelve a exportarlo.

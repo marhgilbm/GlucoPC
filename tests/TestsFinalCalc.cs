@@ -141,5 +141,103 @@ namespace GlucoPC.Tests
                     Ok(id != null && System.IO.File.ReadAllLines(f).Any(l => l.StartsWith(id.Substring(0, id.IndexOf('|') + 1))), "CALC17: \"" + key + "\" is translated in " + System.IO.Path.GetFileName(f));
                 }
         }
+
+        // ------------------------------------------------------------------ GW-CALC-18: one snapshot per PDF
+
+        /// <summary>Would fail if a report snapshot shared reading objects or settings with the live ones, missed a reading
+        /// stored before it was taken, picked up one stored after it, or silently returned part of a range it doesn't hold.</summary>
+        static void Test_Calc18_ReportSnapshotIsOneConsistentCopy()
+        {
+            var keepZone = Gl.Zone; var keepClock = Gl.Clock;
+            try
+            {
+                Gl.Zone = EdmontonZone();
+                long now = LocalMs(2026, 2, 20, 12, 0);
+                Gl.Clock = () => now;
+                var day = new DateTime(2026, 2, 20);
+                var store = new DataStore();
+                int[] four = { 100, 101, 100, 101 };
+                for (int i = 0; i < 4; i++) store.Add(new[] { new GlucoseValue(LocalMs(2026, 2, 20, 6 + i, 0), four[i]) });
+                var s = new AppSettings();
+                long a = Gl.FromDate(day), b = Gl.FromDate(day.AddDays(1)) - 1;
+
+                // taken before the fifth reading: four readings, mean 100.5, whatever happens to the store afterwards
+                var early = ReportSnapshot.Capture(store, s, day, day, now, new DateTime(2026, 2, 20, 12, 0, 0), CultureInfo.GetCultureInfo("en-CA"), Gl.Zone);
+                store.Add(new[] { new GlucoseValue(LocalMs(2026, 2, 20, 10, 0), 300) });
+                var ev = early.Range(a, b);
+                Ok(ev.Count == 4 && Near(ev.Average(x => x.Mgdl), 100.5, 1e-9), "CALC18: a snapshot taken before a backfill keeps 4 readings, mean 100.5");
+                Ok(store.Range(a, b).Count == 5, "CALC18: the live store has the fifth reading");
+                Ok(ReportCalc.Mean(ev.Average(x => x.Mgdl), false, CultureInfo.GetCultureInfo("en-CA")) == "100", "CALC18: shown as 100 mg/dL (whole-number rounding kept)");
+
+                // taken after it: five readings, mean 140.4
+                var late = ReportSnapshot.Capture(store, s, day, day, now, new DateTime(2026, 2, 20, 12, 0, 0), CultureInfo.GetCultureInfo("en-CA"), Gl.Zone);
+                var lv = late.Range(a, b);
+                Ok(lv.Count == 5 && Near(lv.Average(x => x.Mgdl), 140.4, 1e-9), "CALC18: the next snapshot has 5 readings, mean 140.4");
+                Ok(early.Key != late.Key && early.Key != store.Key, "CALC18: each snapshot has its own cache key");
+
+                // copies, not the live objects; settings copied
+                var live = store.Range(a, b);
+                Ok(!lv.Any(x => live.Any(y => object.ReferenceEquals(x, y))), "CALC18: the snapshot's readings are copies");
+                int tmax = s.TargetMax; bool mm = s.UseMmol;
+                s.TargetMax = tmax + 20; s.UseMmol = !mm;
+                Ok(late.Settings.TargetMax == tmax && late.Settings.UseMmol == mm && !object.ReferenceEquals(late.Settings, s), "CALC18: targets and units changed afterwards don't reach the snapshot");
+                s.TargetMax = tmax; s.UseMmol = mm;
+                Ok(late.Now == now && late.Today == day && late.Zone == Gl.Zone && late.Culture.Name == "en-CA", "CALC18: one as-of instant, date, zone and culture");
+
+                // what it holds: every view's span, and nothing outside it is silently cut
+                Ok(late.From <= Calc.DayWindowStart(day) - Calc.ContextMs && late.To >= Gl.FromDate(day.AddDays(2)) + Calc.ContextMs,
+                    "CALC18: it holds GMI by day's 14 days and the lows and highs report's extra days, with context");
+                bool threw = false;
+                try { late.Range(late.From - 1, b); } catch (InvalidOperationException) { threw = true; }
+                Ok(threw, "CALC18: asking for readings it doesn't hold fails instead of returning part of them");
+
+                late.Clear();
+                threw = false;
+                try { late.Range(a, b); } catch (InvalidOperationException) { threw = true; }
+                Ok(threw, "CALC18: a cleared snapshot holds no readings");
+            }
+            finally { Gl.Zone = keepZone; Gl.Clock = keepClock; }
+        }
+
+        /// <summary>Would fail if a PDF could be written after the person, the history, the report or its dates changed while the
+        /// Save dialog was open or the PDF was being built.</summary>
+        static void Test_Calc18_ExportStopsWhenTheReportChanged()
+        {
+            var one = new DataStore(); var other = new DataStore();
+            var d = new DateTime(2026, 2, 20);
+            var r = new ReportRequest(5, d, d.AddDays(13), one, false, d.AddDays(13));
+            Ok(ReportRequest.Changed(r, new ReportRequest(5, d, d.AddDays(13), one, false, d.AddDays(13))) == null, "CALC18: the same request is unchanged");
+            Ok(ReportRequest.Changed(r, new ReportRequest(5, d, d.AddDays(13), other, false, d.AddDays(13))) != null, "CALC18: another person (store): changed");
+            Ok(ReportRequest.Changed(r, new ReportRequest(6, d, d.AddDays(13), one, false, d.AddDays(13))) != null, "CALC18: another report: changed");
+            Ok(ReportRequest.Changed(r, new ReportRequest(5, d.AddDays(1), d.AddDays(14), one, false, d.AddDays(14))) != null, "CALC18: other dates: changed");
+            Ok(ReportRequest.Changed(r, new ReportRequest(5, d, d.AddDays(13), one, true, d.AddDays(14))) != null, "CALC18: dates that follow today, after midnight: changed");
+            var cleared = new ReportRequest(5, d, d.AddDays(13), one, false, d.AddDays(13));
+            cleared.Generation++;
+            Ok(ReportRequest.Changed(r, cleared) != null, "CALC18: the history was deleted (new generation): changed");
+
+            // the export path: the table comes from the snapshot after the dialog; checked again before writing
+            string rp = System.IO.File.ReadAllText(@"src\Reports.cs");
+            int dlg = rp.IndexOf("dlg.ShowDialog(owner)", StringComparison.Ordinal), cap = rp.IndexOf("ReportSnapshot.Capture(", StringComparison.Ordinal);
+            int write = rp.IndexOf("SafeExport.Write(dlg.FileName, pdf)", StringComparison.Ordinal);
+            int recheck = rp.LastIndexOf("ReportRequest.Changed(req, CurrentReportRequest())", write, StringComparison.Ordinal);
+            Ok(dlg > 0 && cap > dlg && recheck > cap && write > recheck, "CALC18: snapshot after the dialog; the request checked again just before writing");
+            int build = rp.IndexOf("internal byte[] BuildReportPdf(", StringComparison.Ordinal);
+            Ok(build > 0 && rp.IndexOf("ReportTable(ci)", build, StringComparison.Ordinal) > build, "CALC18: the table is built inside BuildReportPdf, from the snapshot");
+            // every report read goes through the snapshot-aware helpers
+            string mf = System.IO.File.ReadAllText(@"src\MainForm.cs");
+            foreach (var fn in new[] { "void ComputeEvents()", "void ComputeStackedTables()", "List<GlucoseValue> DayRangeValues()", "string DayDataKey()" })
+            {
+                int i = rp.IndexOf(fn, StringComparison.Ordinal), j = rp.IndexOf("\n        }", i, StringComparison.Ordinal);
+                string body = i > 0 ? rp.Substring(i, j - i) : "Engine.Store";
+                Ok(!body.Contains("Engine.Store") && !body.Contains("Gl.Now()"), "CALC18: " + fn + " reads through the snapshot");
+            }
+            foreach (var fn in new[] { "void ComputeHours()", "void PaintDayCardBody(Graphics g)", "void ComputeGmi()" })
+            {
+                int i = mf.IndexOf(fn, StringComparison.Ordinal), j = mf.IndexOf("\n        }", i, StringComparison.Ordinal);
+                string body = i > 0 ? mf.Substring(i, j - i) : "Engine.Store";
+                Ok(!body.Contains("Engine.Store") && !body.Contains("Gl.Now()") && !body.Contains("DateTime.Today"), "CALC18: " + fn + " reads through the snapshot");
+            }
+        }
+
     }
 }

@@ -831,3 +831,4 @@
 858|Pagina {0} di {1}
 859|{0}: dati
 864|Limitato: una sola osservazione notturna
+865|Il report è cambiato durante l'esportazione (un'altra persona, altre date o altri dati). Non è stato salvato nulla: esportalo di nuovo.

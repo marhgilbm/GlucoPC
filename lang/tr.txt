@@ -831,3 +831,4 @@
 858|Sayfa {0} / {1}
 859|{0}: veriler
 864|Sınırlı: tek bir gece gözlemi
+865|Rapor dışa aktarılırken değişti (başka bir kişi, başka tarihler ya da başka veriler). Hiçbir şey kaydedilmedi: lütfen yeniden dışa aktarın.

@@ -831,3 +831,4 @@
 858|Page {0} sur {1}
 859|{0} : données
 864|Limité : une seule observation nocturne
+865|Le rapport a changé pendant l'exportation (autre personne, autres dates ou autres données). Rien n'a été enregistré : exportez-le à nouveau.

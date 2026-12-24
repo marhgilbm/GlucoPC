@@ -831,3 +831,4 @@
 858|Pagina {0} van {1}
 859|{0}: gegevens
 864|Beperkt: één nachtelijke waarneming
+865|Het rapport veranderde tijdens het exporteren (een andere persoon, andere datums of andere gegevens). Er is niets opgeslagen: exporteer het opnieuw.
