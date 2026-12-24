@@ -46,5 +46,33 @@ namespace GlucoPC.Tests
             }
             finally { I18n.Init(lang); }
         }
+
+        /// <summary>Would fail if a short period counted hours without readings, or if the hour count were off by one.</summary>
+        static void Test_StatsDays_CountsHoursWithDataForShortPeriods()
+        {
+            long now = Gl.FromDate(new DateTime(2026, 4, 1, 12, 0, 0)), hour = 3600000L;
+            var v = Run(now - 3 * hour, now, 5, 120); // the last 3 hours only
+            var st = ReportCalc.Statistics(v, now - 24 * hour, now, 70, 180, 0);
+            Eq(3, st.HoursWithData, "HOURS: 3 of the last 24 hours have readings");
+            Eq(24, st.HoursTotal, "HOURS: a 24-hour period has 24 hours");
+            var one = new List<GlucoseValue> { new GlucoseValue(now - 30 * 60000L, 120), new GlucoseValue(now - 5 * hour - 60000L, 130) };
+            var s2 = ReportCalc.Statistics(one, now - 6 * hour, now, 70, 180, 0);
+            Ok(s2.HoursWithData == 2 && s2.HoursTotal == 6, "HOURS: one reading makes an hour count: 2 of 6 h");
+            var s3 = ReportCalc.Statistics(new List<GlucoseValue>(), now - 3 * hour, now, 70, 180, 0);
+            Ok(s3.HoursWithData == 0 && s3.HoursTotal == 3, "HOURS: no readings: 0 of 3 h");
+
+            string mf = System.IO.File.ReadAllText(@"src\MainForm.cs");
+            Ok(mf.Contains("I18n.T(\"{0} de {1} h\")"), "HOURS: the Readings row shows hours with data for periods under 2 days");
+            string lang = I18n.Lang;
+            try
+            {
+                foreach (var code in new[] { "en", "de", "fil", "fr", "it", "ja", "nl", "pl", "pt", "ru", "tr", "zh" })
+                {
+                    I18n.Init(code);
+                    Ok((I18n.T("{0} de {1} h") != "{0} de {1} h" || code == "pt") && I18n.T(MainForm.HoursNote) != MainForm.HoursNote, "HOURS: texts translated to " + code);
+                }
+            }
+            finally { I18n.Init(lang); }
+        }
     }
 }

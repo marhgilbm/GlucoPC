@@ -824,3 +824,5 @@
 851|Najpierw wybierz pacjenta.
 852|{0} z {1} dni
 853|Dla okresów 2 dni lub dłuższych pokazuje też, ile dni okresu ma odczyty, na przykład 80 z 90 dni: dzień liczy się, jeśli ma co najmniej jeden odczyt.
+854|{0} z {1} godz.
+855|Dla okresów krótszych niż 2 dni pokazuje też, ile godzin okresu ma odczyty, na przykład 3 z 24 godz.: godzina liczy się, jeśli ma co najmniej jeden odczyt.

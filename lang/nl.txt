@@ -824,3 +824,5 @@
 851|Kies eerst de patiënt.
 852|{0} van {1} dagen
 853|Bij periodes van 2 dagen of meer zie je ook hoeveel dagen van de periode metingen hebben, bijvoorbeeld 80 van 90 dagen: een dag telt als er minstens één meting is.
+854|{0} van {1} u
+855|Bij periodes korter dan 2 dagen zie je ook hoeveel uren van de periode metingen hebben, bijvoorbeeld 3 van 24 u: een uur telt als er minstens één meting is.

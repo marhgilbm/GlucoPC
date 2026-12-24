@@ -824,3 +824,5 @@
 851|Önce hastayı seçin.
 852|{1} günün {0} günü
 853|2 gün veya daha uzun dönemlerde, dönemin kaç gününde okuma olduğu da gösterilir, örneğin 90 günün 80 günü: en az bir okuması olan gün sayılır.
+854|{1} saatin {0} saati
+855|2 günden kısa dönemlerde, dönemin kaç saatinde okuma olduğu da gösterilir, örneğin 24 saatin 3 saati: en az bir okuması olan saat sayılır.

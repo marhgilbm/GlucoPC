@@ -826,3 +826,5 @@
 851|Choose the patient first.
 852|{0} of {1} days
 853|For periods of 2 days or more, it also shows how many days of the period have readings, for example 80 of 90 days: a day counts if it has at least one reading.
+854|{0} of {1} h
+855|For periods shorter than 2 days, it also shows how many hours of the period have readings, for example 3 of 24 h: an hour counts if it has at least one reading.

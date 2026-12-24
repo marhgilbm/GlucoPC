@@ -145,7 +145,7 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 - **History chart** from 3 hours to 1 year, or all of it; hover to see each reading's value and time.
 - **Statistics** over its own choice of range:
   - a **time-in-range ring** (very high, high, in range, low, very low), as shares of the time your readings cover; hover it to see how much of the range had no data;
-  - **average, GMI** (in % and mmol/mol), **variability (CV)**, **standard deviation** and number of readings (for 2 days or more, also how many days have data, e.g. "80 of 90 days"), each with an ⓘ explanation. The GMI appears only when the range spans at least 14 calendar days and readings cover at least 70 % of its time; otherwise it says "Insufficient Data".
+  - **average, GMI** (in % and mmol/mol), **variability (CV)**, **standard deviation** and number of readings (also how much of the period has data: "80 of 90 days", or "3 of 24 h" for shorter periods), each with an ⓘ explanation. The GMI appears only when the range spans at least 14 calendar days and readings cover at least 70 % of its time; otherwise it says "Insufficient Data".
 - **Readings by day or by date range**: every reading between the dates you pick, with a theme-coloured calendar.
 - **GMI by day**: a line graph of the GMI for each day of a date range, each from the 14 calendar days up to and including that day, with the same 70 % rule ("Insufficient Data" otherwise); today is marked as partial.
 - **Average by hour of day**: a bar for each hour of the day with the average glucose of that hour over a date range, coloured like the values over your target band; hover a bar for its average and number of readings.

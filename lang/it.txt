@@ -824,3 +824,5 @@
 851|Scegli prima il paziente.
 852|{0} giorni su {1}
 853|Per periodi di 2 giorni o più mostra anche quanti giorni del periodo hanno letture, per esempio 80 giorni su 90: un giorno conta se ha almeno una lettura.
+854|{0} h su {1}
+855|Per periodi inferiori a 2 giorni mostra anche quante ore del periodo hanno letture, per esempio 3 h su 24: un'ora conta se ha almeno una lettura.

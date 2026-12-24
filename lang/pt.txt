@@ -824,3 +824,5 @@
 851|Escolha primeiro o paciente.
 852|{0} de {1} dias
 853|Em períodos de 2 dias ou mais mostra também quantos dias do período têm leituras, por exemplo 80 de 90 dias: um dia conta se tiver pelo menos uma leitura.
+854|{0} de {1} h
+855|Em períodos de menos de 2 dias mostra também quantas horas do período têm leituras, por exemplo 3 de 24 h: uma hora conta se tiver pelo menos uma leitura.

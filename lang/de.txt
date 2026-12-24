@@ -824,3 +824,5 @@
 851|Wähle zuerst den Patienten.
 852|{0} von {1} Tagen
 853|Bei Zeiträumen ab 2 Tagen wird auch angezeigt, an wie vielen Tagen des Zeitraums Werte vorliegen, zum Beispiel 80 von 90 Tagen: Ein Tag zählt, wenn er mindestens einen Wert hat.
+854|{0} von {1} h
+855|Bei Zeiträumen unter 2 Tagen wird auch angezeigt, in wie vielen Stunden des Zeitraums Werte vorliegen, zum Beispiel 3 von 24 h: Eine Stunde zählt, wenn sie mindestens einen Wert hat.

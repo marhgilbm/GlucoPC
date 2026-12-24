@@ -1911,8 +1911,9 @@ namespace GlucoPC
                 new[] { I18n.T("Variabilidad (CV)"), st.Cv.ToString("0") + " %", st.Cv <= 36 ? I18n.T("estable") : I18n.T("alta") },
                 new[] { I18n.T("Desv. estándar"), S.UseMmol ? (st.Sd / Gl.Factor).ToString("0.0") : st.Sd.ToString("0"), Gl.Unit(S.UseMmol) },
                 new[] { I18n.T("Lecturas"), st.Count.ToString(),
-                    // periods of 2 days or more: how many of their days have readings ("80 of 90 days"), as LibreLink shows
-                    S.StatsHours <= 0 || S.StatsHours >= 48 ? ReportCalc.DaysText(st.DaysWithData, st.DaysTotal, I18n.T("{0} de {1} días")) : RangeName(S.StatsHours) } };
+                    // how much of the period has readings, as LibreLink shows: "80 of 90 days" for 2 days or more, "3 of 24 h" below
+                    S.StatsHours <= 0 || S.StatsHours >= 48 ? ReportCalc.DaysText(st.DaysWithData, st.DaysTotal, I18n.T("{0} de {1} días"))
+                        : ReportCalc.DaysText(st.HoursWithData, st.HoursTotal, I18n.T("{0} de {1} h")) } };
             statsInfo.Clear();
             using (var fv = Theme.Semi(11f))
             using (var fi = Theme.Icon(8f))
@@ -2002,7 +2003,7 @@ namespace GlucoPC
 
             // a figure's name or info icon: its explanation
             foreach (var info in statsInfo)
-                if (info.Item1.Contains(statsHover)) { PaintInfoTip(g, info.Item1, bounds, info.Item2, I18n.T(info.Item3) + (info.Item3 == StatsInfoText[1] ? "\n\n" + I18n.T(CoverageNote) : info.Item3 == StatsInfoText[4] ? "\n\n" + I18n.T(DaysNote) : "")); return; }
+                if (info.Item1.Contains(statsHover)) { PaintInfoTip(g, info.Item1, bounds, info.Item2, I18n.T(info.Item3) + (info.Item3 == StatsInfoText[1] ? "\n\n" + I18n.T(CoverageNote) : info.Item3 == StatsInfoText[4] ? "\n\n" + I18n.T(S.StatsHours > 0 && S.StatsHours < 48 ? HoursNote : DaysNote) : "")); return; }
 
             // ring: inside the band between the inner and outer edge, angle measured clockwise from the top
             if (statsParts != null && statsDonut.Width > 0 && st.Available)
@@ -2169,6 +2170,7 @@ namespace GlucoPC
         internal const string CoverageNote = "La cobertura estimada se basa en el espaciado entre las lecturas guardadas. Los huecos regulares pueden hacer que parezca mayor de lo que fue.";
         /// <summary>The Readings figure's "80 of 90 days".</summary>
         internal const string DaysNote = "En periodos de 2 días o más también se muestra cuántos días del periodo tienen lecturas, por ejemplo 80 de 90 días: un día cuenta si tiene al menos una lectura.";
+        internal const string HoursNote = "En periodos de menos de 2 días también se muestra cuántas horas del periodo tienen lecturas, por ejemplo 3 de 24 h: una hora cuenta si tiene al menos una lectura.";
         internal const string EpisodeLengthNote = "La duración de cada episodio se estima a partir del espaciado entre las lecturas guardadas.";
         /// <summary>GW-CALC-12: how the AGP counts days, nights round midnight included.</summary>
         internal const string AgpDaysNote = "Cada media hora usa también la media hora anterior y la siguiente. Se marca como limitada si sus lecturas vienen de menos de 2 días; cerca de medianoche, las lecturas de una misma noche cuentan como un solo día.";
