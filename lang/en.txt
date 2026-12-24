@@ -810,3 +810,17 @@
 835|Estimated coverage uses the spacing between stored readings. Regular gaps can make coverage appear higher than it was.
 836|The length of each episode is estimated from the spacing between stored readings.
 837|Each half hour also uses the half hours before and after it. It is marked as limited when its readings come from fewer than 2 days; around midnight, readings from the same night count as one day.
+838|Unit of Medtrum values
+839|Not checked (read as mmol/L)
+840|Check with my app...
+841|Checking with Medtrum...
+842|Medtrum: the value {0} doesn't fit the unit set for Medtrum, so it isn't shown. Check the unit in the connection settings.
+843|Medtrum is sending the value {0}, which GlucoWin would read as {1} ({2}).\n\nDoes that match what your Medtrum app shows right now?
+844|Medtrum is sending the value {0}, which isn't a valid glucose value in mmol/L or mg/dL. Check again when there's a new reading.
+845|Couldn't read Medtrum's current value: {0}
+846|Unit checked: GlucoWin will read Medtrum's values in {0}.
+847|If it doesn't match, wait until your Medtrum app shows a new reading and check again. Until then GlucoWin keeps the current unit.
+848|Medtrum sent a value that doesn't fit the unit set for it, so it isn't shown.\n\nCheck the unit with your Medtrum app now?
+849|Medtrum sent a value for {0} that doesn't fit the unit set for it, so it isn't shown. Check the unit in People.
+850|Compare the value with your Medtrum app to confirm the unit. A wrong unit never shows false values: it shows none.
+851|Choose the patient first.

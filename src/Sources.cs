@@ -13,6 +13,9 @@ namespace GlucoPC
         /// (HTTP 429). The engine then waits longer before trying again (C08), so a wrong password does not mean a
         /// login every minute. Cleared by the engine before each attempt.</summary>
         public bool CredentialsRejected, RateLimited;
+        /// <summary>The last attempt got a value that doesn't fit the unit set for the source (Medtrum): nothing was shown.
+        /// Cleared by the engine before each attempt.</summary>
+        public bool UnitMismatch;
         public abstract string Name { get; }
         public abstract Reading Fetch(AppSettings s, DataStore st);
         public virtual Dictionary<string, string> GetPatients(AppSettings s) { return null; }
@@ -673,6 +676,56 @@ namespace GlucoPC
             }
         }
 
+        /// <summary>A Medtrum value in mg/dL, read in the unit the user confirmed: "mgdl" as mg/dL, anything else (not checked,
+        /// "mmol", or a value this version doesn't know) as mmol/L. 0 = not a reading; the caller checks Gl.Valid.</summary>
+        internal static int ToMgdl(double g, string unit)
+        {
+            return unit == "mgdl" ? Gl.FromMgdl(g) : Gl.FromMmol(g);
+        }
+
+        /// <summary>For the unit check: the one unit in which the value is a valid glucose value, or null when it is valid in
+        /// neither. The ranges never overlap (mmol/L up to 33.3, mg/dL from 36), so at most one fits. This only builds the
+        /// question; the user decides by comparing with their Medtrum app, and nothing is read in it until they confirm.</summary>
+        internal static string UnitThatFits(double g)
+        {
+            if (Gl.Valid(ToMgdl(g, "mmol"))) return "mmol";
+            if (Gl.Valid(ToMgdl(g, "mgdl"))) return "mgdl";
+            return null;
+        }
+
+        /// <summary>For the unit check: the value Medtrum sends now for the chosen patient, as sent (NaN when there is none, with
+        /// the reason in LastError). Signs in with the given settings; stores nothing, binds no patient, takes in no reading.</summary>
+        public double CurrentRawValue(AppSettings s)
+        {
+            lock (lck)
+            {
+                LastError = "";
+                if (string.IsNullOrEmpty(s.MedUser) || string.IsNullOrEmpty(s.MedPassEnc))
+                {
+                    LastError = I18n.T("Introduce tu usuario y contraseña de Medtrum EasyFollow en Configuración.");
+                    return double.NaN;
+                }
+                if (jar == null && !Login(s)) return double.NaN;
+                var p = LoadPatients(s);
+                if (p == null || p.Count == 0) return double.NaN;
+                string pid = !string.IsNullOrEmpty(s.MedPatientId) && p.ContainsKey(s.MedPatientId) ? s.MedPatientId : p.Count == 1 ? p.Keys.First() : null;
+                if (pid == null) { LastError = I18n.T("Elige primero el paciente."); return double.NaN; }
+                var o = Check(Http.Request("GET", Base(s) + "/mobile/ajax/monitor?flag=monitor_list", Hdr(), null, jar, false));
+                if (o == null) return double.NaN;
+                var arr = Json.Arr(o, "monitorlist");
+                if (arr != null)
+                    foreach (var d in arr)
+                    {
+                        if (Json.Str(d, "username", "") != pid) continue;
+                        double g = Json.Num(Json.Obj(d, "sensor_status"), "glucose", double.NaN);
+                        if (g == 0 || double.IsNaN(g)) { LastError = I18n.T("Medtrum: no hay valor válido."); return double.NaN; }
+                        return g;
+                    }
+                LastError = I18n.T("Medtrum: paciente no encontrado.");
+                return double.NaN;
+            }
+        }
+
         static float Trend(int t)
         {
             if (t >= 1 && t <= 3) return t;
@@ -708,7 +761,7 @@ namespace GlucoPC
                     long from = HistoryFrom(st, 24);
                     var o = Check(Http.Request("GET", Base(s) + "/mobile/ajax/monitor?flag=monitor_list", Hdr(), null, jar, false));
                     if (o == null) { if (jar == null) continue; return null; }
-                    var r = ParseMonitor(o, pid);
+                    var r = ParseMonitor(o, pid, s.MedUnit);
                     if (r == null) return null;
                     r.Patient = patients[pid];
                     if ((Gl.Now() - from) / 60000 > 2) LoadGraph(s, pid, from, st);
@@ -719,8 +772,9 @@ namespace GlucoPC
             }
         }
 
-        Reading ParseMonitor(object o, string pid)
+        Reading ParseMonitor(object o, string pid, string unit)
         {
+            UnitMismatch = false;
             var arr = Json.Arr(o, "monitorlist");
             if (arr == null || arr.Length == 0) { LastError = I18n.T("Medtrum: no hay pacientes."); return null; }
             foreach (var d in arr)
@@ -739,12 +793,18 @@ namespace GlucoPC
                     return null;
                 }
                 // GW-CALC-06 (UNVERIFIED provider behaviour): EasyFollow publishes no documentation and this endpoint sends
-                // no unit field. Values are read as mmol/L, the unit seen in public third-party traces of this endpoint;
-                // whether an mg/dL account changes them is not established (docs/dev/CALCULATION_ACCURACY.md, follow-up 2).
-                // Fail-safe either way: an mg/dL-sized value (40-400) becomes more than 720 mg/dL, is not a valid reading
-                // and is shown as unavailable, never guessed to be mg/dL.
-                int mg = Gl.FromMmol(g);
-                if (!Gl.Valid(mg)) { LastError = I18n.T("Medtrum: no hay valor válido."); return null; }
+                // no unit field. Values are read in the unit the user confirmed against their Medtrum app (MedUnit), or as
+                // mmol/L when not checked, the unit seen in public third-party traces. Never guessed from the size of the
+                // value: one that doesn't fit the unit (5.9 as mg/dL, 106 as mmol/L) is not a valid reading, so nothing is
+                // shown and the user is asked to check the unit; a high can never become a low.
+                int mg = ToMgdl(g, unit);
+                if (!Gl.Valid(mg))
+                {
+                    UnitMismatch = true;
+                    LastError = I18n.T("Medtrum: el valor {0} no encaja con la unidad elegida para Medtrum y no se muestra. Comprueba la unidad en la configuración de la conexión.",
+                        g.ToString(CultureInfo.CurrentCulture));
+                    return null;
+                }
                 var r = new Reading { Source = Name };
                 r.Time = (long)Json.Num(ss, "updateTime", 0) * 1000;
                 r.Mgdl = mg;
@@ -764,7 +824,10 @@ namespace GlucoPC
         /// <summary>History rows [?, time in seconds, ?, glucose]: glucose is read as mmol/L like the live value (GW-CALC-06,
         /// UNVERIFIED provider behaviour: no documentation or unit field; same fail-safe as the live value);
         /// rows with a missing, malformed or out-of-range value are left out, never guessed to be mg/dL.</summary>
-        internal static List<GlucoseValue> ParseGraph(object[] arr, long from)
+        internal static List<GlucoseValue> ParseGraph(object[] arr, long from) { return ParseGraph(arr, from, ""); }
+
+        /// <summary>As above, in the unit the user confirmed (MedUnit); rows that don't fit it are left out.</summary>
+        internal static List<GlucoseValue> ParseGraph(object[] arr, long from, string unit)
         {
             var list = new List<GlucoseValue>();
             if (arr == null) return list;
@@ -773,7 +836,7 @@ namespace GlucoPC
                 var a = row as object[];
                 if (a == null || a.Length < 4) continue;
                 long t = (long)(Json.ToNum(a[1], 0) * 1000);
-                int mg = Gl.FromMmol(Json.ToNum(a[3], double.NaN));
+                int mg = ToMgdl(Json.ToNum(a[3], double.NaN), unit);
                 if (t > 0 && t >= from && Gl.Valid(mg)) list.Add(new GlucoseValue(t, mg));
             }
             return list;
@@ -789,7 +852,7 @@ namespace GlucoPC
                 var o = Check(Http.Request("GET", url, Hdr(), null, jar, false));
                 var arr = Json.Arr(o, "data");
                 if (arr == null) return;
-                st.Add(ParseGraph(arr, from).OrderBy(x => x.Time));
+                st.Add(ParseGraph(arr, from, s.MedUnit).OrderBy(x => x.Time));
             }
             catch (Exception ex) { Log.E("Medtrum graph: " + ex.Message); }
         }

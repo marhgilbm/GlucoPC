@@ -808,3 +808,17 @@
 835|Szacowane pokrycie opiera się na odstępach między zapisanymi odczytami. Regularne przerwy mogą sprawić, że pokrycie wyda się wyższe, niż było.
 836|Czas trwania każdego epizodu jest szacowany na podstawie odstępów między zapisanymi odczytami.
 837|Każde pół godziny korzysta też z poprzedniego i następnego półgodzinnego przedziału. Jest oznaczane jako ograniczone, gdy jego odczyty pochodzą z mniej niż 2 dni; około północy odczyty z tej samej nocy liczą się jako jeden dzień.
+838|Jednostka wartości Medtrum
+839|Niesprawdzona (odczytywane jako mmol/L)
+840|Sprawdź z moją aplikacją...
+841|Sprawdzanie w Medtrum...
+842|Medtrum: wartość {0} nie pasuje do jednostki wybranej dla Medtrum i nie jest wyświetlana. Sprawdź jednostkę w ustawieniach połączenia.
+843|Medtrum wysyła teraz wartość {0}, którą GlucoWin odczytałby jako {1} ({2}).\n\nCzy zgadza się to z tym, co teraz pokazuje Twoja aplikacja Medtrum?
+844|Medtrum wysyła teraz wartość {0}, która nie jest prawidłową wartością glukozy ani w mmol/L, ani w mg/dL. Sprawdź ponownie, gdy pojawi się nowy odczyt.
+845|Nie udało się odczytać bieżącej wartości z Medtrum: {0}
+846|Jednostka sprawdzona: GlucoWin będzie odczytywać wartości Medtrum w {0}.
+847|Jeśli się nie zgadza, poczekaj, aż aplikacja Medtrum pokaże nowy odczyt, i sprawdź ponownie. Do tego czasu GlucoWin zachowuje obecną jednostkę.
+848|Medtrum wysłał wartość, która nie pasuje do ustawionej jednostki, więc nie jest wyświetlana.\n\nSprawdzić teraz jednostkę z aplikacją Medtrum?
+849|Medtrum wysłał dla {0} wartość, która nie pasuje do ustawionej jednostki, więc nie jest wyświetlana. Sprawdź jednostkę w sekcji Osoby.
+850|Porównaj wartość z aplikacją Medtrum, aby potwierdzić jednostkę. Zła jednostka nigdy nie pokazuje fałszywych wartości: nie pokazuje żadnych.
+851|Najpierw wybierz pacjenta.

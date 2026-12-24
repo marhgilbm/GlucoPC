@@ -87,6 +87,23 @@ namespace GlucoPC
             // "none" follows no one: nothing will be written, the history stays bound as it is
             if (change == SourceChange.Identity && (srcDraft.Source ?? "") == "") change = SourceChange.Options;
             if (change == SourceChange.None) { srcDraft = null; SourceDirty = false; UpdateSourceStatus(); return true; }
+            // a new Medtrum connection whose unit was not checked: compare Medtrum's current value with the user's app first
+            if (change == SourceChange.Identity && (srcDraft.Source ?? "") == "medtrum" && string.IsNullOrEmpty(srcDraft.MedUnit) && !medUnitAsked.Contains(srcDraft))
+            {
+                if (medChecking) return false;
+                medChecking = true;
+                var draft = srcDraft;
+                medUnitAsked.Add(draft);
+                SourceStatus.Text = I18n.T("Comprobando con Medtrum...");
+                m.CheckMedtrumUnit(DraftSettings(), false, u =>
+                {
+                    medChecking = false;
+                    if (!ReferenceEquals(srcDraft, draft)) return;
+                    if (u != null) draft.MedUnit = u;
+                    ApplySource();
+                });
+                return false;
+            }
             var choice = HistoryChoice.Separate;
             if (change == SourceChange.Identity)
             {
@@ -285,6 +302,8 @@ namespace GlucoPC
             mg.Row(I18n.T("Contraseña"), I18n.T("Pulsa el ojo para ver lo que escribes."), Inp(Crypto.Unprotect(D.MedPassEnc), true, v => { D.MedPassEnc = Crypto.Protect(v); SrcChanged(); }));
             mg.Row(I18n.T("Servidor"), null, Cmb(new[] { new UiItem("eu", I18n.T("Europa (medtrum.eu)")), new UiItem("com", I18n.T("Global (medtrum.com)")) }, D.MedTld, v => { D.MedTld = v; SrcChanged(); }));
             mg.Row(I18n.T("Paciente"), null, PatientPicker("medtrum", () => D.MedPatientId, v => D.MedPatientId = v, DraftSettings, SrcChanged));
+            mg.Row(I18n.T("Unidad de los valores de Medtrum"), I18n.T("Compara el valor con tu app de Medtrum para confirmar la unidad. Una unidad equivocada no muestra valores falsos: no muestra ninguno."),
+                MedUnitRow(() => D.MedUnit, v => D.MedUnit = v, DraftSettings, SrcChanged));
             groups["medtrum"] = Take(p, before);
 
             // Nightscout
@@ -370,7 +389,39 @@ namespace GlucoPC
             return Flow(c, b);
         }
 
+        /// <summary>The unit Medtrum sends values in (owner decision 2026-12-24, GW-CALC-06): not checked (read as mmol/L, as
+        /// before), mmol/L or mg/dL, and a button that compares Medtrum's current value with the user's Medtrum app.</summary>
+        Control MedUnitRow(Func<string> get, Action<string> set, Func<AppSettings> settingsFor, Action changed)
+        {
+            var c = new DarkCombo { Width = Theme.S(220) };
+            var items = new[] { new UiItem("", I18n.T("Sin comprobar (se leen en mmol/L)")), new UiItem("mmol", "mmol/L"), new UiItem("mgdl", "mg/dL") };
+            foreach (var it in items) c.Items.Add(it);
+            string cur = get() ?? "";
+            c.SelectedItem = items.FirstOrDefault(i => i.Key == cur) ?? items[0];
+            c.SelectedIndexChanged += delegate
+            {
+                var it = c.SelectedItem as UiItem;
+                if (it != null && it.Key != (get() ?? "")) { set(it.Key); changed(); }
+            };
+            FlatBtn b = null;
+            b = new FlatBtn(I18n.T("Comprobar con mi app..."), false, "", delegate
+            {
+                b.Enabled = false; b.Invalidate();
+                m.CheckMedtrumUnit(settingsFor(), true, u =>
+                {
+                    b.Enabled = true; b.Invalidate();
+                    if (u != null) c.SelectedItem = items.First(i => i.Key == u);
+                });
+            });
+            b.Margin = new Padding(Theme.S(8), 0, 0, 0);
+            c.Margin = new Padding(0, Theme.S(4), 0, 0);
+            return Flow(c, b);
+        }
+
         // ------------------------------------------------------------------ several people
+        /// <summary>Drafts whose Medtrum unit was already asked about while applying (asked once), and whether a check runs.</summary>
+        readonly HashSet<PersonConfig> medUnitAsked = new HashSet<PersonConfig>();
+        bool medChecking;
         bool peopleDirty;
         List<PersonConfig> peopleDraft;
         /// <summary>The People page's draft (GW-15): copies of the committed people, edited until applied.</summary>
@@ -385,6 +436,20 @@ namespace GlucoPC
             if (!peopleDirty || peopleDraft == null) { peopleDirty = false; return true; }
             var committed = new Dictionary<string, PersonConfig>(StringComparer.OrdinalIgnoreCase);
             foreach (var p in S.People) committed[p.Id] = p;
+            // a new or changed Medtrum connection whose unit was not checked: compare with the user's app first, one at a time
+            foreach (var d in peopleDraft)
+            {
+                if (!d.Enabled || (d.Source ?? "") != "medtrum" || !string.IsNullOrEmpty(d.MedUnit) || medUnitAsked.Contains(d)) continue;
+                PersonConfig was;
+                if (committed.TryGetValue(d.Id, out was) && SourceIdentity.Compare(was, d) != SourceChange.Identity) continue;
+                if (medChecking) return false;
+                medChecking = true;
+                medUnitAsked.Add(d);
+                var dd = d;
+                var t = new AppSettings(); d.ApplyTo(t); t.SaveHook = () => { };
+                m.CheckMedtrumUnit(t, false, u => { medChecking = false; if (u != null) dd.MedUnit = u; ApplyPeople(); });
+                return false;
+            }
             var reserved = new HashSet<string>(peopleDraft.Select(x => x.Id), StringComparer.OrdinalIgnoreCase);
             var plan = new List<PersonConfig>();
             var toDelete = new List<string>();
@@ -520,6 +585,8 @@ namespace GlucoPC
                 mg.Row(I18n.T("Contraseña"), I18n.T("Pulsa el ojo para ver lo que escribes."), Inp(Crypto.Unprotect(pc.MedPassEnc), true, v => { pc.MedPassEnc = Crypto.Protect(v); dirty(); }));
                 mg.Row(I18n.T("Servidor"), null, Cmb(new[] { new UiItem("eu", I18n.T("Europa (medtrum.eu)")), new UiItem("com", I18n.T("Global (medtrum.com)")) }, pc.MedTld, v => { pc.MedTld = v; dirty(); }));
                 mg.Row(I18n.T("Paciente"), null, PatientPicker("medtrum", () => pc.MedPatientId, v => pc.MedPatientId = v, temp, dirty));
+                mg.Row(I18n.T("Unidad de los valores de Medtrum"), I18n.T("Compara el valor con tu app de Medtrum para confirmar la unidad. Una unidad equivocada no muestra valores falsos: no muestra ninguno."),
+                    MedUnitRow(() => pc.MedUnit, v => pc.MedUnit = v, temp, dirty));
                 fields["medtrum"] = mg;
 
                 var ng = p.Section(null);

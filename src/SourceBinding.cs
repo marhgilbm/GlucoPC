@@ -104,7 +104,7 @@ namespace GlucoPC
             // a Nightscout secret or token decides whose data the same address gives: a change may be another person
             if (Secrets(a) != Secrets(b)) return (b.Source ?? "") == "nightscout" ? SourceChange.Identity : SourceChange.Credentials;
             return a.LibreAcceptTerms != b.LibreAcceptTerms || a.NsIobCob != b.NsIobCob || a.NsTrustAll != b.NsTrustAll
-                || N(a.LibreVersion) != N(b.LibreVersion) ? SourceChange.Options : SourceChange.None;
+                || N(a.LibreVersion) != N(b.LibreVersion) || N(a.MedUnit) != N(b.MedUnit) ? SourceChange.Options : SourceChange.None;
         }
 
         /// <summary>The same account as far as these settings can tell: the same resolved account and server. This is not proof

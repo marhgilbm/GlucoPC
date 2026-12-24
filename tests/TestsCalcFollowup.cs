@@ -147,7 +147,7 @@ namespace GlucoPC.Tests
             var m = new MedtrumSource();
             var parse = typeof(MedtrumSource).GetMethod("ParseMonitor", BindingFlags.Instance | BindingFlags.NonPublic);
             Func<string, Reading> P = g => (Reading)parse.Invoke(m, new object[] {
-                JsonOf("{\"monitorlist\":[{\"username\":\"p1\",\"sensor_status\":{\"glucose\":" + g + ",\"updateTime\":1767225600}}]}"), "p1" });
+                JsonOf("{\"monitorlist\":[{\"username\":\"p1\",\"sensor_status\":{\"glucose\":" + g + ",\"updateTime\":1767225600}}]}"), "p1", "" }); // "" = unit not checked (read as mmol/L)
             var r = P("20.0");
             Ok(r != null && r.Mgdl == 360, "CALC06: Medtrum live 20.0 mmol/L is 360 mg/dL");
             int live = 0, hist = 0;

@@ -808,3 +808,17 @@
 835|A cobertura estimada baseia-se no espaçamento entre as leituras guardadas. Falhas regulares podem fazê-la parecer maior do que foi.
 836|A duração de cada episódio é estimada a partir do espaçamento entre as leituras guardadas.
 837|Cada meia hora usa também a meia hora anterior e a seguinte. É marcada como limitada se as suas leituras vêm de menos de 2 dias; perto da meia-noite, as leituras da mesma noite contam como um só dia.
+838|Unidade dos valores Medtrum
+839|Não verificada (lidos em mmol/L)
+840|Verificar com a minha app...
+841|A verificar com a Medtrum...
+842|Medtrum: o valor {0} não corresponde à unidade escolhida para a Medtrum e não é mostrado. Verifique a unidade nas definições da ligação.
+843|A Medtrum está a enviar o valor {0}, que o GlucoWin leria como {1} ({2}).\n\nCorresponde ao que a sua app Medtrum mostra agora?
+844|A Medtrum está a enviar o valor {0}, que não é um valor de glicose válido nem em mmol/L nem em mg/dL. Verifique de novo quando houver uma leitura nova.
+845|Não foi possível ler o valor atual da Medtrum: {0}
+846|Unidade verificada: o GlucoWin vai ler os valores da Medtrum em {0}.
+847|Se não corresponder, espere até a sua app Medtrum mostrar uma leitura nova e verifique de novo. Entretanto o GlucoWin mantém a unidade atual.
+848|A Medtrum enviou um valor que não corresponde à unidade definida, por isso não é mostrado.\n\nVerificar agora a unidade com a sua app Medtrum?
+849|A Medtrum enviou para {0} um valor que não corresponde à unidade definida, por isso não é mostrado. Verifique a unidade em Pessoas.
+850|Compare o valor com a sua app Medtrum para confirmar a unidade. Uma unidade errada nunca mostra valores falsos: não mostra nenhum.
+851|Escolha primeiro o paciente.

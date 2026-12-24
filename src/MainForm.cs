@@ -292,6 +292,95 @@ namespace GlucoPC
             try { if (IsHandleCreated && !IsDisposed) BeginInvoke(a); } catch { }
         }
 
+        // ------------------------------------------------------------------ Medtrum unit check (GW-CALC-06 follow-up)
+
+        /// <summary>Reads the value Medtrum sends now with the given connection settings (in the background), then asks the
+        /// user whether it matches their Medtrum app. done gets "mmol", "mgdl", or null (not confirmed: nothing changes).</summary>
+        internal void CheckMedtrumUnit(AppSettings ss, bool tellResult, Action<string> done)
+        {
+            ThreadPool.QueueUserWorkItem(_ =>
+            {
+                double g = double.NaN;
+                string err;
+                var src = new MedtrumSource();
+                try { g = src.CurrentRawValue(ss); err = src.LastError; } catch (Exception ex) { err = ex.Message; }
+                SafeInvoke(() => done(AskMedUnit(g, err, tellResult)));
+            });
+        }
+
+        string AskMedUnit(double g, string err, bool tellResult)
+        {
+            if (double.IsNaN(g))
+            {
+                MessageBox.Show(this, I18n.T("No se pudo leer el valor actual de Medtrum: {0}", string.IsNullOrEmpty(err) ? "?" : err), "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return null;
+            }
+            string raw = g.ToString(System.Globalization.CultureInfo.CurrentCulture);
+            string u = MedtrumSource.UnitThatFits(g);
+            if (u == null)
+            {
+                MessageBox.Show(this, I18n.T("Medtrum envía ahora el valor {0}, que no es un valor de glucosa válido ni en mmol/L ni en mg/dL. Vuelve a comprobarlo cuando haya una lectura nueva.", raw),
+                    "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return null;
+            }
+            int mg = MedtrumSource.ToMgdl(g, u);
+            string asRead = raw + (u == "mmol" ? " mmol/L" : " mg/dL");
+            string other = u == "mmol" ? Gl.Fmt(mg, false) + " mg/dL" : Gl.Fmt(mg, true) + " mmol/L";
+            var ans = MessageBox.Show(this, I18n.T("Medtrum envía ahora el valor {0}, que GlucoWin leería como {1} ({2}).\n\n¿Coincide con lo que muestra ahora tu app de Medtrum?", raw, asRead, other),
+                "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (ans != DialogResult.Yes)
+            {
+                MessageBox.Show(this, I18n.T("Si no coincide, espera a que tu app de Medtrum muestre una lectura nueva y vuelve a comprobarlo. Mientras tanto GlucoWin mantiene la unidad actual."),
+                    "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return null;
+            }
+            if (tellResult) MessageBox.Show(this, I18n.T("Unidad comprobada: GlucoWin leerá los valores de Medtrum en {0}.", u == "mmol" ? "mmol/L" : "mg/dL"), "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return u;
+        }
+
+        /// <summary>Connections whose Medtrum value didn't fit the unit set, already asked about in this session (once each).</summary>
+        readonly HashSet<string> medUnitAsked = new HashSet<string>();
+        bool medUnitAsking;
+
+        /// <summary>A Medtrum value that doesn't fit the unit set is never shown: the user is asked, once a session per connection,
+        /// to compare with their Medtrum app. For the main person the confirmed unit is saved straight away (same history).</summary>
+        void AskMedUnitIfMismatch()
+        {
+            if (medUnitAsking) return;
+            if (Engine != null && Engine.UnitMismatch && S.Source == "medtrum" && medUnitAsked.Add("main"))
+            {
+                medUnitAsking = true;
+                SafeInvoke(() =>
+                {
+                    if (MessageBox.Show(this, I18n.T("Medtrum ha enviado un valor que no encaja con la unidad configurada, así que no se muestra.\n\n¿Comprobar ahora la unidad con tu app de Medtrum?"),
+                        "GlucoWin", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) { medUnitAsking = false; return; }
+                    var t = new AppSettings();
+                    SourceIdentity.MainOf(S).ApplyTo(t);
+                    t.SaveHook = () => { };
+                    CheckMedtrumUnit(t, true, u =>
+                    {
+                        medUnitAsking = false;
+                        if (u == null || S.Source != "medtrum") return;
+                        var draft = SourceIdentity.MainOf(S);
+                        draft.MedUnit = u;
+                        HistoryIntegrity.DeleteResult del;
+                        if (!CommitMainSource(draft, SourceChange.Options, HistoryChoice.Continue, out del))
+                            MessageBox.Show(this, I18n.T("No se pudo guardar la nueva conexión en el disco, así que no ha cambiado nada. Comprueba que haya espacio en el disco y vuelve a intentarlo."),
+                                "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        else { medUnitAsked.Remove("main"); RebuildPages(); }
+                    });
+                });
+                return;
+            }
+            foreach (var pr in people)
+            {
+                if (!pr.Engine.UnitMismatch || (pr.P.Source ?? "") != "medtrum" || !medUnitAsked.Add(pr.P.Id)) continue;
+                string who = pr.Name;
+                SafeInvoke(() => MessageBox.Show(this, I18n.T("Medtrum ha enviado para {0} un valor que no encaja con la unidad configurada, así que no se muestra. Comprueba la unidad en Personas.", who),
+                    "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Information));
+            }
+        }
+
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
@@ -1121,6 +1210,7 @@ namespace GlucoPC
 
         internal void UpdateAll()
         {
+            AskMedUnitIfMismatch();
             AnimateValue(false);
             overlay.Render();
             InvalidateDash();

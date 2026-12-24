@@ -59,6 +59,9 @@ namespace GlucoPC
         public string MedPatientId { get; set; }
         /// <summary>GW-20: as LibreBoundEnc, for Medtrum.</summary>
         public string MedBoundEnc { get; set; }
+        /// <summary>The unit Medtrum sends this connection's values in, as the user confirmed against their Medtrum app:
+        /// "mmol", "mgdl", or "" (not checked: read as mmol/L, as before). Medtrum documents none (GW-CALC-06).</summary>
+        public string MedUnit { get; set; }
         public string NsUrl { get; set; }
         public string NsSecretEnc { get; set; }
         public string NsTokenEnc { get; set; }
@@ -72,7 +75,7 @@ namespace GlucoPC
             Id = NewId(); Name = ""; Enabled = true; UseAlarms = true; Source = "";
             LibreUserEnc = ""; LibrePassEnc = ""; LibreTld = "io"; LibrePatientId = ""; LibreBoundEnc = ""; LibreAcceptTerms = false; LibreVersion = "4.17.0"; LibreStateEnc = "";
             DexUserEnc = ""; DexPassEnc = ""; DexServer = "eu";
-            MedUserEnc = ""; MedPassEnc = ""; MedTld = "eu"; MedPatientId = ""; MedBoundEnc = "";
+            MedUserEnc = ""; MedPassEnc = ""; MedTld = "eu"; MedPatientId = ""; MedBoundEnc = ""; MedUnit = "";
             NsUrl = ""; NsSecretEnc = ""; NsTokenEnc = ""; NsIobCob = true; NsTrustAll = false;
         }
 
@@ -189,6 +192,9 @@ namespace GlucoPC
         public string MedPatientId { get; set; }
         /// <summary>GW-20: as LibreBoundEnc, for Medtrum.</summary>
         public string MedBoundEnc { get; set; }
+        /// <summary>The unit Medtrum sends this connection's values in, as the user confirmed against their Medtrum app:
+        /// "mmol", "mgdl", or "" (not checked: read as mmol/L, as before). Medtrum documents none (GW-CALC-06).</summary>
+        public string MedUnit { get; set; }
         public string NsUrl { get; set; }
         public string NsSecretEnc { get; set; }
         public string NsTokenEnc { get; set; }
@@ -355,7 +361,7 @@ namespace GlucoPC
             Source = ""; IntervalMin = 1; DelaySec = 10;
             LibreUserEnc = ""; LibrePassEnc = ""; LibreTld = "io"; LibrePatientId = ""; LibreBoundEnc = ""; LibreAcceptTerms = false; LibreVersion = "4.17.0"; LibreStateEnc = "";
             DexUserEnc = ""; DexPassEnc = ""; DexServer = "eu";
-            MedUserEnc = ""; MedPassEnc = ""; MedTld = "eu"; MedPatientId = ""; MedBoundEnc = "";
+            MedUserEnc = ""; MedPassEnc = ""; MedTld = "eu"; MedPatientId = ""; MedBoundEnc = ""; MedUnit = "";
             NsUrl = ""; NsSecretEnc = ""; NsTokenEnc = ""; NsIobCob = true; NsTrustAll = false;
 
             UseMmol = false; ShowOtherUnit = false; FiveMinDelta = true; RelativeTime = true;

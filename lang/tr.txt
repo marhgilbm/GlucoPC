@@ -808,3 +808,17 @@
 835|Tahmini kapsam, kayıtlı okumalar arasındaki aralığa dayanır. Düzenli boşluklar kapsamı olduğundan yüksek gösterebilir.
 836|Her dönemin süresi, kayıtlı okumalar arasındaki aralıktan tahmin edilir.
 837|Her yarım saat, önceki ve sonraki yarım saati de kullanır. Okumaları 2 günden az bir süreden geliyorsa sınırlı olarak işaretlenir; gece yarısı civarında aynı geceye ait okumalar tek gün sayılır.
+838|Medtrum değerlerinin birimi
+839|Kontrol edilmedi (mmol/L olarak okunur)
+840|Uygulamamla kontrol et...
+841|Medtrum ile kontrol ediliyor...
+842|Medtrum: {0} değeri Medtrum için seçilen birime uymuyor ve gösterilmiyor. Birimi bağlantı ayarlarından kontrol edin.
+843|Medtrum şu anda {0} değerini gönderiyor; GlucoWin bunu {1} ({2}) olarak okur.\n\nBu, Medtrum uygulamanızın şu anda gösterdiğiyle aynı mı?
+844|Medtrum şu anda {0} değerini gönderiyor; bu ne mmol/L ne de mg/dL olarak geçerli bir glikoz değeri. Yeni bir okuma olduğunda tekrar kontrol edin.
+845|Medtrum'un güncel değeri okunamadı: {0}
+846|Birim kontrol edildi: GlucoWin Medtrum değerlerini {0} olarak okuyacak.
+847|Uyuşmuyorsa, Medtrum uygulamanız yeni bir okuma gösterene kadar bekleyip tekrar kontrol edin. O zamana kadar GlucoWin mevcut birimi korur.
+848|Medtrum, ayarlanan birime uymayan bir değer gönderdi, bu yüzden gösterilmiyor.\n\nBirimi şimdi Medtrum uygulamanızla kontrol etmek ister misiniz?
+849|Medtrum, {0} için ayarlanan birime uymayan bir değer gönderdi, bu yüzden gösterilmiyor. Birimi Kişiler bölümünden kontrol edin.
+850|Birimi doğrulamak için değeri Medtrum uygulamanızla karşılaştırın. Yanlış bir birim asla yanlış değer göstermez: hiç değer göstermez.
+851|Önce hastayı seçin.

@@ -808,3 +808,17 @@
 835|De geschatte dekking is gebaseerd op de tussenruimte tussen opgeslagen metingen. Regelmatige gaten kunnen de dekking hoger doen lijken dan ze was.
 836|De duur van elke episode wordt geschat op basis van de tussenruimte tussen opgeslagen metingen.
 837|Elk halfuur gebruikt ook het halfuur ervoor en erna. Het wordt als beperkt gemarkeerd als de metingen van minder dan 2 dagen komen; rond middernacht tellen metingen van dezelfde nacht als één dag.
+838|Eenheid van Medtrum-waarden
+839|Niet gecontroleerd (gelezen als mmol/L)
+840|Controleren met mijn app...
+841|Controleren bij Medtrum...
+842|Medtrum: de waarde {0} past niet bij de eenheid die voor Medtrum is gekozen en wordt niet getoond. Controleer de eenheid in de verbindingsinstellingen.
+843|Medtrum stuurt nu de waarde {0}, die GlucoWin zou lezen als {1} ({2}).\n\nKomt dat overeen met wat je Medtrum-app nu toont?
+844|Medtrum stuurt nu de waarde {0}, die geen geldige glucosewaarde is in mmol/L of mg/dL. Controleer opnieuw als er een nieuwe meting is.
+845|De huidige waarde van Medtrum kon niet worden gelezen: {0}
+846|Eenheid gecontroleerd: GlucoWin leest de Medtrum-waarden in {0}.
+847|Als het niet overeenkomt, wacht tot je Medtrum-app een nieuwe meting toont en controleer opnieuw. Tot dan houdt GlucoWin de huidige eenheid.
+848|Medtrum stuurde een waarde die niet past bij de ingestelde eenheid, dus wordt die niet getoond.\n\nDe eenheid nu controleren met je Medtrum-app?
+849|Medtrum stuurde voor {0} een waarde die niet past bij de ingestelde eenheid, dus wordt die niet getoond. Controleer de eenheid bij Personen.
+850|Vergelijk de waarde met je Medtrum-app om de eenheid te bevestigen. Een verkeerde eenheid toont nooit valse waarden: ze toont er geen.
+851|Kies eerst de patiënt.

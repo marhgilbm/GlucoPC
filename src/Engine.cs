@@ -25,6 +25,9 @@ namespace GlucoPC
         public volatile bool ClockProblem;
         public long LastPoll;
         public event Action Updated;
+        /// <summary>The last poll got a value that doesn't fit the unit set for the source (Medtrum): the window asks the user to
+        /// check the unit.</summary>
+        public volatile bool UnitMismatch;
         public event Action<Reading> NewValue;
 
         readonly object srcLock = new object();
@@ -230,6 +233,7 @@ namespace GlucoPC
                 return;
             }
             so.CredentialsRejected = so.RateLimited = false;
+            so.UnitMismatch = false;
             so.BoundNow = false;
             Reading r;
             DataStore.BeginPoll(Store, gen, () => run && Bound); // readings the source adds while fetching are checked too
@@ -250,6 +254,7 @@ namespace GlucoPC
                 if (adopted) { Log.I(Pre + "Fuente " + so.Name + ": paciente vinculado"); pollReq = true; return; }
             }
             LastPoll = Gl.Now();
+            UnitMismatch = so.UnitMismatch;
             if (so.CredentialsRejected) authFails++; else if (r != null) authFails = 0;
             rateLimited = so.RateLimited;
             if (r == null || !Gl.Valid(r.Mgdl))

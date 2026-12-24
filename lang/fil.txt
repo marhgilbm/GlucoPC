@@ -810,3 +810,17 @@
 835|Ang tinantyang saklaw ay batay sa pagitan ng mga naka-save na reading. Ang mga regular na puwang ay maaaring magpakita ng mas mataas na saklaw kaysa sa totoo.
 836|Ang haba ng bawat episode ay tinatantya mula sa pagitan ng mga naka-save na reading.
 837|Ginagamit din ng bawat kalahating oras ang kalahating oras bago at pagkatapos nito. Minamarkahan itong limitado kapag ang mga reading nito ay mula sa mas mababa sa 2 araw; malapit sa hatinggabi, ang mga reading mula sa iisang gabi ay binibilang bilang isang araw.
+838|Unit ng mga value ng Medtrum
+839|Hindi pa nasusuri (binabasa bilang mmol/L)
+840|Suriin gamit ang app ko...
+841|Sinusuri sa Medtrum...
+842|Medtrum: ang value na {0} ay hindi tugma sa unit na pinili para sa Medtrum kaya hindi ito ipinapakita. Suriin ang unit sa settings ng koneksyon.
+843|Ang ipinapadala ngayon ng Medtrum ay {0}, na babasahin ng GlucoWin bilang {1} ({2}).\n\nTugma ba ito sa ipinapakita ngayon ng Medtrum app mo?
+844|Ang ipinapadala ngayon ng Medtrum ay {0}, na hindi wastong glucose value sa mmol/L o sa mg/dL. Suriin ulit kapag may bagong reading.
+845|Hindi mabasa ang kasalukuyang value ng Medtrum: {0}
+846|Nasuri na ang unit: babasahin ng GlucoWin ang mga value ng Medtrum sa {0}.
+847|Kung hindi tugma, hintaying magpakita ng bagong reading ang Medtrum app mo at suriin ulit. Habang hinihintay, pananatilihin ng GlucoWin ang kasalukuyang unit.
+848|Nagpadala ang Medtrum ng value na hindi tugma sa nakatakdang unit kaya hindi ito ipinapakita.\n\nSuriin na ba ngayon ang unit gamit ang Medtrum app mo?
+849|Nagpadala ang Medtrum para kay {0} ng value na hindi tugma sa nakatakdang unit kaya hindi ito ipinapakita. Suriin ang unit sa Mga Tao.
+850|Ihambing ang value sa Medtrum app mo para makumpirma ang unit. Ang maling unit ay hindi kailanman nagpapakita ng maling value: wala itong ipinapakita.
+851|Piliin muna ang pasyente.
