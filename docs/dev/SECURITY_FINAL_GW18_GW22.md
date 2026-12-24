@@ -248,7 +248,7 @@ Two more, for the Sandbox fixes: **M19** (F-1: the history-problem detail omits 
 
 Of the first 19 mutations, 15 were caught and 4 survived: M01 and M14 because a second layer still protects (shown by M15, M16 and M03, M05), M11 because it changes no outcome, and M13, a real test gap, fixed and now caught as M13b.
 
-**Fault injection, separately for the first and the final deletion record:** first record `HistoryIntegrity.ForceTombFailure` (GW19-T01); final record write `ForceFinalTombFailure` (GW19-T02, T04, T06, T08); final record read-back `ForceTombReadbackFailure` (GW19-T03). **Barrier for a snapshot taken during the old engine's life:** GW18-T01 holds the commit open inside `CommitSource` while the old engine polls; GW18-T03 holds the provider call open while the commit completes. **True Windows checks:** none of the WM cases were run (section 3).
+**Fault injection, separately for the first and the final deletion record:** first record `HistoryIntegrity.ForceTombFailure` (GW19-T01); final record write `ForceFinalTombFailure` (GW19-T02, T04, T06, T08); final record read-back `ForceTombReadbackFailure` (GW19-T03). **Barrier for a snapshot taken during the old engine's life:** GW18-T01 holds the commit open inside `CommitSource` while the old engine polls; GW18-T03 holds the provider call open while the commit completes. **True Windows checks:** WM01 … WM12 were run on the compiled candidate in Windows Sandbox; results and the steps not run are in section 3.
 
 
 ## 5. Compatibility, migration and rollback
@@ -291,7 +291,7 @@ Run on a **disposable** Windows environment (Windows Sandbox, a VM or a separate
 - **History cryptography:** damage is detected; a whole-file rollback or a valid block moved between files is not.
 - **External copies:** CSV exports, backups and PhoneBox messages already sent are outside GlucoWin's control.
 - **Older versions** ignore the new records.
-- **Not executed:** all WM cases, FC01 (DNS rebinding), slow-drip timing (FC02), second account (FB02), real power loss and sleep.
+- **Not executed:** FC01 (DNS rebinding), slow-drip timing (FC02), two Windows sessions at once (FB02), real power loss, sleep/resume, lock/unlock, 150 % scaling, an interrupted update and reordering people. The WM cases and the second-account check were run in Windows Sandbox (section 3).
 - **Availability:** providers can change or stop their services; GlucoWin is not a medical device and never the only alarm.
 - **Authenticode:** not signed by a paid certificate; Windows warnings remain.
 
