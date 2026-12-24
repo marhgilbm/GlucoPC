@@ -807,7 +807,7 @@
 834|Base de la couverture
 835|La couverture estimée repose sur l'espacement entre les mesures enregistrées. Des trous réguliers peuvent la faire paraître plus élevée qu'elle ne l'était.
 836|La durée de chaque épisode est estimée à partir de l'espacement entre les mesures enregistrées.
-837|Chaque demi-heure utilise aussi la demi-heure précédente et la suivante. Elle est marquée comme limitée si ses mesures viennent de moins de 2 jours ; autour de minuit, les mesures d'une même nuit comptent pour un seul jour.
+837|Chaque demi-heure utilise aussi la demi-heure précédente et la suivante. Ses jours sont les dates de ses mesures. Elle est marquée comme limitée si ses mesures viennent de moins de 2 jours, ou d'une seule nuit autour de minuit.
 838|Unité des valeurs Medtrum
 839|Non vérifiée (lues en mmol/L)
 840|Vérifier avec mon appli...
@@ -830,3 +830,4 @@
 857|Créé avec GlucoWin le {0}. À titre informatif uniquement, non validé cliniquement : votre application CGM, votre récepteur ou votre lecteur reste la référence.
 858|Page {0} sur {1}
 859|{0} : données
+864|Limité : une seule observation nocturne

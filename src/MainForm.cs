@@ -2182,7 +2182,7 @@ namespace GlucoPC
         internal const string HoursNote = "En periodos de menos de 2 días también se muestra cuántas horas del periodo tienen lecturas, por ejemplo 3 de 24 h: una hora cuenta si tiene al menos una lectura.";
         internal const string EpisodeLengthNote = "La duración de cada episodio se estima a partir del espaciado entre las lecturas guardadas.";
         /// <summary>GW-CALC-12: how the AGP counts days, nights round midnight included.</summary>
-        internal const string AgpDaysNote = "Cada media hora usa también la media hora anterior y la siguiente. Se marca como limitada si sus lecturas vienen de menos de 2 días; cerca de medianoche, las lecturas de una misma noche cuentan como un solo día.";
+        internal const string AgpDaysNote = "Cada media hora usa también la media hora anterior y la siguiente. Los días son las fechas de sus lecturas. Se marca como limitada si sus lecturas vienen de menos de 2 días, o de una sola noche cerca de medianoche.";
 
         // Info icon beside the drop-down and the mouse position over the card; the explanation of each view, by DayView.
         RectangleF dayInfo;

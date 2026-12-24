@@ -807,7 +807,7 @@
 834|Grundlage der Abdeckung
 835|Die geschätzte Abdeckung beruht auf den Abständen zwischen den gespeicherten Werten. Regelmäßige Lücken können die Abdeckung höher erscheinen lassen, als sie war.
 836|Die Dauer jeder Episode wird aus den Abständen zwischen den gespeicherten Werten geschätzt.
-837|Jede halbe Stunde nutzt auch die halbe Stunde davor und danach. Sie wird als eingeschränkt markiert, wenn ihre Werte von weniger als 2 Tagen stammen; um Mitternacht zählen Werte derselben Nacht als ein Tag.
+837|Jede halbe Stunde nutzt auch die halbe Stunde davor und danach. Ihre Tage sind die Daten ihrer Werte. Sie wird als eingeschränkt markiert, wenn ihre Werte von weniger als 2 Tagen stammen oder um Mitternacht von einer einzigen Nacht.
 838|Einheit der Medtrum-Werte
 839|Nicht geprüft (als mmol/L gelesen)
 840|Mit meiner App prüfen...
@@ -830,3 +830,4 @@
 857|Erstellt mit GlucoWin am {0}. Nur zur Information, nicht klinisch validiert: Ihre CGM-App, Ihr Empfänger oder Messgerät bleibt die Referenz.
 858|Seite {0} von {1}
 859|{0}: Daten
+864|Eingeschränkt: nur eine nächtliche Beobachtung

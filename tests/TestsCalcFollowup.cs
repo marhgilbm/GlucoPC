@@ -303,25 +303,25 @@ namespace GlucoPC.Tests
             long from = Gl.FromDate(new DateTime(2026, 1, 1)), to = Gl.FromDate(new DateTime(2026, 1, 5));
             var one = Night(2026, 1, 1, 120);
             var a = Calc.Agp(one, from, to);
-            Ok(a.N[0] == 6 && a.Days[0] == 1 && a.Limited[0], "CALC12: one night across midnight: 00:00 has 6 readings from 1 night, limited (got " + a.Days[0] + " days)");
-            Ok(a.N[47] == 6 && a.Days[47] == 1 && a.Limited[47], "CALC12: and 23:30 too (got " + a.Days[47] + " days)");
+            Ok(a.N[0] == 6 && a.Windows[0] == 1 && a.Limited[0], "CALC12: one night across midnight: 00:00 has 6 readings from 1 night, limited (got " + a.Windows[0] + " nights)");
+            Ok(a.N[47] == 6 && a.Windows[47] == 1 && a.Limited[47], "CALC12: and 23:30 too (got " + a.Windows[47] + " nights)");
             Ok(double.IsNaN(a.P[46, 2]) && !a.Limited[46], "CALC12: 23:00 sees only 3 readings: missing, not limited");
 
             var two = one.Concat(Night(2026, 1, 2, 130)).ToList();
             var b = Calc.Agp(two, from, to);
-            Ok(b.Days[0] == 2 && !b.Limited[0] && b.Days[47] == 2 && !b.Limited[47], "CALC12: the next night too: 2 nights, not limited");
+            Ok(b.Windows[0] == 2 && !b.Limited[0] && b.Windows[47] == 2 && !b.Limited[47], "CALC12: the next night too: 2 nights, not limited");
 
             var dup = Calc.Agp(one.Concat(one).ToList(), from, to);
-            Ok(dup.N[0] == 6 && dup.Days[0] == 1, "CALC12: repeated readings: still 6 readings from 1 night");
+            Ok(dup.N[0] == 6 && dup.Windows[0] == 1, "CALC12: repeated readings: still 6 readings from 1 night");
             var five = Calc.Agp(one.Skip(1).ToList(), from, to);
             Ok(double.IsNaN(five.P[0, 2]) && !five.Limited[0], "CALC12: five readings: missing, not limited");
 
             var month = Calc.Agp(Night(2026, 1, 31, 120), Gl.FromDate(new DateTime(2026, 1, 31)), Gl.FromDate(new DateTime(2026, 2, 2)));
-            Ok(month.Days[0] == 1 && month.Days[47] == 1 && month.Limited[0], "CALC12: 31 January to 1 February: 1 night");
+            Ok(month.Windows[0] == 1 && month.Windows[47] == 1 && month.Limited[0], "CALC12: 31 January to 1 February: 1 night");
             var year = Calc.Agp(Night(2025, 12, 31, 120), Gl.FromDate(new DateTime(2025, 12, 31)), Gl.FromDate(new DateTime(2026, 1, 2)));
-            Ok(year.Days[0] == 1 && year.Days[47] == 1 && year.Limited[47], "CALC12: 31 December to 1 January: 1 night");
+            Ok(year.Windows[0] == 1 && year.Windows[47] == 1 && year.Limited[47], "CALC12: 31 December to 1 January: 1 night");
             var leap = Calc.Agp(Night(2028, 2, 28, 120).Concat(Night(2028, 2, 29, 125)).ToList(), Gl.FromDate(new DateTime(2028, 2, 28)), Gl.FromDate(new DateTime(2028, 3, 2)));
-            Ok(leap.Days[0] == 2 && leap.Days[47] == 2 && !leap.Limited[0], "CALC12: 28 February, 29 February (leap day), 1 March: 2 nights");
+            Ok(leap.Windows[0] == 2 && leap.Windows[47] == 2 && !leap.Limited[0], "CALC12: 28 February, 29 February (leap day), 1 March: 2 nights");
 
             // daytime is unchanged: two readings at 08:00 on three days
             var day = new List<GlucoseValue>();

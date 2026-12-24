@@ -807,7 +807,7 @@
 834|Podstawa pokrycia
 835|Szacowane pokrycie opiera się na odstępach między zapisanymi odczytami. Regularne przerwy mogą sprawić, że pokrycie wyda się wyższe, niż było.
 836|Czas trwania każdego epizodu jest szacowany na podstawie odstępów między zapisanymi odczytami.
-837|Każde pół godziny korzysta też z poprzedniego i następnego półgodzinnego przedziału. Jest oznaczane jako ograniczone, gdy jego odczyty pochodzą z mniej niż 2 dni; około północy odczyty z tej samej nocy liczą się jako jeden dzień.
+837|Każde pół godziny korzysta też z poprzedniego i następnego półgodzinnego przedziału. Dni to daty jego odczytów. Jest oznaczane jako ograniczone, gdy jego odczyty pochodzą z mniej niż 2 dni lub, około północy, z jednej nocy.
 838|Jednostka wartości Medtrum
 839|Niesprawdzona (odczytywane jako mmol/L)
 840|Sprawdź z moją aplikacją...
@@ -830,3 +830,4 @@
 857|Utworzono w GlucoWin {0}. Wyłącznie informacyjnie, bez walidacji klinicznej: punktem odniesienia pozostaje aplikacja CGM, odbiornik lub glukometr.
 858|Strona {0} z {1}
 859|{0}: dane
+864|Ograniczone: tylko jedna obserwacja nocna

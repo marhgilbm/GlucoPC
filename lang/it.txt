@@ -807,7 +807,7 @@
 834|Base della copertura
 835|La copertura stimata si basa sull'intervallo tra le letture salvate. Vuoti regolari possono farla sembrare più alta di quanto fosse.
 836|La durata di ogni episodio è stimata in base all'intervallo tra le letture salvate.
-837|Ogni mezz'ora usa anche la mezz'ora precedente e quella successiva. È segnata come limitata se le sue letture provengono da meno di 2 giorni; intorno a mezzanotte, le letture della stessa notte contano come un solo giorno.
+837|Ogni mezz'ora usa anche la mezz'ora precedente e quella successiva. I suoi giorni sono le date delle sue letture. È segnata come limitata se le sue letture provengono da meno di 2 giorni, o da una sola notte intorno a mezzanotte.
 838|Unità dei valori Medtrum
 839|Non verificata (lette in mmol/L)
 840|Verifica con la mia app...
@@ -830,3 +830,4 @@
 857|Creato con GlucoWin il {0}. Solo a scopo informativo, non validato clinicamente: la tua app CGM, il ricevitore o il glucometro restano il riferimento.
 858|Pagina {0} di {1}
 859|{0}: dati
+864|Limitato: una sola osservazione notturna

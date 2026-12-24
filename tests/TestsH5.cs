@@ -83,7 +83,7 @@ namespace GlucoPC.Tests
             Ok(!st.GmiOk, "Compute alone never claims there is enough data");
 
             // the Statistics card applies the rule and shows "Insufficient data" otherwise
-            Ok(mf.Contains("statsCache = ReportCalc.Statistics(") && rc.Contains("st.GmiOk = Calc.Gmi(clean, from, now, now, cadenceMs).Ok;")
+            Ok(mf.Contains("statsCache = ReportCalc.Statistics(") && rc.Contains("var g = Calc.Gmi(clean, from, now, now, cadenceMs);") && rc.Contains("st.GmiOk = g.Ok;")
                 && mf.Contains("long from = Calc.StatsWindowStart(S.StatsHours, now, Engine.Store.FirstTime);"), "the Statistics card checks the data with the shared rule before showing the GMI, its window not moved to the first reading");
             Ok(mf.Contains("st.GmiOk ? new[] { \"GMI\"") && mf.Contains(": new[] { \"GMI\", I18n.T(\"Datos insuficientes\"), \"\" }"), "without enough data it shows Insufficient data instead of a number");
         }

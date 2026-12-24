@@ -275,7 +275,7 @@ namespace GlucoPC
                     Func<int, string> F = p => Gl.FmtAvg(agp[b, p], S.UseMmol);
                     DrawTip(g, px, Y(med), bounds, c, I18n.T("Mediana") + " " + Gl.FmtAvg(agp[b, 2], S.UseMmol) + " " + Gl.Unit(S.UseMmol), when,
                         "25–75 %:  " + F(1) + " – " + F(3), "5–95 %:  " + F(0) + " – " + F(4), data, window,
-                        agpRes.Limited[b] ? I18n.T("Limitado: datos de menos de 2 días") : null);
+                        agpRes.Limited[b] ? agpRes.LimitNote(b) : null);
                 }
             }
         }
@@ -639,7 +639,7 @@ namespace GlucoPC
                             if (agpRes.N[b] > 0)
                                 t.Add(new[] { (b / 2).ToString("00") + ":" + (b % 2 * 30).ToString("00"), V(agp[b, 0]), V(agp[b, 1]), V(agp[b, 2]), V(agp[b, 3]), V(agp[b, 4]),
                                     agpRes.Days[b].ToString(inv), agpRes.N[b].ToString(inv),
-                                    double.IsNaN(agp[b, 2]) ? I18n.T("Datos insuficientes") : agpRes.Limited[b] ? I18n.T("Limitado: datos de menos de 2 días") : "" });
+                                    double.IsNaN(agp[b, 2]) ? I18n.T("Datos insuficientes") : agpRes.LimitNote(b) });
                         if (!agpRes.Any) return null;
                         break;
                     }

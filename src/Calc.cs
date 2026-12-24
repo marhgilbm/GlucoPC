@@ -403,6 +403,13 @@ namespace GlucoPC
             public static readonly double[] Pct = { 5, 25, 50, 75, 95 };
             public double[,] P = new double[Bins, 5];
             public int[] Days = new int[Bins], N = new int[Bins];
+            /// <summary>GW-CALC-17: Days = the calendar dates the half hour's readings come from (what is shown: "1 of 1 days");
+            /// Windows = the separate observations of that time of day, where a night across midnight is one (GW-CALC-12).</summary>
+            public int[] Windows = new int[Bins];
+            public const string FewDatesNote = "Limitado: datos de menos de 2 días", OneNightNote = "Limitado: una sola observación nocturna";
+            /// <summary>Why a half hour is limited, translated: fewer than 2 dates, or 2 dates that are one overnight observation;
+            /// empty when it isn't.</summary>
+            public string LimitNote(int b) { return !Limited[b] ? "" : I18n.T(Days[b] < MinDays ? FewDatesNote : OneNightNote); }
             public bool[] Limited = new bool[Bins];
             /// <summary>Any reading in the range at all.</summary>
             public bool Any;
@@ -428,16 +435,20 @@ namespace GlucoPC
                 int p = (b + B - 1) % B, n = (b + 1) % B;
                 var all = new List<int>(bins[p]); all.AddRange(bins[b]); all.AddRange(bins[n]);
                 all.Sort();
-                // GW-CALC-12: count nights, not dates. The window of 00:00 reaches back to 23:30, and that 23:30 belongs to
-                // the same night as the 00:00 after it; the window of 23:30 reaches forward to 00:00 of the next date. A
-                // neighbour across midnight counts under the central half hour's date.
+                // GW-CALC-17: the dates shown are the real calendar dates of the readings used, so one selected day is never
+                // "2 of 1 days".
+                var dates = new HashSet<DateTime>(days[b]); dates.UnionWith(days[p]); dates.UnionWith(days[n]);
+                // GW-CALC-12: recurrence counts nights, not dates. The window of 00:00 reaches back to 23:30, and that 23:30
+                // belongs to the same night as the 00:00 after it; the window of 23:30 reaches forward to 00:00 of the next date.
+                // A neighbour across midnight counts under the central half hour's date.
                 var d = new HashSet<DateTime>(days[b]);
                 d.UnionWith(b == 0 ? days[p].Select(x => x.AddDays(1)) : days[p]);
                 d.UnionWith(b == B - 1 ? days[n].Select(x => x.AddDays(-1)) : days[n]);
-                r.N[b] = all.Count; r.Days[b] = d.Count;
+                r.N[b] = all.Count; r.Days[b] = dates.Count; r.Windows[b] = d.Count;
                 bool ok = all.Count >= AgpResult.MinReadings;
                 for (int k = 0; k < AgpResult.Pct.Length; k++) r.P[b, k] = ok ? Percentile(all, AgpResult.Pct[k]) : double.NaN;
-                r.Limited[b] = ok && d.Count < AgpResult.MinDays;
+                // limited when either count is below 2: one date, or one overnight observation spread over two dates
+                r.Limited[b] = ok && (dates.Count < AgpResult.MinDays || d.Count < AgpResult.MinDays);
             }
             return r;
         }

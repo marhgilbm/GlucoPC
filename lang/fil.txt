@@ -809,7 +809,7 @@
 834|Batayan ng saklaw
 835|Ang tinantyang saklaw ay batay sa pagitan ng mga naka-save na reading. Ang mga regular na puwang ay maaaring magpakita ng mas mataas na saklaw kaysa sa totoo.
 836|Ang haba ng bawat episode ay tinatantya mula sa pagitan ng mga naka-save na reading.
-837|Ginagamit din ng bawat kalahating oras ang kalahating oras bago at pagkatapos nito. Minamarkahan itong limitado kapag ang mga reading nito ay mula sa mas mababa sa 2 araw; malapit sa hatinggabi, ang mga reading mula sa iisang gabi ay binibilang bilang isang araw.
+837|Ginagamit din ng bawat kalahating oras ang kalahating oras bago at pagkatapos nito. Ang mga araw nito ay ang mga petsa ng mga reading nito. Minamarkahan itong limitado kapag ang mga reading nito ay mula sa mas mababa sa 2 araw, o mula sa iisang gabi malapit sa hatinggabi.
 838|Unit ng mga value ng Medtrum
 839|Hindi pa nasusuri (binabasa bilang mmol/L)
 840|Suriin gamit ang app ko...
@@ -832,3 +832,4 @@
 857|Ginawa gamit ang GlucoWin noong {0}. Para sa impormasyon lamang, hindi klinikal na napatunayan: ang iyong CGM app, receiver o metro pa rin ang batayan.
 858|Pahina {0} ng {1}
 859|{0}: datos
+864|Limitado: iisang obserbasyon sa magdamag

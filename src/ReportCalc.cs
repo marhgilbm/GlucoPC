@@ -44,16 +44,21 @@ namespace GlucoPC
 
         // ------------------------------------------------------------------ Statistics card
 
-        /// <summary>The Statistics card over [from, now): mean, SD, CV and the reading count from the window's readings
-        /// (each timestamp once), band shares of covered time, and the GMI rule shared with GMI by day. <paramref
+        /// <summary>The Statistics card over [from, now): mean, SD, CV, the reading count and the GMI from one set of readings, the
+        /// window's (each timestamp once; a reading exactly at now belongs to the next window, GW-CALC-16), band shares of covered
+        /// time, and the GMI rule shared with GMI by day. <paramref
         /// name="ctx"/> includes the readings from Calc.ContextMs before the window.</summary>
         public static Stats Statistics(IEnumerable<GlucoseValue> ctx, long from, long now, int min, int max, long cadenceMs)
         {
             var clean = Calc.Clean(ctx);
-            var vals = clean.Where(x => x.Time >= from && x.Time <= now).ToList();
+            var vals = clean.Where(x => x.Time >= from && x.Time < now).ToList();
             var st = Stats.Compute(vals, min, max);
             st.ApplyTime(Calc.TimeInBands(clean, from, now, now, min, max, cadenceMs));
-            st.GmiOk = Calc.Gmi(clean, from, now, now, cadenceMs).Ok;
+            // the GMI shown and whether it may be shown come from the same rule and readings as GMI by day (Calc.Gmi counts
+            // [from, now) too, so its readings are exactly vals)
+            var g = Calc.Gmi(clean, from, now, now, cadenceMs);
+            st.GmiOk = g.Ok;
+            if (g.Samples > 0) st.Gmi = g.Gmi;
             // how many days of the period have readings ("80 of 90 days"): 24-hour blocks back from now, so a 90-day period is
             // 90 days rather than 91 calendar dates; a partial block (the "All" range from a first day's midnight) counts
             st.DaysWithData = Blocks(vals, from, now, 86400000L, out st.DaysTotal);
@@ -61,13 +66,13 @@ namespace GlucoPC
             return st;
         }
 
-        /// <summary>How many blocks of the period (block k: [now - (k+1) blocks, now - k blocks); a reading at now is in the first)
-        /// hold at least one reading; total = the blocks in the period, a partial one included.</summary>
+        /// <summary>How many blocks of the period (block k: [now - (k+1) blocks, now - k blocks)) hold at least one of the window's
+        /// readings; total = the blocks in the period, a partial one included.</summary>
         static int Blocks(List<GlucoseValue> vals, long from, long now, long blockMs, out int total)
         {
             total = now > from ? (int)((now - from + blockMs - 1) / blockMs) : 0;
             var hit = new HashSet<long>();
-            foreach (var x in vals) { long k = x.Time >= now ? 0 : (now - x.Time - 1) / blockMs; if (k >= 0 && k < total) hit.Add(k); }
+            foreach (var x in vals) { if (x.Time >= now) continue; long k = (now - x.Time - 1) / blockMs; if (k >= 0 && k < total) hit.Add(k); }
             return hit.Count;
         }
 

@@ -807,7 +807,7 @@
 834|Kapsamın dayanağı
 835|Tahmini kapsam, kayıtlı okumalar arasındaki aralığa dayanır. Düzenli boşluklar kapsamı olduğundan yüksek gösterebilir.
 836|Her dönemin süresi, kayıtlı okumalar arasındaki aralıktan tahmin edilir.
-837|Her yarım saat, önceki ve sonraki yarım saati de kullanır. Okumaları 2 günden az bir süreden geliyorsa sınırlı olarak işaretlenir; gece yarısı civarında aynı geceye ait okumalar tek gün sayılır.
+837|Her yarım saat, önceki ve sonraki yarım saati de kullanır. Günleri, okumalarının tarihleridir. Okumaları 2 günden az bir süreden ya da gece yarısı civarında tek bir geceden geliyorsa sınırlı olarak işaretlenir.
 838|Medtrum değerlerinin birimi
 839|Kontrol edilmedi (mmol/L olarak okunur)
 840|Uygulamamla kontrol et...
@@ -830,3 +830,4 @@
 857|GlucoWin ile {0} tarihinde oluşturuldu. Yalnızca bilgi amaçlıdır, klinik olarak doğrulanmamıştır: CGM uygulamanız, alıcınız veya ölçüm cihazınız referans olmaya devam eder.
 858|Sayfa {0} / {1}
 859|{0}: veriler
+864|Sınırlı: tek bir gece gözlemi

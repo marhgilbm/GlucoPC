@@ -809,7 +809,7 @@
 834|Coverage basis
 835|Estimated coverage uses the spacing between stored readings. Regular gaps can make coverage appear higher than it was.
 836|The length of each episode is estimated from the spacing between stored readings.
-837|Each half hour also uses the half hours before and after it. It is marked as limited when its readings come from fewer than 2 days; around midnight, readings from the same night count as one day.
+837|Each half hour also uses the half hours before and after it. Its days are the dates of its readings. It is marked as limited when its readings come from fewer than 2 days, or from a single night around midnight.
 838|Unit of Medtrum values
 839|Not checked (read as mmol/L)
 840|Check with my app...
@@ -832,3 +832,4 @@
 857|Created with GlucoWin on {0}. For information only, not clinically validated: your CGM app, receiver or meter remains the reference.
 858|Page {0} of {1}
 859|{0}: data
+864|Limited: a single overnight observation
