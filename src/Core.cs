@@ -298,6 +298,36 @@ namespace GlucoPC
         public static string Ser(object o) { return S().Serialize(o); }
         public static T De<T>(string t) { return S().Deserialize<T>(t); }
 
+        /// <summary>True when two JSON texts hold the same values. Key order inside objects is ignored (JavaScriptSerializer
+        /// does not always write properties in the same order); list order, types and values are compared. Missing or broken
+        /// text never matches.</summary>
+        public static bool SameValues(string a, string b)
+        {
+            if (a == null || b == null) return false;
+            try { return Canon(Parse(a)) == Canon(Parse(b)); } catch { return false; }
+        }
+
+        static string Canon(object o)
+        {
+            var d = o as Dictionary<string, object>;
+            if (d != null)
+            {
+                var keys = new List<string>(d.Keys);
+                keys.Sort(StringComparer.Ordinal);
+                var parts = new List<string>();
+                foreach (var k in keys) parts.Add(Ser(k) + ":" + Canon(d[k]));
+                return "{" + string.Join(",", parts) + "}";
+            }
+            var l = o as System.Collections.IList;
+            if (l != null)
+            {
+                var parts = new List<string>();
+                foreach (var x in l) parts.Add(Canon(x));
+                return "[" + string.Join(",", parts) + "]";
+            }
+            return Ser(o);
+        }
+
         public static object Get(object o, string key)
         {
             var d = o as Dictionary<string, object>;

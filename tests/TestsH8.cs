@@ -800,6 +800,18 @@ namespace GlucoPC.Tests
             return Json.Ser(o);
         }
 
+        // Settings.CommitSource compares the people settings before and after a failed save with Json.SameValues, so an
+        // order-only difference in the serializer's output is not taken for a change (the FD01 flake, in the app).
+        static void Test_Calc_SameValuesIgnoresOnlyOrder()
+        {
+            Ok(Json.SameValues("{\"b\":1,\"a\":[{\"y\":2,\"x\":3}]}", "{\"a\":[{\"x\":3,\"y\":2}],\"b\":1}"), "SameValues: the same values in another order are the same");
+            Ok(!Json.SameValues("{\"a\":[{\"x\":3}]}", "{\"a\":[{\"x\":4}]}"), "SameValues: a changed value is different");
+            Ok(!Json.SameValues("{\"a\":[1,2]}", "{\"a\":[2,1]}"), "SameValues: list order still matters");
+            Ok(!Json.SameValues("{\"a\":1}", "{\"a\":1,\"b\":null}"), "SameValues: an added key is different");
+            Ok(!Json.SameValues("{\"a\":\"1\"}", "{\"a\":1}"), "SameValues: text and number are different");
+            Ok(Json.SameValues("[]", "[]") && !Json.SameValues(null, "[]") && !Json.SameValues("[", "["), "SameValues: empty lists match; missing or broken text never matches");
+        }
+
         static void Test_H8_FD01_CanonIgnoresOnlyOrder()
         {
             Eq(Canon(Json.Parse("{\"b\":1,\"a\":[{\"y\":2,\"x\":3}]}")), Canon(Json.Parse("{\"a\":[{\"x\":3,\"y\":2}],\"b\":1}")), "FD01 helper: the same values in another order compare equal");

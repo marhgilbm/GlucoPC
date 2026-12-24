@@ -43,14 +43,14 @@ controls (mean 141, population SD 80.98971128, CV 57.43951155 %, raw GMI 6.68272
 
 | | Baseline `5043a9a` | Final `fix/calculation-accuracy` |
 |---|---:|---:|
-| Checks passed | 1712 | 2102 |
-| Test methods | 204 | 228 |
+| Checks passed | 1712 | 2108 |
+| Test methods | 204 | 229 |
 | Failures | 0 | 0 |
 | Blocked | 1 (file symlink: needs Developer Mode; runs on GitHub) | 1 (same) |
 | `build.bat` (production, legal check) | passed, 2.10.4 | passed, 2.10.4 |
 
 After each batch: batch 1 state passed with the suite at that time; batch 2 state 2003 passed; batch 3 state
-2097 passed; the five checks added after the mutation checks (below) bring it to 2102. The runner's minimums
+2097 passed; the five checks added after the mutation checks (below) bring it to 2102; the six checks for the order-free settings comparison (section 6) bring it to 2108. The runner's minimums
 were raised to 226 methods and 2080 checks (from 202 and 1700), so a run where tests silently stop running
 fails.
 
@@ -101,11 +101,15 @@ The first run left three gaps. Each was closed with a test, and its mutation was
 - **FD01 test flake (fixed in the test, `6d07bfd`).** About 1 in 15 full runs failed. `JavaScriptSerializer`'s
   property order can change after a garbage collection drops the runtime's member cache, so identical settings
   produced different text. The test now compares values with keys sorted.
-- **Same pattern in the app, not changed:** `src/Settings.cs:653` (`CommitSource`) compares
-  `Json.Ser(people) == peopleBefore` as text. A rare false "changed" after a failed connection save could replace
-  the running people objects with copies. Low impact; recommended as a separate small fix.
+- **Same pattern in the app, fixed (owner decision, 2026-12-24):** `src/Settings.cs` (`CommitSource`) compared
+  `Json.Ser(people) == peopleBefore` as text, so a rare false "changed" after a failed connection save could replace
+  the running people objects with copies. It now uses `Json.SameValues` (key order ignored; values, types and list
+  order compared). Test: `Test_Calc_SameValuesIgnoresOnlyOrder`; the existing F6 test still checks that a failed
+  save keeps the same people objects.
 
 ## 7. Methodology decisions for the owner
+
+**Owner: items 1 to 7 accepted as built (2026-12-24).** Not to be released yet.
 
 1. **Reading spacing estimate:** the median of up to 12 nearby gaps of at most 15 minutes, 5 minutes when unknown.
    A reading covers up to the next one when that's within 2× the spacing; otherwise one spacing.
