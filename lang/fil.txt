@@ -824,3 +824,5 @@
 849|Nagpadala ang Medtrum para kay {0} ng value na hindi tugma sa nakatakdang unit kaya hindi ito ipinapakita. Suriin ang unit sa Mga Tao.
 850|Ihambing ang value sa Medtrum app mo para makumpirma ang unit. Ang maling unit ay hindi kailanman nagpapakita ng maling value: wala itong ipinapakita.
 851|Piliin muna ang pasyente.
+852|{0} sa {1} araw
+853|Sa mga panahong 2 araw o higit pa, ipinapakita rin kung ilang araw sa panahon ang may reading, halimbawa 80 sa 90 araw: binibilang ang araw kung may kahit isang reading.

@@ -822,3 +822,5 @@
 849|Medtrum a envoyé pour {0} une valeur qui ne correspond pas à l'unité réglée, elle n'est donc pas affichée. Vérifiez l'unité dans Personnes.
 850|Comparez la valeur avec votre appli Medtrum pour confirmer l'unité. Une mauvaise unité n'affiche jamais de fausses valeurs : elle n'en affiche aucune.
 851|Choisissez d'abord le patient.
+852|{0} jours sur {1}
+853|Pour les périodes de 2 jours ou plus, on voit aussi combien de jours de la période ont des mesures, par exemple 80 jours sur 90 : un jour compte s'il a au moins une mesure.

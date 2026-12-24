@@ -145,7 +145,7 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 - **Gráfico del historial** de 3 horas a 1 año, o todo; pasa el ratón para ver el valor y la hora de cada lectura.
 - **Estadísticas** con su propio periodo a elegir:
   - un **anillo de tiempo en rango** (muy alta, alta, en rango, baja, muy baja), como partes del tiempo que cubren tus lecturas; pasa el ratón para ver cuánto del periodo no tuvo datos;
-  - **media, GMI** (en % y mmol/mol), **variabilidad (CV)**, **desviación estándar** y número de lecturas, cada una con su explicación ⓘ. El GMI solo aparece si el periodo abarca al menos 14 días naturales y las lecturas cubren al menos el 70 % de su tiempo; si no, dice "Datos insuficientes".
+  - **media, GMI** (en % y mmol/mol), **variabilidad (CV)**, **desviación estándar** y número de lecturas (en periodos de 2 días o más, también cuántos días tienen datos, p. ej. "80 de 90 días"), cada una con su explicación ⓘ. El GMI solo aparece si el periodo abarca al menos 14 días naturales y las lecturas cubren al menos el 70 % de su tiempo; si no, dice "Datos insuficientes".
 - **Lecturas por día o por intervalo de fechas**: todas las lecturas entre las fechas que elijas, con un calendario en los colores del tema.
 - **GMI por día**: un gráfico de líneas con el GMI de cada día de un intervalo de fechas, calculado con los 14 días naturales hasta ese día incluido, con la misma regla del 70 % ("Datos insuficientes" si no); el día de hoy se marca como parcial.
 - **Media por hora del día**: una barra por cada hora del día con la media de la glucosa de esa hora en un intervalo de fechas, en los colores de los valores sobre tu rango objetivo; pasa el ratón por una barra para ver su media y el número de lecturas.

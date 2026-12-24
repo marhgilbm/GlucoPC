@@ -822,3 +822,5 @@
 849|Medtrum hat für {0} einen Wert gesendet, der nicht zur eingestellten Einheit passt, daher wird er nicht angezeigt. Prüfe die Einheit unter Personen.
 850|Vergleiche den Wert mit deiner Medtrum-App, um die Einheit zu bestätigen. Eine falsche Einheit zeigt nie falsche Werte, sondern gar keine.
 851|Wähle zuerst den Patienten.
+852|{0} von {1} Tagen
+853|Bei Zeiträumen ab 2 Tagen wird auch angezeigt, an wie vielen Tagen des Zeitraums Werte vorliegen, zum Beispiel 80 von 90 Tagen: Ein Tag zählt, wenn er mindestens einen Wert hat.

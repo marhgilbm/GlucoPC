@@ -824,3 +824,5 @@
 849|Medtrum sent a value for {0} that doesn't fit the unit set for it, so it isn't shown. Check the unit in People.
 850|Compare the value with your Medtrum app to confirm the unit. A wrong unit never shows false values: it shows none.
 851|Choose the patient first.
+852|{0} of {1} days
+853|For periods of 2 days or more, it also shows how many days of the period have readings, for example 80 of 90 days: a day counts if it has at least one reading.

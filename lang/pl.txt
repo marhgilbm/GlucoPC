@@ -822,3 +822,5 @@
 849|Medtrum wysłał dla {0} wartość, która nie pasuje do ustawionej jednostki, więc nie jest wyświetlana. Sprawdź jednostkę w sekcji Osoby.
 850|Porównaj wartość z aplikacją Medtrum, aby potwierdzić jednostkę. Zła jednostka nigdy nie pokazuje fałszywych wartości: nie pokazuje żadnych.
 851|Najpierw wybierz pacjenta.
+852|{0} z {1} dni
+853|Dla okresów 2 dni lub dłuższych pokazuje też, ile dni okresu ma odczyty, na przykład 80 z 90 dni: dzień liczy się, jeśli ma co najmniej jeden odczyt.

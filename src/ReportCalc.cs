@@ -54,7 +54,21 @@ namespace GlucoPC
             var st = Stats.Compute(vals, min, max);
             st.ApplyTime(Calc.TimeInBands(clean, from, now, now, min, max, cadenceMs));
             st.GmiOk = Calc.Gmi(clean, from, now, now, cadenceMs).Ok;
+            // how many days of the period have readings ("80 of 90 days"): 24-hour blocks back from now, so a 90-day period is
+            // 90 days rather than 91 calendar dates; a partial block (the "All" range from a first day's midnight) counts
+            const long DayMs = 86400000L;
+            st.DaysTotal = now > from ? (int)((now - from + DayMs - 1) / DayMs) : 0;
+            var hit = new HashSet<long>();
+            // block k: [now - (k+1) days, now - k days); a reading at now is in the first
+            foreach (var x in vals) { long k = x.Time >= now ? 0 : (now - x.Time - 1) / DayMs; if (k >= 0 && k < st.DaysTotal) hit.Add(k); }
+            st.DaysWithData = hit.Count;
             return st;
+        }
+
+        /// <summary>"80 of 90 days": days with readings first, then days in the period, in the given (translated) format.</summary>
+        public static string DaysText(int withData, int total, string format)
+        {
+            return string.Format(CultureInfo.CurrentCulture, format, withData, total);
         }
 
         // ------------------------------------------------------------------ GMI by day

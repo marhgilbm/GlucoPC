@@ -822,3 +822,5 @@
 849|Medtrum ha inviato per {0} un valore che non corrisponde all'unità impostata, quindi non viene mostrato. Controlla l'unità in Persone.
 850|Confronta il valore con la tua app Medtrum per confermare l'unità. Un'unità sbagliata non mostra mai valori falsi: non ne mostra nessuno.
 851|Scegli prima il paziente.
+852|{0} giorni su {1}
+853|Per periodi di 2 giorni o più mostra anche quanti giorni del periodo hanno letture, per esempio 80 giorni su 90: un giorno conta se ha almeno una lettura.

@@ -1704,6 +1704,9 @@ namespace GlucoPC
         public bool TimeBased;
         /// <summary>GW-CALC-10: whether CoveredMs comes from a verified interval or was estimated from the spacing of the readings.</summary>
         public CoverageBasis Basis;
+        /// <summary>Days of the period with at least one reading, and days in the period (24-hour blocks back from now; a
+        /// partial block counts), as the LibreLink app shows for its averages. Set by ReportCalc.Statistics.</summary>
+        public int DaysWithData, DaysTotal;
 
         /// <summary>GW-CALC-03: replaces the band percentages with shares of the covered time, so a period with readings every
         /// minute doesn't outweigh one with a reading every 5 or 15 minutes. Counts stay exact reading counts, and the mean,

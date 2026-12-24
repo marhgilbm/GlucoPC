@@ -822,3 +822,5 @@
 849|Medtrum stuurde voor {0} een waarde die niet past bij de ingestelde eenheid, dus wordt die niet getoond. Controleer de eenheid bij Personen.
 850|Vergelijk de waarde met je Medtrum-app om de eenheid te bevestigen. Een verkeerde eenheid toont nooit valse waarden: ze toont er geen.
 851|Kies eerst de patiënt.
+852|{0} van {1} dagen
+853|Bij periodes van 2 dagen of meer zie je ook hoeveel dagen van de periode metingen hebben, bijvoorbeeld 80 van 90 dagen: een dag telt als er minstens één meting is.
