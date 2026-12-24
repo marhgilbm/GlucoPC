@@ -809,10 +809,19 @@ namespace GlucoPC
                             g.ScaleTransform(k, k);
                             PaintDayCardBody(g);
                         }
-                        float noteH;
+                        // footer: the note and the website on the left, the website's QR code on the right
+                        var qr = QrCode.Encode(Legal.Site);
+                        string site = Legal.Site.TrimEnd('/');
+                        int qrSize = Theme.S(84), textW = w - 2 * pad - qrSize - Theme.S(20);
+                        float noteH, siteH;
                         using (var mg = Graphics.FromImage(card))
-                            noteH = mg.MeasureString(note, Theme.Small, w - 2 * pad, StringFormat.GenericTypographic).Height;
-                        ph = head + (bottom - top) + (int)Math.Ceiling(noteH) + pad * 2;
+                        {
+                            noteH = mg.MeasureString(note, Theme.Small, textW, StringFormat.GenericTypographic).Height;
+                            siteH = mg.MeasureString(site, Theme.Base, textW, StringFormat.GenericTypographic).Height;
+                        }
+                        int footTop = head + (bottom - top) + pad;
+                        int footH = Math.Max(qrSize, (int)Math.Ceiling(noteH + Theme.S(8) + siteH));
+                        ph = footTop + footH + pad;
                         page = new Bitmap(w * k, ph * k, PixelFormat.Format24bppRgb);
                         page.SetResolution(dpi, dpi);
                         using (var g = Graphics.FromImage(page))
@@ -827,7 +836,16 @@ namespace GlucoPC
                             Txt(g, DayViewName(DayView), Theme.Section, Theme.Fg, pad, Theme.S(14));
                             Txt(g, when, Theme.Base, Theme.Dim, pad, Theme.S(40));
                             using (var b = new SolidBrush(Theme.Dim))
-                                g.DrawString(note, Theme.Small, b, new RectangleF(pad, head + (bottom - top) + pad, w - 2 * pad, noteH + 2), StringFormat.GenericTypographic);
+                                g.DrawString(note, Theme.Small, b, new RectangleF(pad, footTop, textW, noteH + 2), StringFormat.GenericTypographic);
+                            Txt(g, site, Theme.Base, Theme.Accent, pad, footTop + noteH + Theme.S(8));
+                            // the QR code in whole device pixels per module (sharp edges), with its 4-module light border
+                            g.ResetTransform();
+                            int mods = qr.GetLength(0) + 8, px = Math.Max(1, qrSize * k / mods);
+                            int qx = (w - pad) * k - px * mods, qy = footTop * k + (footH * k - px * mods) / 2;
+                            g.FillRectangle(Brushes.White, qx, qy, px * mods, px * mods);
+                            for (int r = 0; r < qr.GetLength(0); r++)
+                                for (int c = 0; c < qr.GetLength(1); c++)
+                                    if (qr[r, c]) g.FillRectangle(Brushes.Black, qx + (c + 4) * px, qy + (r + 4) * px, px, px);
                         }
                     }
                 });

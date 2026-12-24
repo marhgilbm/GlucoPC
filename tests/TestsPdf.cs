@@ -175,6 +175,7 @@ namespace GlucoPC.Tests
         {
             string mf = File.ReadAllText(@"src\MainForm.cs"), rp = File.ReadAllText(@"src\Reports.cs");
             Ok(rp.Contains("dayPrintSize = new Size(Theme.S(1000), Theme.S(560));"), "PDF page 1: the graph is drawn at a fixed landscape size");
+            Ok(rp.Contains("var qr = QrCode.Encode(Legal.Site);") && rp.Contains("string site = Legal.Site.TrimEnd('/');"), "PDF page 1: the footer has the website and its QR code");
             var painters = new[] { "void PaintHourCard(", "void PaintDayCardBody(", "void PaintGmiCard(" };
             foreach (var p in painters)
             {
