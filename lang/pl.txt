@@ -799,3 +799,7 @@
 826|(dziś, częściowo)
 827|Pokrycie: {0}
 828|Pokrycie (%)
+829|Do (bez tej wartości)
+830|Dane z {0} z {1} dni
+831|Ograniczone: dane z mniej niż 2 dni
+832|Obliczone z: {0}

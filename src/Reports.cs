@@ -29,10 +29,11 @@ namespace GlucoPC
             return Engine.Store.Range(Gl.FromDate(dayStart), Gl.FromDate(dayEnd.AddDays(1)) - 1);
         }
 
-        /// <summary>Key for a report's cache: the dates, the stored readings and the target range.</summary>
+        /// <summary>Key for a report's cache: the dates, the store's key (it changes with every change to the readings and
+        /// differs between people, GW-CALC-07), the time zone and the target range. Read before the readings.</summary>
         string DayDataKey()
         {
-            return dayStart.Ticks + "|" + dayEnd.Ticks + "|" + Engine.Store.FirstTime + "|" + Engine.Store.LastTime + "|" + S.TargetMin + "|" + S.TargetMax;
+            return dayStart.Ticks + "|" + dayEnd.Ticks + "|" + Engine.Store.Key + "|" + Gl.ZoneKey() + "|" + S.TargetMin + "|" + S.TargetMax;
         }
 
         /// <summary>Label spacing that does not overlap: every k-th of n slots, k a "round" step (1, 2, 3, 4, 6, 12...).</summary>
@@ -176,40 +177,27 @@ namespace GlucoPC
         double[,] agp;          // [bin, percentile 5/25/50/75/95]; NaN where there are too few readings
         bool agpAny;            // any reading in the range at all
         string agpKey;
-        static readonly double[] AgpPct = { 5, 25, 50, 75, 95 };
+        /// <summary>Readings and distinct days behind each half hour, and whether that is limited (GW-CALC-09).</summary>
+        Calc.AgpResult agpRes;
 
-        static double Percentile(List<int> sorted, double p)
-        {
-            double pos = (sorted.Count - 1) * p / 100;
-            int i = (int)Math.Floor(pos);
-            if (i >= sorted.Count - 1) return sorted[sorted.Count - 1];
-            return sorted[i] + (sorted[i + 1] - sorted[i]) * (pos - i);
-        }
-
+        /// <summary>The profile from Calc.Agp: the same percentiles and smoothing as before, now with how much data each half
+        /// hour rests on.</summary>
         void ComputeAgp()
         {
             string key = DayDataKey();
             if (key == agpKey && agp != null) return;
-            var bins = new List<int>[AgpBins];
-            for (int b = 0; b < AgpBins; b++) bins[b] = new List<int>();
-            var vals = DayRangeValues();
-            foreach (var v in vals)
-            {
-                var t = Gl.Local(v.Time);
-                bins[(t.Hour * 60 + t.Minute) / 30].Add(v.Mgdl);
-            }
-            agp = new double[AgpBins, AgpPct.Length];
-            for (int b = 0; b < AgpBins; b++)
-            {
-                // each half hour with its neighbours (wrapping round midnight), which smooths the curves
-                var all = new List<int>(bins[(b + AgpBins - 1) % AgpBins]);
-                all.AddRange(bins[b]);
-                all.AddRange(bins[(b + 1) % AgpBins]);
-                all.Sort();
-                for (int p = 0; p < AgpPct.Length; p++) agp[b, p] = all.Count >= 6 ? Percentile(all, AgpPct[p]) : double.NaN;
-            }
-            agpAny = vals.Count > 0;
+            long from = Gl.FromDate(dayStart), to = Gl.FromDate(dayEnd.AddDays(1));
+            agpRes = Calc.Agp(DayRangeValues(), from, to);
+            agp = agpRes.P;
+            agpAny = agpRes.Any;
             agpKey = key;
+        }
+
+        /// <summary>The half hours a point of the profile is computed from: the half hour before it to the one after it.</summary>
+        static string AgpWindow(int b)
+        {
+            Func<int, string> at = k => { k = (k % AgpBins + AgpBins) % AgpBins; return (k / 2).ToString("00") + ":" + (k % 2 * 30).ToString("00"); };
+            return at(b - 1) + " – " + at(b + 2);
         }
 
         void PaintAgpCard(Graphics g)
@@ -270,7 +258,12 @@ namespace GlucoPC
                 using (var pen = new Pen(Color.FromArgb(120, Theme.Fg)) { DashStyle = DashStyle.Dash }) g.DrawLine(pen, px, plot.Y, px, plot.Bottom);
                 string when = (b / 2).ToString("00") + ":" + (b % 2 * 30).ToString("00") + " – " + ((b + 1) / 2 % 24).ToString("00") + ":" + ((b + 1) % 2 * 30).ToString("00");
                 var bounds = RectangleF.FromLTRB(rc.X, rc.Y, rc.Right, rc.Bottom);
-                if (double.IsNaN(agp[b, 2])) DrawTip(g, px, (plot.Y + plot.Bottom) / 2, bounds, Theme.Dim, I18n.T("Datos insuficientes"), when);
+                // GW-CALC-09: how much data the point rests on, the half hours it is computed from, and a flag when it comes
+                // from fewer than 2 days (not a typical day)
+                int rangeDays = (int)(dayEnd - dayStart).TotalDays + 1;
+                string data = I18n.T("Datos de {0} de {1} días", agpRes.Days[b], rangeDays) + " · " + I18n.T("{0} lecturas", agpRes.N[b]);
+                string window = I18n.T("Ventana de cálculo: {0}", AgpWindow(b));
+                if (double.IsNaN(agp[b, 2])) DrawTip(g, px, (plot.Y + plot.Bottom) / 2, bounds, Theme.Dim, I18n.T("Datos insuficientes"), when, data);
                 else
                 {
                     int med = (int)Math.Round(agp[b, 2]);
@@ -278,7 +271,8 @@ namespace GlucoPC
                     using (var br = new SolidBrush(c)) g.FillEllipse(br, px - Theme.S(4), Y(med) - Theme.S(4), Theme.S(8), Theme.S(8));
                     Func<int, string> F = p => Gl.Fmt((int)Math.Round(agp[b, p]), S.UseMmol);
                     DrawTip(g, px, Y(med), bounds, c, I18n.T("Mediana") + " " + Gl.Fmt(med, S.UseMmol) + " " + Gl.Unit(S.UseMmol), when,
-                        "25–75 %:  " + F(1) + " – " + F(3), "5–95 %:  " + F(0) + " – " + F(4));
+                        "25–75 %:  " + F(1) + " – " + F(3), "5–95 %:  " + F(0) + " – " + F(4), data, window,
+                        agpRes.Limited[b] ? I18n.T("Limitado: datos de menos de 2 días") : null);
                 }
             }
         }
@@ -494,21 +488,27 @@ namespace GlucoPC
         double distStart, distW;
         string distKey;
 
-        /// <summary>Readings counted in value bands: 10 mg/dL wide, or 0.5 mmol/L with mmol/L, from about 40 to the
-        /// highest reading.</summary>
+        /// <summary>Readings counted in value bins (GW-CALC-08: Calc.Distribution): 10 mg/dL wide, or 0.5 mmol/L with mmol/L,
+        /// from 40 (lower when needed) to the highest reading. A bin holds its lower edge and not its upper one.</summary>
         void ComputeDistribution()
         {
             string key = DayDataKey() + "|" + S.UseMmol;
             if (key == distKey && distN != null) return;
-            distW = S.UseMmol ? Gl.Factor / 2.0 : 10;
-            distStart = Math.Floor(40 / distW) * distW;
-            var vals = DayRangeValues();
-            int top = vals.Count > 0 ? vals.Max(v => v.Mgdl) : 250;
-            int bins = Math.Max(1, (int)Math.Floor((Math.Max(top, 250) - distStart) / distW) + 1);
-            distN = new int[bins];
-            foreach (var v in vals) distN[Math.Max(0, Math.Min(bins - 1, (int)Math.Floor((v.Mgdl - distStart) / distW)))]++;
-            distTotal = vals.Count;
+            distHist = Calc.Distribution(DayRangeValues(), S.UseMmol);
+            distN = distHist.N;
+            distTotal = distHist.Total;
+            distStart = distHist.LowerMg(0);
+            distW = distHist.UpperMg(0) - distHist.LowerMg(0);
             distKey = key;
+        }
+
+        Calc.Histogram distHist;
+
+        /// <summary>A bin as the user reads it: mg/dL "40 – 49" (whole values), mmol/L "3.5 – &lt;4.0" (upper edge excluded).</summary>
+        string BinLabel(int b)
+        {
+            if (!distHist.Mmol) return Gl.FmtEdge(distHist.LowerMg(b), false) + " – " + Gl.FmtEdge(distHist.UpperMg(b) - 1, false);
+            return Gl.FmtEdge(distHist.LowerMg(b), true) + " – <" + Gl.FmtEdge(distHist.UpperMg(b), true);
         }
 
         /// <summary>A histogram: the share of the range's readings in each value band, coloured like the values, with the
@@ -555,7 +555,7 @@ namespace GlucoPC
                 for (int b = 0; b <= bins; b++)
                 {
                     if ((first + b) % every != 0) continue;
-                    string s = Gl.Fmt((int)Math.Round(distStart + b * distW), S.UseMmol);
+                    string s = Gl.FmtEdge(distStart + b * distW, S.UseMmol); // exact edges, labelled even below 40
                     float x = left + b * slot - TextW(s, f) / 2;
                     if (x < rc.X || x + TextW(s, f) > rc.Right) continue;
                     Txt(g, s, f, Theme.Dim, x, bottom + Theme.S(6));
@@ -574,7 +574,7 @@ namespace GlucoPC
                 if (hover >= 0)
                 {
                     double a = distStart + hover * distW, z = a + distW;
-                    string band = Gl.Fmt((int)Math.Round(a), S.UseMmol) + " – " + Gl.Fmt((int)Math.Round(z), S.UseMmol) + " " + Gl.Unit(S.UseMmol);
+                    string band = BinLabel(hover) + " " + Gl.Unit(S.UseMmol);
                     float px = left + (hover + 0.5f) * slot;
                     double pct = distN[hover] * 100.0 / distTotal;
                     DrawTip(g, px, Y(pct), RectangleF.FromLTRB(rc.X, rc.Y, rc.Right, rc.Bottom),
@@ -636,10 +636,15 @@ namespace GlucoPC
                 case 5:
                     {
                         ComputeAgp();
-                        t.Add(new[] { I18n.T("Hora"), "5 %" + u, "25 %" + u, I18n.T("Mediana") + u, "75 %" + u, "95 %" + u });
+                        // GW-CALC-09: the same meaning as on screen: no percentiles where there is too little data (blank,
+                        // never 0), and the days and readings behind each half hour, flagged when limited
+                        t.Add(new[] { I18n.T("Hora"), "5 %" + u, "25 %" + u, I18n.T("Mediana") + u, "75 %" + u, "95 %" + u, I18n.T("Días"), I18n.T("Lecturas"), I18n.T("Nota") });
                         for (int b = 0; b < AgpBins; b++)
-                            if (!double.IsNaN(agp[b, 2]))
-                                t.Add(new[] { (b / 2).ToString("00") + ":" + (b % 2 * 30).ToString("00"), V(agp[b, 0]), V(agp[b, 1]), V(agp[b, 2]), V(agp[b, 3]), V(agp[b, 4]) });
+                            if (agpRes.N[b] > 0)
+                                t.Add(new[] { (b / 2).ToString("00") + ":" + (b % 2 * 30).ToString("00"), V(agp[b, 0]), V(agp[b, 1]), V(agp[b, 2]), V(agp[b, 3]), V(agp[b, 4]),
+                                    agpRes.Days[b].ToString(inv), agpRes.N[b].ToString(inv),
+                                    double.IsNaN(agp[b, 2]) ? I18n.T("Datos insuficientes") : agpRes.Limited[b] ? I18n.T("Limitado: datos de menos de 2 días") : "" });
+                        if (!agpRes.Any) return null;
                         break;
                     }
                 case 6:
@@ -690,11 +695,10 @@ namespace GlucoPC
                 case 10:
                     {
                         ComputeDistribution();
-                        t.Add(new[] { I18n.T("Desde") + u, I18n.T("Hasta") + u, "%", I18n.T("Lecturas") });
+                        t.Add(new[] { I18n.T("Desde") + u, I18n.T("Hasta (sin incluir)") + u, "%", I18n.T("Lecturas") });
                         for (int b = 0; b < distN.Length; b++)
                         {
-                            double a = distStart + b * distW;
-                            t.Add(new[] { V(a), V(a + distW), P(distTotal > 0 ? distN[b] * 100.0 / distTotal : 0), distN[b].ToString(inv) });
+                            t.Add(new[] { V(distHist.LowerMg(b)), V(distHist.UpperMg(b)), P(distTotal > 0 ? distN[b] * 100.0 / distTotal : 0), distN[b].ToString(inv) });
                         }
                         if (distTotal == 0) return null;
                         break;

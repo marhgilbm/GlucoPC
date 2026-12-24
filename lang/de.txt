@@ -799,3 +799,7 @@
 826|(heute, unvollständig)
 827|Abdeckung: {0}
 828|Abdeckung (%)
+829|Bis (ausschließlich)
+830|Daten von {0} von {1} Tagen
+831|Eingeschränkt: Daten von weniger als 2 Tagen
+832|Berechnet aus: {0}

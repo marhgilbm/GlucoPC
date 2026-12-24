@@ -799,3 +799,7 @@
 826|(vandaag, gedeeltelijk)
 827|Dekking: {0}
 828|Dekking (%)
+829|Tot (niet inbegrepen)
+830|Gegevens van {0} van {1} dagen
+831|Beperkt: gegevens van minder dan 2 dagen
+832|Berekend over: {0}

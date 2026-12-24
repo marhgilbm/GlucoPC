@@ -801,3 +801,7 @@
 826|(today, partial)
 827|Coverage: {0}
 828|Coverage (%)
+829|To (not included)
+830|Data from {0} of {1} days
+831|Limited: data from fewer than 2 days
+832|Calculated from: {0}

@@ -607,6 +607,8 @@ namespace GlucoPC
         /// <summary>Tests only: a time zone used instead of the PC's for local dates (never set by GlucoWin itself, and the
         /// PC's own zone is never changed).</summary>
         internal static TimeZoneInfo Zone;
+        /// <summary>The time zone local dates come from, for cache keys (GW-CALC-07): a zone change moves day and hour boundaries.</summary>
+        public static string ZoneKey() { var z = Zone ?? TimeZoneInfo.Local; return z.Id + "|" + z.BaseUtcOffset.Ticks; }
         public static DateTime Local(long ms)
         {
             var z = Zone;
@@ -702,6 +704,18 @@ namespace GlucoPC
         public long LastTime { get { lock (lck) return vals.Count > 0 ? vals[vals.Count - 1].Time : 0; } }
         public long FirstTime { get { lock (lck) return vals.Count > 0 ? vals[0].Time : 0; } }
 
+        // GW-CALC-07: what a report computed from this store depends on. A backfilled reading, a prune or a clear can leave
+        // the first and last times as they were, and two people's stores can share them; the key changes whenever the
+        // readings change (under the same lock), and no two stores share one.
+        static long nextStoreId;
+        readonly long storeId = System.Threading.Interlocked.Increment(ref nextStoreId);
+        long revision;
+        /// <summary>Changes with every change to the stored readings; unique to this store. Read it before taking the
+        /// readings a cached result is computed from, so a change in between makes the next key differ.</summary>
+        public string Key { get { lock (lck) return storeId + "." + revision; } }
+        /// <summary>Called under lck by every path that changes vals.</summary>
+        void Changed() { revision++; }
+
         // ---------- which poll may still add readings (C09, D01) ----------
 
         int generation;
@@ -780,7 +794,7 @@ namespace GlucoPC
             if (idx > 0 && v.Time - vals[idx - 1].Time < SameReadingMs) return false;
             if (idx < vals.Count && vals[idx].Time - v.Time < SameReadingMs) return false;
             vals.Insert(idx, v);
-           
+            Changed();
             if (idx == vals.Count - 1) appended++; else rewrite = true;
             return true;
         }
@@ -809,7 +823,7 @@ namespace GlucoPC
             int n = LowerBound(lim);
             if (n == 0) return;
             vals.RemoveRange(0, n);
-           
+            Changed();
             pruned += n;
             // old lines left in the file are skipped on load; clean the file up once they add up
             if (pruned > Math.Max(500, vals.Count / 10)) rewrite = true;
@@ -880,7 +894,7 @@ namespace GlucoPC
                 }
                 else
                 {
-                    lock (lck) { vals.Clear(); appended = 0; rewrite = false; unsavedSince = 0; pruned = 0; current = null; }
+                    lock (lck) { vals.Clear(); Changed(); appended = 0; rewrite = false; unsavedSince = 0; pruned = 0; current = null; }
                     datBroken = csvBroken = false;
                     setAsideAtLoad = false;
                     DamagedAtLoad = MalformedAtLoad = 0;
@@ -1345,7 +1359,7 @@ namespace GlucoPC
                     var dr = unknownCut || ReadOnly ? null : HistoryIntegrity.Resume(Stem);
                     if (dr == null || !dr.Complete)
                     {
-                        lock (lck) { vals.Clear(); current = null; if (unknownCut) clearedBefore = Math.Max(clearedBefore, Gl.Now()); }
+                        lock (lck) { vals.Clear(); Changed(); current = null; if (unknownCut) clearedBefore = Math.Max(clearedBefore, Gl.Now()); }
                         deletionBlocked = true; deletionUnknown = unknownCut;
                         Log.E("Historial (" + Stem + "): " + (unknownCut ? "el registro de borrado no se puede leer" : "borrado sin terminar") + "; no se lee ni se muestra");
                         if (!ReadOnly) Hold(unknownCut ? "deletion-unknown" : "deleting", false);
@@ -1517,7 +1531,7 @@ namespace GlucoPC
                     added++;
                 }
                 while (i < vals.Count) res.Add(vals[i++]);
-                if (added > 0) { vals = res; rewrite = true; if (unsavedSince == 0) unsavedSince = Gl.Now(); }
+                if (added > 0) { vals = res; Changed(); rewrite = true; if (unsavedSince == 0) unsavedSince = Gl.Now(); }
                 Prune();
                 if (added > 0)
                 {

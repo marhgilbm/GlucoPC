@@ -813,3 +813,7 @@
 826|(hoy, parcial)
 827|Cobertura: {0}
 828|Cobertura (%)
+829|Hasta (sin incluir)
+830|Datos de {0} de {1} días
+831|Limitado: datos de menos de 2 días
+832|Ventana de cálculo: {0}

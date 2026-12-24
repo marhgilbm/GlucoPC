@@ -1668,7 +1668,7 @@ namespace GlucoPC
         /// don't slow down repainting.</summary>
         Stats StatsFor(long now)
         {
-            string key = S.StatsHours + "|" + Engine.Store.LastTime + "|" + (now / 60000) + "|" + S.TargetMin + "|" + S.TargetMax;
+            string key = S.StatsHours + "|" + Engine.Store.Key + "|" + Gl.ZoneKey() + "|" + (now / 60000) + "|" + S.TargetMin + "|" + S.TargetMax;
             if (key != statsKey || statsCache == null)
             {
                 // GW-CALC-03/04: the window is the chosen range (for "All", from midnight of the first stored reading's day),
@@ -1931,7 +1931,7 @@ namespace GlucoPC
 
         void ComputeHours()
         {
-            string key = dayStart.Ticks + "|" + dayEnd.Ticks + "|" + Engine.Store.FirstTime + "|" + Engine.Store.LastTime;
+            string key = dayStart.Ticks + "|" + dayEnd.Ticks + "|" + Engine.Store.Key + "|" + Gl.ZoneKey();
             if (key == hourKey) return;
             var sum = new double[24];
             var cnt = new int[24];
@@ -2372,6 +2372,8 @@ namespace GlucoPC
             if (HourMode) { PaintHourCard(g); return; }
             switch (DayView) { case 5: PaintAgpCard(g); return; case 6: PaintEventsCard(g); return; case 7: PaintTirHourCard(g); return; case 8: PaintWeekdayCard(g); return; case 9: PaintDailyRangeCard(g); return; case 10: PaintDistributionCard(g); return; }
             long from = Gl.FromDate(dayStart), to = Gl.FromDate(dayEnd.AddDays(1));
+            // GW-CALC-07: the key is read before the readings, so a change in between gives the next paint another key
+            string storeKey = Engine.Store.Key + "|" + Gl.ZoneKey();
             var vals = Engine.Store.Range(from, to - 1);
             int top = dayTop;
             var rc = new RectangleF(Theme.S(16), top, dayCard.Width - Theme.S(36), dayCard.Height - top - Theme.S(14));
@@ -2379,7 +2381,7 @@ namespace GlucoPC
             // every reading is drawn (no averaging); a long range is drawn once into a picture so hovering stays smooth
             if (vals.Count > 3000)
             {
-                string key = from + "|" + to + "|" + vals.Count + "|" + Engine.Store.LastTime + "|" + rc + "|" + Theme.Fg.ToArgb() + "|"
+                string key = from + "|" + to + "|" + vals.Count + "|" + storeKey + "|" + rc + "|" + Theme.Fg.ToArgb() + "|"
                     + S.UseMmol + "|" + S.TargetMin + "|" + S.TargetMax;
                 if (key != dayPicKey || dayPic == null)
                 {
@@ -2422,7 +2424,7 @@ namespace GlucoPC
         /// real elapsed time (for today, of the time so far, labelled as partial).</summary>
         void ComputeGmi()
         {
-            string key = dayStart.Ticks + "|" + dayEnd.Ticks + "|" + Engine.Store.FirstTime + "|" + Engine.Store.LastTime + "|" + DateTime.Today.Ticks
+            string key = dayStart.Ticks + "|" + dayEnd.Ticks + "|" + Engine.Store.Key + "|" + Gl.ZoneKey() + "|" + DateTime.Today.Ticks
                 + "|" + (Calc.DayWindowEnd(dayEnd) > Gl.Now() ? Gl.Now() / 60000 : 0);
             if (key == gmiKey && gmiVals != null) return;
             // GW-CALC-04/05: each day uses Calc.Gmi, the same rule as the Statistics card, over its own 14 calendar days

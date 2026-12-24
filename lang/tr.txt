@@ -799,3 +799,7 @@
 826|(bugün, kısmi)
 827|Kapsam: {0}
 828|Kapsam (%)
+829|Bitiş (dahil değil)
+830|{1} günün {0} gününden veri
+831|Sınırlı: 2 günden az veri
+832|Hesaplama aralığı: {0}

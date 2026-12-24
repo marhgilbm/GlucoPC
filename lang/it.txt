@@ -799,3 +799,7 @@
 826|(oggi, parziale)
 827|Copertura: {0}
 828|Copertura (%)
+829|Fino a (escluso)
+830|Dati di {0} giorni su {1}
+831|Limitato: dati di meno di 2 giorni
+832|Calcolato su: {0}

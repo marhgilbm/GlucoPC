@@ -205,7 +205,8 @@ namespace GlucoPC.Tests
             "Nota", "(en curso)", "(continúa después del periodo)", "Rango objetivo no válido",
             "El mínimo debe ser menor que el máximo. Este cambio no se guarda hasta corregirlo.",
             "El rango objetivo guardado no es válido: el mínimo no es menor que el máximo. Corrígelo aquí; mientras tanto no se muestran porcentajes por rango.",
-            "Porcentaje del tiempo con datos", "Sin datos: {0} del periodo", "(hoy, parcial)", "Cobertura: {0}", "Cobertura (%)" };
+            "Porcentaje del tiempo con datos", "Sin datos: {0} del periodo", "(hoy, parcial)", "Cobertura: {0}", "Cobertura (%)",
+            "Hasta (sin incluir)", "Datos de {0} de {1} días", "Limitado: datos de menos de 2 días", "Ventana de cálculo: {0}" };
 
         static void Test_Calc_NewTextsTranslated()
         {
@@ -470,6 +471,161 @@ namespace GlucoPC.Tests
                 Eq(1344L, periods(new DateTime(2026, 3, 2), new DateTime(2026, 3, 16)), "CALC05: no clock change in UTC: 1344 periods");
             }
             finally { Gl.Zone = keep; }
+        }
+
+        // ------------------------------------------------------------------ GW-CALC-07: reports follow every change
+
+        /// <summary>Would fail if a backfill, a prune, a clear or a load left the store's key unchanged (reports would keep
+        /// showing the old numbers), if a duplicate changed it, or if two stores could share a key.</summary>
+        static void Test_Calc07_RevisionFollowsEveryChange()
+        {
+            long t0 = (Gl.Now() / Min1) * Min1 - 3 * 60 * Min1; // three hours ago: never pruned, never "future"
+            var s = new DataStore { FileName = "history_calc07a.csv" };
+            var other = new DataStore { FileName = "history_calc07b.csv" };
+            var keepCut = DataStore.Cutoff;
+            try
+            {
+                string k0 = s.Key;
+                s.Add(new[] { new GlucoseValue(t0, 100), new GlucoseValue(t0 + 10 * Min1, 100) });
+                string k1 = s.Key;
+                Ok(k1 != k0, "CALC07: adding readings changes the store's key");
+                Func<double> mean = () => s.Range(t0, t0 + 10 * Min1).Average(x => (double)x.Mgdl);
+                Ok(Near(mean(), 100, 1e-9), "CALC07: 08:00 and 08:10 at 100: mean 100");
+                long first = s.FirstTime, last = s.LastTime;
+                s.Add(new[] { new GlucoseValue(t0 + 5 * Min1, 250) });
+                Ok(s.FirstTime == first && s.LastTime == last, "CALC07: a backfilled 08:05 leaves the first and last times as they were ...");
+                Ok(s.Key != k1, "CALC07: ... but changes the key, so every report recomputes");
+                Ok(Near(mean(), 150, 1e-9), "CALC07: backfill 08:05 at 250: mean 150");
+                string k2 = s.Key;
+                s.Add(new[] { new GlucoseValue(t0 + 5 * Min1, 130) });
+                Eq(k2, s.Key, "CALC07: the same time sent again (a duplicate, never a correction) changes nothing");
+                Ok(Near(mean(), 150, 1e-9), "CALC07: ... and the stored value stays (the store keeps the first reading)");
+                // a prune (here triggered by an Add that inserts nothing)
+                DataStore.Cutoff = now => t0 + Min1;
+                s.Add(new[] { new GlucoseValue(t0 + 10 * Min1, 100) });
+                DataStore.Cutoff = keepCut;
+                Ok(s.Key != k2 && s.FirstTime == t0 + 5 * Min1, "CALC07: pruning the oldest reading changes the key");
+                // two stores with the same readings never share a key (switching people with the same first and last times)
+                other.Add(s.Range(0, long.MaxValue));
+                Ok(other.FirstTime == s.FirstTime && other.LastTime == s.LastTime && other.Key != s.Key, "CALC07: two people's stores with the same first and last times have different keys");
+                // a frozen sensor: the same value again and again still changes the key each time a reading is added
+                string k3 = other.Key;
+                other.Add(new[] { new GlucoseValue(t0 + 15 * Min1, 100) });
+                Ok(other.Key != k3, "CALC07: one more identical value (a frozen sensor) still changes the key");
+                // clearing changes the key
+                string k4 = s.Key;
+                s.Clear(true);
+                Ok(s.Key != k4 && s.Range(0, long.MaxValue).Count == 0, "CALC07: deleting the history changes the key");
+            }
+            finally
+            {
+                DataStore.Cutoff = keepCut;
+                try { other.Clear(true); } catch { }
+                HistoryIntegrity.DeleteHistory("history_calc07a", true, true);
+                HistoryIntegrity.DeleteHistory("history_calc07b", true, true);
+            }
+        }
+
+        /// <summary>The report caches key on the store's key, the zone and the settings, never on first and last times.</summary>
+        static void Test_Calc07_CachesUseTheStoreKey()
+        {
+            string mf = System.IO.File.ReadAllText(@"src\MainForm.cs"), rp = System.IO.File.ReadAllText(@"src\Reports.cs");
+            Ok(!mf.Contains("Engine.Store.LastTime + \"|\"") && !rp.Contains("Engine.Store.LastTime + \"|\""), "CALC07: no report cache keys on the last reading's time");
+            Ok(rp.Contains("Engine.Store.Key") && rp.Contains("Gl.ZoneKey()"), "CALC07: the reports' key has the store's key and the time zone");
+            Ok(mf.Contains("string key = S.StatsHours + \"|\" + Engine.Store.Key"), "CALC07: the Statistics card's key has the store's key");
+            Ok(Gl.ZoneKey() != null && Gl.ZoneKey().Length > 0, "CALC07: the time zone key is never empty");
+            var keep = Gl.Zone;
+            try { string a = Gl.ZoneKey(); Gl.Zone = TimeZoneInfo.Utc; Ok(Gl.ZoneKey() != a || TimeZoneInfo.Local.Id == "UTC", "CALC07: another zone gives another key"); }
+            finally { Gl.Zone = keep; }
+        }
+
+        // ------------------------------------------------------------------ GW-CALC-08: histogram bins
+
+        static int BinOf(Calc.Histogram h, int mg)
+        {
+            var one = Calc.Distribution(new[] { new GlucoseValue(LocalMs(2026, 1, 10, 8, 0), mg) }, h.Mmol, h.StartU);
+            for (int b = 0; b < one.N.Length; b++) if (one.N[b] == 1) return b;
+            return -1;
+        }
+
+        /// <summary>Would fail if a bin included its upper edge, if values under 40 were pushed into the 40 bin, or if the
+        /// mmol/L bins were worked out from rounded values.</summary>
+        static void Test_Calc08_BinsLowerInclusiveUpperExclusive()
+        {
+            var h = Calc.Distribution(Vals(36, 39, 40, 49, 50, 600), false);
+            Eq(6, h.Total, "CALC08: every valid reading counted");
+            Eq(6, h.N.Sum(), "CALC08: the bins add up to the readings");
+            Func<int, string> span = mg => { int b = BinOf(h, mg); return b < 0 ? "none" : h.Lower(b) + "-" + h.Upper(b); };
+            Eq("30-40", span(36), "CALC08: 36 in [30, 40)");
+            Eq("30-40", span(39), "CALC08: 39 in [30, 40)");
+            Eq("40-50", span(40), "CALC08: 40 in [40, 50)");
+            Eq("40-50", span(49), "CALC08: 49 in [40, 50)");
+            Eq("50-60", span(50), "CALC08: 50 in [50, 60)");
+            Eq("600-610", span(600), "CALC08: 600 in [600, 610)");
+            Eq(2, h.N[BinOf(h, 36)], "CALC08: 36 and 39 share a bin");
+            Eq(2, h.N[BinOf(h, 40)], "CALC08: 40 and 49 share a bin");
+            // mmol/L: bins of 0.5 mmol/L from the exact value, never from the rounded one
+            var m = Calc.Distribution(Vals(72, 73, 90), true);
+            int b72 = BinOf(m, 72), b73 = BinOf(m, 73);
+            Ok(b72 >= 0 && Near(m.Lower(b72), 3.5, 1e-12) && Near(m.Upper(b72), 4.0, 1e-12), "CALC08: 72 mg/dL (3.996 mmol/L, shown as 4.0) is in [3.5, 4.0)");
+            Ok(b73 >= 0 && Near(m.Lower(b73), 4.0, 1e-12), "CALC08: 73 mg/dL (4.05 mmol/L) is in [4.0, 4.5)");
+            Eq(3, m.N.Sum(), "CALC08: mmol/L bins add up to the readings");
+            var cul = System.Threading.Thread.CurrentThread.CurrentCulture;
+            try
+            {
+                System.Threading.Thread.CurrentThread.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
+                Eq("3.5", Gl.FmtEdge(m.LowerMg(b72), true), "CALC08: the edge label is the exact edge (3.5)");
+                Eq("30", Gl.FmtEdge(h.LowerMg(BinOf(h, 36)), false), "CALC08: an edge below the valid range still gets a label (30)");
+            }
+            finally { System.Threading.Thread.CurrentThread.CurrentCulture = cul; }
+            // empty and invalid input
+            var e = Calc.Distribution(new List<GlucoseValue>(), false);
+            Ok(e.Total == 0 && e.N.Length > 0 && e.N.All(x => x == 0), "CALC08: no readings: empty bins, nothing invented");
+            var bad = Calc.Distribution(Vals(0, 5000, 120), false);
+            Eq(1, bad.Total, "CALC08: invalid values are not counted");
+            Ok(h.Lower(0) <= 40 && Calc.Distribution(Vals(120, 130), false).Lower(0) == 40, "CALC08: the axis starts at 40 unless lower readings need room");
+        }
+
+        // ------------------------------------------------------------------ GW-CALC-09: AGP
+
+        static void Test_Calc09_LinearPercentiles()
+        {
+            var l = new List<int> { 50, 100, 150, 200 };
+            Ok(Near(Calc.Percentile(l, 25), 87.5, 1e-12), "CALC09: P25 of 50/100/150/200 = 87.5");
+            Ok(Near(Calc.Percentile(l, 50), 125, 1e-12), "CALC09: P50 = 125");
+            Ok(Near(Calc.Percentile(l, 75), 162.5, 1e-12), "CALC09: P75 = 162.5");
+            Ok(Near(Calc.Percentile(new List<int> { 90 }, 95), 90, 1e-12), "CALC09: one value is every percentile");
+        }
+
+        /// <summary>Would fail if a half hour fed by one day were shown as typical, if the days were not counted across the
+        /// smoothing window (and round midnight), if repeated readings counted twice, or if a missing half hour became 0.</summary>
+        static void Test_Calc09_AgpShowsHowMuchDataItHas()
+        {
+            DateTime d0 = new DateTime(2026, 1, 10);
+            long from = Gl.FromDate(d0), to = Gl.FromDate(d0.AddDays(7));
+            // dense, one date: six readings in six consecutive minutes at 08:00
+            var dense = Run(LocalMs(2026, 1, 10, 8, 0), LocalMs(2026, 1, 10, 8, 6), 1, 120);
+            var a = Calc.Agp(dense, from, to);
+            Ok(!double.IsNaN(a.P[16, 2]) && a.Days[16] == 1 && a.Limited[16], "CALC09: six readings from one day: shown, flagged as limited (1 day)");
+            // sparse, several dates: two readings at 08:00 on three days
+            var sparse = new List<GlucoseValue>();
+            for (int d = 0; d < 3; d++) { sparse.Add(new GlucoseValue(LocalMs(2026, 1, 10 + d, 8, 0), 100 + d)); sparse.Add(new GlucoseValue(LocalMs(2026, 1, 10 + d, 8, 10), 110 + d)); }
+            var b = Calc.Agp(sparse, from, to);
+            Ok(b.Days[16] == 3 && !b.Limited[16] && b.N[16] == 6, "CALC09: six readings from three days: 3 days, not limited");
+            Ok(b.Days[17] == 3 && b.N[17] == 6, "CALC09: the next half hour's window includes them too (smoothing over 3 half hours)");
+            Ok(double.IsNaN(b.P[30, 2]) && b.N[30] == 0 && b.Days[30] == 0, "CALC09: a half hour with no readings is missing, never 0");
+            // midnight wrap: 23:45 and 00:15 on three days
+            var wrap = new List<GlucoseValue>();
+            for (int d = 0; d < 3; d++) { wrap.Add(new GlucoseValue(LocalMs(2026, 1, 10 + d, 23, 45), 140)); wrap.Add(new GlucoseValue(LocalMs(2026, 1, 11 + d, 0, 15), 150)); }
+            var w = Calc.Agp(wrap, from, to);
+            Ok(w.N[0] == 6 && w.N[47] == 6 && w.Days[0] >= 2, "CALC09: the windows of 00:00 and 23:30 reach across midnight");
+            // repeated readings count once
+            var rep = sparse.Concat(sparse).ToList();
+            Eq(6, Calc.Agp(rep, from, to).N[16], "CALC09: repeated readings are counted once");
+            // readings outside the range are ignored
+            var outside = sparse.Concat(Run(to, to + 60 * Min1, 5, 300)).ToList();
+            Eq(6, Calc.Agp(outside, from, to).N[16], "CALC09: readings after the range don't count");
+            Ok(Calc.Agp(new List<GlucoseValue>(), from, to).Any == false, "CALC09: no readings at all: nothing to show");
         }
     }
 }

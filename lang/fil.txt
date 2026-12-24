@@ -801,3 +801,7 @@
 826|(ngayon, bahagya)
 827|Saklaw: {0}
 828|Saklaw (%)
+829|Hanggang (hindi kasama)
+830|Datos mula sa {0} sa {1} araw
+831|Limitado: datos mula sa wala pang 2 araw
+832|Kinuwenta mula sa: {0}

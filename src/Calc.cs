@@ -333,5 +333,103 @@ namespace GlucoPC
             }
             return r;
         }
+
+        // ------------------------------------------------------------------ GW-CALC-08: histogram bins
+
+        /// <summary>Readings counted in value bins that include their lower edge and exclude their upper one: 10 mg/dL wide,
+        /// or 0.5 mmol/L with mmol/L. Edges are exact multiples of the width in the display unit (never rounded values), and
+        /// a reading's bin comes from its exact value, so 72 mg/dL (3.996 mmol/L, shown as 4.0) is in [3.5, 4.0).</summary>
+        public class Histogram
+        {
+            public int[] N;
+            public int Total;
+            public bool Mmol;
+            /// <summary>First edge and width in the display unit.</summary>
+            public double StartU, WidthU;
+            public double Lower(int b) { return StartU + b * WidthU; }
+            public double Upper(int b) { return StartU + (b + 1) * WidthU; }
+            public double LowerMg(int b) { return Mmol ? Lower(b) * Gl.Factor : Lower(b); }
+            public double UpperMg(int b) { return Mmol ? Upper(b) * Gl.Factor : Upper(b); }
+        }
+
+        /// <summary>The bins from 40 mg/dL (2.0 mmol/L), or lower when lower readings need room, to at least 250 mg/dL and the
+        /// highest reading. startU: a fixed first edge (to compare bins of two histograms); NaN = from the readings.</summary>
+        public static Histogram Distribution(IEnumerable<GlucoseValue> v, bool mmol, double startU = double.NaN)
+        {
+            var vals = (v ?? Enumerable.Empty<GlucoseValue>()).Where(x => x != null && Gl.Valid(x.Mgdl)).ToList();
+            var h = new Histogram { Mmol = mmol, WidthU = mmol ? 0.5 : 10 };
+            Func<int, double> u = mg => mmol ? mg / Gl.Factor : mg;
+            // the index of the bin holding a value: floor(value / width), from the exact value (mmol/L: mg / 18.0182 × 2)
+            Func<int, long> idx = mg => mmol ? (long)Math.Floor(mg * 2 / Gl.Factor) : mg / 10;
+            long first = (long)Math.Floor(u(40) / h.WidthU);
+            if (vals.Count > 0) first = Math.Min(first, vals.Min(x => idx(x.Mgdl)));
+            if (!double.IsNaN(startU)) first = (long)Math.Round(startU / h.WidthU);
+            long last = idx(250);
+            if (vals.Count > 0) last = Math.Max(last, vals.Max(x => idx(x.Mgdl)));
+            h.StartU = first * h.WidthU;
+            h.N = new int[Math.Max(1, (int)(last - first + 1))];
+            foreach (var x in vals)
+            {
+                long b = idx(x.Mgdl) - first;
+                if (b >= 0 && b < h.N.Length) { h.N[b]++; h.Total++; }
+            }
+            return h;
+        }
+
+        // ------------------------------------------------------------------ GW-CALC-09: AGP
+
+        /// <summary>Linear-interpolation percentile of a sorted list (unchanged method): [50, 100, 150, 200] gives P25 87.5,
+        /// P50 125, P75 162.5.</summary>
+        public static double Percentile(List<int> sorted, double p)
+        {
+            double pos = (sorted.Count - 1) * p / 100;
+            int i = (int)Math.Floor(pos);
+            if (i >= sorted.Count - 1) return sorted[sorted.Count - 1];
+            return sorted[i] + (sorted[i + 1] - sorted[i]) * (pos - i);
+        }
+
+        /// <summary>The glucose profile of [from, to): for each local half hour, the 5/25/50/75/95th percentiles of the
+        /// readings in it and the half hours on either side (wrapping round midnight; unchanged smoothing), how many readings
+        /// and how many distinct days fed them, and whether that is limited (fewer than 2 days: one day is not a typical
+        /// day). A half hour with fewer than 6 readings has no percentiles (NaN, never 0).</summary>
+        public class AgpResult
+        {
+            public const int Bins = 48, MinReadings = 6, MinDays = 2;
+            public static readonly double[] Pct = { 5, 25, 50, 75, 95 };
+            public double[,] P = new double[Bins, 5];
+            public int[] Days = new int[Bins], N = new int[Bins];
+            public bool[] Limited = new bool[Bins];
+            /// <summary>Any reading in the range at all.</summary>
+            public bool Any;
+        }
+
+        public static AgpResult Agp(IEnumerable<GlucoseValue> v, long from, long to)
+        {
+            var r = new AgpResult();
+            int B = AgpResult.Bins;
+            var bins = new List<int>[B];
+            var days = new HashSet<DateTime>[B];
+            for (int b = 0; b < B; b++) { bins[b] = new List<int>(); days[b] = new HashSet<DateTime>(); }
+            foreach (var x in Clean((v ?? Enumerable.Empty<GlucoseValue>()).Where(x => x != null && x.Time >= from && x.Time < to)))
+            {
+                var t = Gl.Local(x.Time);
+                int b = (t.Hour * 60 + t.Minute) / 30;
+                bins[b].Add(x.Mgdl);
+                days[b].Add(t.Date);
+                r.Any = true;
+            }
+            for (int b = 0; b < B; b++)
+            {
+                int p = (b + B - 1) % B, n = (b + 1) % B;
+                var all = new List<int>(bins[p]); all.AddRange(bins[b]); all.AddRange(bins[n]);
+                all.Sort();
+                var d = new HashSet<DateTime>(days[p]); d.UnionWith(days[b]); d.UnionWith(days[n]);
+                r.N[b] = all.Count; r.Days[b] = d.Count;
+                bool ok = all.Count >= AgpResult.MinReadings;
+                for (int k = 0; k < AgpResult.Pct.Length; k++) r.P[b, k] = ok ? Percentile(all, AgpResult.Pct[k]) : double.NaN;
+                r.Limited[b] = ok && d.Count < AgpResult.MinDays;
+            }
+            return r;
+        }
     }
 }
