@@ -821,3 +821,4 @@
 834|Base de la cobertura
 835|La cobertura estimada se basa en el espaciado entre las lecturas guardadas. Los huecos regulares pueden hacer que parezca mayor de lo que fue.
 836|La duración de cada episodio se estima a partir del espaciado entre las lecturas guardadas.
+837|Cada media hora usa también la media hora anterior y la siguiente. Se marca como limitada si sus lecturas vienen de menos de 2 días; cerca de medianoche, las lecturas de una misma noche cuentan como un solo día.

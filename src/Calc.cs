@@ -428,7 +428,12 @@ namespace GlucoPC
                 int p = (b + B - 1) % B, n = (b + 1) % B;
                 var all = new List<int>(bins[p]); all.AddRange(bins[b]); all.AddRange(bins[n]);
                 all.Sort();
-                var d = new HashSet<DateTime>(days[p]); d.UnionWith(days[b]); d.UnionWith(days[n]);
+                // GW-CALC-12: count nights, not dates. The window of 00:00 reaches back to 23:30, and that 23:30 belongs to
+                // the same night as the 00:00 after it; the window of 23:30 reaches forward to 00:00 of the next date. A
+                // neighbour across midnight counts under the central half hour's date.
+                var d = new HashSet<DateTime>(days[b]);
+                d.UnionWith(b == 0 ? days[p].Select(x => x.AddDays(1)) : days[p]);
+                d.UnionWith(b == B - 1 ? days[n].Select(x => x.AddDays(-1)) : days[n]);
                 r.N[b] = all.Count; r.Days[b] = d.Count;
                 bool ok = all.Count >= AgpResult.MinReadings;
                 for (int k = 0; k < AgpResult.Pct.Length; k++) r.P[b, k] = ok ? Percentile(all, AgpResult.Pct[k]) : double.NaN;

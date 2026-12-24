@@ -807,3 +807,4 @@
 834|Podstawa pokrycia
 835|Szacowane pokrycie opiera się na odstępach między zapisanymi odczytami. Regularne przerwy mogą sprawić, że pokrycie wyda się wyższe, niż było.
 836|Czas trwania każdego epizodu jest szacowany na podstawie odstępów między zapisanymi odczytami.
+837|Każde pół godziny korzysta też z poprzedniego i następnego półgodzinnego przedziału. Jest oznaczane jako ograniczone, gdy jego odczyty pochodzą z mniej niż 2 dni; około północy odczyty z tej samej nocy liczą się jako jeden dzień.

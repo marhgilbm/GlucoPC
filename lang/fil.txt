@@ -809,3 +809,4 @@
 834|Batayan ng saklaw
 835|Ang tinantyang saklaw ay batay sa pagitan ng mga naka-save na reading. Ang mga regular na puwang ay maaaring magpakita ng mas mataas na saklaw kaysa sa totoo.
 836|Ang haba ng bawat episode ay tinatantya mula sa pagitan ng mga naka-save na reading.
+837|Ginagamit din ng bawat kalahating oras ang kalahating oras bago at pagkatapos nito. Minamarkahan itong limitado kapag ang mga reading nito ay mula sa mas mababa sa 2 araw; malapit sa hatinggabi, ang mga reading mula sa iisang gabi ay binibilang bilang isang araw.

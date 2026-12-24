@@ -807,3 +807,4 @@
 834|Basis van de dekking
 835|De geschatte dekking is gebaseerd op de tussenruimte tussen opgeslagen metingen. Regelmatige gaten kunnen de dekking hoger doen lijken dan ze was.
 836|De duur van elke episode wordt geschat op basis van de tussenruimte tussen opgeslagen metingen.
+837|Elk halfuur gebruikt ook het halfuur ervoor en erna. Het wordt als beperkt gemarkeerd als de metingen van minder dan 2 dagen komen; rond middernacht tellen metingen van dezelfde nacht als één dag.

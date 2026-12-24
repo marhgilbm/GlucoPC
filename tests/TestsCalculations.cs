@@ -208,7 +208,7 @@ namespace GlucoPC.Tests
             "El rango objetivo guardado no es válido: el mínimo no es menor que el máximo. Corrígelo aquí; mientras tanto no se muestran porcentajes por rango.",
             "Porcentaje del tiempo con datos", "Sin datos: {0} del periodo", "(hoy, parcial)", "Cobertura: {0}", "Cobertura (%)",
             "Hasta (sin incluir)", "Datos de {0} de {1} días", "Limitado: datos de menos de 2 días", "Ventana de cálculo: {0}",
-            "Cobertura estimada: {0}", "Base de la cobertura", MainForm.CoverageNote, MainForm.EpisodeLengthNote };
+            "Cobertura estimada: {0}", "Base de la cobertura", MainForm.CoverageNote, MainForm.EpisodeLengthNote, MainForm.AgpDaysNote };
 
         static void Test_Calc_NewTextsTranslated()
         {
@@ -457,11 +457,11 @@ namespace GlucoPC.Tests
             var keep = Gl.Zone;
             try
             {
-                Gl.Zone = TimeZoneInfo.FindSystemTimeZoneById("Mountain Standard Time"); // Edmonton's rules; the PC's zone is untouched
+                Gl.Zone = DenverZone(); // GW-CALC-15: US rules (Denver), a fixed fixture; Edmonton has no November 2026 change (Test_Calc15_ZoneFixtures). The PC's zone is untouched
                 Func<DateTime, DateTime, long> periods = (a, b) => (Gl.FromDate(b) - Gl.FromDate(a)) / (15 * Min1);
-                Eq(1344L, periods(new DateTime(2026, 1, 1), new DateTime(2026, 1, 15)), "CALC05: 1-15 January = 1344 periods");
-                Eq(1340L, periods(new DateTime(2026, 3, 2), new DateTime(2026, 3, 16)), "CALC05: 2-16 March (spring forward) = 1340 periods");
-                Eq(1348L, periods(new DateTime(2026, 10, 19), new DateTime(2026, 11, 2)), "CALC05: 19 October-2 November (fall back) = 1348 periods");
+                Eq(1344L, periods(new DateTime(2026, 1, 1), new DateTime(2026, 1, 15)), "CALC05: Denver 1-15 January = 1344 periods");
+                Eq(1340L, periods(new DateTime(2026, 3, 2), new DateTime(2026, 3, 16)), "CALC05: Denver 2-16 March (spring forward) = 1340 periods");
+                Eq(1348L, periods(new DateTime(2026, 10, 19), new DateTime(2026, 11, 2)), "CALC05: Denver 19 October-2 November (fall back) = 1348 periods");
                 // spring: 939 covered periods of 1340 = 70.0746 %, accepted by both views
                 long from = Gl.FromDate(new DateTime(2026, 3, 2)), to = Gl.FromDate(new DateTime(2026, 3, 16));
                 var v = new List<GlucoseValue>();

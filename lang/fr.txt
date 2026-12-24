@@ -807,3 +807,4 @@
 834|Base de la couverture
 835|La couverture estimée repose sur l'espacement entre les mesures enregistrées. Des trous réguliers peuvent la faire paraître plus élevée qu'elle ne l'était.
 836|La durée de chaque épisode est estimée à partir de l'espacement entre les mesures enregistrées.
+837|Chaque demi-heure utilise aussi la demi-heure précédente et la suivante. Elle est marquée comme limitée si ses mesures viennent de moins de 2 jours ; autour de minuit, les mesures d'une même nuit comptent pour un seul jour.

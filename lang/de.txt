@@ -807,3 +807,4 @@
 834|Grundlage der Abdeckung
 835|Die geschätzte Abdeckung beruht auf den Abständen zwischen den gespeicherten Werten. Regelmäßige Lücken können die Abdeckung höher erscheinen lassen, als sie war.
 836|Die Dauer jeder Episode wird aus den Abständen zwischen den gespeicherten Werten geschätzt.
+837|Jede halbe Stunde nutzt auch die halbe Stunde davor und danach. Sie wird als eingeschränkt markiert, wenn ihre Werte von weniger als 2 Tagen stammen; um Mitternacht zählen Werte derselben Nacht als ein Tag.

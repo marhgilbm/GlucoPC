@@ -2068,6 +2068,7 @@ namespace GlucoPC
             // GW-CALC-10: the views whose figures rest on how much time the readings cover say how that is judged
             if (DayView == 2 || DayView == 7 || DayView == 8) s += "\n\n" + I18n.T(CoverageNote);
             else if (DayView == 6) s += "\n\n" + I18n.T(EpisodeLengthNote);
+            else if (DayView == 5) s += "\n\n" + I18n.T(AgpDaysNote);
             return s;
         }
 
@@ -2075,6 +2076,8 @@ namespace GlucoPC
         /// spacing of the readings (ReportCalc.CoverageCadenceMs) and the help says so.</summary>
         internal const string CoverageNote = "La cobertura estimada se basa en el espaciado entre las lecturas guardadas. Los huecos regulares pueden hacer que parezca mayor de lo que fue.";
         internal const string EpisodeLengthNote = "La duración de cada episodio se estima a partir del espaciado entre las lecturas guardadas.";
+        /// <summary>GW-CALC-12: how the AGP counts days, nights round midnight included.</summary>
+        internal const string AgpDaysNote = "Cada media hora usa también la media hora anterior y la siguiente. Se marca como limitada si sus lecturas vienen de menos de 2 días; cerca de medianoche, las lecturas de una misma noche cuentan como un solo día.";
 
         // Info icon beside the drop-down and the mouse position over the card; the explanation of each view, by DayView.
         RectangleF dayInfo;

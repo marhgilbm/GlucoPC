@@ -807,3 +807,4 @@
 834|Base da cobertura
 835|A cobertura estimada baseia-se no espaçamento entre as leituras guardadas. Falhas regulares podem fazê-la parecer maior do que foi.
 836|A duração de cada episódio é estimada a partir do espaçamento entre as leituras guardadas.
+837|Cada meia hora usa também a meia hora anterior e a seguinte. É marcada como limitada se as suas leituras vêm de menos de 2 dias; perto da meia-noite, as leituras da mesma noite contam como um só dia.

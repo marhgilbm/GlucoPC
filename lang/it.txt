@@ -807,3 +807,4 @@
 834|Base della copertura
 835|La copertura stimata si basa sull'intervallo tra le letture salvate. Vuoti regolari possono farla sembrare più alta di quanto fosse.
 836|La durata di ogni episodio è stimata in base all'intervallo tra le letture salvate.
+837|Ogni mezz'ora usa anche la mezz'ora precedente e quella successiva. È segnata come limitata se le sue letture provengono da meno di 2 giorni; intorno a mezzanotte, le letture della stessa notte contano come un solo giorno.

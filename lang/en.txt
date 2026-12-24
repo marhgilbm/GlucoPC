@@ -809,3 +809,4 @@
 834|Coverage basis
 835|Estimated coverage uses the spacing between stored readings. Regular gaps can make coverage appear higher than it was.
 836|The length of each episode is estimated from the spacing between stored readings.
+837|Each half hour also uses the half hours before and after it. It is marked as limited when its readings come from fewer than 2 days; around midnight, readings from the same night count as one day.
