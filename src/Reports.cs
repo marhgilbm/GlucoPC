@@ -777,6 +777,7 @@ namespace GlucoPC
             using (card)
             {
                 int top = Math.Max(0, Math.Min(h - 1, dayTop - Theme.S(8)));
+                h = Math.Max(top + 1, h - Theme.S(12)); // above the card's rounded bottom edge (the graph ends 14 px above it)
                 int pad = Theme.S(18), head = Theme.S(64);
                 string note = I18n.T("Creado con GlucoWin el {0}. Solo informativo, no validado clínicamente: tu app del MCG, receptor o glucómetro sigue siendo la referencia.", DateTime.Now.ToString("g", ci));
                 var flags = TextFormatFlags.WordBreak | TextFormatFlags.NoPadding;
