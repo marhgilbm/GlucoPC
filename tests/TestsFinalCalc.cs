@@ -239,5 +239,135 @@ namespace GlucoPC.Tests
             }
         }
 
+
+        // ------------------------------------------------------------------ GW-CALC-19: exact graph averages
+
+        static ChartMap ChartOf(List<GlucoseValue> v, long from, long to, int width)
+        {
+            var map = new ChartMap();
+            using (var bmp = new System.Drawing.Bitmap(width + 20, 200))
+            using (var g = System.Drawing.Graphics.FromImage(bmp))
+            using (var f = new System.Drawing.Font("Segoe UI", 8f))
+                Draw.Chart(g, new System.Drawing.RectangleF(0, 0, width, 180), v, from, to, new AppSettings(), false, f, System.Drawing.Color.Gray, System.Drawing.Color.Gray, map);
+            return map;
+        }
+
+        /// <summary>Would fail if a long graph rounded its averaged points to whole mg/dL before converting them (a bucket of
+        /// 100 and 101 mg/dL shown as 5.5 mmol/L instead of 5.6), lost their lowest and highest values, or misaligned them.</summary>
+        static void Test_Calc19_GraphAveragesKeepTheirPrecision()
+        {
+            var keepCul = System.Threading.Thread.CurrentThread.CurrentCulture;
+            try
+            {
+                System.Threading.Thread.CurrentThread.CurrentCulture = CultureInfo.GetCultureInfo("en-CA");
+                long from = 1767250800000L; // a fixed instant; the graph works in real time
+                // 300 px wide: about 100 points; 400 one-minute readings alternating 100 and 101 -> 4 per point
+                var v = new List<GlucoseValue>();
+                for (int i = 0; i < 400; i++) v.Add(new GlucoseValue(from + i * Min1, i % 2 == 0 ? 100 : 101));
+                var m = ChartOf(v, from, from + 400 * Min1, 300);
+                Ok(m.Means != null && m.Lo != null && m.Means.Count == m.Points.Count && m.Lo.Count == m.Points.Count, "CALC19: the long graph averaged its readings, exact means kept beside every point");
+                if (m.Means != null && m.Means.Count > 0)
+                {
+                    Ok(Near(m.Means[0], 100.5, 1e-12), "CALC19: the first point's exact mean is 100.5 (got " + m.Means[0] + ")");
+                    Ok(m.Lo[0].Mgdl == 100 && m.Hi[0].Mgdl == 101, "CALC19: its lowest 100 and highest 101");
+                    Ok(m.ValueText(0, true) == "5.6", "CALC19: the hover in mmol/L reads 5.6 (got " + m.ValueText(0, true) + ")");
+                    Ok(m.ValueText(0, false) == Gl.FmtAvg(100.5, false), "CALC19: the hover in mg/dL keeps the existing rounding (" + m.ValueText(0, false) + ")");
+                    Ok(Near(m.YD(m.Means[0]), m.Bottom - (100.5 - m.YMin) / (double)(m.YMax - m.YMin) * (m.Bottom - m.Top), 1e-3), "CALC19: the point sits at 100.5 on the graph");
+                    Ok(m.Points[0].Time >= from && m.Points[m.Points.Count - 1].Time < from + 400 * Min1, "CALC19: the first and last points map inside the range");
+                    System.Threading.Thread.CurrentThread.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
+                    Ok(m.ValueText(0, true) == "5,6", "CALC19: with a decimal comma: 5,6 (got " + m.ValueText(0, true) + ")");
+                    System.Threading.Thread.CurrentThread.CurrentCulture = CultureInfo.GetCultureInfo("en-CA");
+                }
+
+                // uneven buckets, a gap and a one-reading bucket: every point keeps its own exact mean
+                var u = new List<GlucoseValue>();
+                for (int i = 0; i < 250; i++) u.Add(new GlucoseValue(from + i * Min1, 100 + i % 3));
+                u.Add(new GlucoseValue(from + 600 * Min1, 133)); // alone after a long gap
+                for (int i = 0; i < 150; i++) u.Add(new GlucoseValue(from + (700 + i) * Min1, 140 + i % 2));
+                var um = ChartOf(u, from, from + 853 * Min1, 300);
+                bool exact = um.Means != null;
+                if (exact)
+                    for (int k = 0; k < um.Points.Count; k++)
+                    {
+                        var inBucket = u.Where(x => x.Mgdl >= um.Lo[k].Mgdl && x.Mgdl <= um.Hi[k].Mgdl).ToList();
+                        if (um.Means[k] < um.Lo[k].Mgdl || um.Means[k] > um.Hi[k].Mgdl || Math.Abs(um.Points[k].Mgdl - um.Means[k]) > 0.5 + 1e-9) exact = false;
+                    }
+                Ok(exact, "CALC19: uneven buckets: every exact mean lies between its lowest and highest, and the rounded value is within 0.5");
+                Ok(um.Means != null && um.Means.Any(x => Near(x, 133, 1e-12)), "CALC19: a point made of one reading keeps it exactly (133)");
+
+                // short graphs are not averaged: no means, the raw values are shown as before
+                var raw = ChartOf(v.Take(150).ToList(), from, from + 150 * Min1, 300);
+                Ok(raw.Means == null && raw.Lo == null && raw.ValueText(1, true) == Gl.Fmt(101, true), "CALC19: a short graph shows its raw readings, unchanged");
+                // the same readings raw or averaged: equal values stay equal
+                var flat = new List<GlucoseValue>();
+                for (int i = 0; i < 400; i++) flat.Add(new GlucoseValue(from + i * Min1, 120));
+                var fm = ChartOf(flat, from, from + 400 * Min1, 300);
+                Ok(fm.Means != null && fm.Means.All(x => Near(x, 120, 1e-12)) && fm.ValueText(0, true) == Gl.Fmt(120, true), "CALC19: identical readings show the same value averaged or raw");
+
+                // a year of five-minute readings stays quick
+                var year = new List<GlucoseValue>(105200);
+                for (long t = from; t < from + 365L * 86400000L; t += 5 * Min1) year.Add(new GlucoseValue(t, 80 + (int)((t / Min1) % 120)));
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                var ym = ChartOf(year, from, from + 365L * 86400000L, 1000);
+                sw.Stop();
+                Ok(ym.Means != null && ym.Means.Count == ym.Points.Count && sw.ElapsedMilliseconds < 3000, "CALC19: a year of readings (" + year.Count + ") draws in " + sw.ElapsedMilliseconds + " ms");
+            }
+            finally { System.Threading.Thread.CurrentThread.CurrentCulture = keepCul; }
+
+            string mf = System.IO.File.ReadAllText(@"src\MainForm.cs");
+            Ok(mf.Contains("string val = m.ValueText(i, S.UseMmol)"), "CALC19: the hover takes its value from the graph's exact mean");
+        }
+
+
+        // ------------------------------------------------------------------ cross-report: Statistics and GMI by day agree
+
+        /// <summary>Would fail if Statistics and GMI by day gave a different GMI, mean or eligibility for the same 14-day window,
+        /// including a window across a clock change (Denver, 1 November 2026) and with a reading exactly at each cutoff.</summary>
+        static void Test_CalcFinal_StatisticsMatchesGmiByDay()
+        {
+            var keep = Gl.Zone;
+            try
+            {
+                foreach (var zone in new[] { EdmontonZone(), DenverZone() })
+                {
+                    Gl.Zone = zone;
+                    foreach (var end in new[] { new DateTime(2026, 1, 15), new DateTime(2026, 11, 2), new DateTime(2026, 3, 16) })
+                    {
+                        var day = end.AddDays(-1);
+                        long from = Calc.DayWindowStart(day), now = Calc.DayWindowEnd(day);
+                        var v = new List<GlucoseValue>();
+                        int k = 0;
+                        for (long t = from; t < now; t += 15 * Min1, k++) v.Add(new GlucoseValue(t, 90 + (k * 37) % 120));
+                        v.Add(new GlucoseValue(now, 333)); // at the cutoff: belongs to the next window
+                        var st = ReportCalc.Statistics(v, from, now, 70, 180, ReportCalc.CoverageCadenceMs);
+                        var g = ReportCalc.GmiByDay(v, day, 1, now, ReportCalc.CoverageCadenceMs);
+                        string w = zone.Id + " to " + end.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                        Ok(st.GmiOk == g.Gmi[0].HasValue && g.Gmi[0].HasValue, "CROSS16: " + w + ": both say the GMI may be shown");
+                        Ok(g.Gmi[0].HasValue && Near(st.Gmi, g.Gmi[0].Value, 1e-12) && Near(st.Avg, g.Mean[0], 1e-9), "CROSS16: " + w + ": identical GMI and mean");
+                        Ok(st.Count == k, "CROSS16: " + w + ": " + k + " readings, the cutoff reading excluded (got " + st.Count + ")");
+                    }
+                }
+            }
+            finally { Gl.Zone = keep; }
+        }
+
+
+        // ------------------------------------------------------------------ GW-CALC-06: the Medtrum policy as it stands (not changed)
+
+        /// <summary>Documents the current Medtrum policy so any change to it is deliberate (owner decision pending): a connection
+        /// whose unit was never confirmed reads values as mmol/L; declining or failing the check still saves the connection.</summary>
+        static void Test_Calc06_MedtrumPolicyAsItStands()
+        {
+            Eq(90, MedtrumSource.ToMgdl(5, ""), "MEDPOLICY: a raw 5 with no confirmed unit is read as 5 mmol/L = 90 mg/dL");
+            Eq(90, MedtrumSource.ToMgdl(5, "unknown"), "MEDPOLICY: an unsupported stored unit is read as mmol/L too");
+            Ok(!Gl.Valid(MedtrumSource.ToMgdl(5, "mgdl")), "MEDPOLICY: with mg/dL confirmed, a raw 5 is not a valid reading (rejected)");
+            Ok(!Gl.Valid(MedtrumSource.ToMgdl(110, "")), "MEDPOLICY: an mg/dL-sized 110 read as mmol/L is rejected, never shown");
+            string pg = System.IO.File.ReadAllText(@"src\Pages.cs");
+            Ok(pg.Contains("if (u != null) draft.MedUnit = u;") && pg.Contains("if (u != null) dd.MedUnit = u; ApplyPeople();"),
+                "MEDPOLICY: declined or failed checks (u null) still save the new connection, main and other people, as mmol/L");
+            Ok(pg.Contains("string.IsNullOrEmpty(srcDraft.MedUnit)") && pg.Contains("!string.IsNullOrEmpty(d.MedUnit)"),
+                "MEDPOLICY: the check runs only while no unit is set; an identity change keeps a unit already confirmed");
+        }
+
     }
 }

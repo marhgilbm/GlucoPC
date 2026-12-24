@@ -46,6 +46,15 @@ namespace GlucoPC
         public List<GlucoseValue> Points, Lo, Hi;
         public float X(long t) { return Left + (float)((t - From) / (double)(To - From)) * (Right - Left); }
         public float Y(int v) { return Bottom - (v - YMin) / (float)(YMax - YMin) * (Bottom - Top); }
+        /// <summary>GW-CALC-19: for an averaged graph, the exact mean (mg/dL) of each point's readings, aligned with Points; null
+        /// when every reading is drawn. Points keep a whole mg/dL for colours only; position and text use the mean.</summary>
+        public List<double> Means;
+        public float YD(double v) { return Bottom - (float)((v - YMin) / (YMax - YMin)) * (Bottom - Top); }
+        /// <summary>Point i's value as shown: an averaged point from its exact mean, converted before rounding (Gl.FmtAvg);
+        /// a reading as stored.</summary>
+        public string ValueText(int i, bool mmol) { return Means != null && i < Means.Count ? Gl.FmtAvg(Means[i], mmol) : Gl.Fmt(Points[i].Mgdl, mmol); }
+        /// <summary>Where point i sits: its exact mean for an averaged point.</summary>
+        public float PointY(int i) { return Means != null && i < Means.Count ? YD(Means[i]) : Y(Points[i].Mgdl); }
     }
 
     static class Draw
@@ -119,12 +128,14 @@ namespace GlucoPC
             long gapMs = 20 * 60000;
             int maxPts = Math.Max(60, (int)(w / 3));
             List<GlucoseValue> spanLo = null, spanHi = null;
+            List<double> means = null; // GW-CALC-19: each averaged point's exact mean, rounded only when shown
             if (average && vals.Count > maxPts * 2 && to > from)
             {
                 double bucket = (to - from) / (double)maxPts;
                 var pts = new List<GlucoseValue>(maxPts);
                 spanLo = new List<GlucoseValue>(maxPts);
                 spanHi = new List<GlucoseValue>(maxPts);
+                means = new List<double>(maxPts);
                 int i = 0;
                 while (i < vals.Count && vals[i].Time < from) i++;
                 for (int k = 0; k < maxPts && i < vals.Count; k++)
@@ -137,7 +148,9 @@ namespace GlucoPC
                         lo = Math.Min(lo, vals[i].Mgdl); hi = Math.Max(hi, vals[i].Mgdl);
                     }
                     if (n == 0) continue;
-                    pts.Add(new GlucoseValue(sumT / n, (int)Math.Round(sumM / (double)n)));
+                    double mean = sumM / (double)n;
+                    pts.Add(new GlucoseValue(sumT / n, (int)Math.Round(mean)));
+                    means.Add(mean);
                     spanLo.Add(new GlucoseValue(sumT / n, lo));
                     spanHi.Add(new GlucoseValue(sumT / n, hi));
                 }
@@ -153,10 +166,11 @@ namespace GlucoPC
             }
             Func<long, float> X = t => left + (float)((t - from) / (double)(to - from)) * w;
             Func<int, float> Y = v => bottom - (v - yMin) / (float)(yMax - yMin) * hgt;
+            Func<int, float> PY = k => means != null ? bottom - (float)((means[k] - yMin) / (yMax - yMin)) * hgt : Y(vals[k].Mgdl);
             if (map != null)
             {
                 map.Left = left; map.Right = right; map.Top = top; map.Bottom = bottom; map.From = from; map.To = to;
-                map.YMin = yMin; map.YMax = yMax; map.Points = vals; map.Lo = spanLo; map.Hi = spanHi;
+                map.YMin = yMin; map.YMax = yMax; map.Points = vals; map.Lo = spanLo; map.Hi = spanHi; map.Means = means;
             }
 
             using (var band = new SolidBrush(Color.FromArgb(45, C(s.ColorOk))))
@@ -235,13 +249,14 @@ namespace GlucoPC
                     var a = vals[i - 1]; var bb = vals[i];
                     if (bb.Time - a.Time > gapMs || a.Time < from) continue;
                     lp.Color = Color.FromArgb(120, ValueColor(s, bb.Mgdl));
-                    g.DrawLine(lp, X(a.Time), Y(a.Mgdl), X(bb.Time), Y(bb.Mgdl));
+                    g.DrawLine(lp, X(a.Time), PY(i - 1), X(bb.Time), PY(i));
                 }
-            foreach (var v in vals)
+            for (int k = 0; k < vals.Count; k++)
             {
+                var v = vals[k];
                 if (v.Time < from || v.Time > to) continue;
                 using (var b = new SolidBrush(ValueColor(s, v.Mgdl)))
-                    g.FillEllipse(b, X(v.Time) - r, Y(v.Mgdl) - r, r * 2, r * 2);
+                    g.FillEllipse(b, X(v.Time) - r, PY(k) - r, r * 2, r * 2);
             }
         }
 

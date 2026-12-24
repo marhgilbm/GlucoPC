@@ -237,3 +237,78 @@ the longer Readings text in every language on a narrow window.
 
 Recommendation: ready as a maintenance patch (v2.10.6) after owner review. No migration, no settings change, no
 change to alarms, sources' network behaviour, signing or the legal documents.
+
+## 10. Final calculation audit (2026-12-24): GW-CALC-16 to GW-CALC-19, and GW-CALC-06 investigation
+
+Branch `fix/final-calculation-consistency`, based on `4f1e6f6` (main after v2.10.6; no source or test difference
+from the v2.10.6 tag `11339d4`). Not merged, pushed, tagged, signed or released; no version bump.
+`security-hardening-6` (`72b83a5`), `fix/calculation-accuracy` (`644effa`), `fix/calculation-followup-2`
+(`4f1e6f6`) and `feature/light-themes` (`e5015be`) are unchanged.
+
+| Batch | Commit | Items |
+|---|---|---|
+| 1 | `3ba1119` | GW-CALC-16, GW-CALC-17 |
+| 2 | `9a29b34` | GW-CALC-18 |
+| 3 | (this commit) | GW-CALC-19, cross-report checks, GW-CALC-06 policy test, docs |
+
+Each finding was reproduced first with synthetic data: the new tests failed on the base code and pass after the fix.
+
+### 10.1 Per finding
+
+| ID | Reproduced (before) | Correction | After | Tests |
+|---|---|---|---|---|
+| GW-CALC-16 | Statistics counted a reading exactly at "now" that GMI by day left out: 1345 readings, mean 102.09, GMI 5.8 against 1344, 102, 5.7 | One cutoff for both: readings from `from` up to, not including, `now`; time and GMI from the same clean list | Statistics 1344, 102, GMI 5.7, the same as GMI by day | `Test_Calc16_StatisticsAndGmiByDayShareOneCutoff`, `Test_CalcFinal_StatisticsMatchesGmiByDay` |
+| GW-CALC-17 | AGP counted overnight windows as days: one full day showed "2 of 1 days" at 00:00 and 23:30, not limited | Days = distinct dates of the readings; windows counted separately; limited if fewer than 2 dates or fewer than 2 windows, with its own note | One day: 1 day, limited ("fewer than 2 days"); one night: 2 dates, 1 window, limited ("a single overnight observation"); two nights: not limited | `Test_Calc17_AgpSeparatesDatesFromOvernightWindows` |
+| GW-CALC-18 | Page 1 and the data pages of a PDF read live data at different times: a reading arriving between them appeared in one only; settings changes mid-export reached the graph only | One snapshot per export (readings, settings copy, time zone, culture, "now"); every page reads only it; the export stops with a message if the person, dates, history or midnight changed | A reading added mid-export reaches neither page; mg/dL and target kept as captured; changed report: nothing written, user told | `Test_Calc18_ReportSnapshotIsOneConsistentCopy`, `Test_Calc18_ExportStopsWhenTheReportChanged` |
+| GW-CALC-19 | Long History graphs stored averaged points rounded to whole mg/dL: a 100.5 bucket showed 5.5 mmol/L | The exact mean is kept per point for its position and hover text | 100.5 shows 5.6 mmol/L (5,6 in de-DE); raw graphs unchanged; a year (105,120 readings) draws in ~14 ms | `Test_Calc19_GraphAveragesKeepTheirPrecision` |
+
+### 10.2 Test results (this PC, Windows 11 Pro build 26300, .NET Framework 4.8, csc 4.8 / C# 5)
+
+- `tests\run-tests.bat`: 2763 passed, 0 failed. The symlink test is blocked locally (needs Developer Mode); CI runs it.
+- `tests\signing-script-tests.ps1` (disposable keys): 35 passed; the real release key file was not touched.
+- `build.bat`: legal documents check passed; GlucoWin.exe built (only the existing test-hook "never assigned" warnings).
+- Time zones: Windows' native "Mountain Standard Time" is available; IANA names are not, so the Edmonton and Denver
+  cases use the tests' built-in rule sets.
+- Windows Sandbox (networking off, synthetic data, disposable folders), GW-CALC-18: 26 checks passed: mid-export
+  reading and settings changes, all 11 report views from the snapshot, the real Save dialog (changed, cancelled,
+  normal), and rendered pages 1 and 2 agreeing (Daily range: 100 to 300, average 140, 5 readings).
+
+### 10.3 Not executed or not verifiable
+
+- A disk write failure during PDF export (the existing safe-export tests cover the writer).
+- 150 % display scaling; real provider accounts; a time-zone change in the middle of an export (the zone is pinned
+  for the build, but Windows' own zone cache can still refresh).
+- The 24-hour clock setting is not part of the snapshot (it can only change from the settings window).
+- Colours of averaged graph points still follow the rounded value (a 0.5 mg/dL difference at a band edge).
+
+### 10.4 GW-CALC-06: Medtrum confirmation (investigation only, policy unchanged)
+
+| Path | What happens |
+|---|---|
+| New main connection | GlucoWin reads Medtrum's current value and asks whether it matches the Medtrum app. Yes saves the unit. No, an unreadable value or a value valid in neither unit saves the connection with no unit. |
+| Existing connection (no unit) | No question; values are read as mmol/L, as before 2.10.6. |
+| Another person | Same as a new main connection, one person at a time, when that person's connection is new or changes identity. |
+| Changed identity with a unit set | The confirmed unit is kept; no new check. |
+| Imported settings | The unit comes with the file; a blank unit behaves as unchecked. |
+| A value that doesn't fit the unit | Not shown or stored; asked once per session per connection; for the main person a Yes saves the unit and reconnects to the same history. |
+
+Declining or failing confirmation does let readings be accepted: with no unit, values are read as mmol/L. A
+mg/dL-sized value read that way is above 600 and rejected, and an mmol/L value read as mg/dL is below 36 and
+rejected, so a wrong unit gives no reading rather than a wrong one. Stored history is never reinterpreted.
+`Test_Calc06_MedtrumPolicyAsItStands` records this behaviour so any change is deliberate.
+
+Owner decision: should new and identity-changed Medtrum connections require a successful confirmation before
+accepting readings? The handoff recommends yes, with existing connections kept working and asked once.
+
+### 10.5 Release notes draft
+
+> **Calculation consistency.** Statistics and GMI by day now use the same cutoff, so they always show the same
+> GMI for the same days. In the glucose profile, the days shown are the real dates of the readings; a half hour
+> from fewer than 2 days, or from a single night around midnight, is marked as limited. Every page of a PDF report
+> now comes from the same moment's data; if the report changes while it's being saved, nothing is written and
+> GlucoWin asks you to export again. On long History graphs, the averaged points keep their decimals, so the hover
+> value matches the statistics. Your stored readings and settings are not changed. These figures are for
+> information only and are not clinically validated; keep using your CGM app, receiver or meter.
+
+Recommendation: ready as a maintenance patch (for example v2.10.7) after owner review. No migration, settings
+change, alarm change, network change, signing change or legal document change.

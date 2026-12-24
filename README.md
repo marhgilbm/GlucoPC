@@ -167,7 +167,10 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 - Each reading stands for the time until the next one, when that comes within twice the usual spacing of your readings; otherwise for one usual spacing. Longer gaps count as "no data", never as low, in range or high.
 - In-range shares (the ring, *In range by hour of day* and *By day of the week*) are shares of that covered time, so a sensor that sends a reading every minute doesn't weigh more than one that sends every 5 or 15 minutes. The average, GMI, variability, standard deviation, glucose profile and reading counts still use each reading once.
 - That usual spacing is estimated from your stored readings, because no data source says how often its history was recorded. Coverage figures (the GMI's 70 % rule, hovers and exports) are therefore marked *estimated*: regular gaps can make coverage look higher than it was.
-- Averages in mmol/L are converted before rounding, and exports use your region's decimal mark. In the glucose profile, readings from the same night count as one day around midnight.
+- Averages in mmol/L are converted before rounding, including the averaged points of a long History graph, and exports use your region's decimal mark.
+- A reading exactly at the end of a period counts in the next one, the same way in Statistics, GMI by day and every report.
+- In the glucose profile, the days shown are the real dates of the readings. A half hour is marked as limited when its readings come from fewer than 2 days, or from a single night around midnight.
+- Every page of a PDF report comes from the same moment's data. If the person, the dates or the history change while it's being saved, nothing is written and GlucoWin asks you to export again.
 - Days and hours follow your PC's local time, clock changes included: the day the clocks change has 23 or 25 hours.
 - A value exactly on a limit belongs to one band only: your target range includes both of its ends, very low is below 54 mg/dL (3.0 mmol/L) and very high is above 250 mg/dL (13.9 mmol/L).
 - Earlier versions counted readings instead of time and used slightly different edges, so figures for the same dates can differ a little from what an older version showed.

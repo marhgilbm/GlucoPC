@@ -1733,7 +1733,7 @@ namespace GlucoPC
             int i = lo;
             if (i > 0 && Math.Abs(m.Points[i - 1].Time - t) < Math.Abs(m.Points[i].Time - t)) i--;
             var p = m.Points[i];
-            float px = m.X(p.Time), py = m.Y(p.Mgdl);
+            float px = m.X(p.Time), py = m.PointY(i);
             if (Math.Abs(px - hoverX) > Theme.S(24)) return; // no reading near the mouse (a gap in the data)
 
             g.SmoothingMode = SmoothingMode.AntiAlias;
@@ -1747,7 +1747,7 @@ namespace GlucoPC
             bool avg = m.Lo != null && m.Hi != null && i < m.Lo.Count;
             bool multiDay = m.To - m.From > 26 * 3600000L;
             var dt = Gl.Local(p.Time);
-            string val = Gl.Fmt(p.Mgdl, S.UseMmol) + " " + Gl.Unit(S.UseMmol);
+            string val = m.ValueText(i, S.UseMmol) + " " + Gl.Unit(S.UseMmol); // GW-CALC-19: an average from its exact mean
             if (avg) val = I18n.T("Media") + " " + val;
             string when = multiDay ? dt.ToString("ddd d MMM") + (avg && m.To - m.From > 8 * 24 * 3600000L ? "" : "  " + Gl.T(p.Time)) : Gl.T(p.Time);
             string range = avg ? Gl.Fmt(m.Lo[i].Mgdl, S.UseMmol) + " – " + Gl.Fmt(m.Hi[i].Mgdl, S.UseMmol) : null;
