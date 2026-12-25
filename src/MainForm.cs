@@ -1367,6 +1367,7 @@ namespace GlucoPC
                 S.DashPerson = it.Key;
                 S.Save();
                 UpdateAll();
+                if (dayPop != null) dayPop.Text = DayPopTitle(DayView);
                 RevealChart();
                 RevealStats();
             };
@@ -1687,8 +1688,9 @@ namespace GlucoPC
             Color vc = r == null || old ? Draw.C(S.ColorObsolete) : Draw.ValueColor(S, r.Mgdl);
             string val = r == null ? "---" : Gl.Fmt(float.IsNaN(shownMg) ? r.Mgdl : Math.Max(Gl.Min, (int)Math.Round(shownMg)), S.UseMmol);
 
-            float x = Theme.S(30), y = Theme.S(26), blockRight = x;
-            if (DashPeople().Count > 0 && ViewName != "") Txt(g, ViewName, Theme.Bold, Theme.Accent, x + Theme.S(4), Theme.S(12));
+            bool named = DashPeople().Count > 0 && ViewName != "";
+            float x = Theme.S(30), y = named ? Theme.S(50) : Theme.S(26), blockRight = x, leftBottom = 0;
+            if (named) using (var nf = Theme.Semi(14f)) Txt(g, ViewName, nf, Theme.Accent, x + Theme.S(4), Theme.S(12));
             using (var f = new Font(Theme.Semi(10f).FontFamily, Theme.S(76), Theme.UiFont == "Segoe UI" ? FontStyle.Regular : FontStyle.Bold, GraphicsUnit.Pixel))
             using (var b = new SolidBrush(vc))
             {
@@ -1701,6 +1703,7 @@ namespace GlucoPC
                 if (r != null && !old && now - r.Time < 5 * 60000)
                     Draw.Arrow(g, new RectangleF(ax, y + Theme.S(10), Theme.S(64), Theme.S(64)), r.Rate, vc, false);
                 Txt(g, Gl.Unit(S.UseMmol), Theme.Base, Theme.Dim, x + Theme.S(4), y + sz.Height + Theme.S(10));
+                leftBottom = y + sz.Height + Theme.S(66);
                 if (r != null)
                 {
                     string sub = Gl.FmtDelta(r.Delta, S.UseMmol) + " " + Gl.Unit(S.UseMmol) + (S.FiveMinDelta ? I18n.T(" / 5 min") : I18n.T(" / min")) + "   ·   " + I18n.T("hace {0}", Gl.Ago(r.Time, now));
@@ -1751,7 +1754,7 @@ namespace GlucoPC
             if (ViewAlarms.SnoozeUntil > now) L(I18n.T("Alarmas"), I18n.T("Pospuestas hasta las {0}", Gl.T(ViewAlarms.SnoozeUntil)), Theme.Warn);
 
             // stacked details may need a taller card: ask the Dashboard to lay out again
-            int need = stack ? (int)(dy + Theme.S(12)) : 0;
+            int need = Math.Max(stack ? (int)(dy + Theme.S(12)) : 0, (int)Math.Ceiling(leftBottom));
             if (need != heroNeed) { heroNeed = need; if (dashPage != null) BeginInvoke((Action)(() => LayoutDashboard(dashPage))); }
 
             heroAlert = false;
@@ -2297,7 +2300,7 @@ namespace GlucoPC
                 S.DayHourMode = view == 4;
                 S.DayReport = view;
                 S.Save();
-                if (dayPop != null) dayPop.Text = "GlucoWin · " + DayViewName(view);
+                if (dayPop != null) dayPop.Text = DayPopTitle(view);
                 // by day shows the last day of the range; a new range starts as the week (GMI: two weeks) up to the day
                 // shown; between the two range views the dates stay
                 if (view == 0) SetDays(dayEnd, dayEnd);
@@ -2395,6 +2398,14 @@ namespace GlucoPC
         /// <summary>Shows the readings card in a big window in the middle of this one, with the same drop-down, dates and
         /// graph; the Dashboard shows a placeholder in its place meanwhile. Called again (or closing the window, or Esc)
         /// puts the card back.</summary>
+        // the enlarged Reports window's title; with several people set up it also says whose report it is
+        string DayPopTitle(int view)
+        {
+            string t = "GlucoWin · " + DayViewName(view);
+            if (DashPeople().Count > 0 && ViewName != "") t += " · " + ViewName;
+            return t;
+        }
+
         void ToggleDayPop()
         {
             if (dayPop != null) { dayPop.Close(); return; }
@@ -2405,7 +2416,7 @@ namespace GlucoPC
             int y = Math.Max(area.Top, Math.Min(area.Bottom - h, Top + (Height - h) / 2));
             var pop = new Form
             {
-                Text = "GlucoWin · " + DayViewName(DayView), Icon = Icon, ShowInTaskbar = false, MinimizeBox = false,
+                Text = DayPopTitle(DayView), Icon = Icon, ShowInTaskbar = false, MinimizeBox = false,
                 StartPosition = FormStartPosition.Manual, Bounds = new Rectangle(x, y, w, h),
                 MinimumSize = new Size(Theme.S(520), Theme.S(380)), BackColor = Theme.Bg, KeyPreview = true,
                 Padding = new Padding(Theme.S(14)), Font = Font,

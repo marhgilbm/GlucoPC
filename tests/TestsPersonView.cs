@@ -116,5 +116,22 @@ namespace GlucoPC.Tests
             finally { I18n.Init(was); }
         }
 
+
+        /// <summary>Would fail if the enlarged Reports window didn't say whose report it is when several people are set up, or
+        /// kept an old name after switching person, or if the person's name on the current reading were small again.</summary>
+        static void Test_PersonView_NamesAreClear()
+        {
+            string mf = System.IO.File.ReadAllText(@"src\MainForm.cs");
+            Ok(mf.Contains("string DayPopTitle(int view)") && mf.Split(new[] { "\"GlucoWin · \" + DayViewName(" }, StringSplitOptions.None).Length == 2, "PVIEW: one title for the enlarged Reports window");
+            string t = MethodBody(mf, "string DayPopTitle(int view)");
+            Ok(t != null && t.Contains("DashPeople().Count > 0") && t.Contains("ViewName"), "PVIEW: it names the person when several people are set up");
+            string pick = MethodBody(mf, "Control PersonPicker()");
+            Ok(pick != null && pick.Contains("if (dayPop != null) dayPop.Text = DayPopTitle(DayView);"), "PVIEW: switching person renames an open enlarged window");
+            string hero = MethodBody(mf, "void PaintHero(");
+            Ok(hero.Contains("using (var nf = Theme.Semi(14f)) Txt(g, ViewName, nf, Theme.Accent,"), "PVIEW: the person's name on the current reading is a heading size");
+            Ok(hero.Contains("float x = Theme.S(30), y = named ? Theme.S(50) : Theme.S(26)"), "PVIEW: the value moves down to make room for the name");
+            Ok(hero.Contains("int need = Math.Max(stack ? (int)(dy + Theme.S(12)) : 0, (int)Math.Ceiling(leftBottom));"), "PVIEW: the card grows if the value needs it");
+        }
+
     }
 }
