@@ -43,7 +43,7 @@ Informa de problemas e ideas en [Issues](../../issues). No incluyas contraseñas
 - 📊 **Un Panel completo**: historial de hasta un año o más, tiempo en rango, media por hora, GMI y variabilidad, todas las lecturas por día o por intervalo de fechas, y las cifras exactas al pasar el ratón.
 - 🖨️ **Informes en PDF listos para imprimir**: guarda cualquier informe en PDF, con el gráfico en una página blanca y su tabla de datos a continuación, listo para imprimir, enviar por correo o llevar a tu consulta de diabetes.
 - 📡 **Funciona con tu sensor**: FreeStyle Libre (LibreLinkUp), Dexcom Share, Medtrum y Nightscout (también Juggluco y xDrip+).
-- 👨‍👩‍👧 **Sigue a varias personas**: cada una con su cuenta, su historial y sus alarmas.
+- 👨‍👩‍👧 **Sigue a varias personas**: cada una con su cuenta, su historial y sus alarmas. Elige a una persona en el Panel para ver sus lecturas, estadísticas e informes, y ve a todas a la vez en el overlay.
 - 🔄 **Se actualiza sola**: la copia instalada comprueba al abrirse, como mucho una vez al día, y pregunta antes de instalar una versión nueva.
 - 🔒 **Privada**: tus datos se quedan en tu PC. GlucoWin lee tus lecturas del servicio en el que inicias sesión y las guarda solo en tu ordenador: nunca las sube ni las comparte con nadie más, y no envía datos de uso. Las contraseñas se cifran con tu cuenta de Windows, y tu historial de glucosa también, por defecto. Además, no aparece cuando compartes pantalla en Teams, Zoom o Discord. [Detalles](#-política-de-privacidad)
 - 🌍 **13 idiomas** y **15 temas**, gratis y de código abierto.
@@ -197,7 +197,7 @@ Los informes son públicos en [docs/dev](docs/dev): qué se encontró, cómo se 
 
 - **Fuentes de datos**: LibreLinkUp, Dexcom Share, Medtrum EasyFollow, Nightscout (también el servidor web de Juggluco / xDrip+) y modo demostración. **[Guía de configuración paso a paso](docs/SOURCES.md)** (en inglés; incluye Ottai).
 - **Historial durante el tiempo que quieras**: ilimitado por defecto, o los días (mínimo 8), meses o años que elijas (*General → Datos*).
-- **Varias personas a la vez** (opcional): familia, hijos, pareja… cada una con su propia cuenta o servidor, su historial y sus alarmas. El overlay las muestra a todas a la vez (una línea por persona) y el icono de la bandeja las enumera. En el Panel, **Persona:** elige de quién ves la lectura actual, el gráfico de Historial, las Estadísticas y los Informes, también sus exportaciones a PDF y CSV; solo aparece si hay alguien más configurado además de ti.
+- **Varias personas a la vez** (opcional): familia, hijos, pareja… cada una con su propia cuenta o servidor, su historial y sus alarmas. El overlay las muestra a todas a la vez (una línea por persona); con el mini gráfico activado, haz clic en un nombre para ver el gráfico de esa persona (su nombre aparece subrayado). El icono de la bandeja las enumera a todas. En el Panel, **Persona:** elige de quién ves la lectura actual, el gráfico de Historial, las Estadísticas y los Informes, también sus exportaciones a PDF y CSV, y la ventana ampliada de Informes indica de quién es el informe (por ejemplo *Informes - Anna*). La lista solo aparece si hay alguien más configurado además de ti.
 - **Cambiar una conexión nunca mezcla las lecturas de dos personas**:
   - Los cambios en **Fuente de datos** y **Personas** solo se aplican al pulsar **Guardar y conectar**. Si cierras la ventana o sales de la página, GlucoWin pregunta antes, y la conexión actual sigue funcionando (y avisando) mientras editas.
   - Si cambias el servicio, la cuenta, el servidor, el paciente, o la dirección, el API secret o el token de Nightscout, GlucoWin pregunta qué hacer con el historial actual: **empezar un historial nuevo** (recomendado; el anterior se queda en tu PC, sin usar), **seguir usándolo** solo si confirmas que es la misma persona, o **empezar uno nuevo y borrar el anterior** (se confirma aparte).
@@ -231,6 +231,8 @@ Los informes son públicos en [docs/dev](docs/dev): qué se encontró, cómo se 
 **Varias personas**
 
 ![Varias personas](docs/personas.png)
+
+*Elige la persona en el Panel: todo lo que muestra sigue a esa persona.*
 
 **Tema Neón Mecha**
 

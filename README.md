@@ -43,7 +43,7 @@ Report problems and ideas in [Issues](../../issues). Please leave out passwords,
 - 📊 **A full Dashboard**: history up to a year or more, time in range, average by hour, GMI and variability, every reading by day or date range, and the exact numbers when you hover.
 - 🖨️ **Print-ready PDF reports**: save any report as a PDF, with the chart on a clean white page and its data table after it, ready to print, email or bring to your diabetes appointment.
 - 📡 **Works with your sensor**: FreeStyle Libre (LibreLinkUp), Dexcom Share, Medtrum and Nightscout (also Juggluco and xDrip+).
-- 👨‍👩‍👧 **Follow several people**: each with their own account, history and alarms.
+- 👨‍👩‍👧 **Follow several people**: each with their own account, history and alarms. Pick a person on the Dashboard to see their readings, statistics and reports, and see everyone at once on the overlay.
 - 🔄 **Updates itself**: the installed copy checks when it starts, at most once a day, and asks before installing a new version.
 - 🔒 **Private**: your data stays on your PC. GlucoWin reads your readings from the service you sign in to and saves them only on your computer: it never uploads or shares them anywhere else, and sends no usage data. Passwords are encrypted with your Windows account, and so is your glucose history, by default. It also stays hidden when you share your screen in Teams, Zoom or Discord. [Details](#-privacy-policy)
 - 🌍 **13 languages** and **15 themes**, free and open source.
@@ -197,7 +197,7 @@ The reports are public in [docs/dev](docs/dev): what was found, how it was fixed
 
 - **Data sources**: LibreLinkUp, Dexcom Share, Medtrum EasyFollow, Nightscout (also the Juggluco / xDrip+ web server) and a demo mode. **[Step-by-step setup guide](docs/SOURCES.md)** (also covers Ottai).
 - **History kept as long as you want**: unlimited by default, or any number of days (minimum 8), months or years (*General → Data*).
-- **Several people at once** (optional): family, children, partner… each with their own account or server, history and alarms. The overlay shows everyone at once (one line per person), and the tray icon lists them. On the Dashboard, **Person:** chooses whose current reading, History graph, Statistics and Reports you see, PDF and CSV exports included; it appears only when someone besides you is set up.
+- **Several people at once** (optional): family, children, partner… each with their own account or server, history and alarms. The overlay shows everyone at once (one line per person); with the mini chart on, click a name to chart that person (their name is underlined). The tray icon lists everyone. On the Dashboard, **Person:** chooses whose current reading, History graph, Statistics and Reports you see, PDF and CSV exports included, and the enlarged Reports window says whose report it is (for example *Reports - Anna*). The list appears only when someone besides you is set up.
 - **Changing a connection never mixes two people's readings**:
   - Changes on **Data source** and **People** apply only when you click **Save and connect**. Closing the window or leaving the page asks you first, and your current connection keeps working (and alarming) while you edit.
   - If you change the service, account, server, patient, or a Nightscout address, API secret or token, GlucoWin asks what to do with the current history: **start a new history** (recommended; the old one stays on your PC, unused), **keep using it** only if you confirm it's the same person, or **start a new one and delete the old one** (confirmed separately).
@@ -231,6 +231,8 @@ The reports are public in [docs/dev](docs/dev): what was found, how it was fixed
 **Several people**
 
 ![Several people](docs/personas.png)
+
+*Choose the person on the Dashboard: everything on it follows that person.*
 
 **Neon Mecha theme**
 
