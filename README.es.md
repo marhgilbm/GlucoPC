@@ -197,7 +197,7 @@ Los informes son públicos en [docs/dev](docs/dev): qué se encontró, cómo se 
 
 - **Fuentes de datos**: LibreLinkUp, Dexcom Share, Medtrum EasyFollow, Nightscout (también el servidor web de Juggluco / xDrip+) y modo demostración. **[Guía de configuración paso a paso](docs/SOURCES.md)** (en inglés; incluye Ottai).
 - **Historial durante el tiempo que quieras**: ilimitado por defecto, o los días (mínimo 8), meses o años que elijas (*General → Datos*).
-- **Varias personas a la vez** (opcional): familia, hijos, pareja… cada una con su propia cuenta o servidor, su historial y sus alarmas, en el Panel, en el overlay (una línea por persona) y en el icono de la bandeja.
+- **Varias personas a la vez** (opcional): familia, hijos, pareja… cada una con su propia cuenta o servidor, su historial y sus alarmas, en el Panel, en el overlay (una línea por persona) y en el icono de la bandeja. Con **Mostrando:** encima de las tarjetas del Panel eliges de quién ves el gráfico de Historial, las Estadísticas y los Informes, también sus exportaciones a PDF y CSV.
 - **Cambiar una conexión nunca mezcla las lecturas de dos personas**:
   - Los cambios en **Fuente de datos** y **Personas** solo se aplican al pulsar **Guardar y conectar**. Si cierras la ventana o sales de la página, GlucoWin pregunta antes, y la conexión actual sigue funcionando (y avisando) mientras editas.
   - Si cambias el servicio, la cuenta, el servidor, el paciente, o la dirección, el API secret o el token de Nightscout, GlucoWin pregunta qué hacer con el historial actual: **empezar un historial nuevo** (recomendado; el anterior se queda en tu PC, sin usar), **seguir usándolo** solo si confirmas que es la misma persona, o **empezar uno nuevo y borrar el anterior** (se confirma aparte).

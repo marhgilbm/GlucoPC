@@ -844,3 +844,4 @@
 869|{0}'s Medtrum readings aren't shown until you confirm the unit in People.
 870|GlucoWin now asks you to confirm Medtrum's unit. Your connection keeps reading values as mmol/L until you confirm it.\n\nCheck it now with your Medtrum app?
 871|GlucoWin now asks you to confirm Medtrum's unit. The connections of {0} keep reading values as mmol/L until you confirm it in People.
+872|Showing:

@@ -51,6 +51,8 @@ namespace GlucoPC
         public readonly TimeZoneInfo Zone;
         public readonly CultureInfo Culture;
         public readonly AppSettings Settings;
+        /// <summary>The name of the person whose history this is, for the PDF header ("" = none shown).</summary>
+        public string PersonName = "";
         List<GlucoseValue> vals;
 
         ReportSnapshot(List<GlucoseValue> v, string storeKey, long from, long to, long now, DateTime localNow, CultureInfo ci, TimeZoneInfo zone, AppSettings s)

@@ -842,3 +842,4 @@
 869|Birimi Kişiler bölümünde onaylayana kadar {0} için Medtrum değerleri gösterilmez.
 870|GlucoWin artık Medtrum biriminin onaylanmasını istiyor. Bağlantınız, siz onaylayana kadar değerleri mmol/L olarak okumaya devam eder.\n\nŞimdi Medtrum uygulamanızla kontrol edilsin mi?
 871|GlucoWin artık Medtrum biriminin onaylanmasını istiyor. {0} bağlantıları, siz Kişiler bölümünde onaylayana kadar değerleri mmol/L olarak okumaya devam eder.
+872|Gösterilen:

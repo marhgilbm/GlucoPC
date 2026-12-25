@@ -842,3 +842,4 @@
 869|Les valeurs Medtrum de {0} ne s'affichent pas tant que tu n'as pas confirmé l'unité dans Personnes.
 870|GlucoWin demande maintenant de confirmer l'unité de Medtrum. Ta connexion continue de lire les valeurs en mmol/L tant que tu ne l'as pas confirmée.\n\nLa vérifier maintenant avec ton app Medtrum ?
 871|GlucoWin demande maintenant de confirmer l'unité de Medtrum. Les connexions de {0} continuent de lire les valeurs en mmol/L tant que tu ne l'as pas confirmée dans Personnes.
+872|Affichage :

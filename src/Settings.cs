@@ -331,6 +331,9 @@ namespace GlucoPC
         // ---- several people (off by default) ----
         /// <summary>Follow several people at the same time.</summary>
         public bool MultiEnabled { get; set; }
+        /// <summary>The person the History graph, Statistics and Reports show: "" = the main person, or a followed person's Id.
+        /// Anyone no longer followed falls back to the main person.</summary>
+        public string DashPerson { get; set; }
         /// <summary>Name shown for the main person (the one in "Data source") when several people are followed.</summary>
         public string MainName { get; set; }
         /// <summary>Show the other people in the overlay.</summary>
@@ -395,7 +398,7 @@ namespace GlucoPC
             Theme.LoadPreset(this, 0); UiCardAlpha = 100; UiFont = "Segoe UI"; UiFontScale = 100; UiBgImage = ""; UiBgDim = 55; UiBgMode = "cover";
             UiAnimations = true; UiAnimSpeed = 100; UiValueAnim = true; OvBgImage = "";
             StartWithWindows = true; StartMinimized = false; AutoUpdateCheck = true; LastUpdateCheck = ""; TrayValueIcon = true; Hotkeys = true;
-            MultiEnabled = false; MainName = ""; MultiOverlay = true; People = new List<PersonConfig>();
+            MultiEnabled = false; DashPerson = ""; MainName = ""; MultiOverlay = true; People = new List<PersonConfig>();
             EnsureDefaults();
         }
 
@@ -423,6 +426,7 @@ namespace GlucoPC
                 MainHistoryId = HistoryIds.NewUnused(this, ids);
             }
             if (MainName == null) MainName = "";
+            if (DashPerson == null || DashPerson != "" && !Safe.IsPersonId(DashPerson)) DashPerson = "";
             Alarms.RemoveAll(a => a == null || !AlarmTypes.All.Contains(a.Type));
             foreach (var t in AlarmTypes.All)
                 if (!Alarms.Any(a => a.Type == t)) Alarms.Add(AlarmTypes.Default(t));

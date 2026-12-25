@@ -229,13 +229,13 @@ namespace GlucoPC.Tests
             {
                 int i = rp.IndexOf(fn, StringComparison.Ordinal), j = rp.IndexOf("\n        }", i, StringComparison.Ordinal);
                 string body = i > 0 ? rp.Substring(i, j - i) : "Engine.Store";
-                Ok(!body.Contains("Engine.Store") && !body.Contains("Gl.Now()"), "CALC18: " + fn + " reads through the snapshot");
+                Ok(!body.Contains("Engine.Store") && !body.Contains("ViewStore") && !body.Contains("Gl.Now()"), "CALC18: " + fn + " reads through the snapshot");
             }
             foreach (var fn in new[] { "void ComputeHours()", "void PaintDayCardBody(Graphics g)", "void ComputeGmi()" })
             {
                 int i = mf.IndexOf(fn, StringComparison.Ordinal), j = mf.IndexOf("\n        }", i, StringComparison.Ordinal);
                 string body = i > 0 ? mf.Substring(i, j - i) : "Engine.Store";
-                Ok(!body.Contains("Engine.Store") && !body.Contains("Gl.Now()") && !body.Contains("DateTime.Today"), "CALC18: " + fn + " reads through the snapshot");
+                Ok(!body.Contains("Engine.Store") && !body.Contains("ViewStore") && !body.Contains("Gl.Now()") && !body.Contains("DateTime.Today"), "CALC18: " + fn + " reads through the snapshot");
             }
         }
 

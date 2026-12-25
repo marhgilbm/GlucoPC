@@ -721,7 +721,7 @@ namespace GlucoPC
             if (table == null) { MessageBox.Show(owner, I18n.T("No hay lecturas para exportar."), "GlucoWin"); return; }
             string csv = ReportCalc.Csv(table, ci); // quoted, and text that looks like a formula stays text
             string dates = dayStart == dayEnd ? dayStart.ToString("yyyy-MM-dd") : dayStart.ToString("yyyy-MM-dd") + "_" + dayEnd.ToString("yyyy-MM-dd");
-            using (var dlg = new SaveFileDialog { Filter = "CSV (*.csv)|*.csv", Title = I18n.T("Guardar una copia SIN CIFRAR del informe"), FileName = "GlucoWin-" + DayViewTags[DayView] + "-" + dates + ".csv" })
+            using (var dlg = new SaveFileDialog { Filter = "CSV (*.csv)|*.csv", Title = I18n.T("Guardar una copia SIN CIFRAR del informe"), FileName = "GlucoWin" + ViewFileTag + "-" + DayViewTags[DayView] + "-" + dates + ".csv" })
             {
                 if (dlg.ShowDialog(owner) != DialogResult.OK) return;
                 try
@@ -750,8 +750,10 @@ namespace GlucoPC
         ReportSnapshot Snap { get { var r = rsnap; return r != null && rsnapThread == System.Threading.Thread.CurrentThread.ManagedThreadId ? r : null; } }
         // The report code reads readings, their key, the clock and today's date only through these: from the snapshot while
         // a PDF is built, live otherwise.
-        List<GlucoseValue> RRange(long a, long b) { var r = Snap; return r != null ? r.Range(a, b) : Engine.Store.Range(a, b); }
-        string RKey { get { var r = Snap; return r != null ? r.Key : Engine.Store.Key; } }
+        List<GlucoseValue> RRange(long a, long b) { var r = Snap; return r != null ? r.Range(a, b) : ViewStore.Range(a, b); }
+        string RKey { get { var r = Snap; return r != null ? r.Key : ViewStore.Key; } }
+        /// <summary>The name for the PDF header: the one captured with the data while a PDF is built, otherwise the person shown.</summary>
+        string RPersonName { get { var r = Snap; return r != null ? r.PersonName : ViewName; } }
         long RNow() { var r = Snap; return r != null ? r.Now : Gl.Now(); }
         DateTime RToday { get { var r = Snap; return r != null ? r.Today : DateTime.Today; } }
         DateTime RLocalNow { get { var r = Snap; return r != null ? r.LocalNow : DateTime.Now; } }
@@ -760,7 +762,7 @@ namespace GlucoPC
         /// ("graph"), so a test can change the live data at an exact point and see what each page used.</summary>
         internal static Action<string> ReportExportHook;
 
-        ReportRequest CurrentReportRequest() { return new ReportRequest(DayView, dayStart, dayEnd, Engine.Store, dayFollowsToday, DateTime.Today); }
+        ReportRequest CurrentReportRequest() { return new ReportRequest(DayView, dayStart, dayEnd, ViewStore, dayFollowsToday, DateTime.Today); }
 
         /// <summary>GW-CALC-18: the PDF of the report shown. Where to save is asked first; then one snapshot of the readings and
         /// settings is taken and every page is built from it. If the person, the history, the report or its dates changed
@@ -773,7 +775,7 @@ namespace GlucoPC
             // nothing at all to export: said before asking where to save (the PDF itself is built from the snapshot below)
             if (ReportTable(ci) == null) { MessageBox.Show(owner, I18n.T("No hay lecturas para exportar."), "GlucoWin"); return; }
             string dates = req.Start == req.End ? req.Start.ToString("yyyy-MM-dd") : req.Start.ToString("yyyy-MM-dd") + "_" + req.End.ToString("yyyy-MM-dd");
-            using (var dlg = new SaveFileDialog { Filter = "PDF (*.pdf)|*.pdf", Title = I18n.T("Guardar una copia SIN CIFRAR del informe"), FileName = "GlucoWin-" + DayViewTags[req.View] + "-" + dates + ".pdf" })
+            using (var dlg = new SaveFileDialog { Filter = "PDF (*.pdf)|*.pdf", Title = I18n.T("Guardar una copia SIN CIFRAR del informe"), FileName = "GlucoWin" + ViewFileTag + "-" + DayViewTags[req.View] + "-" + dates + ".pdf" })
             {
                 if (dlg.ShowDialog(owner) != DialogResult.OK) return;
                 if (ReportChanged(owner, req)) return;
@@ -785,7 +787,8 @@ namespace GlucoPC
                     var old = Cursor.Current; Cursor.Current = Cursors.WaitCursor;
                     try
                     {
-                        snap = ReportSnapshot.Capture(Engine.Store, S, req.Start, req.End, Gl.Now(), DateTime.Now, ci, Gl.Zone ?? TimeZoneInfo.Local);
+                        snap = ReportSnapshot.Capture(ViewStore, S, req.Start, req.End, Gl.Now(), DateTime.Now, ci, Gl.Zone ?? TimeZoneInfo.Local);
+                        snap.PersonName = ViewName;
                         pdf = BuildReportPdf(snap, out rows);
                     }
                     finally { Cursor.Current = old; }
@@ -872,7 +875,8 @@ namespace GlucoPC
             int pad = Theme.S(18), head = Theme.S(64), ph = 0;
             string note = I18n.T("Creado con GlucoWin el {0}. Solo informativo, no validado clínicamente: tu app del MCG, receptor o glucómetro sigue siendo la referencia.", RLocalNow.ToString("g", ci));
             string when = dayStart == dayEnd ? dayStart.ToString("D", ci) : dayStart.ToString("d", ci) + " \u2013 " + dayEnd.ToString("d", ci);
-            if (!string.IsNullOrEmpty(S.MainName)) when = S.MainName + " \u00b7 " + when;
+            string who = RPersonName;
+            if (!string.IsNullOrEmpty(who)) when = who + " \u00b7 " + when;
             Bitmap page = null;
             int hx = dayHoverX; Point hp = dayHoverPt; float rv = dayReveal; int dt = dayTop;
             dayHoverX = -1; dayHoverPt = new Point(-1, -1); dayReveal = 1;

@@ -97,7 +97,7 @@ namespace GlucoPC
         long ChartFrom(long now)
         {
             if (S.ChartHours > 0) return now - S.ChartHours * 3600000L;
-            long first = Engine.Store.FirstTime;
+            long first = ViewStore.FirstTime;
             return first > 0 ? Math.Min(first, now - 3 * 3600000L) : now - 168 * 3600000L;
         }
 
@@ -1301,12 +1301,85 @@ namespace GlucoPC
             else tray.Icon = Draw.AppIcon;
         }
 
+        // ------------------------------------------------------------------ person shown on History, Statistics and Reports
+
+        /// <summary>The person to show: wanted if that person is followed now, otherwise "" (the main person).</summary>
+        internal static string ViewId(string wanted, IEnumerable<string> running, bool multi)
+        {
+            wanted = wanted ?? "";
+            return multi && wanted != "" && running.Contains(wanted) ? wanted : "";
+        }
+
+        /// <summary>"-Name" for export file names, without characters Windows doesn't allow; "" for no name.</summary>
+        internal static string FileTag(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name)) return "";
+            var bad = System.IO.Path.GetInvalidFileNameChars();
+            var s = new string(name.Trim().Where(c => !bad.Contains(c)).ToArray()).Trim();
+            return s == "" ? "" : "-" + s;
+        }
+
+        /// <summary>The followed person shown on History, Statistics and Reports, or null for the main person.</summary>
+        PersonRunner ViewRunner
+        {
+            get
+            {
+                var running = people.ToArray();
+                string id = ViewId(S.DashPerson, running.Select(p => p.P.Id), S.MultiEnabled);
+                return id == "" ? null : running.FirstOrDefault(p => p.P.Id == id);
+            }
+        }
+
+        /// <summary>The history the History graph, Statistics and Reports read.</summary>
+        internal DataStore ViewStore { get { var pr = ViewRunner; return pr != null ? pr.Engine.Store : Engine.Store; } }
+
+        /// <summary>The name of the person shown ("" when the main person has no name).</summary>
+        internal string ViewName { get { var pr = ViewRunner; return pr != null ? pr.Name : S.MainName ?? ""; } }
+
+        /// <summary>The person's name for export file names, only when other people are followed.</summary>
+        string ViewFileTag { get { return people.Count > 0 ? FileTag(ViewName) : ""; } }
+
+        /// <summary>The people followed, as set up (the same ones as the People card): the Dashboard is built before they start.</summary>
+        List<PersonConfig> DashPeople()
+        {
+            return S.MultiEnabled ? S.People.Where(x => x.Enabled && !string.IsNullOrEmpty(x.Source)).ToList() : new List<PersonConfig>();
+        }
+
+        /// <summary>The "Showing:" row above the Dashboard cards, only when other people are followed.</summary>
+        Control PersonPicker()
+        {
+            var shown = DashPeople();
+            var pick = new DarkCombo { Width = Theme.S(240) };
+            var items = new List<UiItem> { new UiItem("", S.MainName != "" ? S.MainName : I18n.T("Persona principal")) };
+            foreach (var pc in shown) items.Add(new UiItem(pc.Id, string.IsNullOrEmpty(pc.Name) ? I18n.T("Persona") : pc.Name));
+            foreach (var it in items) pick.Items.Add(it);
+            string cur = ViewId(S.DashPerson, shown.Select(x => x.Id), true);
+            pick.SelectedItem = items.FirstOrDefault(i => i.Key == cur) ?? items[0];
+            pick.SelectedIndexChanged += delegate
+            {
+                var it = pick.SelectedItem as UiItem;
+                if (it == null || it.Key == (S.DashPerson ?? "")) return;
+                S.DashPerson = it.Key;
+                S.Save();
+                RevealChart();
+                RevealStats();
+                if (dayCard != null && !dayCard.IsDisposed) dayCard.Invalidate();
+            };
+            var lbl = new Label { Text = I18n.T("Mostrando:"), AutoSize = true, ForeColor = Theme.Dim, Font = Theme.Base, BackColor = Color.Transparent,
+                Margin = new Padding(0, Theme.S(8), Theme.S(8), 0) };
+            var row = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Color.Transparent, Margin = new Padding(0) };
+            row.Controls.Add(lbl);
+            row.Controls.Add(pick);
+            return row;
+        }
+
         // ------------------------------------------------------------------ dashboard
         Control Dashboard()
         {
             if (dayPop != null) dayPop.Close(); // the readings card goes back before the Dashboard is built again
             var p = new Page(I18n.T("Panel"), null);
             p.MaxContent = 1400;
+            if (DashPeople().Count > 0) p.Controls.Add(PersonPicker());
             // all cards sit in one panel laid out to fit the window: value, people and History on the left, Statistics on the right
             dashRow = new DBPanel { BackColor = Color.Transparent, Margin = new Padding(0, Theme.S(8), 0, 0) };
             p.Controls.Add(dashRow);
@@ -1739,7 +1812,7 @@ namespace GlucoPC
             Txt(g, I18n.T("Historial"), Theme.Section, Theme.Fg, Theme.S(22), Theme.S(18));
             long now = Gl.Now();
             long from = ChartFrom(now);
-            var vals = Engine.Store.Range(from, now);
+            var vals = ViewStore.Range(from, now);
             var rc = new RectangleF(Theme.S(16), Theme.S(62), chartCard.Width - Theme.S(36), chartCard.Height - Theme.S(76));
             if (chartReveal < 1) g.SetClip(new RectangleF(0, 0, rc.X + Theme.S(50) + (rc.Width - Theme.S(50)) * chartReveal, chartCard.Height));
             chartMap = new ChartMap();
@@ -1826,15 +1899,15 @@ namespace GlucoPC
         /// don't slow down repainting.</summary>
         Stats StatsFor(long now)
         {
-            string key = S.StatsHours + "|" + Engine.Store.Key + "|" + Gl.ZoneKey() + "|" + (now / 60000) + "|" + S.TargetMin + "|" + S.TargetMax
+            string key = S.StatsHours + "|" + ViewStore.Key + "|" + Gl.ZoneKey() + "|" + (now / 60000) + "|" + S.TargetMin + "|" + S.TargetMax
                 + "|" + ReportCalc.CoverageCadenceMs;
             if (key != statsKey || statsCache == null)
             {
                 // GW-CALC-03/04/10: the window is the chosen range (for "All", from midnight of the first stored reading's
                 // day), never moved to the first reading. ReportCalc.Statistics: mean, SD, CV and the reading count from the
                 // readings in it; band shares of covered time; the GMI rule every GMI view shares; the coverage basis.
-                long from = Calc.StatsWindowStart(S.StatsHours, now, Engine.Store.FirstTime);
-                statsCache = ReportCalc.Statistics(Engine.Store.Range(from - Calc.ContextMs, now), from, now, S.TargetMin, S.TargetMax, ReportCalc.CoverageCadenceMs);
+                long from = Calc.StatsWindowStart(S.StatsHours, now, ViewStore.FirstTime);
+                statsCache = ReportCalc.Statistics(ViewStore.Range(from - Calc.ContextMs, now), from, now, S.TargetMin, S.TargetMax, ReportCalc.CoverageCadenceMs);
                 statsKey = key;
             }
             return statsCache;
@@ -2320,7 +2393,7 @@ namespace GlucoPC
         /// <summary>First day with a stored reading (today when there is none).</summary>
         DateTime FirstDay()
         {
-            long first = Engine.Store.FirstTime;
+            long first = ViewStore.FirstTime;
             var d = first > 0 ? Gl.Local(first).Date : DateTime.Today;
             return d > DateTime.Today ? DateTime.Today : d;
         }
@@ -2482,7 +2555,7 @@ namespace GlucoPC
         {
             bool range = RangeMode;
             var cal = new DayCalendar(FirstDay(), DateTime.Today, start && range ? dayStart : dayEnd,
-                Engine.Store.Range(0, long.MaxValue).Select(v => Gl.Local(v.Time).Date).Distinct());
+                ViewStore.Range(0, long.MaxValue).Select(v => Gl.Local(v.Time).Date).Distinct());
             if (range) { cal.RangeStart = dayStart; cal.RangeEnd = dayEnd; }
             var host = new ToolStripControlHost(cal) { Margin = Padding.Empty, Padding = Padding.Empty, AutoSize = false, Size = cal.Size };
             var drop = new ToolStripDropDown { Padding = Padding.Empty, BackColor = cal.BackColor, Renderer = new PlainDropRenderer() };

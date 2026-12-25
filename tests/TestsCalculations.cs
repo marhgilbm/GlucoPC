@@ -547,8 +547,8 @@ namespace GlucoPC.Tests
         {
             string mf = System.IO.File.ReadAllText(@"src\MainForm.cs"), rp = System.IO.File.ReadAllText(@"src\Reports.cs");
             Ok(!mf.Contains("Engine.Store.LastTime + \"|\"") && !rp.Contains("Engine.Store.LastTime + \"|\""), "CALC07: no report cache keys on the last reading's time");
-            Ok(rp.Contains("Engine.Store.Key") && rp.Contains("Gl.ZoneKey()"), "CALC07: the reports' key has the store's key and the time zone");
-            Ok(mf.Contains("string key = S.StatsHours + \"|\" + Engine.Store.Key"), "CALC07: the Statistics card's key has the store's key");
+            Ok(rp.Contains("ViewStore.Key") && rp.Contains("Gl.ZoneKey()"), "CALC07: the reports' key has the store's key and the time zone");
+            Ok(mf.Contains("string key = S.StatsHours + \"|\" + ViewStore.Key"), "CALC07: the Statistics card's key has the store's key");
             Ok(Gl.ZoneKey() != null && Gl.ZoneKey().Length > 0, "CALC07: the time zone key is never empty");
             var keep = Gl.Zone;
             try { string a = Gl.ZoneKey(); Gl.Zone = TimeZoneInfo.Utc; Ok(Gl.ZoneKey() != a || TimeZoneInfo.Local.Id == "UTC", "CALC07: another zone gives another key"); }
