@@ -46,7 +46,6 @@ namespace GlucoPC.Tests
                 "PVIEW: the History graph and Statistics no longer read the main history directly");
             Ok(mf.Contains("var shown = DashPeople();") && mf.Contains("if (DashPeople().Count > 0) p.Controls.Add(PersonPicker());"),
                 "PVIEW: the picker lists the people set up and followed, not only those already running (the Dashboard is built before they start)");
-            Ok(mf.Contains("Engine.Store.Current") , "PVIEW: the big value at the top still shows the main person");
             string was = I18n.Lang;
             try
             {
@@ -58,5 +57,40 @@ namespace GlucoPC.Tests
             }
             finally { I18n.Init(was); }
         }
+
+        /// <summary>The body of the method that starts with head, up to the next member at the same indentation.</summary>
+        static string MethodBody(string src, string head)
+        {
+            int i = src.IndexOf(head);
+            if (i < 0) return null;
+            int j = src.IndexOf("\n        }", i);
+            return j < 0 ? src.Substring(i) : src.Substring(i, j - i);
+        }
+
+        /// <summary>Would fail if the current reading, its details, the sidebar's value, the value animation or the History
+        /// CSV export still showed the main person while another person is chosen, or if the People card came back (owner
+        /// request 2026-12-24: several people side by side only in the overlay).</summary>
+        static void Test_PersonView_WholeDashboardFollowsTheChosenPerson()
+        {
+            string mf = System.IO.File.ReadAllText(@"src\MainForm.cs");
+            var direct = new System.Text.RegularExpressions.Regex(@"(?<![A-Za-z.])Engine\.(Store|LastError|LastPoll)");
+            foreach (var head in new[] { "void PaintHero(", "void PaintSideStatus(", "void AnimateValue(", "void PaintChartCard(", "Stats StatsFor(", "void ExportCsv()" })
+            {
+                string body = MethodBody(mf, head);
+                Ok(body != null && !direct.IsMatch(body), "PVIEW: " + head + " reads the person shown, never the main person directly");
+            }
+            string hero = MethodBody(mf, "void PaintHero(");
+            Ok(hero.Contains("var r = ViewEngine.Store.Current;") && hero.Contains("ViewEngine.LastError") && hero.Contains("ViewAlarms.SnoozeUntil"),
+                "PVIEW: the current reading, its status and the alarm snooze are the shown person's");
+            string side = MethodBody(mf, "void PaintSideStatus(");
+            Ok(side.Contains("var r = ViewEngine.Store.Current;"), "PVIEW: the sidebar's value card follows the person shown");
+            string csv = MethodBody(mf, "void ExportCsv()");
+            Ok(csv.Contains("ViewStore.Range(from, now)") && csv.Contains("ViewFileTag") && !csv.Contains("people.") && !csv.Contains("pr.Engine"),
+                "PVIEW: the History CSV export has only the person shown, and names them");
+            Ok(!mf.Contains("peopleCard") && !mf.Contains("PaintPeople"), "PVIEW: no People card on the Dashboard");
+            Ok(mf.Contains("internal Engine ViewEngine") && mf.Contains("ViewStore { get { return ViewEngine.Store; } }"), "PVIEW: one 'person shown' for every card");
+            Ok(MethodBody(mf, "void UpdateTray(") != null && direct.IsMatch(MethodBody(mf, "void UpdateTray(")), "PVIEW: the tray icon still shows the main person, unchanged");
+        }
+
     }
 }

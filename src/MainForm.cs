@@ -1215,7 +1215,6 @@ namespace GlucoPC
         void InvalidateDash()
         {
             if (hero != null) hero.Invalidate();
-            if (peopleCard != null && !peopleCard.IsDisposed) peopleCard.Invalidate();
             sideStatus.Invalidate();
         }
 
@@ -1225,7 +1224,7 @@ namespace GlucoPC
         /// <summary>Count-up animation of the big value when a new reading arrives.</summary>
         void AnimateValue(bool fromLow)
         {
-            var r = Engine.Store.Current;
+            var r = ViewEngine.Store.Current;
             if (r == null) { shownMg = float.NaN; animMg = -1; return; }
             if (r.Mgdl == animMg && !fromLow) return;
             float from = fromLow || float.IsNaN(shownMg) ? r.Mgdl * 0.55f : shownMg;
@@ -1330,8 +1329,14 @@ namespace GlucoPC
             }
         }
 
+        /// <summary>The connection of the person shown: every Dashboard card, the sidebar's value and the exports follow it.</summary>
+        internal Engine ViewEngine { get { var pr = ViewRunner; return pr != null ? pr.Engine : Engine; } }
+
+        /// <summary>The alarms of the person shown (for the snooze line on the current reading).</summary>
+        AlarmManager ViewAlarms { get { var pr = ViewRunner; return pr != null ? pr.Alarms : Alarms; } }
+
         /// <summary>The history the History graph, Statistics and Reports read.</summary>
-        internal DataStore ViewStore { get { var pr = ViewRunner; return pr != null ? pr.Engine.Store : Engine.Store; } }
+        internal DataStore ViewStore { get { return ViewEngine.Store; } }
 
         /// <summary>The name of the person shown ("" when the main person has no name).</summary>
         internal string ViewName { get { var pr = ViewRunner; return pr != null ? pr.Name : S.MainName ?? ""; } }
@@ -1361,9 +1366,9 @@ namespace GlucoPC
                 if (it == null || it.Key == (S.DashPerson ?? "")) return;
                 S.DashPerson = it.Key;
                 S.Save();
+                UpdateAll();
                 RevealChart();
                 RevealStats();
-                if (dayCard != null && !dayCard.IsDisposed) dayCard.Invalidate();
             };
             var lbl = new Label { Text = I18n.T("Mostrando:"), AutoSize = true, ForeColor = Theme.Dim, Font = Theme.Base, BackColor = Color.Transparent,
                 Margin = new Padding(0, Theme.S(8), Theme.S(8), 0) };
@@ -1390,14 +1395,6 @@ namespace GlucoPC
             heroNeed = 0;
             dashPage = p;
 
-            peopleCard = null;
-            int np = S.MultiEnabled ? S.People.Count(x => x.Enabled && !string.IsNullOrEmpty(x.Source)) : 0;
-            if (np > 0)
-            {
-                peopleCard = new DBPanel { Height = Theme.S(62) + np * Theme.S(52), BackColor = Color.Transparent };
-                peopleCard.Paint += PaintPeople;
-                dashRow.Controls.Add(peopleCard);
-            }
 
             chartCard = new DBPanel { Height = Theme.S(400), BackColor = Color.Transparent };
             // CSV export at the far right of the History card: the same download icon as on the Reports card
@@ -1464,7 +1461,6 @@ namespace GlucoPC
             int hh = Math.Max(heroBase, heroNeed);
             hero.SetBounds(0, 0, lw, hh);
             int y = hh + gap, H;
-            if (peopleCard != null && !peopleCard.IsDisposed) { peopleCard.SetBounds(0, y, lw, peopleCard.Height); y += peopleCard.Height + gap; }
             if (side)
             {
                 // right column: Statistics on top and the reports card below it, about half the height each (Statistics more
@@ -1554,20 +1550,20 @@ namespace GlucoPC
             };
         }
 
-        /// <summary>Saves the readings of the range selected on the History chart (all people) as a CSV file chosen by the user.
+        /// <summary>Saves the readings of the range selected on the History chart (the person shown) as a CSV file chosen by the user.
         /// Uses the regional list separator and decimal mark so it opens directly in Excel.</summary>
         void ExportCsv()
         {
             long now = Gl.Now(), from = S.ChartHours > 0 ? now - S.ChartHours * 3600000L : 0; // "All": everything stored
             string range = RangeTag(S.ChartHours);
-            bool multi = S.MultiEnabled && people.Count > 0;
+            // the person shown on the Dashboard; named in a column when other people are followed
+            bool multi = DashPeople().Count > 0;
             var sets = new List<KeyValuePair<string, List<GlucoseValue>>>();
-            sets.Add(new KeyValuePair<string, List<GlucoseValue>>(S.MainName != "" ? S.MainName : I18n.T("Persona principal"), Engine.Store.Range(from, now)));
-            if (multi) foreach (var pr in people.ToArray()) sets.Add(new KeyValuePair<string, List<GlucoseValue>>(pr.Name, pr.Engine.Store.Range(from, now)));
+            sets.Add(new KeyValuePair<string, List<GlucoseValue>>(ViewName != "" ? ViewName : I18n.T("Persona principal"), ViewStore.Range(from, now)));
             int n = sets.Sum(x => x.Value.Count);
             if (n == 0) { MessageBox.Show(this, I18n.T("No hay lecturas para exportar."), "GlucoWin"); return; }
 
-            using (var dlg = new SaveFileDialog { Filter = I18n.T("Historial") + " (*.csv)|*.csv", Title = I18n.T("Guardar una copia SIN CIFRAR del historial"), FileName = "GlucoWin-" + DateTime.Now.ToString("yyyy-MM-dd") + "-" + range + ".csv" })
+            using (var dlg = new SaveFileDialog { Filter = I18n.T("Historial") + " (*.csv)|*.csv", Title = I18n.T("Guardar una copia SIN CIFRAR del historial"), FileName = "GlucoWin" + ViewFileTag + "-" + DateTime.Now.ToString("yyyy-MM-dd") + "-" + range + ".csv" })
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 try
@@ -1608,45 +1604,6 @@ namespace GlucoPC
             return sb.ToString();
         }
 
-        DBPanel peopleCard;
-
-        /// <summary>Dashboard card with the other followed people: value, trend, delta, age and a small chart.</summary>
-        void PaintPeople(object sender, PaintEventArgs e)
-        {
-            var g = e.Graphics;
-            CardBg(g, peopleCard);
-            g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-            Txt(g, Theme.Mecha ? I18n.T("Personas").ToUpperInvariant() : I18n.T("Personas"), Theme.Section, Theme.Fg, Theme.S(22), Theme.S(18));
-            long now = Gl.Now();
-            float y = Theme.S(56), rowH = Theme.S(52), w = peopleCard.Width;
-            using (var fVal = Theme.Semi(17f))
-            using (var div = new Pen(Theme.Border))
-                foreach (var pr in people.ToArray())
-                {
-                    var r = pr.Engine.Store.Current;
-                    bool old = r == null || now - r.Time >= S.ObsoleteMin * 60000L;
-                    Color vc = r == null || old ? Draw.C(S.ColorObsolete) : Draw.ValueColor(S, r.Mgdl);
-                    g.DrawLine(div, Theme.S(22), y, w - Theme.S(22), y);
-                    float cy = y + rowH / 2;
-                    Txt(g, pr.Name, Theme.Bold, Theme.Fg, Theme.S(24), cy - Theme.Bold.Height / 2f);
-                    float vx = Math.Max(Theme.S(190), w * 0.24f);
-                    string v = r == null ? "---" : Gl.Fmt(r.Mgdl, S.UseMmol);
-                    Txt(g, v, fVal, vc, vx, cy - fVal.Height / 2f);
-                    float vw = TextRenderer.MeasureText(v, fVal).Width;
-                    if (r != null && !old && now - r.Time < 5 * 60000)
-                        Draw.Arrow(g, new RectangleF(vx + vw + Theme.S(2), cy - Theme.S(11), Theme.S(22), Theme.S(22)), r.Rate, vc, false);
-                    string sub = pr.Engine.LastError != "" && r == null ? pr.Engine.LastError
-                        : r == null ? I18n.T("Conectando...") : Gl.FmtDelta(r.Delta, S.UseMmol) + "   ·   " + I18n.T("hace {0}", Gl.Ago(r.Time, now));
-                    TextRenderer.DrawText(g, sub, Theme.Base, new Rectangle((int)(vx + vw + Theme.S(36)), (int)(cy - Theme.Base.Height / 2f), (int)(w * 0.36f), Theme.Base.Height + 2),
-                        pr.Engine.LastError != "" && r == null ? Theme.Danger : Theme.Dim, TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
-                    // mini chart of the last 3 hours
-                    float cw = Math.Min(Theme.S(240), w * 0.26f), cx = w - cw - Theme.S(26);
-                    var vals = pr.Engine.Store.Range(now - 3 * 3600000L, now);
-                    if (vals.Count > 1 && cx > vx + vw + Theme.S(200))
-                        Draw.Chart(g, new RectangleF(cx, y + Theme.S(8), cw, rowH - Theme.S(16)), vals, now - 3 * 3600000L, now, S, false, null, Color.Empty, Color.Empty);
-                    y += rowH;
-                }
-        }
 
         static void CardBg(Graphics g, Control c)
         {
@@ -1724,14 +1681,14 @@ namespace GlucoPC
             var g = e.Graphics;
             CardBg(g, hero);
             g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-            var r = Engine.Store.Current;
+            var r = ViewEngine.Store.Current;
             long now = Gl.Now();
             bool old = r == null || now - r.Time >= S.ObsoleteMin * 60000L;
             Color vc = r == null || old ? Draw.C(S.ColorObsolete) : Draw.ValueColor(S, r.Mgdl);
             string val = r == null ? "---" : Gl.Fmt(float.IsNaN(shownMg) ? r.Mgdl : Math.Max(Gl.Min, (int)Math.Round(shownMg)), S.UseMmol);
 
             float x = Theme.S(30), y = Theme.S(26), blockRight = x;
-            if (people.Count > 0 && S.MainName != "") Txt(g, S.MainName, Theme.Bold, Theme.Accent, x + Theme.S(4), Theme.S(12));
+            if (DashPeople().Count > 0 && ViewName != "") Txt(g, ViewName, Theme.Bold, Theme.Accent, x + Theme.S(4), Theme.S(12));
             using (var f = new Font(Theme.Semi(10f).FontFamily, Theme.S(76), Theme.UiFont == "Segoe UI" ? FontStyle.Regular : FontStyle.Bold, GraphicsUnit.Pixel))
             using (var b = new SolidBrush(vc))
             {
@@ -1789,9 +1746,9 @@ namespace GlucoPC
                 if (!float.IsNaN(r.Iob) || !float.IsNaN(r.Cob))
                     L(I18n.T("IOB / COB"), (float.IsNaN(r.Iob) ? "--" : r.Iob.ToString("0.00") + " U") + "  /  " + (float.IsNaN(r.Cob) ? "--" : r.Cob.ToString("0") + " g"), Theme.Fg);
             }
-            if (Engine.LastError != "") L(I18n.T("Estado"), Engine.LastError, Theme.Danger);
-            else L(I18n.T("Estado"), Engine.LastPoll > 0 ? I18n.T("Conectado · última consulta {0}", Gl.T(Gl.Local(Engine.LastPoll), true)) : I18n.T("Conectando..."), Theme.Ok);
-            if (Alarms.SnoozeUntil > now) L(I18n.T("Alarmas"), I18n.T("Pospuestas hasta las {0}", Gl.T(Alarms.SnoozeUntil)), Theme.Warn);
+            if (ViewEngine.LastError != "") L(I18n.T("Estado"), ViewEngine.LastError, Theme.Danger);
+            else L(I18n.T("Estado"), ViewEngine.LastPoll > 0 ? I18n.T("Conectado · última consulta {0}", Gl.T(Gl.Local(ViewEngine.LastPoll), true)) : I18n.T("Conectando..."), Theme.Ok);
+            if (ViewAlarms.SnoozeUntil > now) L(I18n.T("Alarmas"), I18n.T("Pospuestas hasta las {0}", Gl.T(ViewAlarms.SnoozeUntil)), Theme.Warn);
 
             // stacked details may need a taller card: ask the Dashboard to lay out again
             int need = stack ? (int)(dy + Theme.S(12)) : 0;
@@ -2821,7 +2778,7 @@ namespace GlucoPC
         {
             var g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            var r = Engine.Store.Current;
+            var r = ViewEngine.Store.Current;
             long now = Gl.Now();
             if (sideStatus.Width < Theme.S(150))
             {
@@ -2854,8 +2811,8 @@ namespace GlucoPC
             Color vc = r == null || old ? Draw.C(S.ColorObsolete) : Draw.ValueColor(S, r.Mgdl);
             using (var f = Theme.Semi(22f))
                 Txt(g, r == null ? "---" : Gl.Fmt(r.Mgdl, S.UseMmol) + " " + Gl.ArrowChar(r.Rate), f, vc, x + Theme.S(14), Theme.S(12));
-            string sub = r == null ? (Engine.LastError != "" ? I18n.T("Sin conexión") : I18n.T("Esperando datos")) : Gl.FmtDelta(r.Delta, S.UseMmol) + "  ·  " + I18n.T("hace {0}", Gl.Ago(r.Time, now));
-            Txt(g, sub, Theme.Small, Engine.LastError != "" ? Theme.Danger : Theme.Dim, x + Theme.S(16), Theme.S(56));
+            string sub = r == null ? (ViewEngine.LastError != "" ? I18n.T("Sin conexión") : I18n.T("Esperando datos")) : Gl.FmtDelta(r.Delta, S.UseMmol) + "  ·  " + I18n.T("hace {0}", Gl.Ago(r.Time, now));
+            Txt(g, sub, Theme.Small, ViewEngine.LastError != "" ? Theme.Danger : Theme.Dim, x + Theme.S(16), Theme.S(56));
             if (Theme.Mecha)
             {
                 // live signal trace along the bottom of the status card
@@ -2870,7 +2827,7 @@ namespace GlucoPC
                     pts.Add(new PointF(px, cy - (float)(v * amp)));
                 }
                 if (pts.Count > 1)
-                    using (var pen = new Pen(Engine.LastError != "" ? Theme.Danger : Theme.Accent, Math.Max(1.2f, Theme.S(1.4f)))) g.DrawLines(pen, pts.ToArray());
+                    using (var pen = new Pen(ViewEngine.LastError != "" ? Theme.Danger : Theme.Accent, Math.Max(1.2f, Theme.S(1.4f)))) g.DrawLines(pen, pts.ToArray());
                 bool blink = ((int)(t * 2)) % 2 == 0;
                 using (var b = new SolidBrush(Color.FromArgb(blink ? 255 : 70, Theme.Orange))) g.FillRectangle(b, x1 + Theme.S(4), cy - Theme.S(3), Theme.S(6), Theme.S(6));
             }
