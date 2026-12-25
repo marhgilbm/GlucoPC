@@ -613,9 +613,19 @@ namespace GlucoPC
                 else { stl.Text = I18n.T("Conectando..."); stl.ForeColor = Theme.Dim; }
                 var act = p.Section(null);
                 act.Row(I18n.T("Estado"), null, stl);
-                act.Full(Flow(
-                    new FlatBtn(I18n.T("Usar la cuenta de la persona principal"), false, "", delegate { pc.CopyFrom(S); pc.LibrePatientId = ""; pc.MedPatientId = ""; peopleDirty = true; m.RebuildPages(); }),
-                    new FlatBtn(I18n.T("Quitar persona"), false, "", delegate
+                // only a LibreLinkUp or Medtrum follower account can follow several patients: a Dexcom Share account, a Nightscout
+                // site or the demo covers one person, so copying it would only make this person a copy of the main one
+                bool shareable = S.Source == "libre" || S.Source == "medtrum";
+                var btns = new List<Control>();
+                if (shareable) btns.Add(new FlatBtn(I18n.T("Usar la cuenta de la persona principal"), false, "", delegate
+                {
+                    pc.CopyFrom(S); pc.LibrePatientId = ""; pc.MedPatientId = ""; peopleDirty = true;
+                    string svc = S.Source == "libre" ? "LibreLinkUp" : "Medtrum";
+                    m.RebuildPages();
+                    MessageBox.Show(m, I18n.T("Se copió tu cuenta de {0} a {1}. Pulsa \"Buscar\", elige el paciente y luego \"Guardar y conectar\".", svc, title),
+                        "GlucoWin", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }));
+                btns.Add(new FlatBtn(I18n.T("Quitar persona"), false, "", delegate
                     {
                         int copies = HistoryIntegrity.Archives(System.IO.Path.GetFileNameWithoutExtension(pc.HistoryFile)).Count;
                         bool archives = true;
@@ -632,8 +642,9 @@ namespace GlucoPC
                             archives = ans == DialogResult.Yes;
                         }
                         RemovePerson(pc, archives);
-                    })));
-                act.Note(I18n.T("\"Usar la cuenta de la persona principal\" sirve si sigues a varias personas con la misma cuenta: después pulsa \"Buscar\" y elige el paciente."));
+                    }));
+                act.Full(Flow(btns.ToArray()));
+                if (shareable) act.Note(I18n.T("\"Usar la cuenta de la persona principal\" sirve si sigues a varias personas con la misma cuenta: después pulsa \"Buscar\" y elige el paciente."));
                 show();
             }
 

@@ -843,3 +843,4 @@
 870|GlucoWin prosi teraz o potwierdzenie jednostki Medtrum. Twoje połączenie nadal odczytuje wartości w mmol/L, dopóki jej nie potwierdzisz.\n\nSprawdzić ją teraz w aplikacji Medtrum?
 871|GlucoWin prosi teraz o potwierdzenie jednostki Medtrum. Połączenia osoby {0} nadal odczytują wartości w mmol/L, dopóki nie potwierdzisz jej w Osobach.
 872|Pokazuje:
+873|Twoje konto {0} zostało skopiowane dla: {1}. Kliknij \"Szukaj\", wybierz pacjenta, a potem \"Zapisz i połącz\".

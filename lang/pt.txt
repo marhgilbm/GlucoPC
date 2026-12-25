@@ -843,3 +843,4 @@
 870|O GlucoWin agora pede para confirmar a unidade do Medtrum. Sua conexão continua lendo os valores em mmol/L até você confirmá-la.\n\nVerificar agora com o seu app Medtrum?
 871|O GlucoWin agora pede para confirmar a unidade do Medtrum. As conexões de {0} continuam lendo os valores em mmol/L até você confirmá-la em Pessoas.
 872|Mostrando:
+873|Sua conta {0} foi copiada para {1}. Clique em \"Buscar\", escolha o paciente e depois \"Salvar e conectar\".

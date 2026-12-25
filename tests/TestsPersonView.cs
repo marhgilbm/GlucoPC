@@ -92,5 +92,29 @@ namespace GlucoPC.Tests
             Ok(MethodBody(mf, "void UpdateTray(") != null && direct.IsMatch(MethodBody(mf, "void UpdateTray(")), "PVIEW: the tray icon still shows the main person, unchanged");
         }
 
+
+        const string CopiedAccount = "Se copió tu cuenta de {0} a {1}. Pulsa \"Buscar\", elige el paciente y luego \"Guardar y conectar\".";
+
+        /// <summary>Would fail if "Use the main person's account" were offered for a source whose account covers one person
+        /// (Dexcom Share, Nightscout, demo), copying the main person onto someone else, or if it gave no sign it worked.</summary>
+        static void Test_People_UseMainAccountOnlyForFollowerAccounts()
+        {
+            string pg = System.IO.File.ReadAllText(@"src\Pages.cs");
+            Ok(pg.Contains("bool shareable = S.Source == \"libre\" || S.Source == \"medtrum\";"), "PEOPLE: only LibreLinkUp and Medtrum accounts can follow several patients");
+            Ok(pg.Contains("if (shareable) btns.Add(new FlatBtn(I18n.T(\"Usar la cuenta de la persona principal\")"), "PEOPLE: the button shows only for those");
+            Ok(pg.Contains("if (shareable) act.Note(I18n.T(\"\\\"Usar la cuenta de la persona principal\\\""), "PEOPLE: its explanation too");
+            Ok(pg.Contains("I18n.T(\"" + CopiedAccount.Replace("\"", "\\\"") + "\""), "PEOPLE: it says what it copied and what to do next");
+            string was = I18n.Lang;
+            try
+            {
+                foreach (var lang in new[] { "en", "de", "fil", "fr", "it", "ja", "nl", "pl", "pt", "ru", "tr", "zh" })
+                {
+                    I18n.Init(lang);
+                    Ok(I18n.T(CopiedAccount) != CopiedAccount, "PEOPLE: the confirmation is translated (" + lang + ")");
+                }
+            }
+            finally { I18n.Init(was); }
+        }
+
     }
 }
