@@ -133,5 +133,18 @@ namespace GlucoPC.Tests
             Ok(hero.Contains("int need = Math.Max(stack ? (int)(dy + Theme.S(12)) : 0, (int)Math.Ceiling(leftBottom));"), "PVIEW: the card grows if the value needs it");
         }
 
+
+        /// <summary>Would fail if the enlarged Reports card's own title stopped naming the person ("Reports - Anna"), named them
+        /// on the Dashboard too, or could run under the PDF button with a long name.</summary>
+        static void Test_PersonView_EnlargedReportsTitleNamesThePerson()
+        {
+            string mf = System.IO.File.ReadAllText(@"src\MainForm.cs");
+            string t = MethodBody(mf, "string ReportsTitle()");
+            Ok(t != null && t.Contains("dayPop != null") && t.Contains("DashPeople().Count > 0") && t.Contains("I18n.T(\"Informes\") + \" - \" + ViewName"),
+                "PVIEW: the enlarged Reports card's title is 'Reports - <name>' with several people set up");
+            Ok(mf.Contains("TextRenderer.DrawText(g, ReportsTitle(), Theme.Section,") && mf.Contains("dayPdf.Left - Theme.S(8)") && !mf.Contains("Txt(g, I18n.T(\"Informes\")"),
+                "PVIEW: the card draws that title, cut short before the PDF button");
+        }
+
     }
 }

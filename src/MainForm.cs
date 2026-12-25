@@ -1368,6 +1368,7 @@ namespace GlucoPC
                 S.Save();
                 UpdateAll();
                 if (dayPop != null) dayPop.Text = DayPopTitle(DayView);
+                if (dayPop != null) dayCard.Invalidate();
                 RevealChart();
                 RevealStats();
             };
@@ -2543,11 +2544,20 @@ namespace GlucoPC
             drop.Show(btn, new Point(x, btn.Height + Theme.S(4)));
         }
 
+        // "Reports"; in the enlarged window, with several people set up, "Reports - Anna"
+        string ReportsTitle()
+        {
+            if (dayPop != null && DashPeople().Count > 0 && ViewName != "") return I18n.T("Informes") + " - " + ViewName;
+            return I18n.T("Informes");
+        }
+
         void PaintDayCard(object sender, PaintEventArgs e)
         {
             PaintDayCardBody(e.Graphics);
             var g = e.Graphics;
-            Txt(g, I18n.T("Informes"), Theme.Section, Theme.Fg, Theme.S(22), Theme.S(18)); // the card's title, like Statistics
+            // the card's title, like Statistics; a long person's name is cut short before the PDF button
+            TextRenderer.DrawText(g, ReportsTitle(), Theme.Section, new Rectangle(Theme.S(22), Theme.S(18), Math.Max(0, dayPdf.Left - Theme.S(8) - Theme.S(22)), Theme.S(40)), Theme.Fg,
+                TextFormatFlags.NoPadding | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
             // info icon beside the drop-down; hovering it explains the chosen view
             bool hot = dayInfo.Contains(dayHoverPt);
             using (var fi = Theme.Icon(9f))
