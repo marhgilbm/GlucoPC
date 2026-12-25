@@ -418,6 +418,32 @@ namespace GlucoPC
         }
 
         // ------------------------------------------------------------------ input
+        // each line of the overlay (window coordinates) and whose it is: "" the main person, else a person's id
+        List<KeyValuePair<RectangleF, string>> rowHits = new List<KeyValuePair<RectangleF, string>>();
+
+        /// <summary>Whose line a click at p falls on: a gap between lines goes to the line below; null outside every line.</summary>
+        internal static string HitPerson(List<KeyValuePair<RectangleF, string>> rows, Point p)
+        {
+            for (int i = 0; i < rows.Count; i++)
+            {
+                var r = rows[i].Key;
+                float top = i == 0 ? r.Top : rows[i - 1].Key.Bottom;
+                if (p.X >= r.Left && p.X < r.Right && p.Y >= top && p.Y < r.Bottom) return rows[i].Value;
+            }
+            return null;
+        }
+
+        // a click (not a drag) on a name chooses whose mini chart is shown
+        void PickChartPerson(Point p)
+        {
+            if (!S.OvShowChart) return;
+            string id = HitPerson(rowHits, p);
+            if (id == null || id == (S.OvChartPerson ?? "")) return;
+            S.OvChartPerson = id;
+            S.Save();
+            Render();
+        }
+
         DateTime lastDown = DateTime.MinValue;
         Point lastDownPos;
 
@@ -442,9 +468,11 @@ namespace GlucoPC
                 dragging = true;
                 Native.SendMessage(Handle, 0xA1, new IntPtr(2), IntPtr.Zero); // drag like a caption
                 dragging = false;
+                if (Left + fxMargin == S.OvX && Top + fxMargin == S.OvY) PickChartPerson(e.Location); // not moved: a click
                 S.OvX = Left + fxMargin; S.OvY = Top + fxMargin;
                 S.Save();
             }
+            else if (e.Button == MouseButtons.Left) PickChartPerson(e.Location); // locked: every click is a click
             else if (e.Button == MouseButtons.Right)
             {
                 menu.Show(Cursor.Position);
@@ -538,6 +566,7 @@ namespace GlucoPC
             public RectangleF Ref;     // bounds of "0" in the same font, for baseline alignment
             public Color Color;
             public bool Strike;
+            public bool Underline;   // the person whose mini chart is shown
             public bool IsArrow;
             public float Rate;
             public float W, H;
@@ -698,16 +727,23 @@ namespace GlucoPC
 
             // several people: the main name in front, then one line per person
             var others = S.MultiEnabled && S.MultiOverlay ? main.People.ToArray() : new PersonRunner[0];
+            // whose mini chart: clicking a name on the overlay chooses it; the main person if that person isn't shown any more
+            string chartId = MainForm.ViewId(S.OvChartPerson, others.Select(p => p.P.Id), true);
+            var chartRun = chartId == "" ? null : others.FirstOrDefault(p => p.P.Id == chartId);
+            var chartStore = chartRun != null ? chartRun.Engine.Store : main.Engine.Store;
+            int mainRows = rows.Count;
             if (others.Length > 0)
             {
-                if (S.MainName != "") row1.Insert(0, Txt(S.MainName, small, txt, S.OvFontText, S.OvBoldText));
+                if (S.MainName != "") { var mn = Txt(S.MainName, small, txt, S.OvFontText, S.OvBoldText); if (S.OvShowChart && chartRun == null) mn.Underline = true; row1.Insert(0, mn); }
                 float pv = big * 0.72f;
                 foreach (var pr in others)
                 {
                     var pc = pr.Engine.Store.Current;
                     bool pold = pc == null || now - pc.Time >= S.ObsoleteMin * 60000L;
                     Color pcol = pc == null || pold ? obs : (S.OvColored ? Draw.ValueColor(S, pc.Mgdl) : txt);
-                    var row = new List<El> { Txt(pr.Name, small, txt, S.OvFontText, S.OvBoldText) };
+                    var nameEl = Txt(pr.Name, small, txt, S.OvFontText, S.OvBoldText);
+                    if (S.OvShowChart && pr == chartRun) nameEl.Underline = true;
+                    var row = new List<El> { nameEl };
                     var pvEl = Txt(pc == null ? "---" : Gl.Fmt(pc.Mgdl, mmol), pv, pcol, S.OvFont, S.OvBold);
                     pvEl.Strike = pc != null && pold;
                     row.Add(pvEl);
@@ -745,6 +781,7 @@ namespace GlucoPC
             // number-only animation: transparent margin so the number can move past the box edge
             int NM = numFx != null ? (int)Math.Ceiling(val.H * 0.6f) : 0;
             fxMargin = NM;
+            var hits = new List<KeyValuePair<RectangleF, string>>();
             var bmp = new Bitmap(Math.Max(W, 4) + 2 * NM, Math.Max(H, 4) + 2 * NM, PixelFormat.Format32bppArgb);
             using (var g = Graphics.FromImage(bmp))
             {
@@ -789,6 +826,7 @@ namespace GlucoPC
                 float y = pad + outline;
                 for (int i = 0; i < rows.Count; i++)
                 {
+                    if (others.Length > 0) hits.Add(new KeyValuePair<RectangleF, string>(new RectangleF(NM, NM + y, W, rowH[i]), i < mainRows ? "" : others[i - mainRows].P.Id));
                     float x = pad + outline;
                     float cy = y + rowH[i] / 2;
                     foreach (var e in rows[i])
@@ -803,10 +841,11 @@ namespace GlucoPC
                 }
                 if (S.OvShowChart)
                 {
-                    var vals = main.Engine.Store.Range(now - S.OvChartHours * 3600000L, now);
+                    var vals = chartStore.Range(now - S.OvChartHours * 3600000L, now);
                     Draw.Chart(g, new RectangleF(pad + outline, y, contentW, chartH), vals, now - S.OvChartHours * 3600000L, now, S, false, null, Color.Empty, Color.Empty);
                 }
             }
+            rowHits = hits;
             foreach (var row in rows) foreach (var e in row) if (e.Path != null) e.Path.Dispose();
             return bmp;
         }
@@ -852,6 +891,13 @@ namespace GlucoPC
                 float sy = bb.Top + bb.Height * 0.55f;
                 using (var pen = new Pen(e.Color, Math.Max(2f, bb.Height * 0.09f)))
                     g.DrawLine(pen, bb.Left - 2, sy, bb.Right + 2, sy);
+            }
+            if (e.Underline)
+            {
+                var bb = e.Path.GetBounds();
+                float uy = y + e.Ref.Bottom + Math.Max(2f, e.H * 0.14f); // just under the baseline
+                using (var pen = new Pen(e.Color, Math.Max(1.5f, e.H * 0.08f)))
+                    g.DrawLine(pen, bb.Left, uy, bb.Right, uy);
             }
         }
 

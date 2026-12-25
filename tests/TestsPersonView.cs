@@ -146,5 +146,30 @@ namespace GlucoPC.Tests
                 "PVIEW: the card draws that title, cut short before the PDF button");
         }
 
+
+        /// <summary>Would fail if clicking a line of the overlay didn't pick whose mini chart is shown, if a click outside every
+        /// line picked someone, or if the choice weren't kept, checked and drawn.</summary>
+        static void Test_Overlay_ClickANameToShowTheirMiniChart()
+        {
+            var rows = new List<KeyValuePair<System.Drawing.RectangleF, string>>
+            {
+                new KeyValuePair<System.Drawing.RectangleF, string>(new System.Drawing.RectangleF(10, 10, 200, 40), ""),
+                new KeyValuePair<System.Drawing.RectangleF, string>(new System.Drawing.RectangleF(10, 56, 200, 30), "p1"),
+                new KeyValuePair<System.Drawing.RectangleF, string>(new System.Drawing.RectangleF(10, 92, 200, 30), "p2"),
+            };
+            Eq("p1", OverlayForm.HitPerson(rows, new System.Drawing.Point(50, 70)), "OVPICK: a click on a person's line picks them");
+            Eq("", OverlayForm.HitPerson(rows, new System.Drawing.Point(50, 20)), "OVPICK: a click on the main line picks the main person");
+            Eq("p2", OverlayForm.HitPerson(rows, new System.Drawing.Point(50, 89)), "OVPICK: a click in the gap goes to the nearest line below");
+            Ok(OverlayForm.HitPerson(rows, new System.Drawing.Point(50, 140)) == null, "OVPICK: a click on the mini chart picks no one");
+            Eq("", new AppSettings().OvChartPerson, "OVPICK: a fresh settings file charts the main person");
+            string set = System.IO.File.ReadAllText(@"src\Settings.cs");
+            Ok(set.Contains("if (OvChartPerson == null || OvChartPerson != \"\" && !Safe.IsPersonId(OvChartPerson)) OvChartPerson = \"\";"), "OVPICK: a bad stored choice goes back to the main person");
+            string ov = System.IO.File.ReadAllText(@"src\Overlay.cs");
+            Ok(ov.Contains("string chartId = MainForm.ViewId(S.OvChartPerson, others.Select(p => p.P.Id), true);"), "OVPICK: the chart falls back to the main person if that person is no longer shown");
+            Ok(ov.Contains("var vals = chartStore.Range(now - S.OvChartHours * 3600000L, now);") && !ov.Contains("var vals = main.Engine.Store.Range("), "OVPICK: the mini chart draws the chosen person's history");
+            Ok(ov.Contains("PickChartPerson(e.Location)"), "OVPICK: a click (not a drag) on the overlay picks the person");
+            Ok(ov.Contains("nameEl.Underline = true;") && ov.Contains("mn.Underline = true;"), "OVPICK: the charted person's name is underlined");
+        }
+
     }
 }

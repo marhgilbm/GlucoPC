@@ -334,6 +334,8 @@ namespace GlucoPC
         /// <summary>The person the History graph, Statistics and Reports show: "" = the main person, or a followed person's Id.
         /// Anyone no longer followed falls back to the main person.</summary>
         public string DashPerson { get; set; }
+        /// <summary>Whose mini chart the overlay shows: "" the main person, else a person's id (chosen by clicking a name).</summary>
+        public string OvChartPerson { get; set; }
         /// <summary>Name shown for the main person (the one in "Data source") when several people are followed.</summary>
         public string MainName { get; set; }
         /// <summary>Show the other people in the overlay.</summary>
@@ -398,7 +400,7 @@ namespace GlucoPC
             Theme.LoadPreset(this, 0); UiCardAlpha = 100; UiFont = "Segoe UI"; UiFontScale = 100; UiBgImage = ""; UiBgDim = 55; UiBgMode = "cover";
             UiAnimations = true; UiAnimSpeed = 100; UiValueAnim = true; OvBgImage = "";
             StartWithWindows = true; StartMinimized = false; AutoUpdateCheck = true; LastUpdateCheck = ""; TrayValueIcon = true; Hotkeys = true;
-            MultiEnabled = false; DashPerson = ""; MainName = ""; MultiOverlay = true; People = new List<PersonConfig>();
+            MultiEnabled = false; DashPerson = ""; OvChartPerson = ""; MainName = ""; MultiOverlay = true; People = new List<PersonConfig>();
             EnsureDefaults();
         }
 
@@ -427,6 +429,7 @@ namespace GlucoPC
             }
             if (MainName == null) MainName = "";
             if (DashPerson == null || DashPerson != "" && !Safe.IsPersonId(DashPerson)) DashPerson = "";
+            if (OvChartPerson == null || OvChartPerson != "" && !Safe.IsPersonId(OvChartPerson)) OvChartPerson = "";
             Alarms.RemoveAll(a => a == null || !AlarmTypes.All.Contains(a.Type));
             foreach (var t in AlarmTypes.All)
                 if (!Alarms.Any(a => a.Type == t)) Alarms.Add(AlarmTypes.Default(t));
