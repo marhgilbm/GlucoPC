@@ -52,7 +52,7 @@ namespace GlucoPC.Tests
                 foreach (var lang in new[] { "en", "de", "fil", "fr", "it", "ja", "nl", "pl", "pt", "ru", "tr", "zh" })
                 {
                     I18n.Init(lang);
-                    Ok(I18n.T("Mostrando:") != "Mostrando:" || lang == "pt", "PVIEW: 'Showing:' translated (" + lang + ")");
+                    Ok(I18n.T("Persona:") != "Persona:" || lang == "it", "PVIEW: 'Person:' translated (" + lang + ")");
                 }
             }
             finally { I18n.Init(was); }

@@ -1350,7 +1350,7 @@ namespace GlucoPC
             return S.MultiEnabled ? S.People.Where(x => x.Enabled && !string.IsNullOrEmpty(x.Source)).ToList() : new List<PersonConfig>();
         }
 
-        /// <summary>The "Showing:" row above the Dashboard cards, only when other people are followed.</summary>
+        /// <summary>The "Person:" row above the Dashboard cards, only when other people are followed.</summary>
         Control PersonPicker()
         {
             var shown = DashPeople();
@@ -1372,7 +1372,7 @@ namespace GlucoPC
                 RevealChart();
                 RevealStats();
             };
-            var lbl = new Label { Text = I18n.T("Mostrando:"), AutoSize = true, ForeColor = Theme.Dim, Font = Theme.Base, BackColor = Color.Transparent,
+            var lbl = new Label { Text = I18n.T("Persona:"), AutoSize = true, ForeColor = Theme.Dim, Font = Theme.Base, BackColor = Color.Transparent,
                 Margin = new Padding(0, Theme.S(8), Theme.S(8), 0) };
             var row = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Color.Transparent, Margin = new Padding(0) };
             row.Controls.Add(lbl);

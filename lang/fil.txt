@@ -844,5 +844,5 @@
 869|Hindi ipinapakita ang mga Medtrum reading ni {0} hangga't hindi mo kinukumpirma ang unit sa Mga Tao.
 870|Hinihiling na ngayon ng GlucoWin na kumpirmahin ang unit ng Medtrum. Patuloy na binabasa ng iyong koneksyon ang mga value bilang mmol/L hangga't hindi mo ito kinukumpirma.\n\nSuriin ito ngayon gamit ang iyong Medtrum app?
 871|Hinihiling na ngayon ng GlucoWin na kumpirmahin ang unit ng Medtrum. Patuloy na binabasa ng mga koneksyon ni {0} ang mga value bilang mmol/L hangga't hindi mo ito kinukumpirma sa Mga Tao.
-872|Ipinapakita:
+872|Tao:
 873|Nakopya ang iyong {0} account kay {1}. I-click ang \"Hanapin\", piliin ang pasyente, saka ang \"I-save at ikonekta\".

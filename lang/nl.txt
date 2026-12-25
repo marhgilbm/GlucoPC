@@ -842,5 +842,5 @@
 869|De Medtrum-waarden van {0} worden pas getoond als je de eenheid bevestigt bij Personen.
 870|GlucoWin vraagt nu om de eenheid van Medtrum te bevestigen. Je verbinding blijft de waarden in mmol/L lezen tot je die bevestigt.\n\nNu controleren met je Medtrum-app?
 871|GlucoWin vraagt nu om de eenheid van Medtrum te bevestigen. De verbindingen van {0} blijven de waarden in mmol/L lezen tot je die bevestigt bij Personen.
-872|Toont:
+872|Persoon:
 873|Je {0}-account is gekopieerd naar {1}. Klik op \"Zoeken\", kies de patiënt en daarna \"Opslaan en verbinden\".
